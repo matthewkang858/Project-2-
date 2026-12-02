@@ -35,6 +35,18 @@ limiter instead. These commands prove the narrator's own version:
 The narration directory is redirected to out/test/narrate_tape and the film's spec is handed over with the voice
 and tape speed set (as tools/narration_minute.py does), so narration.load works on the scratch film in both
 interpreters. The same flags must be given to every step.
+
+MUSIC (render.py "Music", engine/post.py mix_music). With --music the scratch film declares MUSIC (it has no module:
+render.read_music is replaced for it, as narration.read_spec is):
+    --music                     {"file": "assets/music/numbers_instrumental.mp3"}: every other key at its default
+    --music-json '{"file": ..., "bed": -12, ...}'      any MUSIC literal
+  encode then goes through the film's own narration path (no --audio) and writes BOTH files of a film with music:
+  out/preview/tape_<film>_180x320_1spp.mp4 (voice only: the same bytes as without --music) and
+  out/preview/music/tape_<film>_180x320_1spp_music.mp4 (the same picture, voice + music; git-ignored); hear hears
+  both; sync proves the mix (narration_sync's music mode, which proves the other beside it). Without --music every
+  step is what it always was.
+  --frozen: the spec the scratch film WAS spoken from (its json), not the film's NARRATION as it is now, so that
+  encode / hear / sync still work while somebody edits the film's text.
 """
 import json
 import os
@@ -55,9 +67,24 @@ VOICETEST = "/tmp/claude-0/-home-user-Project-2-/be90bb9d-3fc7-572c-941a-ff79c8b
 _read_spec = N.read_spec
 
 
+MUSIC_DEFAULT = {"file": "assets/music/numbers_instrumental.mp3"}
+OPTIONS = {"music": None, "frozen": False}       # set by settings(): --music / --music-json, --frozen
+
+
 def settings(argv):
-    """(film, voice, tape speed) from the command line: [FILM] [--voice V] [--tape-speed K]."""
+    """(film, voice, tape speed) from the command line: [FILM] [--voice V] [--tape-speed K] [--music | --music-json J]
+    [--frozen] (the last two are kept in OPTIONS)."""
     film, voice, tape, rest = "hello", "am_adam", 1.35, list(argv)
+    if "--music-json" in rest:
+        i = rest.index("--music-json")
+        OPTIONS["music"] = json.loads(rest[i + 1])
+        del rest[i:i + 2]
+    if "--music" in rest:
+        rest.remove("--music")
+        OPTIONS["music"] = OPTIONS["music"] or dict(MUSIC_DEFAULT)
+    if "--frozen" in rest:
+        rest.remove("--frozen")
+        OPTIONS["frozen"] = True
     if "--voice" in rest:
         i = rest.index("--voice")
         voice = rest[i + 1]
@@ -71,11 +98,29 @@ def settings(argv):
     return film, voice, N.tape_speed_of(tape)
 
 
+def frozen_spec(film):
+    """The spec the scratch film 'tape_<film>' was spoken from, rebuilt from the normalised spec its json keeps (the
+    same hash: checked). Raises SystemExit when it cannot be rebuilt (a spec with its own "say")."""
+    with open(os.path.join(DIR, "tape_%s.json" % film), encoding="utf-8") as f:
+        data = json.load(f)
+    norm = data["spec"]
+    spec = {k: v for k, v in norm.items() if k not in ("version", "lines")}
+    spec["lines"] = [{k: ln[k] for k in ("id", "text", "pause", "speed") if ln.get(k) is not None}
+                     for ln in norm["lines"]]
+    spec["lines"][-1].pop("pause", None)                     # (the last sentence has no pause after it)
+    if N.spec_hash(spec) != data["spec_hash"]:
+        raise SystemExit("--frozen: the spec of out/test/narrate_tape/tape_%s.json cannot be rebuilt (hash %s, the json "
+                         "says %s): speak the scratch film again" % (film, N.spec_hash(spec), data["spec_hash"]))
+    return spec
+
+
 def redirect(film, voice, tape):
     """Point engine.narration at the scratch film 'tape_<film>': its own directory, the film's text with this voice
     and tape speed as its spec. Returns (name, spec)."""
     os.makedirs(DIR, exist_ok=True)
     spec = dict(_read_spec(film), voice=voice, tape_speed=tape)
+    if OPTIONS["frozen"]:
+        spec = frozen_spec(film)
     N.NARRATION_DIR = DIR
     N.read_spec = lambda _name: spec
     return "tape_%s" % film, spec
@@ -83,6 +128,16 @@ def redirect(film, voice, tape):
 
 def mp4_path(name):
     return os.path.join(ROOT, "out", "preview", "%s_%s.mp4" % (name, VARIANT))
+
+
+def voice_mp4_path(name):
+    """The film without music (an encode with --music writes it exactly as an encode without: mp4_path)."""
+    return mp4_path(name)
+
+
+def music_mp4_path(name):
+    """The film WITH music that an encode with --music writes (engine.post.music_mp4_path of mp4_path)."""
+    return os.path.join(ROOT, "out", "preview", "music", "%s_%s_music.mp4" % (name, VARIANT))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -433,15 +488,25 @@ def encode(film, voice, tape, budget=200.0):
                            "frames": {str(f): "tape" for f in range(1, nar.frames + 1)},
                            "sources": sources, "source_hash": render.source_hash(sources)}, VARIANT)
     t0, calls = time.time(), 0
+    music = OPTIONS["music"]
+    if music is not None:
+        # the scratch film has no module: its MUSIC is handed to render.py as its NARRATION is handed to engine.narration,
+        # and the sound comes from the film's own narration path (render.py finds the redirected wav and json itself)
+        own = render.read_music
+        render.read_music = lambda film_name: dict(music) if film_name == name else own(film_name)
+        sound = []
+    else:
+        sound = ["--audio", nar.wav]
     while True:
         calls += 1
-        code = render.main([name, "--encode", "--res", "%dx%d" % RES, "--samples", str(SAMPLES), "--audio", nar.wav,
-                            "--max-seconds", "1"])
+        code = render.main([name, "--encode", "--res", "%dx%d" % RES, "--samples", str(SAMPLES)] + sound
+                           + ["--max-seconds", "1"])
         if code != 4 or time.time() - t0 > budget:
             break
-    print("[tape] %s after %d calls of render.py --encode (exit code %d): %s"
+    print("[tape] %s after %d calls of render.py --encode (exit code %d): %s%s"
           % ("encoded" if code == 0 else "NOT finished, run the same command again", calls, code,
-             os.path.relpath(mp4_path(name), ROOT)))
+             os.path.relpath(mp4_path(name), ROOT),
+             " (without music) and %s (with)" % os.path.relpath(music_mp4_path(name), ROOT) if music is not None else ""))
     return code
 
 
@@ -450,7 +515,10 @@ def hear(film, voice, tape):
     from tools import narrate as T
 
     name, _spec = redirect(film, voice, tape)
-    T.hear(T.Engines(2), mp4_path(name), name)
+    eng = T.Engines(2)
+    T.hear(eng, mp4_path(name), name)
+    if OPTIONS["music"] is not None:                  # the mix AND the film without music: narration_sync compares them
+        T.hear(eng, music_mp4_path(name), name)
     return 0
 
 
@@ -459,7 +527,8 @@ def sync(film, voice, tape):
     from tools import narration_sync
 
     name, _spec = redirect(film, voice, tape)
-    return narration_sync.main([name, mp4_path(name), "--no-hear"])
+    return narration_sync.main([name, music_mp4_path(name) if OPTIONS["music"] is not None else mp4_path(name),
+                                "--no-hear"])
 
 
 if __name__ == "__main__":

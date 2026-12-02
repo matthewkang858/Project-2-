@@ -10,6 +10,9 @@ several skies: one such process per sky, see "Several skies in one film" below).
     $BPY -m render <film> --encode                    # out/<film>.mp4  1080x1920 H.264 yuv420p crf 16 +faststart
                                                       #   + the film's narration when narration/<film>.wav exists
                                                       #   (--audio FILE: another sound file; --no-audio: silent)
+                                                      #   (a film with MUSIC: out/<film>.mp4 stays the film WITHOUT
+                                                      #   music, and out/music/<film>_music.mp4, git-ignored, is the
+                                                      #   same picture with it; --no-music: out/<film>.mp4 only)
     $BPY -m render <film> --frames all --step 4 --res 360x640 --samples 8 --encode --allow-holds
                                                       # PREVIEW: out/preview/<film>/360x640_8spp_step4/ and
                                                       #   out/preview/<film>_360x640_8spp_step4.mp4
@@ -66,6 +69,34 @@ spoken from the film's current NARRATION, that the wav is the one the json descr
 shorter than its last word, and refuses (exit code 2) otherwise. The narration files count as sources of the film:
 speak the text again and the next --encode rebuilds the film, so captions and audio cannot drift apart.
 A film without narration/<film>.wav is encoded silent, exactly as before.
+
+Music. A narrated film may put a music track under its narrator: a MUSIC literal next to NARRATION in the film module,
+    MUSIC = {"file": "assets/music/numbers_instrumental.mp3"}                  # every other key has a default
+read from the module's SOURCE like SKIES (read_music: nothing is built for it; an import of MUSIC from a project module
+is followed; MUSIC = None or {} is no music). Its keys and what they mean, in dB and seconds: engine/post.py
+MUSIC_DEFAULTS and "Music" there; CONTRACT.md "Music". --encode of such a film writes TWO files with one picture:
+    out/<film>.mp4                the film WITHOUT music, exactly the mp4 the film is without MUSIC (the deliverable
+                                  git tracks, as always; Instagram may also mute or flag copyrighted music)
+    out/music/<film>_music.mp4    the same video stream (copied, not encoded again) with the voice centred and the
+                                  music in stereo under it, ducked along the narration json (dips before every
+                                  phrase, comes back up only in pauses, the more the longer the pause), -16 LUFS,
+                                  under -1.5 dBTP: the file to post. It carries the copyrighted track, so it lives
+                                  in a directory that ignores itself (out/music/.gitignore is '*', written by the
+                                  encode) and is written only after git, asked read-only, says the path is ignored
+                                  and untracked (engine.post.music_output_ready; exit code 2 otherwise)
+(previews: out/preview/<film>_<variant>.mp4 and out/preview/music/<film>_<variant>_music.mp4: the same mix.)
+--no-music writes out/<film>.mp4 alone and does not need the track. Whenever the film with music on disk does not hold
+the current picture, voice and music (after --no-music, a refused mix, or an encode not finished yet), the encode
+prints "STALE: ... do not deliver it". The track (its sha1) and the MUSIC literal are sources of the mp4's SOUND only:
+frames never go stale for them, and the picture is not encoded again for them either. Every mp4 an encode writes is
+recorded with what it holds (engine.post.encode_record: <frame directory>/encode.json, beside meta.json): a sound under
+a picture that is already encoded (the music, its spec, the narration's wav changed; MUSIC added to a film encoded
+without it) is muxed onto that video stream, a stream copy, in seconds. (An mp4 written before encode.json existed
+has no record: the first encode that needs its picture encodes it once more, 190 to 380 s for a minute; after that,
+sound changes are remuxes.) A film with MUSIC whose track is missing is refused (exit code 2: the message names the
+file and where it must go), unless --no-music is given. --audio FILE and --no-audio give the film's whole sound and
+leave MUSIC out (a note says so). A film without MUSIC is encoded exactly as before, bit for bit; only its record is
+written beside meta.json.
 
 Long films. Encoding costs 0.13 s per frame here, 0.26 s when the machine is shared (PNG read, Lanczos, caption,
 x264): a one-minute film is 190 to 380 s of it, and nothing would be left of a command killed at 300 s. So a film
@@ -255,6 +286,9 @@ def _parse_args(argv):
                          "padded or cut to the video)")
     ap.add_argument("--no-audio", action="store_true",
                     help="with --encode: a silent mp4 even when narration/<film>.wav exists")
+    ap.add_argument("--no-music", action="store_true",
+                    help="with --encode of a film with MUSIC: write only the film without music, out/<film>.mp4 "
+                         "(the track is not needed; out/music/<film>_music.mp4 is not touched)")
     ap.add_argument("--allow-holds", action="store_true",
                     help="with --encode: hold the previous frame over missing frames instead of failing")
     ap.add_argument("--zones", action="store_true",
@@ -443,6 +477,54 @@ def declares_skies(name):
     source line shows is handed over to the sky-by-sky path after its first build (_main_one), and a film whose
     source binds SKIES to something that turns out empty is rendered as the one-sky film it is."""
     return _source_binds(os.path.join(ROOT, "films", name + ".py"), "SKIES", set())
+
+
+def _source_value(path, name, seen):
+    """(file, ast expression) of the last module-level binding of `name` the Python source at `path` makes while it
+    is imported: an assignment, or an import (named or star) from a project module, followed. None when it binds no
+    such name. Read with `ast`: nothing is imported."""
+    if path in seen or len(seen) > 64:
+        return None
+    seen.add(path)
+    try:
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), path)
+    except (OSError, SyntaxError, ValueError):
+        return None
+    found = None
+    for node in _module_statements(tree.body):
+        if isinstance(node, ast.ImportFrom):
+            for a in node.names:
+                if a.name != "*" and (a.asname or a.name) != name:
+                    continue
+                target = _module_file(node.module, node.level, path)
+                if target is not None:
+                    hit = _source_value(target, name if a.name == "*" else a.name, seen)
+                    found = hit or found
+        elif isinstance(node, ast.Assign):
+            if any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
+                found = (path, node.value)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == name \
+                and node.value is not None:
+            found = (path, node.value)
+    return found
+
+
+def read_music(name):
+    """The MUSIC literal of films/<name>.py (None when the film has none), read from the SOURCE like declares_skies:
+    an assignment at module level or an import from a project module that brings the name in. Nothing is imported
+    and nothing is built. Raises ValueError when MUSIC is bound to something that is not a plain literal. (A scratch
+    film without a module, tools/narrate_tape.py's, replaces this function.)"""
+    found = _source_value(os.path.join(ROOT, "films", name + ".py"), "MUSIC", set())
+    if found is None:
+        return None
+    where, node = found
+    try:
+        return ast.literal_eval(node)
+    except (ValueError, SyntaxError, TypeError):
+        raise ValueError("%s line %d: MUSIC must be a plain literal (a dict of strings and numbers, no names and no "
+                         "calls), because the encoder reads it from the source" % (os.path.relpath(where, ROOT),
+                                                                                   node.lineno)) from None
 
 
 def _check_segments(segments, skies, frame_start, frame_end, where):
@@ -890,12 +972,31 @@ def _meta_is_fresh(name, variant=None):
 SKY_ACTIONS = ("still", "sheet", "restamp", "prune", "frames", "blend", "encode")
 
 
+def _mp4_path(name, variant):
+    """Where --encode writes a film: out/<film>.mp4, a preview out/preview/<film>_<variant>.mp4 (as engine.post.encode)."""
+    from engine import post
+
+    return os.path.join(post.OUT, name + ".mp4") if not variant else \
+        os.path.join(post.OUT, "preview", "%s_%s.mp4" % (name, variant))
+
+
 def _encode_action(args, name, variant, started):
-    """--encode: the frames of meta.json -> mp4 (+ narration). Returns the exit code (0, 2 refused, 4 not finished)."""
+    """--encode: the frames of meta.json -> mp4 (+ narration, + music). Returns the exit code (0, 2 refused, 4 not
+    finished)."""
     from engine import post
 
     meta = post.read_meta(name, variant)
     audio = None if args.no_audio else args.audio
+    nar = None
+    try:
+        music = post.music_spec(read_music(name))
+    except ValueError as e:
+        print("[render] encode refused: MUSIC of films/%s.py: %s" % (name, e))
+        return 2
+    if music is not None and (args.no_audio or args.audio):
+        print("[render] MUSIC of films/%s.py is not mixed: %s gives the film's whole sound" % (
+            name, "--no-audio" if args.no_audio else "--audio"))
+        music = None
     if audio is None and not args.no_audio:
         # the film's own narration, if it has one: checked against the film's text before it is used
         from engine import narration
@@ -910,6 +1011,12 @@ def _encode_action(args, name, variant, started):
         if problem:
             print("[render] encode refused:", problem)
             return 2
+    if music is not None:
+        if audio is None:
+            print("[render] encode refused: films/%s.py has MUSIC but no narration (narration/%s.wav + .json): the "
+                  "music is mixed under the narrator and ducked along his words" % (name, name))
+            return 2
+        return _encode_music(args, name, variant, started, meta, audio, nar, music)
     fades = meta.get("fades") or None            # dips to black: picture-gain ramps (engine/post.py)
     try:
         if meta["frame_end"] - meta["frame_start"] + 1 > post.SEGMENT_OVER:
@@ -933,6 +1040,165 @@ def _encode_action(args, name, variant, started):
     print("[render] video:", post.probe(mp4))
     if audio:
         print("[render] audio:", post.probe_audio(mp4))
+    _note_output(name, variant, meta, args, mp4, audio)
+    if os.path.exists(post.music_mp4_path(mp4)):
+        print("[render] STALE: %s is from an encode WITH music (MUSIC, or this encode's sound, has changed since): it "
+              "is not this film, do not deliver it" % os.path.relpath(post.music_mp4_path(mp4), ROOT))
+    return 0
+
+
+def _picture_key(name, variant, meta, args):
+    """engine.post.picture_key of the film's frames as an encode of them now would use them."""
+    from engine import post
+
+    have, a, b = post.usable_frames(name, variant, meta["frame_start"], meta["frame_end"], args.allow_holds)
+    return post.picture_key(name, variant, a, b, meta["fps"], [tuple(c) for c in meta["captions"]], have,
+                            post.check_fades(meta.get("fades")), b - a + 1 > post.SEGMENT_OVER)
+
+
+def _note_output(name, variant, meta, args, mp4, audio):
+    """Record what an mp4 written by the plain encode (no music) holds, so that a film which gets MUSIC later is not
+    encoded again: its picture is reused. Bookkeeping only: a failure here is reported and changes nothing."""
+    from engine import post
+
+    try:
+        post.note_output(name, variant, mp4, _picture_key(name, variant, meta, args),
+                         post.sound_key("file", audio) if audio else post.sound_key("silent"))
+    except Exception as e:                                       # noqa: BLE001 - never fail a finished encode
+        print("[render] (could not record what %s holds: %s)" % (os.path.relpath(mp4, ROOT), e))
+
+
+def _encode_music(args, name, variant, started, meta, wav, nar, spec):
+    """--encode of a film with MUSIC (see "Music" in the module docstring): out/<film>.mp4, the film without music
+    exactly as it is encoded without MUSIC, then out/music/<film>_music.mp4, the same video stream with the voice and
+    the music mixed by engine.post.mix_music (a directory git ignores: engine.post.music_output_ready). A picture that
+    is already encoded is reused, a sound that is already there is not made again. Returns the exit code (0, 2
+    refused, 4 not finished)."""
+    from engine import narration, post
+
+    out_voice = _mp4_path(name, variant)
+    out_music = post.music_mp4_path(out_voice)
+    track = os.path.join(ROOT, spec["file"])
+    rel = lambda p: os.path.relpath(p, ROOT)                     # noqa: E731
+    if not args.no_music and not os.path.isfile(track):
+        print("[render] encode refused: films/%s.py has MUSIC, and its track %s is not there. Put the file exactly "
+              "there (%s; assets/music/ is git-ignored: the track never goes into the repository), or write only "
+              "the film without music with --no-music." % (name, spec["file"], track))
+        return 2
+    fps, first, last = meta["fps"], meta["frame_start"], meta["frame_end"]
+    captions = [tuple(c) for c in meta["captions"]]
+    fades = meta.get("fades") or None
+    stop = spec["end"]
+    if isinstance(stop, str):
+        try:
+            stop = (nar.sentence(stop).cut - 1) / float(fps)          # (a cut is a frame NUMBER: frame 1 = second 0)
+        except (KeyError, IndexError) as e:
+            print("[render] encode refused: MUSIC \"end\": %r is no sentence of the narration (%s)" % (spec["end"], e))
+            return 2
+    try:
+        picture = _picture_key(name, variant, meta, args)
+    except RuntimeError as e:
+        print("[render] encode refused:", e)
+        return 2
+    voice_sound = post.sound_key("file", wav)
+    extra = {"spec": spec, "track_sha1": post.file_sha1(track), "narration_json_sha1": post.file_sha1(
+        narration.json_path(name)), "frames": last - first + 1, "fps": fps, "stop": stop, "fades": fades}
+    music_sound = post.sound_key("music", wav, extra)
+
+    def stale_note():
+        # a music mp4 left on disk that does not hold this picture, this voice and this music must not be delivered
+        if os.path.exists(out_music) and not post.recorded(name, variant, out_music, picture, music_sound):
+            print("[render] STALE: %s holds an older picture, voice or music%s: do not deliver it (the next --encode "
+                  "without --no-music writes it again)" % (rel(out_music), "" if os.path.isfile(track) else
+                                                           " (or cannot be checked: the track is not there)"))
+
+    # 1. the film without music, out/<film>.mp4 (exactly as without MUSIC; its picture is the picture of both files)
+    if post.recorded(name, variant, out_voice, picture, voice_sound):
+        print("[render] %s: up to date (this picture, this voice), not written again" % rel(out_voice))
+    else:
+        src = post.picture_source(name, variant, picture, prefer=(out_voice, out_music))
+        try:
+            if src is not None:
+                post.mux_audio(src, wav, out_voice)
+                print("[render] %s: the picture is already encoded in %s: the voice muxed onto its video stream "
+                      "(a stream copy, nothing encoded)" % (rel(out_voice), rel(src)))
+            elif last - first + 1 > post.SEGMENT_OVER:
+                done = post.encode_parts(name, captions=captions, fps=fps, frame_start=first, frame_end=last,
+                                         audio=wav, out_path=out_voice, variant=variant, allow_holds=args.allow_holds,
+                                         deadline=started + min(args.max_seconds or ENCODE_SECONDS, ENCODE_SECONDS),
+                                         first_always=not args.frames, fades=fades)
+                if done is None:
+                    print("[render] encode not finished: run the same command again (exit code 4)")
+                    stale_note()
+                    return 4
+            else:
+                post.encode(name, captions=captions, fps=fps, frame_start=first, frame_end=last, audio=wav,
+                            out_path=out_voice, variant=variant, allow_holds=args.allow_holds, fades=fades)
+        except RuntimeError as e:
+            print("[render] encode refused:", e)
+            stale_note()
+            return 2
+        post.note_output(name, variant, out_voice, picture, voice_sound)
+    if args.no_music:
+        print("[render] --no-music: %s only, the film without music" % rel(out_voice))
+        stale_note()
+        print("[render] video:", post.probe(out_voice))
+        print("[render] audio:", post.probe_audio(out_voice))
+        return 0
+
+    # 2. the film with music: the same video stream, the voice with the music under it, where git cannot take it
+    if time.time() - started > ENCODE_SECONDS + 40.0:
+        # (a long film whose last part was encoded late in this call: the mix, 10 to 20 s, is left to the next call so
+        #  that no command outlives its time limit; the film without music is complete and recorded)
+        print("[render] %s is written; the music is mixed by the next call: run the same command again (exit code 4)"
+              % rel(out_voice))
+        stale_note()
+        return 4
+    if post.recorded(name, variant, out_music, picture, music_sound):
+        print("[render] %s: up to date (this picture, this voice, this music), not written again" % rel(out_music))
+    else:
+        unsafe = post.music_output_ready(out_music)
+        if unsafe:
+            print("[render] encode refused: %s" % unsafe)
+            stale_note()
+            return 2
+        t0 = time.time()
+        try:
+            mix, info = post.mix_music(wav, [(w.start, w.end) for w in nar.words], spec, last - first + 1, fps,
+                                       stop=stop, fades=fades)
+        except (ValueError, OSError, subprocess.CalledProcessError) as e:
+            print("[render] encode refused: the music could not be mixed: %s" % e)
+            stale_note()
+            return 2
+        tmp = os.path.join(post.frames_dir(name, variant), "music_mix.part.wav")
+        try:
+            post.write_wav(tmp, mix)
+            post.mux_audio(out_voice, tmp, out_music, centred=True)
+        except RuntimeError as e:
+            print("[render] encode refused:", e)
+            stale_note()
+            return 2
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        post.note_output(name, variant, out_music, picture, music_sound,
+                         about={"music": spec, "stop": stop, "without_music": rel(out_voice)})
+        lim = info["limiter"]
+        print("[render] music: %s from %.2f s, bed %+.1f LU / duck %.1f dB under the voice (%.2f LUFS): gain %+.2f dB, "
+              "%d phrases, up 1 dB or more in %d pauses (%s), stops at %.2f s (%s); programme trimmed %+.2f dB to "
+              "%.1f LUFS, limiter %.2f dB on %.2f %% of the samples, true peak %.2f dBTP; %.1f s"
+              % (spec["file"], spec["start"], spec["bed"], spec["duck"], info["voice_lufs"], info["music_gain_db"],
+                 info["phrases"], len(info["pauses_where_it_rises_s"]),
+                 ", ".join("%.2f s +%.1f dB" % (p, r) for p, r in info["pause_rises_s_db"] if r >= 1.0) or "none",
+                 info["stops_at"], info["stop_reason"], info["programme_trim_db"], post.PROGRAMME_LUFS,
+                 lim["max_reduction_db"], 100 * lim["share_reduced"], info["true_peak_dbtp"], time.time() - t0))
+        if info["track_ended_early_s"]:
+            print("[render]   NOTE the track ends %.2f s before the music should stop: silence after it (no loop)"
+                  % info["track_ended_early_s"])
+    print("[render] video:", post.probe(out_music))
+    print("[render] audio:", post.probe_audio(out_music), "(%s, with music: git-ignored, never commit it)"
+          % rel(out_music))
+    print("[render] audio:", post.probe_audio(out_voice), "(%s, without music)" % rel(out_voice))
     return 0
 
 

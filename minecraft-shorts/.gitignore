@@ -7,5 +7,6 @@ __pycache__/
 assets/tex/
 assets/mc/
 assets/music/
+out/music/
 # The finished films (out/<film>.mp4) are the deliverable, a few MB each: deliberately NOT ignored.
 # Everything else under out/ is reproducible from the scripts and stays out of the repository.

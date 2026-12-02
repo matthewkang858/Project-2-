@@ -245,6 +245,9 @@ def draw_caption(word: str, size=(1080, 1920)) -> PIL.Image: ...   # RGBA overla
 #   --encode             upscale to 1080x1920 (Lanczos), composite captions after the upscale, H.264 yuv420p crf 16
 #                        +faststart -> out/<film>.mp4 (previews: out/preview/<film>_<variant>.mp4). Exits 2 while
 #                        frames are missing or stale; --allow-holds holds the previous frame instead (step previews).
+#                        A film with MUSIC also gets out/music/<film>_music.mp4 (the same picture WITH the music,
+#                        git-ignored); out/<film>.mp4 stays the film without music. --no-music writes only
+#                        out/<film>.mp4. See "Music under the narration".
 #   --save-blend         write out/blend/<film>.blend with textures packed and the FINAL render settings (no .blend1)
 ```
 
@@ -388,7 +391,8 @@ tools/narrate.py --selftest`).
 
 | Module | What it gives a film |
 | --- | --- |
-| `engine/narration.py`, `tools/narrate.py`, `tools/narration_sync.py` | NARRATION literal in the film, spoken by Kokoro into `narration/<film>.wav` + `.json` (commit both); word frames, cuts from sentences, captions from the voice; `--encode` muxes the voice automatically. Template: `films/_narrated_demo.py`. |
+| `engine/narration.py`, `tools/narrate.py`, `tools/narration_sync.py` | NARRATION literal in the film, spoken by Kokoro into `narration/<film>.wav` + `.json` (commit both); word frames, cuts from sentences, captions from the voice; `--encode` muxes the voice automatically. Template: `films/_narrated_demo.py`. **The client's narrator for every film: `"voice": "am_adam", "tape_speed": 1.35`** (see "The narrator's voice" below). |
+| `render.py`, `engine/post.py` (`mix_music`), `tools/music_track.py`, `tools/music_mix.py` | MUSIC literal in the film: a music track under the narrator, ducked along the narration json, -16 LUFS; `--encode` writes `out/<film>.mp4` without music (as always) and `out/music/<film>_music.mp4` with it (git-ignored). See "Music under the narration". |
 | `engine/players.py` | The real player model, ten skins (Steve ... Zuri, and "herobrine" with glowing white eyes), armor of every material with glint, held items, walk / sprint / sprint-jump / sneak / attack / mine / hurt / die / watch. `players.add_player(st, name, skin)`. Use it instead of `st.actor(name, "steve")`. |
 | `engine/undead.py` | Zombie, husk, zombie villager (all professions, babies), aggro arms, attack, infect, cure with splash potion and golden apple; `undead.hurt / die` (flash, knock-back only with an attacker) for ANY character. |
 | `engine/piglins.py` | Piglin, brute, baby; admire, barter with lobbed results, axe swing, dance, fall, hurt, death poof. |
@@ -414,6 +418,155 @@ and leave the noise seed alone (an animated seed boils dark defocused areas).
 **Long films.** A film over 20 s is encoded in resumable 10 s parts: `--encode` returns exit 4 until it is done; run it
 again. Render finals in chunks with `--frames all --max-seconds N` and resume on exit 3 with `--restamp all` when an
 engine edit changed no picture.
+
+### The narrator's voice (tape speed)
+
+The client chose the narrator of the reference reels: Kokoro's `am_adam` spoken at speed 1.0 and PLAYED 1.35 times faster
+with the pitch rising by the same factor (a tape run fast; CapCut's speed x1.35 with "pitch"). Every film's NARRATION
+says so:
+
+```python
+NARRATION = {"voice": "am_adam", "tape_speed": 1.35, "lines": [...], ...}     # every other key as before
+```
+
+- `"tape_speed"` (1.0 = off, the default; 1.0 to 1.6): each sentence is spoken, timed on the voice as spoken, then played
+  k times faster; every time of the sentence is divided by k, so the words keep their exact timing. Pauses, lead and
+  tail stay seconds of FILM time (not sped up). A spec without the key (or with 1.0) hashes as before: no narration went
+  stale when it was added.
+- A taped narration's wav is **48 kHz** (the mp4's rate; played x1.35 the voice reaches 16.2 kHz), its json carries
+  `"tape_speed"` and `"sample_rate"`. Everything else is unchanged: -19 LUFS mono wav, -16 LUFS dual mono in the mp4.
+- Pace: 4.8 to 5.2 words a second while speaking; one minute holds about 200 to 210 words with the films' pauses (the
+  am_michael scripts of 161-165 words run 48 to 50 s).
+- Reference: `tools/narrate.py`'s docstring (TAPE SPEED, MEASURED AT TAPE SPEED 1.35) and `engine/narration.py`'s;
+  proofs: `$TTS tools/narrate_tape.py verify` (the resampler against ffmpeg and the sample the client approved) and
+  `narrate_tape.py speak / encode / hear / sync` (a film's text in that voice as a scratch film, through render.py and
+  narration_sync).
+
+### Music under the narration (render.py, engine/post.py, tools/music_track.py, tools/music_mix.py)
+
+The client: "put this music in the back". The track is `assets/music/numbers_instrumental.mp3` (TEMPOREX - "Numbers",
+instrumental, 184.5 s, -16.2 LUFS, steady). **It is copyrighted and git-ignored (`assets/music/`): never commit it and
+never copy it anywhere else in the repository.** A film asks for it with a literal next to NARRATION:
+
+```python
+MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 0.06}     # every other key has a measured default
+```
+
+render.py reads it from the module's SOURCE like SKIES (nothing is built for it; `from films.x import MUSIC` is
+followed; `MUSIC = None` or `{}` is no music). The keys (defaults in `engine.post.MUSIC_DEFAULTS`):
+
+| key | default | meaning |
+| --- | --- | --- |
+| `file` | (required) | the track, relative to the project root |
+| `start` | 0.0 | seconds into the track at the film's t = 0 (the music starts on the film's first sample; nothing loops) |
+| `bed` | -10.0 | LU: the music NOT dipped against the voice = integrated loudness (BS.1770) of the part of the track the film plays minus that of the narration as delivered |
+| `duck` | 5.0 | dB the music goes down while the narrator speaks (under speech it sits at bed - duck = -15 LU) |
+| `fade_in` | 0.03 | s from t = 0: no click (a Reel loops back to frame 1) |
+| `end` | None | where the music stops: film seconds, or a sentence of the narration (its id, `"b22"`: that sentence's cut). None: the film's end, or the start of its final black (from its fades) if sooner |
+| `fade_out` | 1.5 | s, finishing at that stop; a short value (0.05) is a hard stop. The silence after the last word counts as a pause only up to where the fade begins: an `end` at a cut after a pause DRAINS the music (no swell into its own fade) |
+| `lookahead` | 0.3 | s: the dip starts this long before a phrase's first word and is complete on it |
+| `hold` | 0.1 | s after a phrase's last word before the music starts back up |
+| `release` | 0.6 | s the music takes to come back up (as far as its pause lets it) |
+| `min_pause` | 0.7 | s: a silence between words shorter than this is no pause, the music stays down through it; a pause of exactly this long lifts it by nothing |
+| `full_pause` | 1.3 | s: a pause this long or longer lifts the music by the whole `duck`; between `min_pause` and this, by a part that grows smoothly (1.0 s: half). Equal to `min_pause`: every pause rises as far as hold / release / lookahead allow |
+
+- **The mix** (`engine.post.mix_music`, at encode time): the voice centred exactly as before (the same samples left and
+  right, coded mid / side so it adds nothing to L - R), the track in stereo under it. The ducking is DETERMINISTIC from
+  the narration json, no detector: words less than `min_pause` apart are one phrase; the music dips before every phrase
+  and never moves inside one. How far it comes up in a pause grows with the pause (`engine.post.pause_grade`): nothing
+  at 0.7 s, half at 1.0 s, all 5 dB from 1.3 s. On The Hello that is +0.3 dB in its five 0.8 s gaps between sentences,
+  +1.2 dB in its two 0.9 s pauses, +2.5 dB in its two 1.0 s pauses and +5 dB only in the 1.3 and 1.5 s pauses (the
+  story's beats). Before (every pause of 0.6 s or more rising as far as its length allowed) the music came up 3.7 to
+  4.4 dB for a quarter of a second in every 0.7-0.8 s gap: 13 lurches in 51 s, a bed that draws attention. All ramps
+  are raised cosines (no step: at most 0.00055 dB from one sample to the next). Then one gain on the sum for -16.0 LUFS
+  integrated and a gentle look-ahead limiter to -2.0 dBTP before AAC (the mp4 measures -16.1 LUFS, -2.0 dBTP). The
+  voice keeps its exact timing (lag 0), the audio is exactly as long as the video.
+- **Two files, one picture; the music never under a tracked path.** `--encode` of a film with MUSIC writes
+  `out/<film>.mp4`, the film WITHOUT music, exactly the mp4 the film is without MUSIC (the deliverable git tracks, as
+  always), and `out/music/<film>_music.mp4`, the same video stream (copied) with the voice and the music: the file to
+  post. That second file carries about 50 s of the copyrighted track, so it lives in a directory that ignores itself
+  (the encode writes `out/music/.gitignore` = `*`; nothing in it shows in `git status` or goes in with `git add out/`
+  or `git commit -a`), and before writing it the encode asks git (read-only: `ls-files --error-unmatch`, `check-ignore`)
+  that the path is untracked and ignored, and refuses with exit code 2 otherwise. **Never `git add -f` anything under
+  out/music/.** Previews: `out/preview/<film>_<variant>.mp4` and `out/preview/music/<film>_<variant>_music.mp4`.
+  `--no-music` writes only `out/<film>.mp4` and does not need the track; a missing track otherwise stops the encode
+  with exit code 2 and says where the file must go. `--audio FILE` / `--no-audio` give the whole sound and leave MUSIC
+  out. Whenever the film with music on disk does not hold the current picture, voice and music (after `--no-music`, a
+  refused mix, an unfinished encode, or a plain encode after MUSIC was removed) the encode prints `STALE: ... do not
+  deliver it`.
+- **Sources.** The track (its sha1) and the MUSIC literal are sources of the mp4's SOUND only. Frames never go stale for
+  them (render.py and engine/post.py stay NON_PIXEL), and the picture is not encoded again: every encode records what
+  each mp4 holds (`encode.json` beside meta.json), and a new sound is muxed onto a picture that is already encoded (a
+  stream copy). Adding MUSIC to a film encoded by the current render.py costs about 12 s; changing the music or its
+  keys about 11 s; nothing changed, 2 s. **An mp4 encoded before encode.json existed (the films committed so far) has no
+  record: the first encode that needs its picture encodes it once more (190-380 s for a minute, exit code 4 between
+  parts); after that, sound changes are remuxes.** (Editing the literal edits the film module, so the film is rebuilt
+  as after a caption edit: seconds, no frame rendered.)
+- **A film without MUSIC** encodes exactly as before, bit for bit (proved on the scratch film: the same sha1 with the
+  old and the new code, with and without a record); only its `encode.json` is new. And because `out/<film>.mp4` of a
+  film WITH music is that same file, adding MUSIC never changes the mp4 git tracks.
+- **Proof:** `tools/narration_sync.py <film>` proves `out/<film>.mp4` exactly as before (and names the music mp4 when
+  there is one); `tools/narration_sync.py <film> out/music/<film>_music.mp4` proves the film with music together with
+  `out/<film>.mp4` beside it. Music mode is chosen by what the file is (where render.py writes a mix, its record),
+  never by its sound: identical video streams, the voice centred in the mix (left / right within 0.05 dB, under -40 dB
+  in L - R), lag 0 on both, captions on the mix, the clearly audible onsets and the per-word 'heard' column on the film
+  without music (the recogniser hears a word after a pause up to half a second early where the music fills the pause),
+  the recogniser's word errors on both (the mix may lose at most 2 words more than the voice), the mix within 0.5 LU of
+  -16 LUFS and under -1.5 dBTP, and a speech-to-music report with the pauses of the film's own spec (FAILS under 10 LU in
+  the median 400 ms window of speech). `$BPY -m tools.music_mix selftest` checks the mix itself on synthetic sound (22
+  checks, among them the graded rise and the drain); `$BPY -m tools.music_mix film <film> [--json '{"start": ...}']`
+  mixes a film's own narration with its MUSIC before the film has frames and measures it (and writes an audio-only
+  out/test/music_film_<film>.m4a to listen to).
+- **Long films:** the film without music is encoded in parts as any long film (exit code 4 until it is joined); the mix
+  follows in the call that joins it, or, when that call is already past 210 s, in the next one (exit code 4 again).
+
+**The levels, measured** (`tools/music_mix.py candidates`, The Hello in the client's voice over Numbers from 0.0, on
+the encoded mp4: voice minus music in the narrator's speech windows, median / worst 10 %, BS.1770 and through a phone
+speaker's bass cut; out/test/music_mix_*.mp4 to listen):
+
+| candidate | 400 ms windows | 3 s windows | phone, 400 ms | phone, 3 s | 1-4 kHz bands | music under speech | limiter |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| under (bed -13, duck 5) | 18.1 / 15.6 LU | 16.4 / 14.4 | 17.6 / 15.1 | 16.0 / 14.0 | >= 14.9 dB | -33.4 LUFS | 0.00 dB |
+| **default (bed -10, duck 5)** | **15.3 / 12.8** | **13.7 / 11.7** | **14.9 / 12.4** | **13.2 / 11.2** | **>= 12.6 dB** | **-30.8 LUFS** | 0.20 dB |
+| forward (bed -7, duck 4) | 11.5 / 8.9 | 9.8 / 8.0 | 11.0 / 8.5 | 9.3 / 7.7 | >= 9.0 dB | -26.8 LUFS | 0.74 dB |
+
+(Measured with the graded pauses. With every pause rising as far as it could, the 3 s windows were 0.3-0.4 LU worse:
+default 13.3 / 11.4, the pumping between sentences lifting the music where the 3 s windows reach into the gaps.)
+
+The default keeps the fast narrator 11 LU or more above the music in 90 % of his speech by every measure, and the
+music 12.6 dB or more under him in every third-octave band from 1 to 4 kHz (where his consonants are). On The Hello's
+own new narration (start 10.29, its final black from END_BLACK, the exact stems before AAC): 15.6 / 13.0 LU (400 ms),
+13.9 / 11.8 (3 s), phone 15.2 / 12.5 and 13.5 / 11.4, 1-4 kHz bands >= 13.3 dB, -16.00 LUFS, -2.02 dBTP. "forward" lets
+the music within 8 LU of him in a tenth of the 3 s windows; "under" puts it at -33 LUFS under speech, which a phone
+hardly carries. The recogniser got the same 2 of 161 words wrong on every level and on the voice alone.
+
+**The track** (`$BPY -m tools.music_track`; `suggest <film>` places it under a narration): **93.85 BPM: beat
+0.6393 s, bar 2.557 s, 2 bars 5.114 s.** Its first sound (the downbeat of bar 1) is at 0.092 s (an mp3's encoder
+delay before it). It is ONE 8-bar loop of 20.457 s, repeated nine times with no intro, build or drum entry (no drum
+kit at all: plucked keys over a bass), fading out 178-184 s. In each loop: bars 1-2 light (keys, little bass), bars
+3-4 the bass phrase, bars 5-6 light again, bars 7-8 the bass phrase with sub-bass hits and, on beat 4 of bar 8
+(19.84 s into the loop, track 19.93 s), the loudest sub-bass of the loop with a pitch-bent riser: the turnaround into
+the next loop, 0.62 s later. Bar lines, 2-bar phrase changes and the loop's restart are the places for a cut.
+- **Start:** the track's very start is a good hook: full texture on the first note, its lightest phrase under the
+  first sentence. `"start": 0.06` puts that first note on frame 1, just after the fade-in. A later start only moves
+  where the turnaround lands: `tools/music_track.py suggest <film> [--json '{"end": ...}']` (it uses the film's own
+  MUSIC and pauses) lists, for every start on the beat grid, where the turnaround and the loop's restart fall (in a
+  pause, with how far the music is up there, under speech, or after the music has stopped), best first: most hits in a
+  pause where the music comes up 2 dB or more, fewest under speech, a start on a downbeat, the most lift.
+- **The Hello** (narration/hello.json, the client's voice, 50.83 s): `"start": 10.29` (bar 5, the light phrase, on
+  frame 1; `suggest` ranks it first) lands the turnaround at 9.61 s in the 1.0 s pause after "That meant hello."
+  (the music up 2.4 dB there) and the next loop on "One day he put on his best armor..." (the story's turn); the
+  second turnaround (30.06 s) is under "...one house closer.", ducked. **The ending: `"end": "b22", "fade_out": 1.2`.**
+  Without it, the 1.5 s silence after "He crouched, once, and he stayed down." gets the film's biggest swell (+5 dB, the
+  music at -25.5 LUFS momentary, its second-loudest moment) right before "Wait." With it, the music stays at its level
+  under the words and drains over 1.2 s (-31 LUFS at most in that silence, silent 0.1 s before "Wait."), and the twist
+  and the white-eyed close-up play dry; the Reel's loop brings the music back on frame 1. (`"fade_out": 0.8` holds it
+  0.6 s longer before the drain.) Other choices, measured: no `end` (the swell, then the music under the twist and a
+  fade into the final black at frame 1215), or `"end": 48.542, "fade_out": 0.05` (the swell, the music under the twist,
+  a hard stop on the cut to the close-up dg23 at frame 1166: (first frame - 1) / 24). Listening files of all three:
+  out/test/music_hello_{default,b22_drain12,b22_drain08,dg23_cut}.m4a (git-ignored).
+- The other five films: `"start": 0.06` until their narrations are spoken in the client's voice; then
+  `suggest <film>` and pick a start that puts the turnaround in a pause at the story's turn.
 
 ### Several skies in one film, and dips to black (render.py, films/lookdev.py Stage, engine/post.py)
 

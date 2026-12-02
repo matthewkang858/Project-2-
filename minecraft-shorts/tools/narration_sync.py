@@ -6,6 +6,31 @@
 (narration/<film>.json + .wav) and, for the recogniser part, the TTS interpreter in $TTS (default: the session's
 scratchpad venv); --no-hear skips that part, or reuses out/test/narrate_heard_<mp4 name>.json if it is there.
 
+A FILM WITH MUSIC (render.py "Music") has two mp4s: out/<film>.mp4, the film WITHOUT music (proved as any film), and
+out/music/<film>_music.mp4 (previews: out/preview/music/<film>_<variant>_music.mp4), the same picture with the music.
+Give that one to prove the music: the MODE is chosen by what the file is (where render.py writes a mix, and its record
+in encode.json), never by its sound, and the film without music beside it (engine.post.voice_mp4_of) must exist and
+hold the identical video stream (compared packet for packet); `narration_sync <film>` names it when it is there:
+  container   both files as below; the mix's loudness within 0.5 LU of -16 LUFS, under -1.5 dBTP; instead of
+              "left == right": the VOICE is centred, i.e. the narration wav found by least squares in each channel at
+              the same gain (within 0.05 dB) and nothing of it in the side channel L - R (under -40 dB of the mid);
+              a mix whose channels are identical holds no music and fails
+  audio       the lag against the wav on the mix (and on the copy, with its drift windows): 0, both
+  captions    on the mix's decoded frames (the same pictures as the copy's)
+  onsets      the 'clearly audible' voice after a silence cannot be measured where the pauses hold music: it is
+              measured on the film without music
+  heard       the per-word 'heard' column is the recogniser on the film WITHOUT music (on the mix it hears a word
+              after a pause up to half a second early, where the music fills the pause); the recogniser on the MIX is
+              used for the words it gets wrong there against the voice alone (free transcript against the script,
+              and script words not heard exactly), and the difference
+  music       the speech-to-music report on the stems recovered from the mix (voice = the wav at its least-squares
+              gain, music = mix - voice): voice minus music in LU over the 400 ms and 3 s windows of speech (BS.1770,
+              and with a phone speaker's bass cut), per third-octave band from 1 to 4 kHz, the music's level and rise
+              in the pauses (the pauses of the film's own MUSIC spec: min_pause from the record, else from the film),
+              where it starts. FAILS when the median speech window holds the voice less than SPEECH_OVER_MUSIC LU
+              above the music, or the recogniser gets more than WORDS_LOST_TO_MUSIC more words wrong on the mix than
+              on the voice alone.
+
 What is measured, all of it from the mp4 file itself:
   container   video and audio streams (codec, 48 kHz stereo AAC, durations, start times), moov before mdat
               (fast start), left channel == right channel (dual mono), loudness of the stereo programme
@@ -53,6 +78,9 @@ SR = 24000
 # word takes to become clearly audible (0-15 ms measured, 55 ms for an h). More than this is a caption on a murmur.
 EARLY_LIMIT = 2.5
 PROGRAMME_LUFS, MAX_TRUE_PEAK = -16.0, -1.5
+MIX_LUFS_TOLERANCE = 0.5        # a film with music: the programme within 0.5 LU of -16 LUFS (without music: 1 LU)
+SPEECH_OVER_MUSIC = 10.0        # LU: the median 400 ms window of speech holds the voice at least this far above the music
+WORDS_LOST_TO_MUSIC = 2         # the recogniser may get at most this many more words wrong on the mix than on the voice
 
 
 def atoms(path):
@@ -161,6 +189,236 @@ def caption_frames(path, words, size=(1080, 1920)):
     return seen, scores
 
 
+MIX_CORRELATION = 0.9          # a mix against the narration wav: the music lowers the correlation, never the lag
+
+
+def _phrases(words, gap):
+    """[(start, end)] of the narration's words joined across silences shorter than `gap` seconds."""
+    out = []
+    for w in words:
+        if out and w.start - out[-1][1] < gap:
+            out[-1][1] = max(out[-1][1], w.end)
+        else:
+            out.append([w.start, w.end])
+    return out
+
+
+def music_spec_of(film, mp4):
+    """The MUSIC spec a mix was made with: its record in encode.json (render.py keeps it there), else the film's own
+    MUSIC (render.read_music), else MUSIC_DEFAULTS; and where it came from."""
+    from engine import post
+
+    entry = post.output_entry(film, mp4)
+    if entry and (entry.get("about") or {}).get("music"):
+        return entry["about"]["music"], "the encode record" + ("" if entry.get("current") else
+                                                               " (of an older file of that name)")
+    try:
+        import render
+
+        spec = post.music_spec(render.read_music(film))
+        if spec:
+            return spec, "films/%s.py" % film
+    except (ImportError, ValueError, OSError):
+        pass
+    return dict(post.MUSIC_DEFAULTS), "MUSIC_DEFAULTS"
+
+
+def music_checks(mp4, voice_mp4, nar, stereo, fps, problems, spec=None):
+    """A film with music: its music-free copy (container, dual mono, loudness, the same video stream), the voice
+    centred in the mix, and the speech-to-music report on the stems (`spec`: the mix's MUSIC, for its min_pause).
+    Appends to `problems`; returns the report."""
+    from engine import post
+
+    rel = lambda p: os.path.relpath(p, ROOT)                     # noqa: E731
+    rep = {"voice_copy": rel(voice_mp4)}
+    same = post.video_md5(mp4) == post.video_md5(voice_mp4)
+    rep["identical_video_streams"] = same
+    if not same:
+        problems.append("%s and %s do not hold the same video stream" % (rel(mp4), rel(voice_mp4)))
+    st = streams(voice_mp4)
+    va, vv = st["audio"], st["video"]
+    vs = decode_audio(voice_mp4, 48000, 2)
+    v_lufs, v_tp = ebur128(voice_mp4)
+    rep["copy"] = {"audio": "%s %s Hz %s ch, %.6f s, start %s" % (va["codec_name"], va["sample_rate"], va["channels"],
+                                                                  float(va["duration"]), va["start_time"]),
+                   "frames": int(vv["nb_frames"]), "left_minus_right_max": float(np.abs(vs[:, 0] - vs[:, 1]).max()),
+                   "integrated_lufs": v_lufs, "true_peak_db": v_tp,
+                   "audio_minus_video_ms": round(1000 * (len(vs) / 48000.0 - int(vv["nb_frames"]) / float(fps)), 3)}
+    if rep["copy"]["left_minus_right_max"] > 1e-3:
+        problems.append("the film without music is not dual mono")
+    if abs(v_lufs - PROGRAMME_LUFS) > 1.0 or v_tp > MAX_TRUE_PEAK:
+        problems.append("the film without music measures %.1f LUFS, true peak %.1f dBTP" % (v_lufs, v_tp))
+    if abs(rep["copy"]["audio_minus_video_ms"]) > 1000.0 / 48.0 or abs(float(va["duration"]) - float(vv["duration"])) > 0.002:
+        problems.append("the film without music: its audio and video differ in length")
+    vmono = decode_audio(voice_mp4, SR, 1)
+    wav = decode_audio(nar.wav, SR, 1)
+    lag, corr = lag_of(vmono, wav)
+    rep["copy"]["lag_ms"], rep["copy"]["correlation"] = round(1000 * lag, 3), round(corr, 4)
+    if abs(lag) > 0.002 or corr < 0.95:
+        problems.append("the film without music: its audio is not the narration at t = 0 (lag %.1f ms, correlation %.3f)"
+                        % (1000 * lag, corr))
+
+    # the stems: the narration wav, resampled as the encoder resamples it, at its least-squares gain in each channel
+    v = post.decode_audio(nar.wav, ["aresample=48000"], channels=1)[:, 0]
+    n = min(len(v), len(stereo))
+    v, mix = np.pad(v[:n], (0, len(stereo) - n)), stereo.astype(np.float64)
+    vv_ = float(np.dot(v, v)) + 1e-30
+    g_l, g_r = float(np.dot(mix[:, 0], v)) / vv_, float(np.dot(mix[:, 1], v)) / vv_
+    side = float(np.dot((mix[:, 0] - mix[:, 1]) / 2.0, v)) / vv_
+    rep["voice_gain_db"] = round(20 * np.log10(max((g_l + g_r) / 2.0, 1e-9)), 3)
+    rep["voice_balance_db"] = round(20 * np.log10(max(g_l, 1e-9) / max(g_r, 1e-9)), 4)
+    rep["voice_in_side_db"] = round(20 * np.log10(max(abs(side), 1e-12) / max((g_l + g_r) / 2.0, 1e-12)), 1)
+    if abs(rep["voice_balance_db"]) > 0.05 or rep["voice_in_side_db"] > -40.0:
+        problems.append("the voice is not centred in the mix (left / right %+.3f dB, in the side channel %.1f dB)"
+                        % (rep["voice_balance_db"], rep["voice_in_side_db"]))
+    voice = np.stack([v * g_l, v * g_r], axis=1)
+    rep.update(speech_music_report(voice, mix - voice, nar.words, min_pause=(spec or {}).get("min_pause")))
+    windows, w, bands = rep["voice_minus_music_in_speech_lu"], rep["voice_minus_music_in_speech_lu"]["400ms"], \
+        rep["voice_minus_music_1_4khz_bands_db"]
+    rises, speech_music = rep["music_in_pauses_lufs"], rep["music_in_speech_lufs"]
+    print("[sync]   music: the voice centred (left/right %+.3f dB, side %.1f dB), %s; voice %.1f LUFS, music %.1f LUFS "
+          "(%.1f under speech, up %+.1f dB in %d pauses); voice minus music in speech windows: 400 ms median %.1f / "
+          "p10 %.1f, 3 s median %.1f / p10 %.1f, phone 400 ms median %.1f; 1-4 kHz bands %.1f .. %.1f dB; music from %s ms"
+          % (rep["voice_balance_db"], rep["voice_in_side_db"], "identical video streams" if same else "VIDEO STREAMS DIFFER",
+             rep["voice_lufs"], rep["music_lufs"], speech_music,
+             rep["music_rise_in_pauses_db"]["median"] if rises else 0.0, len(rises), w["median"], w["p10"],
+             windows["3s"]["median"], windows["3s"]["p10"], windows["400ms_phone"]["median"], min(bands.values()),
+             max(bands.values()), rep["music_audible_from_ms"]))
+    print("[sync]   film without music %s: %s, %.1f LUFS, %.1f dBTP, lag %+.2f ms (correlation %.4f)"
+          % (rep["voice_copy"], rep["copy"]["audio"], v_lufs, v_tp, rep["copy"]["lag_ms"], rep["copy"]["correlation"]))
+    if w["median"] < SPEECH_OVER_MUSIC:
+        problems.append("the music fights the voice: in the median 400 ms window of speech the voice is only %.1f LU "
+                        "above it (wanted %.0f or more)" % (w["median"], SPEECH_OVER_MUSIC))
+    return rep
+
+
+def speech_music_report(voice, music, words, sr=48000, min_pause=None):
+    """The speech-to-music report on two stems (n, 2) at `sr` and the narration's words (objects with start / end):
+    voice minus music in LU over the 400 ms windows lying inside speech and the 3 s windows centred on it (BS.1770, and
+    with a phone speaker's bass cut), per third-octave band from 1 to 4 kHz over the speech, the music's loudness under
+    speech and at the top of every pause (silences of `min_pause` or more: the mix's own, default MUSIC_DEFAULTS'), and
+    from when it is audible. Used on the stems recovered from an mp4 (music_checks) and on a mix before it is encoded
+    (tools/music_mix.py)."""
+    from engine import post
+
+    rep = {}
+    spoken = _phrases(words, 0.25)                             # speech: words with less than 250 ms between them
+    gap = post.MUSIC_DEFAULTS["min_pause"] if min_pause is None else float(min_pause)
+    joined = _phrases(words, gap)
+    pauses = [(b0, a1) for (_a0, b0), (a1, _b1) in zip(joined[:-1], joined[1:])]
+    rep["pauses_from_min_pause_s"] = gap
+    windows = {}
+    for phone in (False, True):
+        kv, km = post.k_weighted(voice, sr, phone=phone), post.k_weighted(music, sr, phone=phone)
+        for win, label in ((0.4, "400ms"), (3.0, "3s")):
+            t, lv = post.block_loudness(None, sr, window=win, weighted=kv)
+            _t, lm = post.block_loudness(None, sr, window=win, weighted=km)
+            if win < 1.0:                                      # a 400 ms window entirely inside speech
+                inside = np.array([any(a <= t0 and t0 + win <= b for a, b in spoken) for t0 in t])
+            else:                                              # a 3 s window centred on speech
+                inside = np.array([any(a <= t0 + win / 2.0 <= b for a, b in spoken) for t0 in t])
+            d = lv[inside] - lm[inside]
+            key = "%s%s" % (label, "_phone" if phone else "")
+            windows[key] = {"windows": int(inside.sum()), "median": round(float(np.median(d)), 2),
+                            "p10": round(float(np.percentile(d, 10)), 2), "min": round(float(d.min()), 2)}
+            if win < 1.0 and not phone:
+                speech_music = float(np.median(lm[inside]))
+                lm400, t400 = lm, t
+    rep["voice_minus_music_in_speech_lu"] = windows
+    rep["voice_lufs"] = round(post.integrated_lufs(voice), 2)
+    rep["music_lufs"] = round(post.integrated_lufs(music), 2)
+    rep["music_in_speech_lufs"] = round(speech_music, 2)
+    rises = []
+    for a, b in pauses:                                        # the loudest 400 ms window of the music in each pause
+        k = (t400 >= a) & (t400 + 0.4 <= b + 0.2)
+        if k.any():
+            rises.append(round(float(lm400[k].max()), 2))
+    rep["music_in_pauses_lufs"] = rises
+    rep["music_rise_in_pauses_db"] = {"median": round(float(np.median(rises)) - speech_music, 2),
+                                      "max": round(float(np.max(rises)) - speech_music, 2)} if rises else None
+    bands = {}
+    idx = np.zeros(len(voice), dtype=bool)
+    for a, b in spoken:
+        idx[int(a * sr):int(b * sr)] = True
+    sv = np.abs(np.fft.rfft(voice[idx].mean(axis=1))) ** 2
+    sm = np.abs(np.fft.rfft(music[idx].mean(axis=1))) ** 2
+    f = np.fft.rfftfreq(int(idx.sum()), 1.0 / sr)
+    for fc in (1000, 1250, 1600, 2000, 2500, 3150, 4000):
+        k = (f >= fc / 2 ** (1 / 6.0)) & (f < fc * 2 ** (1 / 6.0))
+        bands[fc] = round(float(10 * np.log10(sv[k].sum() / max(sm[k].sum(), 1e-30))), 1)
+    rep["voice_minus_music_1_4khz_bands_db"] = bands
+    frame10 = int(0.010 * sr)
+    env = np.sqrt(np.mean(music[:len(music) // frame10 * frame10].reshape(-1, frame10, 2) ** 2, axis=(1, 2)))
+    first = np.flatnonzero(env > env.max() * 10 ** (-50 / 20.0))
+    rep["music_audible_from_ms"] = int(first[0] * 10) if len(first) else None
+    return rep
+
+
+def _word_key(w):
+    return "".join(ch for ch in w.lower() if ch.isalnum())
+
+
+def word_errors(script, heard):
+    """(substitutions + deletions + insertions, len(script)): the free transcript against the script, word by word
+    (letters and digits only, case ignored)."""
+    a, b = [_word_key(w) for w in script], [_word_key(w) for w in heard if _word_key(w)]
+    prev = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        cur = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] != b[j - 1]))
+        prev = cur
+    return prev[-1], len(a)
+
+
+def heard_on_both(film, nar, mp4, voice_mp4, problems):
+    """The recogniser on the mix and on the music-free copy (their narrate_heard_*.json, written by tools/narrate.py
+    --hear, newer than the mp4s): words it gets wrong in each, and the difference."""
+    out = {}
+    script = [w.text for w in nar.words]
+    for label, path in (("mix", mp4), ("voice", voice_mp4)):
+        hp = os.path.join(ROOT, "out", "test", "narrate_heard_%s.json" % os.path.splitext(os.path.basename(path))[0])
+        if not (os.path.exists(hp) and os.path.getmtime(hp) >= os.path.getmtime(path)):
+            out[label] = None
+            continue
+        with open(hp, encoding="utf-8") as f:
+            data = json.load(f)
+        errs, n = word_errors(script, [h["word"] for h in data.get("heard", [])])
+        kinds = {}
+        for w in data.get("words") or []:
+            kinds[w["kind"]] = kinds.get(w["kind"], 0) + 1
+        out[label] = {"word_errors": errs, "words": n, "word_error_rate": round(errs / float(max(n, 1)), 4),
+                      "script_words_not_heard_exactly": sum(v for k, v in kinds.items() if k != "exact"), "kinds": kinds,
+                      "_words": data.get("words") or []}
+    if out.get("mix") and out.get("voice"):
+        out["more_errors_on_the_mix"] = out["mix"]["word_errors"] - out["voice"]["word_errors"]
+        # where it puts the words: the same, except a word after a pause, which it hears EARLIER on the mix (the music
+        # fills the pause: the reason the clearly audible onsets are measured on the music-free copy)
+        d = np.array([a["start"] - b["start"] for a, b in zip(out["mix"].pop("_words"), out["voice"].pop("_words"))])
+        if len(d):
+            k = int(np.argmax(np.abs(d)))
+            out["word_start_mix_minus_voice"] = {
+                "median_ms": round(1000 * float(np.median(d)), 1), "within_1_frame": int(np.sum(np.abs(d) <= 1.0 / 24)),
+                "words": len(d), "largest_ms": round(1000 * float(d[k]), 1), "largest_word": script[k]}
+        t = out.get("word_start_mix_minus_voice") or {}
+        print("[sync]   recogniser: %d of %d words wrong on the mix, %d on the voice alone (%+d); script words not heard "
+              "exactly %d / %d; its word starts on the mix minus on the voice: median %s ms, %s of %s within a frame, "
+              "largest %s ms ('%s', after a pause: the music fills it)"
+              % (out["mix"]["word_errors"], out["mix"]["words"], out["voice"]["word_errors"], out["more_errors_on_the_mix"],
+                 out["mix"]["script_words_not_heard_exactly"], out["voice"]["script_words_not_heard_exactly"],
+                 t.get("median_ms"), t.get("within_1_frame"), t.get("words"), t.get("largest_ms"), t.get("largest_word")))
+        if out["more_errors_on_the_mix"] > WORDS_LOST_TO_MUSIC:
+            problems.append("the recogniser gets %d more words wrong on the mix than on the voice alone"
+                            % out["more_errors_on_the_mix"])
+    else:
+        print("[sync]   recogniser: no narrate_heard json newer than %s" % (
+            " and ".join(os.path.basename(p) for p, k in ((mp4, "mix"), (voice_mp4, "voice")) if not out.get(k))))
+    for label in ("mix", "voice"):
+        if out.get(label):
+            out[label].pop("_words", None)
+    return out
+
+
 def main(argv=None):
     args = [a for a in (sys.argv[1:] if argv is None else argv) if not a.startswith("--")]
     flags = [a for a in (sys.argv[1:] if argv is None else argv) if a.startswith("--")]
@@ -195,6 +453,17 @@ def main(argv=None):
         return 1
     stereo = decode_audio(mp4, 48000, 2)
     dual = float(np.abs(stereo[:, 0] - stereo[:, 1]).max())
+    # the film WITH music (render.py writes it only as engine.post.music_mp4_path), proved with the film without music
+    # beside it; any other mp4 is a film without music and must be dual mono
+    from engine import post
+
+    mixed = post.is_music_mp4(mp4)
+    voice_mp4 = post.voice_mp4_of(mp4) if mixed else None
+    spec = None
+    if mixed:
+        spec, spec_from = music_spec_of(film, mp4)
+        print("[sync]   a film WITH music: proved with %s beside it (MUSIC from %s: min_pause %.2f s)"
+              % (os.path.relpath(voice_mp4, ROOT), spec_from, spec["min_pause"]))
     lufs, tp = ebur128(mp4)
     n_frames = int(v["nb_frames"])
     v_dur, a_dur = float(v["duration"]), float(a["duration"])
@@ -214,15 +483,25 @@ def main(argv=None):
         problems.append("moov is not before mdat (no fast start)")
     if a["codec_name"] != "aac" or int(a["sample_rate"]) != 48000 or int(a["channels"]) != 2:
         problems.append("audio is not AAC 48 kHz stereo")
-    if dual > 1e-3:                                    # -60 dB: the AAC decoder's own rounding is about -80 dB
+    if not mixed and dual > 1e-3:                      # -60 dB: the AAC decoder's own rounding is about -80 dB
         problems.append("left and right differ by up to %.1f dB (not dual mono)" % (20 * np.log10(dual)))
+    if mixed and dual <= 1e-3:
+        problems.append("left and right are the same: %s holds no music" % os.path.relpath(mp4, ROOT))
+    if mixed and not os.path.exists(voice_mp4):
+        problems.append("there is no film without music %s beside it: a film with music is proved with it"
+                        % os.path.relpath(voice_mp4, ROOT))
+        voice_mp4 = None
     if abs(container["audio_minus_video_ms"]) > 1000.0 / 48.0 or abs(a_dur - v_dur) > 0.002:
         problems.append("audio and video differ in length")
     if abs(float(a["start_time"])) > 1e-6 or abs(float(v["start_time"])) > 1e-6:
         problems.append("a stream does not start at t = 0")
-    if abs(lufs - PROGRAMME_LUFS) > 1.0 or tp > MAX_TRUE_PEAK:
-        problems.append("the stereo programme measures %.1f LUFS, true peak %.1f dBTP (wanted %.0f +- 1 LUFS, under %.1f dBTP)"
-                        % (lufs, tp, PROGRAMME_LUFS, MAX_TRUE_PEAK))
+    tolerance = MIX_LUFS_TOLERANCE if mixed else 1.0
+    if abs(lufs - PROGRAMME_LUFS) > tolerance or tp > MAX_TRUE_PEAK:
+        problems.append("the stereo programme measures %.1f LUFS, true peak %.1f dBTP (wanted %.0f +- %g LUFS, under %.1f dBTP)"
+                        % (lufs, tp, PROGRAMME_LUFS, tolerance, MAX_TRUE_PEAK))
+    music = None
+    if voice_mp4 is not None:
+        music = music_checks(mp4, voice_mp4, nar, stereo, fps, problems, spec)
 
     # ---- audio against the narration wav
     mono = decode_audio(mp4, SR, 1)
@@ -231,9 +510,10 @@ def main(argv=None):
     left = decode_audio(mp4, SR, 2)[:, 0]
     n = min(len(left), len(wav))
     gain = 20 * np.log10(np.sqrt(np.mean(left[:n] ** 2)) / np.sqrt(np.mean(wav[:n] ** 2)))
-    print("[sync]   mp4 audio vs narration wav: lag %+.2f ms (correlation %.4f); each channel is the wav at %+.2f dB"
-          % (1000 * lag, corr, gain))
-    if abs(lag) > 0.002 or corr < 0.95:
+    print("[sync]   mp4 audio vs narration wav: lag %+.2f ms (correlation %.4f); each channel is the wav at %+.2f dB%s"
+          % (1000 * lag, corr, gain, " (with the music: the voice alone is %+.2f dB, see the music section)" % music["voice_gain_db"]
+             if music else ""))
+    if abs(lag) > 0.002 or corr < (MIX_CORRELATION if music else 0.95):
         problems.append("the mp4's audio is not the narration at t = 0 (lag %.1f ms, correlation %.3f)" % (1000 * lag, corr))
     # drift: the same lag in a window at the start, in the middle and at the end of the film
     span = min(6.0, nar.duration / 3.0)
@@ -269,23 +549,29 @@ def main(argv=None):
 
     # ---- the measured sound of the mp4: where the voice is clearly audible after every silence, and which word
     #      of the json starts there (every first word of a sentence, every word after a pause)
-    check = T.check_onsets(nar.words, mono, SR)
+    # (with music the pauses hold music: the clearly audible voice is measured on the music-free copy)
+    check = T.check_onsets(nar.words, decode_audio(voice_mp4, SR, 1) if music else mono, SR)
     clear = {i: t for i, _text, _start, t in check["rows"]}
 
-    # ---- the recogniser on the mp4's audio
+    # ---- the recogniser on the mp4's audio (a film with music: the 'heard' column from the film without music, where
+    #      no music fills the pauses; the mix's own recogniser run counts the words lost to the music)
     heard = None
-    heard_path = os.path.join(ROOT, "out", "test", "narrate_heard_%s.json" % os.path.splitext(os.path.basename(mp4))[0])
+    heard_mp4 = voice_mp4 if music else mp4
+    heard_path = os.path.join(ROOT, "out", "test", "narrate_heard_%s.json" % os.path.splitext(os.path.basename(heard_mp4))[0])
     if "--no-hear" not in flags:
         tts = os.environ.get("TTS", TTS_DEFAULT)
         if os.path.exists(tts):
-            subprocess.run([tts, os.path.join(ROOT, "tools", "narrate.py"), film, "--hear", mp4], check=False)
+            for path in [mp4] + ([voice_mp4] if music else []):
+                subprocess.run([tts, os.path.join(ROOT, "tools", "narrate.py"), film, "--hear", path], check=False)
         else:
             print("[sync]   (no TTS interpreter at %s: recogniser part skipped)" % tts)
-    if os.path.exists(heard_path) and os.path.getmtime(heard_path) >= os.path.getmtime(mp4):
+    if os.path.exists(heard_path) and os.path.getmtime(heard_path) >= os.path.getmtime(heard_mp4):
         with open(heard_path, encoding="utf-8") as f:
             heard = json.load(f).get("words")
         if heard is not None and len(heard) != len(nar.words):
             heard = None
+    if music:
+        music["recogniser"] = heard_on_both(film, nar, mp4, voice_mp4, problems)
 
     rows = []
     asked = nar.caption_frames()                       # (caption, first frame, last frame) the film asked for
@@ -352,10 +638,16 @@ def main(argv=None):
            "channel_gain_db": round(float(gain), 2),
            "caption_match_score_min": round(min((s for s, c in zip(scores, seen) if c), default=0.0), 3),
            "summary": summary, "words": rows, "problems": problems}
+    if music:                                          # (a film without music has the json it always had)
+        out["music"] = music
+        out["heard_column_from"] = os.path.relpath(heard_mp4, ROOT)
     dst = os.path.join(ROOT, "out", "test", "narration_sync_%s.json" % os.path.splitext(os.path.basename(mp4))[0])
     with open(dst, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
     print("[sync] %s -> %s" % ("PASSED" if not problems else "FAILED: " + "; ".join(problems), os.path.relpath(dst, ROOT)))
+    if not mixed and os.path.exists(post.music_mp4_path(mp4)):
+        print("[sync] the film WITH music is %s: prove it with `$BPY -m tools.narration_sync %s %s`"
+              % (os.path.relpath(post.music_mp4_path(mp4), ROOT), film, os.path.relpath(post.music_mp4_path(mp4), ROOT)))
     return 1 if problems else 0
 
 

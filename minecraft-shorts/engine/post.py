@@ -31,6 +31,38 @@ every channel) and BEFORE the caption is drawn: the caption stays at full streng
 dip. encode(), encode_parts(), contact_sheet() and finish_frame() all do it the same way (fade_gain + apply_gain).
 Fades are no part of a frame's stamp: changing one re-encodes (in parts: only the parts it touches) and re-renders
 nothing. A frame with gain 1 is passed on untouched, so a film without fades is encoded bit for bit as before.
+
+Music under the narration (render.py "Music" says how a film asks for it; CONTRACT.md "Music" has the measurements):
+  music_spec(MUSIC)        the film's literal checked, every key filled from MUSIC_DEFAULTS (start, bed, duck, fade_in,
+                           end, fade_out, lookahead, hold, release, min_pause, full_pause; their meaning in dB and
+                           seconds is there)
+  mix_music(wav, words, spec, frames, fps, stop, fades) -> (samples (n, 2) at 48 kHz, report)
+      the narration exactly as mux_audio would put it (resampled the same way, the same samples left and right) plus
+      the track from spec["start"], stereo, from t = 0, exactly as long as the film, never looped. Its level: "bed" LU
+      against the voice (integrated loudness of each, BS.1770, measured here by integrated_lufs), "duck" dB lower
+      along duck_curve(music_phrases(words)): DETERMINISTIC from the narration's word times, no detector: words less
+      than min_pause apart are one phrase, the music dips over `lookahead` s before a phrase's first word (raised
+      cosine, complete on the word), stays down through it, waits `hold` s and comes back up over `release` s, and
+      never moves inside a phrase. HOW FAR it comes up in a pause grows with the pause: nothing at min_pause, the
+      whole "duck" from full_pause on, a raised cosine between (pause_grade), so the ordinary gaps between sentences
+      leave it where it is and it breathes only at the story's real pauses. The silence after the last word counts as
+      a pause up to where the fade-out begins: the music does not swell into its own fade. It stops at "end" or the
+      start of the film's final black, whichever is sooner, with fade_out ending there. Then one gain on everything
+      for PROGRAMME_LUFS and limit_true_peak to MIX_CEILING_DBTP.
+  mux_audio(video, mix_wav, out, centred=True)   the mix coded mid / side like dual mono: the voice stays exactly centre
+  music_mp4_path(mp4) / voice_mp4_of(music_mp4) / is_music_mp4(path)
+      where the mp4 WITH music lives: out/music/<film>_music.mp4 beside out/<film>.mp4 (previews:
+      out/preview/music/<film>_<variant>_music.mp4). out/<film>.mp4 is the film without music, exactly as a film
+      without MUSIC is encoded; the copyrighted track never goes into an mp4 under a path git tracks.
+  music_output_ready(path) -> None or the reason a file with music must not be written there: it makes the music
+      directory ignore itself (a .gitignore of '*' inside it) and asks git that the path is ignored and not tracked
+  picture_key / sound_key / encode_record / note_output / recorded / picture_source / output_entry
+      what each mp4 of a film holds (beside meta.json: encode.json), so that a new sound is muxed onto a picture that
+      is already encoded (a stream copy) instead of encoding the picture again (an mp4 written before encode.json
+      existed has no entry: the first encode that wants its picture encodes it once more)
+  integrated_lufs, block_loudness, k_weighted (BS.1770 K-weighting at any rate; phone=True adds a 4th-order high-pass
+  at 300 Hz), true_peak_db: the meters (they agree with ffmpeg's ebur128 to 0.05 LU), used by the mix and by
+  tools/narration_sync.py's music report.
 """
 import hashlib
 import json
@@ -509,12 +541,14 @@ def probe_audio(path):
             "bit_rate": int(a.get("bit_rate", 0) or 0)}
 
 
-def mux_audio(video, audio, out_path=None, gain_db=None):
+def mux_audio(video, audio, out_path=None, gain_db=None, centred=False):
     """Put `audio` under the finished film `video` (an mp4): the video stream is COPIED (not one bit of the picture
     changes: video_md5 is the same before and after), the audio becomes AAC 192 kb/s 48 kHz stereo, starts at t = 0
     and is padded with silence or cut to exactly the length of the picture; the mp4 is written +faststart.
     A mono file (a narration) becomes dual mono with DUAL_MONO_GAIN_DB on each channel (gain_db overrides it); a
-    stereo file is used as it is. out_path None replaces `video` itself. Returns probe_audio() of the result."""
+    stereo file is used as it is. out_path None replaces `video` itself. Returns probe_audio() of the result.
+    centred=True (a music mix, mix_music): a stereo file whose centre must stay exactly centre is coded the way dual
+    mono is (mid / side, no intensity stereo, no noise substitution), so the voice adds nothing to its side channel."""
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
         raise RuntimeError("ffmpeg not found on PATH")
@@ -537,6 +571,8 @@ def mux_audio(video, audio, out_path=None, gain_db=None):
         codec += ["-aac_pns", "0", "-aac_is", "0", "-aac_ms", "1"]
     else:
         layout = "aformat=channel_layouts=stereo" + ("" if not gain_db else ",volume=%.3fdB" % gain_db)
+        if centred:
+            codec += ["-aac_pns", "0", "-aac_is", "0", "-aac_ms", "1"]
     chain = "[1:a:0]aresample=%d,%s,apad=whole_len=%d,atrim=end_sample=%d[a]" % (AUDIO_RATE, layout, samples, samples)
     final = out_path or video
     tmp = final[:-4] + ".mux_part.mp4"
@@ -569,6 +605,595 @@ def probe(path):
     return {"width": s["width"], "height": s["height"], "fps": float(num) / float(den), "pix_fmt": s["pix_fmt"],
             "codec": s["codec_name"], "duration": float(s.get("duration", 0.0)),
             "frames": int(s.get("nb_read_frames", 0))}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Music under the narration (see "Music" in the module docstring)
+# ---------------------------------------------------------------------------------------------------------------
+
+PROGRAMME_LUFS = -16.0          # every delivered film measures this, with or without music (tools/narration_sync.py)
+MIX_CEILING_DBTP = -2.0         # the limiter on the sum, before AAC: the codec adds a few tenths of a dB to a true peak
+                                #   and the mp4 must stay under -1.5 dBTP
+MIX_VERSION = 2                 # part of every mix's key: raise it when the mix changes what it makes of the same inputs
+                                #   (2: the rise in a pause graded by its length, no swell into the fade-out)
+# The defaults are chosen by measurement (tools/music_mix.py candidates; CONTRACT.md "Music"). Measured on the encoded
+# mp4 of The Hello in the client's voice (am_adam x1.35) over "Numbers": the voice is 15.3 LU above the music in the
+# median 400 ms window of his speech and 13.7 LU in the median 3 s window, at least 12.8 / 11.7 LU in 90 % of them
+# (14.9 / 13.2, at least 12.4 / 11.2, through a phone speaker's bass cut), the music is 12.6 dB or more under the voice
+# in every third-octave band from 1 to 4 kHz. bed -7 / duck 4 left 7.8 LU in the worst 3 s windows and 9 dB at 1-4 kHz;
+# bed -13 put the music at -33 LUFS under speech, where a phone hardly carries it. The recogniser heard every level as
+# well as the voice alone. The pauses: with every pause of 0.6 s or more rising as far as its length allowed, The Hello's
+# music came up 3.7 to 4.4 dB for a quarter of a second in each of its 0.7-0.8 s gaps between sentences (13 rises in
+# 51 s: a lurch between sentences); graded from 0.7 to 1.3 s it comes up 1.2 dB or less in those, 2.5 dB in its two
+# 1.0 s pauses and 5 dB only in its 1.3 and 1.5 s pauses, the story's beats.
+MUSIC_DEFAULTS = {
+    "start": 0.0,       # seconds into the track at the film's t = 0
+    "bed": -10.0,       # LU: the music NOT dipped against the voice; integrated loudness (BS.1770) of the part of the
+                        #   track the film plays (start .. where it stops) minus that of the narration as delivered
+    "duck": 5.0,        # dB the music goes down while the narrator speaks (under speech it sits at bed - duck)
+    "fade_in": 0.03,    # s from t = 0 (just enough for no click: a Reel loops back to frame 1)
+    "end": None,        # where the music stops: film seconds, or a sentence of the narration (its id, its index or the
+                        #   words it starts with: Narration.sentence) = that sentence's cut. None: the film's end, or the
+                        #   start of the black the film ends on (its "fades") if that comes first
+    "fade_out": 1.5,    # s, finishing at that stop; a short value (0.05) is a hard stop. The music does not come up
+                        #   in the silence after the last word unless that silence lasts min_pause or more before the
+                        #   fade-out begins (graded like any pause): "end" at a cut after a pause drains it, no swell
+    "lookahead": 0.3,   # s: a dip starts this long before the first word of a phrase and is complete on the word
+    "hold": 0.1,        # s after the last word of a phrase before the music starts back up
+    "release": 0.6,     # s the music takes to come back up (as far as its pause lets it)
+    "min_pause": 0.7,   # s: a silence between two words shorter than this is no pause, the music stays down through it;
+                        #   a pause of exactly this long lifts it by nothing
+    "full_pause": 1.3,  # s: a pause this long or longer lifts the music by the whole "duck"; between min_pause and this,
+                        #   by a part that grows smoothly with the pause (1.0 s: half). Equal to min_pause: every pause
+                        #   comes up as far as hold / release / lookahead let it
+}
+_MUSIC_RANGES = {"start": (0.0, 36000.0), "bed": (-40.0, 0.0), "duck": (0.0, 30.0), "fade_in": (0.005, 10.0),
+                 "fade_out": (0.005, 30.0), "lookahead": (0.02, 3.0), "hold": (0.0, 3.0), "release": (0.05, 5.0),
+                 "min_pause": (0.0, 10.0), "full_pause": (0.0, 20.0)}
+RECORD = "encode.json"          # beside meta.json: what each mp4 of the film was made from (see encode_record)
+MUSIC_DIR = "music"             # out/music/<film>_music.mp4: the film WITH music (music_mp4_path); never tracked by git
+MUSIC_SUFFIX = "_music"
+
+
+def music_spec(spec):
+    """A film's MUSIC literal checked and completed with MUSIC_DEFAULTS: {'file', 'start', 'bed', 'duck', ...}.
+    None and {} are no music (None is returned). Raises ValueError saying what is wrong."""
+    if spec is None or spec == {}:
+        return None
+    if not isinstance(spec, dict):
+        raise ValueError('MUSIC must be a dict, e.g. {"file": "assets/music/numbers_instrumental.mp3"}, not %r' % (spec,))
+    unknown = sorted(str(k) for k in set(spec) - set(("file",) + tuple(MUSIC_DEFAULTS)))
+    if unknown:
+        raise ValueError("unknown key%s %s (MUSIC knows: file, %s)"
+                         % ("s" if len(unknown) > 1 else "", ", ".join(repr(k) for k in unknown), ", ".join(MUSIC_DEFAULTS)))
+    path = spec.get("file")
+    if not isinstance(path, str) or not path.strip() or os.path.isabs(path):
+        raise ValueError('"file" must be the track\'s path relative to the project root, e.g. '
+                         '"assets/music/numbers_instrumental.mp3", not %r' % (path,))
+    out = {"file": os.path.normpath(path.strip()).replace(os.sep, "/")}
+    for key, default in MUSIC_DEFAULTS.items():
+        val = spec.get(key, default)
+        if key == "end":
+            if val is None:
+                out[key] = None
+            elif isinstance(val, str) and val.strip():
+                out[key] = val.strip()
+            elif isinstance(val, (int, float)) and not isinstance(val, bool) and val > 0:
+                out[key] = round(float(val), 4)
+            else:
+                raise ValueError('"end" is film seconds (> 0), a sentence of the narration ("b22") or None, not %r' % (val,))
+            continue
+        lo, hi = _MUSIC_RANGES[key]
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or not lo <= val <= hi:
+            raise ValueError('"%s" must be a number from %g to %g, not %r' % (key, lo, hi, val))
+        out[key] = round(float(val), 4)
+    if out["full_pause"] < out["min_pause"]:
+        raise ValueError('"full_pause" (%g s) must not be shorter than "min_pause" (%g s): the music comes up by nothing '
+                         'at min_pause and by the whole duck from full_pause on' % (out["full_pause"], out["min_pause"]))
+    return out
+
+
+def _np():
+    import numpy as np                     # (only the audio functions need numpy; the rest of post works without it)
+
+    return np
+
+
+def _rc(x):
+    """Raised-cosine ramp: 0 for x <= 0, 1 for x >= 1, smooth (no step in level or slope) in between."""
+    np = _np()
+    return 0.5 - 0.5 * np.cos(np.pi * np.clip(x, 0.0, 1.0))
+
+
+def decode_audio(path, filters=(), channels=2, sr=AUDIO_RATE):
+    """Any sound file (or the sound of a video) as float64 samples, shape (n, channels), through ffmpeg with optional
+    audio filters (applied before the output rate and channel count)."""
+    np = _np()
+    cmd = [shutil.which("ffmpeg"), "-v", "error", "-i", path, "-map", "0:a:0"]
+    if filters:
+        cmd += ["-af", ",".join(filters)]
+    cmd += ["-f", "f32le", "-ac", str(channels), "-ar", str(sr), "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype="<f4").astype(np.float64).reshape(-1, channels)
+
+
+def write_wav(path, x, sr=AUDIO_RATE):
+    """Float samples (n, channels) as a 32-bit float WAV (nothing is rounded to 16 bits on the way to the encoder)."""
+    import struct
+
+    np = _np()
+    x = np.asarray(x, dtype="<f4")
+    if x.ndim == 1:
+        x = x[:, None]
+    ch, data = x.shape[1], x.tobytes()
+    head = (b"RIFF" + struct.pack("<I", 4 + 26 + 12 + 8 + len(data)) + b"WAVE"
+            + b"fmt " + struct.pack("<IHHIIHHH", 18, 3, ch, sr, sr * ch * 4, ch * 4, 32, 0)
+            + b"fact" + struct.pack("<II", 4, len(x)) + b"data" + struct.pack("<I", len(data)))
+    with open(path, "wb") as f:
+        f.write(head)
+        f.write(data)
+    return path
+
+
+def _k_filter(n_fft, sr, phone=False):
+    """Frequency response of the BS.1770 K-weighting (its two biquads, for any sample rate) at the bins of an
+    n_fft-point rfft; phone=True also applies a 4th-order high-pass at 300 Hz (a phone speaker's bass)."""
+    np = _np()
+    f = np.fft.rfftfreq(n_fft, 1.0 / sr)
+    z = np.exp(-2j * np.pi * f / sr)
+    k = np.tan(np.pi * 1681.974450955533 / sr)
+    vh, q = 10 ** (3.999843853973347 / 20.0), 0.7071752369554196
+    vb, a0 = vh ** 0.4996667741545416, 1.0 + k / q + k * k
+    h = ((vh + vb * k / q + k * k) / a0 + 2 * (k * k - vh) / a0 * z + (vh - vb * k / q + k * k) / a0 * z * z) / \
+        (1.0 + 2 * (k * k - 1) / a0 * z + (1 - k / q + k * k) / a0 * z * z)
+    k, q = np.tan(np.pi * 38.13547087602444 / sr), 0.5003270373238773
+    a0 = 1.0 + k / q + k * k
+    h = h * (1.0 - 2.0 * z + z * z) / (1.0 + 2 * (k * k - 1) / a0 * z + (1 - k / q + k * k) / a0 * z * z)
+    if phone:
+        h = h / np.sqrt(1.0 + (300.0 / np.maximum(f, 1e-6)) ** 8)
+    return h
+
+
+def k_weighted(x, sr=AUDIO_RATE, phone=False):
+    """x (n,) or (n, channels) through the K-weighting filter (BS.1770), as the causal filter (applied in the
+    frequency domain on a zero-padded copy: the same samples as the two biquads, to rounding)."""
+    np = _np()
+    x = np.asarray(x, dtype=np.float64)
+    x = x[:, None] if x.ndim == 1 else x
+    m = 1
+    while m < len(x) + sr:
+        m *= 2
+    return np.fft.irfft(np.fft.rfft(x, m, axis=0) * _k_filter(m, sr, phone)[:, None], m, axis=0)[:len(x)]
+
+
+def block_loudness(x, sr=AUDIO_RATE, window=0.4, hop=0.1, phone=False, weighted=None):
+    """(block start times in s, loudness of each block in LUFS): BS.1770 blocks of `window` seconds every `hop`
+    (0.4 / 0.1: momentary; 3.0: short-term), the channels' K-weighted power summed. weighted = k_weighted(x) when
+    the caller has it already."""
+    np = _np()
+    y = k_weighted(x, sr, phone) if weighted is None else weighted
+    p = np.concatenate([[0.0], np.cumsum((y * y).sum(axis=1))])
+    w, h = int(round(window * sr)), int(round(hop * sr))
+    starts = np.arange(0, max(0, len(y) - w) + 1, h)
+    return starts / float(sr), -0.691 + 10 * np.log10(np.maximum((p[starts + w] - p[starts]) / w, 1e-30))
+
+
+def integrated_lufs(x, sr=AUDIO_RATE, phone=False):
+    """Integrated loudness (BS.1770-4: 400 ms blocks, absolute gate -70 LUFS, relative gate -10 LU). Agrees with
+    ffmpeg's ebur128 to 0.05 LU on the narrations and the track."""
+    np = _np()
+    _t, lk = block_loudness(x, sr, phone=phone)
+    keep = lk > -70.0
+    if not keep.any():
+        return -70.0
+    gate = 10 * np.log10(np.mean(10 ** (lk[keep] / 10.0))) - 10.0
+    keep &= lk > gate
+    return float(10 * np.log10(np.mean(10 ** (lk[keep] / 10.0))))
+
+
+def _oversampled_peak(x, factor=4, half=16):
+    """|sample| per sample of x (n, channels), the largest over the channels and over `factor` - 1 band-limited
+    points between it and the next sample (Kaiser-windowed sinc, 2 * half taps): a true-peak meter's view."""
+    np = _np()
+    x = np.asarray(x, dtype=np.float64)
+    x = x[:, None] if x.ndim == 1 else x
+    peak = np.abs(x).max(axis=1)
+    j = np.arange(-half + 1, half + 1)
+    for p in range(1, factor):
+        t = p / float(factor) - j
+        c = np.sinc(t) * np.kaiser(2 * half, 8.0)
+        c /= c.sum()
+        for ch in range(x.shape[1]):
+            y = np.correlate(np.pad(x[:, ch], (half - 1, half)), c, mode="valid")
+            peak = np.maximum(peak, np.abs(y))
+    return peak
+
+
+def true_peak_db(x):
+    """True peak (dBTP, 4x oversampled) of x (n,) or (n, channels)."""
+    np = _np()
+    return float(20 * np.log10(max(float(_oversampled_peak(x).max()), 1e-12)))
+
+
+def limit_true_peak(x, ceiling_db=MIX_CEILING_DBTP, sr=AUDIO_RATE, reach=0.02):
+    """A gentle look-ahead limiter for the sum: the gain is the smallest needed within +-`reach` seconds (by 1 ms
+    blocks), smoothed with a Hann window of that reach, so it moves over 20 ms or more and never steps; every
+    sample's true peak ends at or under the ceiling. Returns (samples, {'max_reduction_db', 'share_reduced'})."""
+    np = _np()
+    x = np.asarray(x, dtype=np.float64)
+    info = {"max_reduction_db": 0.0, "share_reduced": 0.0}
+    gain_all = np.ones(len(x))
+    for _round in range(4):
+        ceil = 10 ** ((ceiling_db - 0.02) / 20.0)
+        need = np.minimum(1.0, ceil / np.maximum(_oversampled_peak(x), 1e-12))
+        if need.min() >= 1.0:
+            break
+        b = sr // 1000
+        nb = -(-len(need) // b)
+        blk = np.pad(need, (0, nb * b - len(need)), constant_values=1.0).reshape(nb, b).min(axis=1)
+        w = max(1, int(round(reach * 1000)))
+        padded = np.pad(blk, (w + 1, w + 1), constant_values=1.0)
+        low = padded[: nb].copy()
+        for s in range(1, 2 * w + 3):
+            low = np.minimum(low, padded[s: s + nb])
+        kernel = np.hanning(2 * w + 3)[1:-1]
+        smooth = np.convolve(np.pad(low, (w, w), constant_values=1.0), kernel / kernel.sum(), mode="valid")
+        centres = (np.arange(nb) + 0.5) * b
+        gain = np.minimum(1.0, np.interp(np.arange(len(x)), centres, smooth))
+        x = x * gain[:, None]
+        gain_all *= gain
+    red = -20 * np.log10(np.maximum(gain_all, 1e-12))
+    info.update(max_reduction_db=round(max(0.0, float(red.max())), 2), share_reduced=round(float(np.mean(red > 0.01)), 5))
+    return x, info
+
+
+def music_phrases(words, min_pause, stop):
+    """The narration as PHRASES for the music: words [(start, end), ...] joined across every silence shorter than
+    `min_pause`. A phrase that begins less than min_pause after t = 0 starts at the film's start, one that ends
+    less than min_pause before the music's `stop` lasts to it: the music never comes up for a moment there."""
+    out = []
+    for a, b in sorted((float(a), float(b)) for a, b in words):
+        if out and a - out[-1][1] < min_pause:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    if out and out[0][0] < min_pause:
+        out[0][0] = -1e3
+    if out and stop - out[-1][1] < min_pause:
+        out[-1][1] = 1e6
+    return out
+
+
+def pause_grade(pause, min_pause, full_pause):
+    """How much of the full rise a pause of `pause` seconds is allowed: 0 up to min_pause, 1 from full_pause on, a
+    raised cosine between (continuous: a pause a little longer than min_pause lifts the music by a little)."""
+    if pause <= min_pause:
+        return 0.0
+    if full_pause <= min_pause or pause >= full_pause:
+        return 1.0
+    return float(_rc((pause - min_pause) / float(full_pause - min_pause)))
+
+
+def duck_curve(phrases, n, sr, lookahead, hold, release, min_pause=None, full_pause=None, fade_start=None):
+    """0 .. 1 per sample: how far the music is dipped. Inside a phrase 1; before it a raised-cosine ramp over
+    `lookahead` seconds that reaches 1 on its first word; after it 1 for `hold` seconds, then a ramp back to 0 over
+    `release`. Where two phrases' ramps meet (a short pause) the larger value holds: the music comes up only part
+    of the way. Given min_pause and full_pause, the rise in every pause between two phrases is scaled by
+    pause_grade(its length) (the dip at its edges stays 1: the curve stays continuous and smooth), and so is the rise
+    after the last phrase, graded by the time from its last word to `fade_start` (where the fade-out begins)."""
+    np = _np()
+    d = np.zeros(n)
+    for a, b in phrases:
+        i0 = max(0, int(np.floor((a - lookahead) * sr)))
+        i1 = min(n, int(np.ceil((b + hold + release) * sr)) + 1)
+        if i1 <= i0:
+            continue
+        t = np.arange(i0, i1) / float(sr)
+        d[i0:i1] = np.maximum(d[i0:i1], np.minimum(_rc((t - (a - lookahead)) / lookahead),
+                                                   1.0 - _rc((t - (b + hold)) / release)))
+    if min_pause is None or full_pause is None:
+        return d
+    gaps = [(b0, a1) for (_a0, b0), (a1, _b1) in zip(phrases[:-1], phrases[1:])]
+    if phrases and phrases[-1][1] < 1e5 and fade_start is not None:
+        gaps.append((phrases[-1][1], None))                      # after the last word: up to where the fade begins
+    for b0, a1 in gaps:
+        g = pause_grade((fade_start if a1 is None else a1) - b0, min_pause, full_pause)
+        if g >= 1.0:
+            continue
+        i0 = max(0, int(np.floor(b0 * sr)))
+        i1 = n if a1 is None else min(n, int(np.ceil(a1 * sr)) + 1)
+        if i1 > i0:
+            d[i0:i1] = 1.0 - g * (1.0 - d[i0:i1])
+    return d
+
+
+def pause_rises(phrases, d, sr, duck, fade_start=None):
+    """[(pause in s, how far the music comes up there in dB)] for every pause between two phrases of a duck curve
+    (and the silence after the last word up to fade_start, when given)."""
+    out = []
+    gaps = [(b0, a1) for (_a0, b0), (a1, _b1) in zip(phrases[:-1], phrases[1:])]
+    if phrases and phrases[-1][1] < 1e5 and fade_start is not None and fade_start > phrases[-1][1]:
+        gaps.append((phrases[-1][1], fade_start))
+    for b0, a1 in gaps:
+        seg = d[max(0, int(b0 * sr)):max(0, int(a1 * sr)) + 1]
+        if len(seg):
+            out.append((round(a1 - b0, 3), round(float(duck * (1.0 - seg.min())), 2)))
+    return out
+
+
+def final_black(fades, frames, fps):
+    """Film second at which the black the film ends on begins (its fades hold the picture at gain 0 from there to the
+    last frame), or None when the last frame is not black."""
+    if not fades:
+        return None
+    first = None
+    for i in range(int(frames) - 1, -1, -1):
+        if fade_gain(fades, i / float(fps)) > 0.0:
+            break
+        first = i
+    return None if first is None else first / float(fps)
+
+
+def mix_music(voice_wav, words, spec, frames, fps, stop=None, fades=None, root=ROOT):
+    """The film's sound with the music under the narration, as float samples (n, 2) at AUDIO_RATE, n = exactly the
+    film's length, and a dict of what was done. Deterministic: the same files and spec give the same samples.
+
+      voice   the narration resampled exactly as mux_audio resamples it, centred (the same samples left and right,
+              DUAL_MONO_GAIN_DB), padded or cut to the film
+      music   spec["file"] from spec["start"] seconds, stereo, from t = 0; nothing loops: a track that ends early is
+              followed by silence. It stops at `stop` (film seconds: MUSIC "end" worked out by the caller; None =
+              the film's end), or at the start of the film's final black when that is sooner, with fade_out ending
+              there; fade_in from t = 0
+      level   gain so that the music not dipped measures spec["bed"] LU against the voice (integrated loudness of
+              each), lowered by spec["duck"] dB along duck_curve(music_phrases(words)): dips before every phrase,
+              comes back up only in pauses of min_pause or more
+      sum     one gain on everything so that the programme measures PROGRAMME_LUFS, then limit_true_peak to
+              MIX_CEILING_DBTP (it reports what it took)."""
+    np = _np()
+    n = int(round(int(frames) / float(fps) * AUDIO_RATE))
+    length = n / float(AUDIO_RATE)
+    v = decode_audio(voice_wav, ["aresample=%d" % AUDIO_RATE], channels=1)[:n, 0]
+    v = np.pad(v, (0, n - len(v)))
+    k = 10.0 ** (DUAL_MONO_GAIN_DB / 20.0)
+    voice = np.stack([v * k, v * k], axis=1)
+    end = length if stop is None else min(length, float(stop))
+    black = final_black(fades, frames, fps)
+    if black is not None:
+        end = min(end, black)
+    if end <= spec["fade_in"]:
+        raise ValueError("the music would stop at %.3f s, before its fade-in is over" % end)
+    n_end = int(round(end * AUDIO_RATE))
+    track = os.path.join(root, spec["file"])
+    s0 = int(round(spec["start"] * AUDIO_RATE))
+    music = decode_audio(track, ["aresample=%d" % AUDIO_RATE, "atrim=start_sample=%d:end_sample=%d" % (s0, s0 + n_end)])
+    if len(music) < int(0.4 * AUDIO_RATE):
+        raise ValueError("%s has no sound from %.3f s on (start is past the end of the track?)" % (spec["file"], spec["start"]))
+    played = min(len(music), n_end)
+    missing = n_end - played
+    music = np.pad(music[:played], ((0, n - played), (0, 0)))
+    voice_lufs = integrated_lufs(voice)
+    music_lufs = integrated_lufs(music[:played])
+    bed_gain = voice_lufs + spec["bed"] - music_lufs
+    # (words spoken after the music has stopped do not dip it before it stops)
+    phrases = music_phrases([(a, b) for a, b in words if a < end], spec["min_pause"], end)
+    fade_out = min(spec["fade_out"], end - spec["fade_in"])
+    d = duck_curve(phrases, n, AUDIO_RATE, spec["lookahead"], spec["hold"], spec["release"], spec["min_pause"],
+                   spec["full_pause"], end - fade_out)
+    t = np.arange(n) / float(AUDIO_RATE)
+    env = _rc(t / spec["fade_in"]) * (1.0 - _rc((t - (end - fade_out)) / fade_out))
+    gain = 10.0 ** ((bed_gain - spec["duck"] * d) / 20.0) * env
+    out = voice + music * gain[:, None]
+    before = integrated_lufs(out)
+    trim = PROGRAMME_LUFS - before
+    out *= 10.0 ** (trim / 20.0)
+    out, lim = limit_true_peak(out, MIX_CEILING_DBTP)
+    rises = pause_rises(phrases, d, AUDIO_RATE, spec["duck"], end - fade_out)
+    info = {"track": spec["file"], "start": spec["start"], "stops_at": round(end, 4),
+            "stop_reason": "film end" if end >= length - 1e-9 else ("final black" if black is not None and end == black
+                                                                     else "MUSIC end"),
+            "track_ended_early_s": round(missing / float(AUDIO_RATE), 3) if missing > 0 else 0.0,
+            "voice_lufs": round(voice_lufs, 2), "music_lufs_played": round(music_lufs, 2),
+            "music_gain_db": round(bed_gain, 2), "bed_lu": spec["bed"], "duck_db": spec["duck"],
+            "phrases": len(phrases), "fade_out_from": round(end - fade_out, 4),
+            # every pause (and the silence after the last word up to the fade-out): its length and the rise there
+            "pause_rises_s_db": [list(r) for r in rises],
+            "pauses_where_it_rises_s": [p for p, r in rises if r >= 1.0],      # (by 1 dB or more)
+            "programme_lufs_before_trim": round(before, 2), "programme_trim_db": round(trim, 2),
+            "limiter": lim, "true_peak_dbtp": round(true_peak_db(out), 2)}
+    return out, info
+
+
+def file_sha1(path):
+    """sha1 of a file's bytes (None when it is missing)."""
+    try:
+        h = hashlib.sha1()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except OSError:
+        return None
+
+
+def _code_hash(*objects):
+    import inspect
+
+    h = hashlib.sha1()
+    for obj in objects:
+        h.update(inspect.getsource(obj).encode("utf-8"))
+    return h.hexdigest()[:16]
+
+
+_FFMPEG_VERSION = []
+
+
+def _ffmpeg_version():
+    if not _FFMPEG_VERSION:
+        try:
+            out = subprocess.run([shutil.which("ffmpeg"), "-version"], capture_output=True).stdout.decode(errors="replace")
+            _FFMPEG_VERSION.append(out.splitlines()[0] if out else "?")
+        except (OSError, TypeError):
+            _FFMPEG_VERSION.append("?")
+    return _FFMPEG_VERSION[0]
+
+
+def picture_key(film, variant, frame_start, frame_end, fps, captions, have, fades, parted, size=FINAL_SIZE, crf=16,
+                preset="medium"):
+    """Everything an encoded PICTURE depends on (the frames it uses with their size and modification time, captions,
+    fades, settings, whether it is written in parts, the encoder's and the caption drawing's code, ffmpeg): two mp4s
+    with the same key have the same video stream, so a new sound is muxed onto it instead of encoding it again."""
+    base = _part_key(film, variant, frame_start, frame_end, frame_start, fps, size, crf, preset, captions, have, fades)
+    with open(cap.__file__, "rb") as f:
+        captions_code = hashlib.sha1(f.read()).hexdigest()[:16]
+    code = _code_hash(encode, encode_parts, _part_key, usable_frames, upscale, apply_gain, fade_gain, check_fades)
+    blob = json.dumps([base, captions_code, code, _ffmpeg_version(), SEGMENT_FRAMES if parted else 0])
+    return hashlib.sha1(blob.encode("utf-8")).hexdigest()
+
+
+def sound_key(kind, audio=None, extra=None):
+    """What an mp4's SOUND depends on: 'silent'; ('file', path): a file muxed as it is (the narration, or --audio);
+    ('music', None, extra): a mix, extra = everything mix_music was given (see render.py)."""
+    if kind == "silent":
+        return "silent"
+    what = [kind, AUDIO_RATE, AUDIO_BITRATE, DUAL_MONO_GAIN_DB, _code_hash(mux_audio)]
+    if audio is not None:
+        what.append(file_sha1(audio))
+    if extra is not None:
+        what += [MIX_VERSION, PROGRAMME_LUFS, MIX_CEILING_DBTP,
+                 _code_hash(mix_music, music_phrases, duck_curve, pause_grade, limit_true_peak, _oversampled_peak,
+                            integrated_lufs, block_loudness, k_weighted, _k_filter, final_black, decode_audio, write_wav),
+                 extra]
+    return hashlib.sha1(json.dumps(what, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def encode_record(film, variant=None):
+    """The film's record of what each of its mp4s was made from, {'outputs': {path: {'sha1', 'picture', 'sound'}}},
+    kept beside meta.json (out/frames/<film>/encode.json; previews in their own directory). It lets an encode put a
+    new sound under a picture that is already encoded (the music or its spec changed, the music-free copy is
+    wanted) without encoding the picture again."""
+    try:
+        with open(os.path.join(frames_dir(film, variant), RECORD), encoding="utf-8") as f:
+            rec = json.load(f)
+        return rec if isinstance(rec.get("outputs"), dict) else {"outputs": {}}
+    except (OSError, ValueError, AttributeError):
+        return {"outputs": {}}
+
+
+def _rel(path):
+    return os.path.relpath(os.path.abspath(path), ROOT).replace(os.sep, "/")
+
+
+def note_output(film, variant, path, picture, sound, about=None):
+    """Record that `path` (just written) holds this picture and this sound (`about`: anything else worth knowing about
+    it later, e.g. the MUSIC spec of a mix and its music-free copy, for tools/narration_sync.py)."""
+    rec = encode_record(film, variant)
+    rec["outputs"][_rel(path)] = {"sha1": file_sha1(path), "picture": picture, "sound": sound,
+                                  "written": time.strftime("%Y-%m-%d %H:%M:%S")}
+    if about:
+        rec["outputs"][_rel(path)]["about"] = about
+    os.makedirs(frames_dir(film, variant), exist_ok=True)
+    dst = os.path.join(frames_dir(film, variant), RECORD)
+    with open(dst + ".part", "w", encoding="utf-8") as f:
+        json.dump(rec, f, indent=1)
+    os.replace(dst + ".part", dst)
+
+
+def recorded(film, variant, path, picture, sound=None):
+    """True when `path` is on disk as it was written, with this picture (and, given, this sound)."""
+    entry = encode_record(film, variant)["outputs"].get(_rel(path))
+    return bool(entry) and entry.get("picture") == picture and (sound is None or entry.get("sound") == sound) \
+        and os.path.exists(path) and entry.get("sha1") == file_sha1(path)
+
+
+def picture_source(film, variant, picture, prefer=()):
+    """An mp4 on disk, as it was written, whose video stream is this picture (the paths in `prefer` first), or None."""
+    outs = encode_record(film, variant)["outputs"]
+    order = [_rel(p) for p in prefer] + sorted(outs)
+    for rel in order:
+        e = outs.get(rel)
+        path = os.path.join(ROOT, rel)
+        if e and e.get("picture") == picture and os.path.exists(path) and e.get("sha1") == file_sha1(path):
+            return path
+    return None
+
+
+def output_entry(film, path):
+    """The record entry of an mp4 of `film` (final or any preview), or None: {'sha1', 'picture', 'sound', 'written',
+    'about'?}, with 'current' True when the file on disk is still the one recorded."""
+    rel = _rel(path)
+    dirs = [frames_dir(film)]
+    pre = os.path.join(OUT, "preview", film)
+    if os.path.isdir(pre):
+        dirs += sorted(os.path.join(pre, v) for v in os.listdir(pre))
+    for d in dirs:
+        try:
+            with open(os.path.join(d, RECORD), encoding="utf-8") as f:
+                entry = (json.load(f).get("outputs") or {}).get(rel)
+        except (OSError, ValueError, AttributeError):
+            continue
+        if entry:
+            return dict(entry, current=os.path.exists(path) and entry.get("sha1") == file_sha1(path))
+    return None
+
+
+# Where the film WITH music lives. out/<film>.mp4 (the deliverable git tracks) is always the film WITHOUT music, exactly
+# as it is encoded without MUSIC; the mix, which carries the copyrighted track, goes into a directory of its own that
+# git ignores (music_output_ready makes sure of it before anything is written there).
+def music_mp4_path(mp4):
+    """out/<film>.mp4 -> out/music/<film>_music.mp4 (a preview: out/preview/music/<film>_<variant>_music.mp4)."""
+    head, tail = os.path.split(mp4)
+    return os.path.join(head, MUSIC_DIR, os.path.splitext(tail)[0] + MUSIC_SUFFIX + ".mp4")
+
+
+def is_music_mp4(path):
+    """True for a path music_mp4_path makes (an mp4 in a 'music' directory whose name ends in _music.mp4)."""
+    head, tail = os.path.split(os.path.abspath(path))
+    return os.path.basename(head) == MUSIC_DIR and tail.endswith(MUSIC_SUFFIX + ".mp4")
+
+
+def voice_mp4_of(music_mp4):
+    """out/music/<film>_music.mp4 -> out/<film>.mp4: the same picture without music."""
+    head, tail = os.path.split(os.path.abspath(music_mp4))
+    return os.path.join(os.path.dirname(head), tail[:-len(MUSIC_SUFFIX + ".mp4")] + ".mp4")
+
+
+IGNORE_ALL = ("# Written by render.py (engine/post.py music_output_ready): the mp4s here carry a copyrighted music track.\n"
+              "# This directory ignores itself, this file included: nothing in it can be committed.\n*\n")
+
+
+def music_output_ready(path):
+    """Before an mp4 WITH music is written to `path`: its directory exists and ignores itself (a .gitignore of '*'
+    inside it), and git, asked read-only, says the path is ignored and not tracked. Returns None when it may be
+    written, else the reason it may not. Outside a git work tree (a copy of the project) there is nothing to ask.
+    Only a path of music_mp4_path's form is accepted: no other directory is ever made to ignore itself."""
+    if not is_music_mp4(path):
+        return "%s is not where a film with music goes (music_mp4_path: <dir>/%s/<name>%s.mp4)" % (path, MUSIC_DIR,
+                                                                                                 MUSIC_SUFFIX)
+    d = os.path.dirname(os.path.abspath(path))
+    try:
+        os.makedirs(d, exist_ok=True)
+        gi = os.path.join(d, ".gitignore")
+        if not os.path.exists(gi):
+            with open(gi + ".part", "w", encoding="utf-8") as f:
+                f.write(IGNORE_ALL)
+            os.replace(gi + ".part", gi)
+    except OSError as e:
+        return "cannot prepare %s: %s" % (d, e)
+    git = shutil.which("git")
+    if git is None:
+        return None
+    inside = subprocess.run([git, "-C", d, "rev-parse", "--is-inside-work-tree"], capture_output=True)
+    if inside.returncode != 0 or inside.stdout.strip() != b"true":
+        return None                                             # not in a repository: nothing can commit it
+    tracked = subprocess.run([git, "-C", d, "ls-files", "--error-unmatch", "--", os.path.basename(path)],
+                             capture_output=True)
+    if tracked.returncode == 0:
+        return "%s is TRACKED by git: a file with the copyrighted track must never be written to a tracked path" % path
+    ignored = subprocess.run([git, "-C", d, "check-ignore", "-q", "--", os.path.basename(path)], capture_output=True)
+    if ignored.returncode != 0:
+        return ("git does not ignore %s (check-ignore exit %d): a file with the copyrighted track must be git-ignored"
+                % (path, ignored.returncode))
+    return None
 
 
 if __name__ == "__main__":
