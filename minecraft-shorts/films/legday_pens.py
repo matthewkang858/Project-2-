@@ -4,9 +4,11 @@ films/legday_common.py (tags "pn...", C.actor / C.narrator / C.cow / C.hen, C.ca
 
 STATUS: RE-TIMED for the client's narrator (Dec 2: am_adam x1.35, 1170 frames; the shoot of Nov 26 was on
 am_michael's 1572) and the first review's findings fixed (viewer 6.5: three majors, three minors; motion 8: three
-minors). EVERY FRAME NUMBER IN THIS FILE IS THE RE-VOICED FILM'S (tools.legday_revoice --map gives old -> new). Each
-shot's docstring has its NOW (what it does) and MEASURED (tools.legday_geo / tools.legday_pens_probe, the 540x960 /
-16-sample stills with --zones, tools.legday_palette, the 270x480 / 6-sample motion preview) lines. The sequence:
+minors), then the second review's (7.5, Dec 2: pn17's second arrow on top of the first, major; pn17's frozen
+opening, minor; pn05's empty bucket, minor: closed by acceptance, the docstrings corrected). EVERY FRAME NUMBER
+IN THIS FILE IS THE RE-VOICED FILM'S (tools.legday_revoice --map gives old -> new). Each shot's docstring has its
+NOW (what it does) and MEASURED (tools.legday_geo / tools.legday_pens_probe, the 540x960 / 16-sample stills with
+--zones, tools.legday_palette, the 270x480 / 6-sample motion preview) lines. The sequence:
   pn04  143-206  from a block above eye height over the south fences: Kai among four hens, the cooked chicken at his
                  mouth on "chicken" 149 and the hens' heads up to him; from "farm" (153-173) the camera trucks east,
                  cranes up and pans to the cow pen; Zuri beside her cow tips the milk bucket up from 177, at her
@@ -19,8 +21,9 @@ shot's docstring has its NOW (what it does) and MEASURED (tools.legday_geo / too
                  turns to the village and he walks off past the lens (out of the frame by 273)
   pn17  717-789  low through the east fence from the road side, tilted down: the arrow in the post sharp (the pull
                  to the heads on "so" 747), four heads over the backs of two cows rump to rump, the nearest cow at
-                 the lens; on "hid" 759 the second arrow thuds in and all four duck (the sneak), on "cows" 770 they
-                 peek up again one after another (771-777) and re-aim once more to the cut
+                 the lens; the heads turn up the road one after another from frame 1; on "hid" 759 the second arrow
+                 thuds into the rail BESIDE the first and all four duck (the sneak), on "cows" 770 they peek up
+                 again one after another (771-777) and re-aim once more to the cut
 
 THE PLACE (films/legday_set.py, "THE PENS"; engine.animals pen_set): west of the exit road, south of the anvil wall.
   chicken_pen  ring x -23..-17, y 20..26, gate (-20, 20) on its south side; inside x -22..-18, y 21..25
@@ -42,11 +45,16 @@ THE MILK LOOP IS ONE CLOCK (the review): a drink takes the game's 32 ticks = 38 
   bucket is at her face on 207 and on 245, as on the frame before the cut.
   A DRINK FOLLOWS THE HEAD: players.drink poses the arm from the head's keys as they are when drink() is called; a
   look_at keyed after it leaves the bucket beside the ear (seen on a still in the shoot). Key the head first.
-  A HELD BUCKET IS A FLAT SPRITE THAT LIES FLAT ON THE HAND (engine.players: flat items are edge-on from eye height,
-  readable from above or behind): lowered at her hip it reads only from ABOVE (pn05 from 2.75 high; at 1.75 the
-  empty bucket was a dark edge-on stick on "doesn't": the review); at her mouth it stands up facing forward and
-  reads within about 60 degrees of her facing. Hence ZURI_FACE (east-south-east: the cow's head in front of her for
-  the tap, her right side and face toward the lenses in the south) and ZURI_FACE_04 (south-east, for pn04's camera).
+  A HELD BUCKET IS A FLAT SPRITE THAT LIES FLAT ON THE HAND (engine.players, the game's item-in-hand pose): with the
+  arm down it is a level plate poking forward from the fist, so from any lens that also shows faces it is
+  foreshortened: from 1.75 high the lowered EMPTY bucket was an edge-on dark stick (the first review), from 2.75
+  (PN05_CAM) a dark grey slab, from 3.4 and 3.8 (the second review's tests) a slightly thicker slab. IT NEVER READS
+  AS A BUCKET AT HER HIP, and no camera that keeps the faces cures it. "Empty" is carried in motion (accepted by the
+  second review): the white milk bucket leaves her face (211-214), the cow's head dips to the dark thing at her hip
+  (214-220), the white milk flashes back at the cow's face on the swing (223-224). At her mouth (the drink) the arm
+  is up, the sprite stands up facing forward and reads within about 60 degrees of her facing. Hence ZURI_FACE
+  (east-south-east: the cow's head in front of her for the tap, her right side and face toward the lenses in the
+  south) and ZURI_FACE_04 (south-east, for pn04's camera).
 THE SKY: "gold" (sun due east, 27 degrees). pn04-pn06 look north to north-east (the sun 60-90 degrees off the axis,
   from the right); pn17 looks west from the road (the sun behind the lens: front light on the faces turned to the
   road, the set builder's choice, kept).
@@ -73,9 +81,10 @@ from films import legday_common as LC
 # this sequence's own cameras, places and clocks
 # ---------------------------------------------------------------------------------------------------------------
 # beat 5: the two-shot from the south, 40 mm (the set's b05 at 50 mm had her at x 26 % and the cow's head at 82-90 %),
-# HIGH (2.75, looking down on her hands: a held bucket lies flat on the hand and reads only from above; at 1.75 the
-# empty one was an edge-on dark stick on "doesn't": the review), a slow push (at speed on 207; 0.21 block over the
-# 38 frames: the approved 0.28 over 50 at the same speed)
+# 2.75 high looking down on her hands (the first review's keys, for the lowered empty bucket: from 1.75 it was an
+# edge-on dark stick; from here it is a dark slab, still not a bucket, and 3.4 / 3.8 are no better (the second
+# review): kept for the two faces and the cut from pn04, "empty" reads in motion), a slow push (at speed on 207;
+# 0.21 block over the 38 frames: the approved 0.28 over 50 at the same speed)
 PN05_CAM = dict(pos=(-10.6, 17.5, 2.75), pos1=(-10.615, 17.71, 2.735), target=(-10.85, 22.45, 0.85), lens=40.0,
                 fstop=2.4)
 # beat 6: behind the narrator's right shoulder from further back than the set's b06 (there his head was off the
@@ -102,16 +111,23 @@ PN17_CAM = dict(pos=(-4.1, 22.7, 1.1), pos1=(-4.3, 22.7, 1.1), target=(-10.4, 22
 # right edge. (x, y, facing toward x, y)
 COWS_17 = ((-8.7, 25.1, -8.7, 27.0), (-8.7, 22.0, -8.7, 20.0), (-8.7, 23.3, -8.7, 25.0))      # A, B, C
 HIDERS_17 = (("steve", -10.05, 21.85), ("kai", -10.75, 22.45), ("zuri", -10.05, 23.05), ("ari", -10.75, 23.65))
-ARROW_1 = (-6.55, 22.4, 0.88)             # the arrows' points on the east fence post's road face (the x -7, y 22
-ARROW_2 = (-6.55, 22.47, 0.74)            # post: arrow_post_target), the second just below the first
+ARROW_1 = (-6.55, 22.4, 0.88)             # the first arrow in the east fence post (the x -7, y 22 post:
+#                                           arrow_post_target, x -6.625..-6.375, y 22.375..22.625)
+ARROW_2 = (-6.44, 22.14, 0.84)            # the second BESIDE it: in the upper rail just south of the post, ON the
+#                                           rail's road face (the game's model: the arm x -6.5625..-6.4375, z 0.75..
+#                                           0.94; hostiles.stick backs the entity 0.05 off the hit point, as the game
+#                                           does). The second review: at (-6.55, 22.47, 0.74), 0.07 beside, 0.14 under
+#                                           the first, both fletchings merged into one white tuft that twitched on "hid";
+#                                           here they stand apart (the reviewer's (-6.5, 22.1, 0.86) moved onto the
+#                                           rail's face along the flight line and 0.04 lower, off the chins)
 ARROW_DIR = (-0.732, -0.659, -0.174)      # the way the arrows flew: from up the road to the NORTH-EAST (where the
-ARROW_DIR_2 = (-0.782, -0.568, -0.259)    # patrol is; bearing 42 / 36 degrees south of west, 10 / 15 degrees down)
-#                                           into the post: the shafts stand 35-41 degrees off the lens axis and lie
-#                                           along the near top rail (tips x 41-46 %, fletching x 76-80 % at y 47-51 %,
-#                                           under the cows' backs). Before (bearing 55, 17.5 down, a little higher) the
-#                                           fletching sat under Zuri's and Ari's chins and the second's at x 90-97 %
-#                                           in the tilted-down camera (the review); flown from due east, straight at
-#                                           the lens, the first stub's showed two white X shapes (the fletching end-on)
+ARROW_DIR_2 = (-0.782, -0.568, -0.259)    # patrol is; bearing 42 / 36 degrees south of west, 10 / 15 degrees down):
+#                                           the shafts stand 35-41 degrees off the lens axis and lie along the near top
+#                                           rail, the fletching under the cows' back line (the second's shaft passes
+#                                           0.25 east of the post's road face). Before (bearing 55, 17.5 down, a little
+#                                           higher) the fletching sat under Zuri's and Ari's chins and the second's at
+#                                           x 90-97 % in the tilted-down camera (the first review); flown from due east,
+#                                           straight at the lens, the first stub's showed two white X shapes
 COW_MILK = (-10.3, 23.25)                 # the milked cow (pn04-pn06): cow_milk_target (-10.0, 23.3) moved 0.3 west,
 COW_MILK_FACE = (-11.0, 20.5)             # its head beside her right shoulder, facing south-south-west
 ZURI_HIP = (-11.35, 22.15, 0.75)          # her right hand lowered (the bucket at her hip) in pn05: the cow looks at it
@@ -133,7 +149,8 @@ KAI_04_FACE = (-16.9, 21.0)               # toward the track's start: the cooked
 ZURI_FACE = (-9.6, 21.7)                  # Zuri at zuri_cow faces east-south-east in pn05-pn06: the sun, the cow's head
 #                                           in front of her (the tap), her right side (the bucket hand) and her face
 #                                           (cheated) toward the lenses in the south. The lowered bucket lies flat on
-#                                           her hand: it reads only from above (PN05_CAM is 2.75 high for it)
+#                                           her hand: a foreshortened slab from every lens that shows her face (THE
+#                                           MILK LOOP above); up at her mouth it reads
 # the four hens round Kai: (x, y, body facing toward x, y): beside and behind him, their faces or profiles to the
 # lens as they look up at him (a hen between him and the lens shows it its back)
 HENS_04 = ((-19.45, 22.45, -18.35, 22.7), (-19.35, 23.6, -18.35, 22.7), (-17.4, 23.85, -18.35, 22.7),
@@ -373,13 +390,20 @@ def pn05_milk(st, s, C, nar):
       cow by 219. The cow's idle (f0 .. fill - 4 = 13 frames) is under engine.animals' 14-frame minimum and did
       nothing: the cow now looks down at the empty bucket instead (214-220). The push is 0.21 block (0.28 over 50
       frames before: the same speed).
-    THE VIEWER REVIEW (major): on "doesn't" the empty bucket was a dark edge-on stick from 1.75 high. Now PN05_CAM is
-      2.75 high looking down (the reviewer's keys): the lowered bucket lies flat on her hand and is seen from above.
+    THE FIRST VIEWER REVIEW (major): on "doesn't" the empty bucket was a dark edge-on stick from 1.75 high. PN05_CAM
+      went to 2.75 high looking down (the reviewer's keys). THE SECOND REVIEW (minor, confirmed on
+      legday_pens_rv_pn05_milk_215 and its 3x crop): from 2.75 the lowered bucket is a flat dark-grey slab with stepped
+      edges, NOT a bucket (the shoot's report said it read as a bucket: it does not); the reviewer's renders from 3.4
+      and 3.8 high are the same slab, a little thicker, with both faces more top-down. The game draws a flat item
+      lying level on the hand, so no camera closes it. CLOSED BY ACCEPTANCE: "empty" reads in motion (the white milk
+      leaves her face on 211-214, the cow's head dips to the dark thing at her hip 214-220, the white milk is back on
+      the swing 223-224). No code change: PN05_CAM stays 2.75 (the faces, the cut from pn04).
     NOW: PN05_CAM, 40 mm f/2.4 from the south, 2.75 high, a slow push (0.21 block, ease_out); Zuri (zuri_pn2) on
       zuri_cow facing east-south-east (ZURI_FACE), her head cheated 35 degrees to the lens; the cow (cow_pn5) on
       COW_MILK facing south-south-west, its head beside her right shoulder.
       207-211   the milk bucket at her mouth on the cut (the drink pre-rolled from 201), "Milk" 209
-      211-215   lowered: EMPTY from 215 ("doesn't"; animals.milk's bucket), the cow's head down to it 214-220
+      211-215   lowered: EMPTY from 215 ("doesn't"; animals.milk's bucket: at her hip a dark slab, the white gone
+                from her face), the cow's head down to it 214-220
       213-219   her head round to the cow
       222-224   one arm swing at the cow's head: on "fill" 224 the milk bucket again (animals.milk)
       225-264   her head back to the lens (225-231), the drink from 226 (the head first: the drink follows the head's
@@ -389,14 +413,15 @@ def pn05_milk(st, s, C, nar):
     MEASURED: tools.legday_pens_probe: 207 Zuri eyes x 33 % y 34 %, face 105 px, the bucket at her mouth x 31-47 %
       y 28-40 %; 215 the empty bucket at her hip x 28-52 % y 51-56 %; the cow's eyes x 65 % y 41 %, 103 px; 224 the
       swing (bucket x 38-48 % y 32-47 %); 232 the cow 2.3 degrees off the lens, 244 0.2. Stills (540x960, 16 samples,
-      zones): out/test/legday_pens_rv_pn05_milk_215_zones.png (the empty bucket at her hip seen from above, its dark
-      inside up; the cow's head down to it), _224_zones (the swing: her arm and the white milk bucket at the cow's
-      face), _232_zones (the full bucket at her mouth, the cow's face square to the lens). tools.legday_palette @232:
+      zones): out/test/legday_pens_rv_pn05_milk_215_zones.png (the empty bucket at her hip: a flat dark-grey slab,
+      not legible as a bucket; the cow's head down to it), _224_zones (the swing: her arm and the white milk bucket
+      at the cow's face), _232_zones (the full bucket at her mouth, the cow's face square to the lens).
+      tools.legday_palette @232:
       every check ok (zuri x 20-44 %, y 26-39 %; cow x 55-78 %, y 33-46 %; both 100 % inside; stone G/R 0.95).
-      Motion (270x480, 6 samples, every frame): the bucket at her mouth 207-211, lowered 211-215, the dark empty
-      bucket at her hip and her head to the cow 215-221 (the cow's head down to it), the swing 222-224 (the white milk
-      bucket at the cow's face on 223-224), up 226-230, the cow's face to the lens from 230, the drink's bob to the
-      cut.
+      Motion (270x480, 6 samples, every frame): the bucket at her mouth 207-211, lowered 211-215, the dark slab (the
+      empty bucket) at her hip and her head to the cow 215-221 (the cow's head down to it), the swing 222-224 (the
+      white milk bucket at the cow's face on 223-224), up 226-230, the cow's face to the lens from 230, the drink's
+      bob to the cut.
     """
     f0, f1 = s.frame_start, s.frame_end
     zuri = C.actor("zuri", "pn2")
@@ -536,39 +561,56 @@ def pn17_cows(st, s, C, nar):
     RE-VOICE (the lead's note, verified): the re-aims f0 + 14 + 9i / f0 + 40 + 7i were spaced for 106 frames: on 73
       they fell after the duck (757-778), out of frame order with it, and over the peeks. Now f0 + 8 + 5i (ease 8) and
       f0 + 22 + 5i (ease 6): all done by 760, before the heads go down on 762. The peek moved from "cows" - 1 to
-      "cows" + 1 (771-777): ducked 11 frames (760-771) instead of 9.
+      "cows" + 1 (771-777): ducked 11 frames (760-771) instead of 9. (The first set is now f0 + 3i: the second
+      review, below.)
     THE REVIEWS: viewer (major) the gag was a thin strip (43 % sky, faces 52-61 px at y 47 %): the camera tilts down
       (aim z 0.6) at 27 mm, the heads now at y 33-40 %, the sky the top third (the reviewer's 28 mm aimed at y 22.28
       put Ari's head out to x 87 %: aim y 22.48 and 27 mm keep all four inside). The arrows (viewer: fletching under
       Zuri's and Ari's chins, the second's at x 90 %): ARROW_1/2 lower and flatter, along the near top rail. Motion
       (minor): the shot ended still after the last peek: one more staggered re-aim (778-790) and a LINEAR push (it
       creeps on to the cut).
+    THE SECOND REVIEW (7.5): (major, confirmed on legday_pens_rv2_pn17_cows_778 / rv_765 and the preview 757-767) the
+      second arrow landed 0.07 beside and 0.14 under the first: both fletchings merged into ONE white tuft that
+      twitched on "hid", no second arrow "beside it". ARROW_2 is now in the upper rail just south of the post, on the
+      rail's face (the reviewer's point moved onto the face along the flight line, 0.04 lower): two arrows apart.
+      (minor, confirmed: the objects fingerprint was the same on 717-723, 0.01-0.06 % of pixels changing) the shot
+      opened on a frozen tableau for half a second: the first re-aims now start ON frame 1, staggered 3 frames
+      (f0 + 3i, 717 / 720 / 723 / 726; the reviewer's f0 + 1 + 3i keyed the first a frame later), from a look nearer
+      the lens on the cut (y + 2.5: faces 5-21 degrees off the lens on 717, were 13-28) so the turn up the road is
+      about 18 degrees, not the shoot's 11 (on the soft heads 11 hardly showed: 0.13-0.19 % changing in a first try).
     NOW: PN17_CAM, 27 mm f/2.8 from the road side at 1.1, a slow linear push (0.2 block).
       the cows   COWS_17: B (cow_pn17c1) and C (c2) RUMP TO RUMP along the east fence in front of the four: 3.1 blocks
                  of backs with no head; B's head at the left looks into the lens all shot (the nearest cow,
                  unbothered); C's head at the right edge and A (c0, north of C) idle
       the four   HIDERS_17 in two staggered rows, heads side by side over the backs, each turned up the road to the
-                 north-east (where the volleys come from), re-aiming twice (725-760)
+                 north-east (where the volleys come from): on the cut toward the road, faces near the lens, and
+                 from frame 1 turning up the road one after another (717-734, about 18 degrees), back 739-760
       717-740    the focus on the arrow in the post (ARROW_1: a shaft along the top rail, its fletching at the right),
                  the link to rd16's arrows; on "so" (740-752) the focus pulls to the heads
-      759        "hid": the second arrow thuds in under the first (hostiles.stick, shaking 7 ticks, soft in the
-                 foreground) and all four duck behind the cows 760-762 (the sneak), heads down 762-766
+      759        "hid": the second arrow thuds into the rail BESIDE the first, left of the post (hostiles.stick, shaking
+                 7 ticks, soft in the foreground) and all four duck behind the cows 760-762 (the sneak), heads down
+                 762-766
       771-777    "cows": they peek up again one after another (sneak off, 2 frames apart), heads up the road; 778-790
                  one more re-aim each (the last eases past the cut)
       hero "hiding" = the four.
-    MEASURED: tools.legday_pens_probe 717 / 789: eyes Steve x 35 %, Kai 50 %, Zuri 63 %, Ari 75 % at y 37-38 %, faces
-      55-64 px (the shoot's 52-61; heads x 29-82 %), none blocked; cow B's eyes x 13-15 %, 32 degrees off the lens;
-      ducked on 762 their eyes blocked by the cows' bodies. The arrows (vertices): the first x 31-73 %, y 44-53 %, the
-      second x 35-75 %, y 46-58 % (fletching at x 65-75 %, y 44-51 %: under the cows' back line, 4 % below the chins).
-      Stills (540x960, 16 samples, zones): out/test/legday_pens_rv2_pn17_cows_778_zones.png (the four peeking again,
-      all inside the safe area; the two arrows soft in the foreground; cow B at the lens),
+    MEASURED: tools.legday_pens_probe 717 / 778: eyes Steve x 35 %, Kai 50 %, Zuri 63 %, Ari 74-75 % at y 37-38 %,
+      faces 55-63 px (the shoot's 52-61; heads x 28-81 %), none blocked; off the lens on 717 Steve 5, Kai 10, Zuri 17,
+      Ari 21 degrees, Steve 7.9 on 719 and 14.3 on 721 (moving from frame 1), all 23-38 after the turn (730-738);
+      cow B's eyes x 13-15 %, 32 degrees off the lens; ducked on 765 all four blocked by the cows' bodies. The arrows
+      (vertices, 778): the first x 31-73 %, y 44-53 %; the second x 16-49 %, y 44-55 % (its shaft runs down-left into
+      the rail). The fletchings in the 540 still: two X shapes apart, the second at x 31-48 %, the first at x 54-73 %,
+      both y 43-52 % (over the cows' backs, under the chins, above the caption band).
+      Stills (540x960, 16 samples, zones): out/test/legday_pens_fx_pn17_cows_765_zones.png (ducked: the two arrows
+      side by side, the second's shaft into the rail left of the post), legday_pens_fx_pn17_cows_778_zones.png (the
+      four peeking again, all inside the safe area; the two arrows soft in the foreground; cow B at the lens),
       legday_pens_rv3_pn17_cows_731_zones.png (the arrow sharp along the top rail on "crossbows", the heads soft
-      beyond). At the reviewer's 28 mm (before the aim moved): legday_pens_rv_pn17_cows_765_zones (ducked, both
-      arrows). tools.legday_palette @778: every check ok, hero 'hiding' x 30-81 %, y 33-39 %, 100 %
-      inside; planks ok. Front light (the sun behind the lens), kept.
-      Motion (270x480, 6 samples, every second frame): the arrow sharp 717-743, the heads sharp from 751, the second
-      arrow in on 759 and shaking to 767, three heads down on 761 and Ari on 762, the peeks 771-777, the re-aims to
-      the cut.
+      beyond; the first arrow and the camera are unchanged since). tools.legday_palette @778: every check ok, hero
+      'hiding' x 30-81 %, y 33-39 %, 100 % inside; planks ok; @717 every check ok (x 31-80 %, the faces near the
+      lens, the arrow sharp). Front light (the sun behind the lens), kept.
+      Motion (270x480, 6 samples, EVERY frame): the four heads turning 718-734 one after another (pixels changing
+      0.14-0.29 % a frame on 718-730, were 0.01-0.06 %; the objects fingerprint differs from 718), the arrow sharp to
+      743, the heads sharp from 751, the second arrow appears on 759 beside the first and shakes to 767, Steve down on
+      760, Kai and Zuri on 761, Ari on 762, the peeks 771-777, the re-aims to the cut.
     """
     f0, f1 = s.frame_start, s.frame_end
     cam = PN17_CAM["pos"]
@@ -588,8 +630,11 @@ def pn17_cows(st, s, C, nar):
     # (alive); on "hid" all four duck behind the cows (the sneak, a frame apart), and on "cows" they peek up again
     for i, p in enumerate(four):
         y = HIDERS_17[i][2]
-        p.look_at(f0, (0.5, y + 4.0, 1.6), ease=0)
-        p.look_at(f0 + 8 + 5 * i, (0.5, y + 6.5, 1.9), ease=8)       # 725-748: re-aims up the road, staggered
+        p.look_at(f0, (0.5, y + 2.5, 1.5), ease=0)                   # on the cut: the road, faces near the lens
+        p.look_at(f0 + 3 * i, (0.5, y + 6.5, 1.9), ease=8)           # 717-734: a turn of about 18 degrees up the
+        #                                                               road, staggered, the first FROM frame 1 (the
+        #                                                               second review: 717-724 froze; the shoot's 11
+        #                                                               degrees from y + 4 hardly showed on soft heads)
         p.look_at(f0 + 22 + 5 * i, (0.0, y + 3.0, 1.4), ease=6)      # 739-760: and back (all done before the duck)
         p.sneak(hid + 1 + (i % 2) + i // 2)                           # 760-762: the duck on "hid" 759
         p.look_at(hid + 3, (0.0, y + 1.5, 0.9), ease=4)               # heads down

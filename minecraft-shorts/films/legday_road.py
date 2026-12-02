@@ -4,9 +4,9 @@ rd16_punch, rd19_drop, rd20_banner, rd21_still), sky "gold". One function per sh
 films/legday_common.py (tags "rd...", C.actor / C.narrator / C.patrol, C.cam, C.lights, C.stuck_arrow, st.use /
 st.hero).
 
-STATUS: SHOT by the road director (Nov 26, for am_michael's 1572-frame film) and RE-TIMED by him for the client's
+STATUS: SHOT by the road director (Nov 26, for am_michael's 1572-frame film), RE-TIMED by him for the client's
 narrator (Dec 2: 1170 frames; every frame number in this file is the re-voiced film's; each docstring has its NOW and
-MEASURED lines, re-measured):
+MEASURED lines, re-measured), REVIEWED (Dec 2: 7.5, one major, five minors) and FIXED (Dec 2, the FIX PASS lines):
   rd15  the file from the road's east verge, 40 mm, 22 degrees off its line: five pillagers read as five, the
         captain in front with the banner at the left third, the lone oak at the right edge; his eyes find the lens
         on "pillagers"; a creep back and a pan with them (RE-VOICED: the camera moved 5.4 blocks south with the
@@ -15,22 +15,29 @@ MEASURED lines, re-measured):
         sideways, 1.1 / 2.1 back); Steve's attack swings into the air on the way, the last ON "punch"; on "them"
         three arrows thud into the road a block in front of them, each lets go of the sprint and stops dead in 3
         ticks and stares down at his arrow to the cut (RE-VOICED: three swings, not four; the track starts 3.1
-        blocks further north and retreats 3.7, not 6.8; the look up the road is gone: it no longer fitted)
+        blocks further north and retreats 3.7, not 6.8; the look up the road is gone: it no longer fitted) (FIX
+        PASS: Kai's lane 0.75 further east and the aim 0.5 east: the house's lit corner log no longer sits on his
+        blond head; Kai's and Zuri's arrows 0.45 / 0.25 nearer the frame's middle)
   rd19  LOCKED 14 mm at knee height beside the strip, 2.4 blocks short of the captain's death: the file walks at
         the lens under the plank row, the planks snap in on "pulled" (836), the captain's head and banner tip up,
         the anvils come down the face as one dark line, the near ones slam in ON "road" (877), red, the five tip
-        east (toward the lens's side), the poofs (about 898-903), the drops; held to 916 (b19's 1.5 s pause)
+        east (toward the lens's side), the poofs (about 901-906), the drops; held to 916 (b19's 1.5 s pause) (FIX
+        PASS: the kill on the landing, at="land", 877, not 3 frames before it as the anvils pass the heads)
   rd20  the push in to the drops (the lead's camera), their spin phased so the banner is broad-side half-way
         between "banner" and the end, the bottle half-way between "bottle" and the end (RE-VOICED: RD20_FACE)
+        (FIX PASS: the push is linear, 1.45 blocks/s, the story's slow push, not an ease_out lunge on the cut)
   rd21  low 24 mm south-south-east of Steve: he walks in from the left, stops on "still" with his back to us and
-        looks up at the narrator (a small figure at the wall top's corner who swings his torch at him, the focus
-        racks to him), and on "cheating" looks down at the anvil beside him and turns round to the stairs: his face
-        comes to the lens (sq10's turn) (RE-VOICED: the look up 2 frames earlier, the two focus racks apart)
+        looks up at the narrator (a small figure at the wall top's corner who swings his torch at him), and on
+        "cheating" looks down at the anvil beside him and turns round to the stairs: his face comes to the lens
+        (sq10's turn) (RE-VOICED: the look up 2 frames earlier) (FIX PASS: the narrator stands at the wall top's very
+        corner, RD21_NARRATOR, a whole figure against clear sky instead of a head under the plank row's end on the
+        wall's edge; no focus rack: the focus stays on Steve, the narrator under a pixel soft)
 TOOLS: tools/legday_road_probe.py (ground heights, positions, the runners' speeds, Steve's head per 3 frames, where
   the drops lie and their spin); tools/legday_road_zones.py (the Reels zones drawn on legday_palette's own renders);
   tools/legday_road_pick.py (what the lens sees at given pixels: which flower or tuft fills a part of the frame).
-MOTION: out/test/legday_road_revoice_motion.mp4 (render.py previews, 270x480, 10 samples, joined at the film's
-  frame rate; the am_michael cut: out/test/legday_road_motion.mp4).
+MOTION: out/test/legday_road_fix_motion.mp4 (the fix pass: render.py previews, 270x480, 10 samples, joined at the
+  film's frame rate); the re-time before the review: out/test/legday_road_revoice_motion.mp4; the am_michael cut:
+  out/test/legday_road_motion.mp4.
 
 THE PLACE (films/legday_set.py, "THE ANVIL WALL"): the exit road (dirt path x -1..1) runs north along the wall's road
   face (x = -1, looking EAST into the morning sun). Under the shelf, x -1..1, y 45..57: COBBLESTONE paving (top z 0):
@@ -50,7 +57,8 @@ THE PATROL (engine.illagers): C.patrol(tag) = [captain (the ominous banner on hi
   patrol_road (0.5, 84 -> 40, with its hops) from one frame (424; 757 with am_michael) for rd15 and rd19 alike (tp18
   shows no patrol), so that the captain's feet are at y 49.6 when the anvils land (877): rd15 646 -> 67.5, 679 ->
   64.8 (on the meadow's z 1: 5.4 blocks nearer the wall than with am_michael, 72.9 -> 70.2); rd19 822 -> 54.0,
-  "pulled" 836 -> 52.9, 877 -> 49.86 (all five on the strip: crushed). Do not march a patrol any other way. The file
+  "pulled" 836 -> 52.9, 877 -> 49.62 (all five on the strip: crushed; 49.86 while the kill was keyed 3 frames
+  before the landing and stopped his walk there). Do not march a patrol any other way. The file
   walks 2.0 apart at the leader's 1.911 blocks/s, gait "vanilla" (the
   game's short swing, for wide and long-lens shots). A dying pillager tips over to ITS OWN LEFT: walking south, that
   is EAST, toward a camera on the road's east side (rd19's): the illagers builder's measurement. Damage x 0.75 while
@@ -100,8 +108,11 @@ RD15_CAM = dict(pos=(5.8, 54.0, 3.5), target=(1.2, 69.8, 2.4), pos1=(6.0, 53.2, 
 # Steve starts 6.2 blocks short of his stop (was 9.2): the old start (38.6, retreating 6.8) put the lens 5.8 blocks
 # from him on the first frame and then out-ran the sprinters (faces 64 -> 57 px). The camera now starts 3.1 blocks
 # further north and retreats 3.7 (4.8 blocks/s on the first frame, under the sprint's 5.6): the same distances to
-# Steve as before on the same moments (8.7 blocks on the first swing, 7.1 on "punch", 6.3 stopped).
-RD16_CAM = dict(pos=(2.3, 41.7, 0.3), target=(1.65, 32.1, 1.1), pos1=(2.4, 45.4, 0.3), target1=(1.75, 36.0, 1.05),
+# Steve as before on the same moments (8.7 blocks on the first swing, 7.1 on "punch", 6.3 stopped). FIX PASS (the
+# review, Dec 2): the aim 0.5 further east (target x 1.3 -> 1.8, target1 1.4 -> 1.9: the frame pans about 7 % to
+# the left, the runners shift right in it) to keep Kai's new lane (RUNNERS) inside the frame; the wall stays on the
+# right (its corner at x 81 % on 680, 73 % on 712).
+RD16_CAM = dict(pos=(2.3, 41.7, 0.3), target=(1.8, 32.1, 1.1), pos1=(2.4, 45.4, 0.3), target1=(1.9, 36.0, 1.05),
                 lens=28.0, fstop=2.8)
 # beat 19: LOCKED (the story: only the tiniest handheld), 14 mm f/5.6 at knee height (0.15) on the road right beside
 # the strip (x 1.9, 0.9 east of the anvils' cells), 2.4 blocks short of where the captain dies, looking north along
@@ -109,7 +120,14 @@ RD16_CAM = dict(pos=(2.3, 41.7, 0.3), target=(1.65, 32.1, 1.1), pos1=(2.4, 45.4,
 # frame), the captain grows to a big low angle, his head and banner tip back as the anvils come down the face, the
 # near anvils slam in from above on "fell" and he tips toward the lens's side. Scouted against the set's b19 (2.3,
 # 42.5: the file small at the centre-right) and eight others (out/test/legday_rd19var*_rd19_drop_*: from 5 to 10
-# blocks back the file stays small, and the planks hide the anvils standing on them from any low camera)
+# blocks back the file stays small, and the planks hide the anvils standing on them from any low camera).
+# ITS TWO ACCEPTED LIMITS (the review, Dec 2; for the lead to sign off together): (1) the knee-height lens pitched up
+# puts the horizon at about 67 %, so the five tipping over on the road pass through the caption band: with the kill
+# on the landing (877) the heads are above the band to about 884 and in it from about 886 (all five on 888-891;
+# legday_geo), while "road" is on screen to 890.8: about 5 frames of the word over the red bodies (was about 8 with
+# the kill on 874), caption-free from 891, the poofs (901) too. (2) the plank snap on "pulled" and the anvils' hang
+# lie in y 0-24 %, half under the Reels top icons. A lower lens (0.8, the reviewer's test) put the heads at y 64-85 %
+# and the walking file's eyes at 60-63 %; tilting down loses the snap: no cheap reframe exists
 RD19_CAM = dict(pos=(1.9, 47.5, 0.15), target=(0.16, 57.35, 4.5), lens=14.0, fstop=5.6)
 RD20_CAM = dict(pos=(3.7, 45.3, 0.6), target=(1.45, 49.65, 0.3), pos1=(2.75, 47.65, 0.42), target1=(1.45, 49.65, 0.3),
                 lens=35.0, fstop=2.8)            # a push in to the banner and the bottle (the set's b20, re-aimed on the
@@ -124,8 +142,8 @@ RD20_FACE = {"banner": ("banner", 15), "bottle": ("bottle", 8)}      # (word of 
 # on the cut after rd19's silence); the two ends (the approved frames) are unchanged
 RD20_EASE = "linear"
 # beat 21: low (0.22), 3.4 blocks south-south-east of steve_among_anvils, 24 mm f/4, looking up the face at 26
-# degrees: Steve big in the lower left third, the narrator at narrator_edge above him at the wall top's north-east
-# corner against the sky (the retracted plank row runs up to him); a slow push in. Scouted: 22 mm from 3.5 (Steve
+# degrees: Steve big in the lower left third, the narrator (RD21_NARRATOR) above him at the wall top's north-east
+# corner against the sky (the retracted plank row runs up toward him); a slow push in. Scouted: 22 mm from 3.5 (Steve
 # right under the narrator, 11 px), 28 mm from 3.0 (his back fills the frame), 30 and 35 mm from 2.5-2.7 (his head
 # in the caption band, the narrator hardly bigger), this (13-14 px, Steve's eyes 54 %)
 RD21_CAM = dict(pos=(3.15, 43.96, 0.22), target=(-0.68, 53.2, 5.21), pos1=(3.07, 44.1, 0.23),
@@ -146,13 +164,19 @@ RD21_NARRATOR = (-1.05, 60.95, 18.0)
 # key a frame after their arrow lands (the game's ground friction then stops them dead in about 3 ticks: 0.34 block
 # of slide). Their stops are staggered 1.1 sideways and 1.1 / 2.1 back (the CONTRACT: 0.7 block at least, or two
 # runners read as one two-headed shape). (role, x, y where they stand still, frame the sprint key is let go, from
-# "them")
-RUNNERS = (("steve", 2.0, 39.0, -1), ("kai", 3.7, 37.9, 1), ("zuri", 0.55, 36.9, 2))
+# "them"). FIX PASS (the review, Dec 2): Kai's lane x 3.1 -> 3.85 (on the grass verge east of the road; 1.85 from
+# Steve sideways): at 3.1 the village house's torch-lit stripped oak log (cell (3, 24, 3), 17 blocks behind him: found
+# with tools/legday_road_pick) sat right on his blond head on 680-692, one tall yellow two-headed shape; at 3.85 (with
+# RD16_CAM's aim) it stands clear to his right: 3 % between them on 680 (16 px), 4 % or more from 686 (legday_geo
+# --pts at the log's face; still out/test/legday_rdfx2_rd16_punch_680_zones.png)
+RUNNERS = (("steve", 2.0, 39.0, -1), ("kai", 3.85, 37.9, 1), ("zuri", 0.55, 36.9, 2))
 SPRINT_TICK = 5.612 / 20.0                        # engine.players SPRINT_SPEED in blocks per game tick
 SLIDE = SPRINT_TICK * 0.546 / (1.0 - 0.546)       # the slide to a halt after the key is let go (GROUND_FRICTION)
 # three arrows from the patrol up the road (north) into the road 1.15 in front of each runner's stop, on "them"
-# (-2, 0, +1): (dx, dy from the runner's stop, frame offset from "them")
-ARROWS_16 = ((-0.1, 1.15, -2), (0.1, 1.1, 0), (-0.05, 1.15, 1))
+# (-2, 0, +1): (dx, dy from the runner's stop, frame offset from "them"). FIX PASS: Kai's 0.35 west of his line (was
+# 0.1 east) and Zuri's 0.2 east (was 0.05 west), toward the frame's middle: with Kai's wider lane and the new aim
+# they were at x 7-8 % and 81-82 % on 712; now x 18 / 56 / 74 % (legday_geo, 706-716)
+ARROWS_16 = ((-0.1, 1.15, -2), (-0.35, 1.1, 0), (0.2, 1.15, 1))
 ARROW_DOWN = (0.05, -0.55, -0.83)                         # from the patrol to the north, down into the road
 
 
@@ -249,28 +273,37 @@ def rd16_punch(st, s, C, nar):
       38.6, retreating 6.8) would have started 5.8 blocks from Steve and out-run the sprinters (faces 64 -> 57 px: the
       lead's measurement); the old first swing (punch - 26) fell before the shot; the old look up the road (release +
       6, over 6 frames) would still be turning on the cut.
-    NOW: RD16_CAM, a low tracking shot: 28 mm f/2.8 at 0.3 on the road's east half, 9 blocks in front of Steve on
-      680 and retreating 3.7 blocks north with them (ease_out: 4.8 blocks/s on 680, under the sprint's 5.6, slowing as
-      they stop), the wall and the stair on the right, a village house on the left. Kai (x 3.1), Steve (2.0) and Zuri
-      (0.55) sprint north at the game's 5.61 blocks/s from 680 (placed at speed, ramp in False), staggered 1.1
-      sideways and 1.1 / 2.1 back. Steve's attack swings (the game has no raised-fist pose: a player who wants to
-      punch clicks) on 683, 692 and ON "punch" 700; Kai swings once on 701. On "them": an arrow thuds into the road
-      1.1-1.15 in front of each (704 Steve's, 706 Kai's, 707 Zuri's; C.stuck_arrow, quivering 7 ticks, 56 degrees
-      down from the patrol up the road, scale 1.25); each lets go of the sprint a frame later (705, 707, 708) and the
-      game's ground friction stops him dead within 3 ticks (0.34 block, by about 710 / 711 / 713); each looks down at
-      his arrow the frame after it lands (over 3 frames: done by 708 / 710 / 711) and holds it to the cut (nothing new
-      in 714-716). Heroes: Steve; Kai and Zuri. Lights gold near (0.5, 36). The anchor runners_stop (0.55, 39.2) is not
-      used (no other shot or check reads it): Steve stops at (2.0, 39.0), the middle of the three as this camera sees
-      them, Zuri on the anchor's line x 0.55.
-    MEASURED (tools.legday_geo on the re-timed build, the tracking camera): on 680 eyes Kai x 25 %, Steve 40 %, Zuri
-      56 % (y 45-48 %), faces 37 / 42 / 31 px; on the first swing 683 the same; on "punch" 700 x 24 / 43 / 60 %, faces
-      43 / 52 / 37 px; on 712 (stopped) x 22 / 44 / 65 %, faces 51 / 58 / 43 px (the am_michael shot on 950 / 976 /
-      990: 36 / 42 / 31, 43 / 50 / 36, 52 / 59 / 43 px: the same distances on the same moments); all within 15
-      degrees of the lens, none blocked. palette_check rd16@700: all ok (Steve x 40-47 %, Kai and Zuri x 20-63 %,
-      100 % inside). Stills: out/test/legday_pal_rd16_punch_700_zones.png ("punch": the three sprinting, the wall on
-      the right), out/test/legday_rdrv_rd16_punch_710_zones.png (the three arrows stuck a block in front of them,
-      Steve and Kai stopped and looking down at theirs, Zuri a frame from his stop). Motion: the preview frames
-      680-716 (every frame).
+    THE REVIEW (Dec 2, minor, confirmed): on 680-692 the village house's torch-lit stripped oak log (cell (3, 24, 3),
+      17 blocks behind Kai, tools/legday_road_pick) sat right on Kai's blond head: one tall yellow two-headed shape
+      (legday_geo: Kai's head x 21.5-28.4 %, the log's face x 21.6-30.1 % on 680), clearing only from about 695.
+      FIX PASS: Kai's lane x 3.1 -> 3.85 (the reviewer's 3.4 still overlapped the log by 2.6 %; a camera move barely
+      shifts a runner 10.6 blocks away against a log 17 away) and the aim 0.5 east (RD16_CAM target / target1) so he
+      stays inside x 8 % to the end; Kai's and Zuri's arrows moved toward the middle (ARROWS_16).
+    NOW: RD16_CAM, a low tracking shot: 28 mm f/2.8 at 0.3 on the road's east half, 9 blocks in front of Steve on 680
+      and retreating 3.7 blocks north with them (ease_out: 4.8 blocks/s on 680, under the sprint's 5.6, slowing as
+      they stop), the wall and the stair on the right, a village house on the left. Kai (x 3.85, on the grass
+      verge), Steve (2.0) and Zuri (0.55) sprint north at the game's 5.61 blocks/s from 680 (placed at speed, ramp
+      in False), staggered 1.85 / 1.45 sideways and 1.1 / 2.1 back. Steve's attack swings (the game has no
+      raised-fist pose: a player who wants to punch clicks) on 683, 692 and ON "punch" 700; Kai swings once on 701.
+      On "them": an arrow thuds into the road 1.1-1.15 in front of each (704 Steve's, 706 Kai's 0.35 to his west,
+      707 Zuri's 0.2 to his east; C.stuck_arrow, quivering 7 ticks, 56 degrees down from the patrol up the road,
+      scale 1.25); each lets go of the sprint a frame later (705, 707, 708) and the game's ground friction stops him
+      dead within 3 ticks (0.34 block, by about 710 / 711 / 713); each looks down at his arrow the frame after it
+      lands (over 3 frames: done by 708 / 710 / 711) and holds it to the cut (nothing new in 714-716). Heroes:
+      Steve; Kai and Zuri. Lights gold near (0.5, 36). The anchor runners_stop (0.55, 39.2) is not used (no other
+      shot or check reads it): Steve stops at (2.0, 39.0), the middle of the three as this camera sees them, Zuri on
+      the anchor's line x 0.55.
+    MEASURED (tools.legday_geo on the fix-pass build, the tracking camera): on 680 eyes Kai x 22 %, Steve 48 %, Zuri
+      63 % (y 45-48 %), faces 37 / 42 / 32 px, Kai's head x 18.6-25.9 % and the lit log x 28.9-37.2 % (3 % apart,
+      4 % on 686, growing); on "punch" 700 x 20 / 50 / 68 %, faces 44 / 51 / 37 px; on 712 (stopped, looking down at
+      the arrows) x 16 / 51 / 72 %, Kai's head x 11-21 %, Zuri's 68-77 %, faces 52 / 58 / 44 px; the arrows (their
+      tips in the road) at x 18 / 56 / 74 %, y 60 % on 706-716 (the re-time: faces 37 / 42 / 31, 43 / 52 / 37, 51 /
+      58 / 43 px: the same distances); all within 16 degrees of the lens, none blocked. palette_check rd16@700: all
+      ok (Steve x 47-53 %, Kai and Zuri x 16-70 %, 100 % inside). Stills: out/test/legday_rdfx2_rd16_punch_680_zones
+      .png (the first frame: Kai's head clear of the lit log, which stands to his right above the house's post),
+      out/test/legday_rdfx2_rd16_punch_712_zones.png (stopped: the three looking down at their arrows, Kai at the left
+      edge inside x 8 %), out/test/legday_pal_rd16_punch_700.png ("punch"). Motion: the preview frames 680-716 (every
+      frame).
     """
     f0, f1 = s.frame_start, s.frame_end
     them = C.at(s, "them")
@@ -330,10 +363,10 @@ def rd19_drop(st, s, C, nar):
                       on air for two frames (fixtures.release(C.anvils, f, world=C.v): they stand still on f, f+1,
                       f+2), then drop in a receding line; the captain tips his head up (with am_michael: "back")
       "fell" 867      the anvils falling down the face over the file
-      "road" 875-877  IMPACT (41 frames after the release: 877): each pillager flashes red and tips over (to his own
-                      left: east, toward this camera's side); the anvils stand on the cobblestones (with am_michael:
-                      on "fell")
-      ~898-916        the white death puffs (24 frames after the kill) fill the road; the captain's drops (the ominous
+      "road" 875-877  IMPACT (41 frames after the release: 877): ON THE LANDING each pillager flashes red and tips
+                      over (to his own left: east, toward this camera's side); the anvils stand on the cobblestones
+                      (with am_michael: on "fell")
+      ~901-916        the white death puffs (24 frames after the kill) fill the road; the captain's drops (the ominous
                       bottle and the banner) on their spots
     SHARED: banner_spot / bottle_spot (the drops: they lie there in rd20 and rd21). THE WORLD STATE: the row's
       retraction and the release are yours, here only.
@@ -359,17 +392,27 @@ def rd19_drop(st, s, C, nar):
       836) and the patrol clock (from 424): nothing here had to move for the drop. Changed: the drops' spin phase
       follows rd20's new words (RD20_FACE), and their bob and spin are keyed to rd21's end (was kill + 320, past the
       film's end now).
+    THE REVIEW (Dec 2), three minors on this shot, each checked:
+      - the kill came 3 frames before the landing (CONFIRMED: crush_patrol's default at="head" keys it when each anvil
+        passes the head, red on 874 with the near anvils still a block above; the game deals the damage on landing,
+        FallingBlockEntity.causeFallDamage, crushed_by's own docstring). FIXED: at="land": red ON 877 (inside "road"),
+        the poofs 901 (15 frames before the cut; rd20's smoke on 917 is 16 frames old, was 19).
+      - "road" (874.8-890.8) on the dying heads (CONFIRMED, legday_geo): ACCEPTED, see RD19_CAM; with the kill on the
+        landing the bodies reach the band about 3 frames later: about 886-890 under the word, was 882-890.
+      - the snap on "pulled" half under the Reels top icons (CONFIRMED, as listed before): ACCEPTED, see RD19_CAM.
     NOW: RD19_CAM LOCKED (handheld 0.002), 14 mm f/5.6 at knee height beside the strip, 2.4 blocks short of the
       captain's death, looking north along the wall's foot and up at 23.5 degrees (see RD19_CAM for the scouting);
       focus on the captain's head. C.march_patrol("rd19") (the clock: the captain at y 54.0 on 822, 52.9 on "pulled"
-      836, 49.86 on the landing 877), all five on the strip in a clean file walking at the lens under the planks.
+      836, 49.62 on the landing 877, tools.legday_state: he now walks to the landing, 49.86 with the old kill on
+      874; the drops 1.02 / 1.04 from his feet), all five on the strip in a clean file walking at the lens under the
+      planks.
       On C.release_frame() ("pulled" 836) the row retracts (C.row.retract) and the day set is released
       (fixtures.release, chip=list(CHIPPED): they hang 2.4 frames, then drop); the captain's eyes go up to the anvil
       over him from 837 (5 frames; the pillager's head stops at 40 degrees up: his banner tips back with it). The
       anvils come down the face as one dark line over the file ("fell" 867) and land on 877 (ON "road" 875), the
-      near ones slamming in from the top of the frame: illagers.crush_patrol (knockback False) kills all five as
-      their anvils pass their heads (about 874, "the", 3 frames before the landing), red, each tips over to its left
-      = EAST = toward the lens's side; the poofs 24 frames later (898, rising and thinning to the cut) and the
+      near ones slamming in from the top of the frame: illagers.crush_patrol (at="land", knockback False) kills all
+      five on the landing (877, as the game deals the damage), red, each tips over to its left = EAST = toward the
+      lens's side; the poofs 24 frames later (901, rising and thinning to the cut) and the
       captain's bottle and banner on bottle_spot / banner_spot, 2-3 blocks in front of the lens (small at 14 mm:
       rd20 is their close-up) (C.memo["rd_drops"]), their spin phased for rd20 (RD20_FACE); held to 916 (landing +
       39, as before: 1210 -> 1249). Heroes: the captain, the file. Lights gold near (0, 50, 4).
@@ -380,13 +423,19 @@ def rd19_drop(st, s, C, nar):
       on 836-838 (y 0-20 %, partly under the Reels top icons); with the planks in, the row of anvils shows as a
       dark strip at the frame's top beside them from 838 (the hang) and slides down the face, still mostly under
       the Reels icons until about 856 (y 0-33 % on 856), a blurred dark line over the file on "fell" 867, the near
-      ones slamming in 872-876; the five red from 874 (the preview frames 822-916, every second one).
-      palette_check rd19@879: all ok (the captain x 48-65 %, 100 % inside). Stills
-      (540x960, 16 samples, zones): out/test/legday_rdrv_rd19_drop_837_zones.png (the planks snapping in at the top,
-      the captain's head and banner tipping up), _867_zones.png ("fell": the anvils a dark blurred line down the face
-      over the file), out/test/legday_pal_rd19_drop_879_zones.png (the impact two frames after "road": the near anvil
-      landed, the captain red, tipping toward the lens's side), out/test/legday_rdrv_rd19_drop_903_zones.png (the
-      poofs along the row). Motion: the preview frames 822-916 (every second frame).
+      ones slamming in 872-876; THE FIX PASS: the five red from 877, the landing (the near anvil on the cobblestones
+      at the captain's feet, the captain upright at x 14-35 %), tipping from there: the heads above the caption band
+      to 884 (the captain y 46-61 %), the followers' heads entering it from 886, all five in it 888-891 (the captain
+      y 54-67 % on 888) while "road" is up to 890.8 (legday_geo 874-891); the poofs 901.
+      palette_check rd19@879 (the fix pass): all ok (the captain x 31-48 %, y 42-48 %: two frames into his tip,
+      100 % inside).
+      Stills (540x960, 16 samples, zones): out/test/legday_rdfx_rd19_drop_877_zones.png (the landing: all five red,
+      the near anvils down), out/test/legday_rdfx_rd19_drop_886_zones.png (the captain tipping toward the lens
+      across the caption band, the accepted overlap), out/test/legday_pal_rd19_drop_879.png (two frames after the
+      landing: all five red, blurred, tipping toward the lens's side); from the re-time (unchanged before 877):
+      out/test/legday_rdrv_rd19_drop_837_zones.png (the planks snapping in at the top, the captain's head and banner
+      tipping up), _867_zones.png ("fell": the anvils a dark blurred line down the face over the file). Motion: the
+      preview frames 822-916 (EVERY frame since the fix pass: the landing and the red on 877, the poofs from 901).
     """
     f0, f1 = s.frame_start, s.frame_end
     f_back = C.release_frame()
@@ -480,18 +529,29 @@ def rd20_banner(st, s, C, nar):
       is the same move over 42 frames (36 % faster: 2.9 blocks/s on the first frame, was 2.1); kept, since its two
       ends are the approved frames (the twelve anvils at the start, the pair filling the middle at the end); judged
       on the motion preview.
-    NOW: RD20_CAM (the lead's: the set's b20 re-aimed on the drop spots), 35 mm f/2.8, a push in from (3.7, 45.3,
-      0.6) to (2.75, 47.65, 0.42) at speed on 917 (ease_out), focus between the two. rd19's drops (C.memo["rd_drops"],
-      no time jump: rd19's poofs still drifting on 917). The drops turn as the game turns them (a radian a second);
+    THE REVIEW (Dec 2, minor, confirmed): the story's "slow push in" had become a lunge on the cut (the pair 1.4x in
+      the first 10 frames; a frame-difference median of 14.7 per 2-frame step against rd16's 6.3 per frame). FIXED:
+      RD20_EASE "linear", a constant 1.45 blocks/s (half the old first-frame speed, under am_michael's 2.1), both ends
+      unchanged; _rd20_cam_at mirrors the ease, so RD20_FACE's phases follow the lens. With rd19's kill on the landing
+      (877) the poofs come 3 frames later, so rd19's smoke on 917 is 16 frames old (was 19): denser on the first
+      frames, above and over the drops, thinning by "banner".
+    NOW: RD20_CAM (the lead's: the set's b20 re-aimed on the drop spots), 35 mm f/2.8, a LINEAR push in from (3.7,
+      45.3, 0.6) to (2.75, 47.65, 0.42) (1.45 blocks/s, moving on 917), focus between the two. rd19's drops
+      (C.memo["rd_drops"], no time jump: rd19's poofs still drifting on 917). The drops turn as the game turns them
+      (a radian a second);
       rd19 sets their phase (RD20_FACE) so that the banner shows the lens its broad side 15 frames after "banner"
       (943: 36 degrees off on the word itself and at the push's end, 81 % of its width) and the bottle 8 frames after
       "bottle" (949: about 20 degrees off on the word and at the end). Heroes: the banner and the bottle. Lights gold
       near (1, 51).
-    MEASURED: palette_check rd20@955: all ok (the pair x 24-73 %, y 41-61 %, 99 % inside). Stills: out/test/
-      legday_rdrv_rd20_banner_929_zones.png (on "banner": the banner broad enough to read at x 35-43 %, the bottle
-      beside it, rd19's smoke thinning over the twelve anvils), out/test/legday_pal_rd20_banner_955_zones.png (the
-      push's end: the banner with its illager face and the ominous bottle nearly face-on, side by side in the middle,
-      the chipped anvils behind). Motion: the preview frames 917-958 (every second frame).
+    MEASURED (the fix pass): palette_check rd20@955: all ok (the pair x 27-70 %, y 42-61 %, 100 % inside). Stills:
+      out/test/legday_rdfx_rd20_banner_917_zones.png (the first frame: the poofs' smoke thick over the twelve anvils,
+      the banner edge-on), _929_zones.png (on "banner": the smoke above, the banner's illager face readable at x
+      37-45 %, the bottle beside it), _941_zones.png (on "bottle": the bottle face-on, the banner beside it), out/test/
+      legday_pal_rd20_banner_955.png (near the end: the pair side by side in the middle, the chipped anvils behind).
+      Motion: the preview frames 917-958 (every frame): a steady push; the lens closes on the pair 4.90 -> 4.30 blocks
+      in the first 10 frames (1.14x; ease_out had 4.90 -> 3.84, 1.28x) and keeps moving to the cut (the last 10
+      frames 3.04 -> 2.45). A frame-difference scan of the previews still gives a median 14.0 per 2-frame step (the
+      review: 14.7): it is carried by the defocused grass sliding and the smoke, not by the push's speed.
     """
     items = _drops(st, s, C, "rd20")
     C.cam(s, None, focus=(1.45, 49.65, 0.3), ease=RD20_EASE, **RD20_CAM)
@@ -514,11 +574,12 @@ def rd21_still(st, s, C, nar):
     MUST BE SEEN, ON WHICH WORD
       frame 959       Steve walking out among the anvils (a twin, pre-rolled if he must be moving)
       "still" 967 .. "says" 972   he stops at steve_among_anvils (two blocks short of the drops) and looks UP at the
-                      narrator high on the wall top (narrator_edge: at the front edge, so he is seen from below)
+                      narrator high on the wall top (at its front corner, so he is seen from below: RD21_NARRATOR)
       "cheating" 988  he turns his head away, to the anvils and then to the stairs: the same turn as sq10's "He said
                       that's cheating" (the story's rhyme)
       the drops       at the frame's edge, out of his reach
-    SHARED: steve_among_anvils, narrator_edge, banner_spot / bottle_spot (rd19's drops).
+    SHARED: steve_among_anvils, banner_spot / bottle_spot (rd19's drops); narrator_edge is NOT used since the fix
+      pass (RD21_NARRATOR, 0.5 north-east of it; reported to the lead).
     NEIGHBOURS: before, rd20_banner; after, cl22_dusk (the climb at dusk, after the dip).
     RISKS (story): "an attitude, not an action. It reads through the look up at the narrator and the head turning
       away, the same turn as He said that's cheating. Fallback: have Steve walk out of the frame with his back to the
@@ -538,31 +599,45 @@ def rd21_still(st, s, C, nar):
       from "still" (1.70 blocks, was 2.06); the old focus racks overlapped (the second, cheating - 9 = 979, began
       before the first, still + 2 for 0.5 s, had ended on 981): now 967-976 and 982-991; the look up starts 2 frames
       earlier (still - 4) so it is held 12 frames before the head drops.
+    THE REVIEW (Dec 2, MAJOR, confirmed): the narrator Steve looks up at did not read: at narrator_edge (-1.25, 60.5)
+      the wall's top edge runs up the frame through his image, so it hid him to the chest (legday_geo --through: his
+      shins and hips "before it: stone_bricks"), and the end of the plank row sat on his head (z 20.0 "before it:
+      wall_row_oak_planks_11"): a head-and-shoulders speck half against the wall and the planks; the focus racks to
+      him (967-976, back 982-991) softened the hero for him. FIXED in this file: (1) he stands at the wall top's very
+      corner, RD21_NARRATOR (-1.05, 60.95), 0.05 inside both edges: from the shins up the whole figure has nothing in
+      front of it and only sky behind it (legday_geo --through 959-1007), clear of the plank row's end; (2) no focus
+      rack: the focus stays on Steve (the narrator 26 blocks away is soft by under a pixel at f/4). NOT FIXED (a
+      limit of the geometry, for the lead): his size, face 13 px: from the road, with Steve in the frame and his
+      head out of the caption band, the narrator 18 blocks up cannot be bigger than about 13-18 px (the scouting
+      under RD21_CAM); a bigger narrator needs another shot design (a reverse from the wall top), which needs a cut.
     NOW: RD21_CAM, 24 mm f/4 low (0.22) 3.4 blocks south-south-east of steve_among_anvils, looking up the face at 26
       degrees, a slow push in. steve_rd2 (a twin not in rd20) walks in from the lens's left at walking speed from
       959 (placed at speed) and lets go of the key so that he stands at steve_among_anvils (z 0: the road beside the
       strip) on "still" 967 (2.35 from the banner: legday_state measures 2.35 or more all shot). From 963 he looks
       up at the narrator (over 8 frames; his head stops at 35 degrees up: the wall top) and holds it, his back to the
-      lens, the narrator above him in the frame; the focus racks to the narrator from "still" 967 (0.4 s, sharp from
-      976) and back to Steve from 982 (0.4 s, to 991). On "cheating": his head drops to the anvil beside him
+      lens, the narrator above him in the frame, the focus on Steve throughout. On "cheating": his head drops to the
+      anvil beside him
       (983-988), then he turns round to the stair (989-998, body and head: engine.players face / look_at) and his face
       comes to the lens (the rhyme of sq10's turn away), held to the end; nothing new from 998 (the dip fades from
-      1008). efe_rd at narrator_edge, his redstone torch in his LEFT hand (the lens's side: it stands against the
-      sky), tracks Steve with his head and swings his torch hand on "still" + 3 (970) and on "redstone" + 1 (977, in
-      focus) (a player's arm swing: he reads by moving). The drops on their spots at the frame's bottom right.
+      1008). efe_rd at the wall top's corner (RD21_NARRATOR), a whole small figure against the sky, his redstone torch
+      in his LEFT hand (the lens's side: it stands against the sky), tracks Steve with his head and swings his torch
+      hand on "still" + 3 (970) and on "redstone" + 1 (977) (a player's arm swing: he reads by moving). The drops on
+      their spots at the frame's bottom right.
       Heroes: Steve, the narrator. Lights gold near (0, 50, 8), radius 16.
     MEASURED (tools.legday_geo on the re-timed build): on 959 Steve enters at the left edge (eyes x -14 %, head box x
       -38..7 %, 2.6 blocks from the lens); on "still" 967 eyes x 29 %, y 52 %, 97 px, 152 degrees off (looking up);
       975 / 983 x 35 %, y 54 %, 91 px, 161 degrees off (his back: the look reads by his head tipping toward the
       narrator above him); 1000 / 1007 x 35 %, y 54 %, 92 px, 42 degrees off (his face, three-quarter, nose up), head
-      box y 48-62 %; the narrator at x 61 %, y 22.5 %, face 13-14 px all shot, a head-and-shoulders figure just under
-      the end of the plank row. LIMIT (reported): from any road camera with Steve in the frame the narrator 18 blocks
-      up stays this small (scouted 22 / 24 / 28 / 30 / 35 mm: 11-18 px, the closer ones put Steve's head in the
-      caption band). palette_check rd21@978: all ok (Steve x 23-44 %, y 48-59 %; the narrator x 60-62 %, y 22 %;
-      100 % inside). Stills: out/test/legday_pal_rd21_still_978_zones.png (the look up held, his back to us, the
-      narrator small at the wall top's corner, the drops at the bottom right), out/test/legday_rdrv_rd21_still_1000_
-      zones.png (turned: his face three-quarter to the lens, nose up). Motion: the preview frames 959-1010 (every
-      second frame).
+      box y 48-62 % (the re-time; Steve is unchanged by the fix pass: 967 x 29 %, 97 px; 975 / 983 x 35 %, 91 px; 1000
+      / 1007 42 degrees off). THE FIX PASS: the narrator at x 62.5-63 %, eyes y 23 %, face 13 px all shot, 2 degrees
+      or less off the lens, the whole figure from y about 22 % (the top of his head) to 26 % (his shins) against the
+      sky, the plank row's end above and to his left, apart. LIMIT (reported): from any road camera with Steve in the
+      frame the narrator 18 blocks up stays this small (scouted 22 / 24 / 28 / 30 / 35 mm: 11-18 px, the closer ones
+      put Steve's head in the caption band). palette_check rd21@978 (the fix pass): all ok (Steve x 23-44 %, y 48-59
+      %; the narrator x 62-63 %, y 22-23 %; 100 % inside). Stills: out/test/legday_rdfx_rd21_still_970_zones.png (his
+      torch swing on "still" + 3: the whole figure at the corner against the sky, Steve looking up at him),
+      _975_zones.png (the look up held), out/test/legday_rdrv_rd21_still_1000_zones.png (the re-time: turned, his
+      face three-quarter to the lens). Motion: the preview frames 959-1010 (every frame).
     """
     f0, f1 = s.frame_start, s.frame_end
     steve = C.actor("steve", "rd2")
@@ -601,7 +676,7 @@ def rd21_still(st, s, C, nar):
     st.use(s, steve, efe)
     C.cam(s, None, focus=steve.head, **RD21_CAM)
     # NO focus rack (the review, Dec 2: a rack to a figure this small read as a soft hero and nothing gained): the
-    # focus stays on Steve; at 24 mm f/4 focused 3.5 blocks away the narrator, 25.8 away, is blurred by under a pixel
+    # focus stays on Steve; at 24 mm f/4 focused 3.5 blocks away the narrator, 26 away, is blurred by under a pixel
     # at 540x960 (circle of confusion f^2 / (N s) * (1 - s / d) = 0.034 mm on the 36 mm sensor height: 0.9 px)
     st.hero(s, "steve", steve)
     st.hero(s, "efe", efe)

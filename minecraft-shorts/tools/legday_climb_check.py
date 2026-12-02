@@ -1,6 +1,7 @@
 """Leg Day, the climb sequence's own state check: the tools.legday_state checks that concern cl11 / cl12 / cl22 /
 cl23, alone (the whole of legday_state needs more than the 300 s a command may take on the loaded machine), plus the
-feet on the treads. One build (any sky: every shot is built in every build).
+feet on the treads, and the keyed lens of cl11 / cl22 on every word (printed). One build (any sky: every shot is built
+in every build).
 
     $BPY -m tools.legday_climb_check [--sky gold]
 Checks: the repeats frame for frame, cameras included, over the shorter shot of each pair (since the re-voice:
@@ -104,6 +105,11 @@ def main(argv):
                           % (shot, n, w.strip(".,"), wf - r.frame_start, share,
                              rec[shot][wf - r.frame_start][role][1]))
             print("[climb_check] %s: %s's swing per word (+frame share): %s" % (shot, n, ", ".join(parts)))
+    for shot in ("cl11_climb", "cl22_dusk"):            # the keyed lens (CLIMB_LENS), as rendered, on every word
+        r = T[shot]
+        print("[climb_check] %s: the lens per word (+frame mm): %s" % (shot, ", ".join(
+            "%s %d %.1f" % (w.strip(".,"), wf - r.frame_start, rec[shot][wf - r.frame_start]["lens"])
+            for w, wf in r.words)))
     for a, b in REPEATS:
         n = min(len(rec[a]), len(rec[b]))
         dev = 0.0
