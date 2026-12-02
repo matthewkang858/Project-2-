@@ -25,13 +25,18 @@ room in front of it (the front), with the dispenser at the left end (local u = a
 PUBLIC API
   cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coop=1, name="cooker", signs=True,
          sign_lines=("", "Lava", "Chicken", ""), sign_at=None, chest=True, wall="stone", back="stone_bricks",
-         ceiling_watts=CEILING_WATTS, front_watts=FRONT_WATTS, board_watts=BOARD_WATTS,
-         color=fixtures.LAVA_LIGHT_COLOR) -> dict
+         ceiling_watts=CEILING_WATTS, front_watts=FRONT_WATTS, board_watts=BOARD_WATTS, color=None,
+         bounce=True) -> dict
       THE MACHINE, built into the World of `where` = the village builder b INSIDE village.build_village(scene,
       edit=hook) (or a fixtures.site). `dispenser` = its cell; the slot runs `length` cells along `facing`; `front`
       (at right angles) is the side of the room. CALL IT LAST IN THE HOOK (after the set's earth, room, ladder):
       it pops its cutaway cells out of the World and then builds the glass and the lava, which read the World.
-      Its result is also v.sets[name]. Registers anchors (Village.anchors / yaws) and cutaways (meshed by finish()):
+      Its result is also v.sets[name]. Lights: the lava's own Fluid lights are the module's three (down onto the
+      slot, toward the room, on the sign boards) in the game's light colour at their level (color= overrides);
+      bounce=True lets the full-bright lava texture also light its surroundings diffusely (the warm, orange-topped
+      chicks of the story; lit stone under the lava then measures G/R 0.84 in palette_check); bounce=False only the
+      lights (0.97). Anchors the set has not dug free are kept in the result only ("unregistered").
+      Registers anchors (Village.anchors / yaws) and cutaways (meshed by finish()):
         <name>_back   the back wall (cameras behind the slot, at chick height: beats 5, 6, 8)
         <name>_end    the end wall's column on the slot's line (a camera looking back along the slot: beat 7)
         <name>_west   the shell behind the dispenser and beside the tube (beat 5's tilt down the tube)
@@ -52,7 +57,7 @@ PUBLIC API
   Cooker (the built machine)
       .frame (local axes) .length .tube .cells {role: [cells]} .hoppers {name: fixtures.Hopper} (collect_1 ..
       collect_<L>, feed, tube_1 .. tube_<tube> (tube_<tube> = Mom's), coop_<j>) .chest (fixtures.Chest) .lava
-      (fixtures.Fluid; its .lights are the module's two lava lights) .glass .sign .anchors .yaws .cutaways
+      (fixtures.Fluid; its .lights are the module's three lava lights) .glass .sign .anchors .yaws .cutaways
       .floor_z (slab top) .ceiling_z (lava underside) .hen_z (bowl floor) .egg_start
       register(st)                         chest and lava into st.cast: st.use(s, ck.chest, ck.lava) in every shot
                                            that sees them (a registered fixture is hidden in the others)
@@ -60,24 +65,25 @@ PUBLIC API
           Chicken.aiStep: the egg pops out at her feet (ItemEntity toss: 0.2 up, +-0.1 sideways, kept in the bowl
           by its walls) and the hopper under her takes it the moment its 8-tick pause is over: seen only while the
           hopper is busy. busy_since = the frame the hopper last moved an item (default one tick before: the longest
-          the game shows an egg, 7 ticks = 9 frames); busy_since=False: an idle hopper takes it on its spawn tick, nothing is drawn
-          (returns None).
+          the game shows an egg, 7 ticks = 9 frames); busy_since=False: an idle hopper takes it on its spawn
+          tick, nothing is drawn (returns None).
       route(frame_in, hops=None) -> frame  the frame the egg is in the dispenser: hops (default tube) x 8 ticks.
                                            Nothing is drawn in between: hoppers never show what they carry.
       fire(frame, item="egg", spread="hero", hatch=1, chick=None, others=(), camera=None, seed=0, smoke=True,
            near=None, strict=True, stage=None, shot=None, glow=0.3, since=None, streak=False) -> dict
           The dispenser throws an egg ON `frame`: the egg item as a camera-facing sprite on the game's flight (1.1
           blocks a tick, gravity 0.03, drag 0.99), hidden from the hit on; 8 egg ITEM particles at the hit point;
-          10 dark smoke puffs at the mouth (smoke=False: none); `hatch` chicks (0, 1, 4 or "game" = drawn from
-          seed: 1 in 8, then 1 in 32 four) = `chick` (an Animal, or a list) placed ON the hit frame at the egg's
-          position, pushed out of the wall by half its width, facing back the way the egg came, and falling the
-          last bit onto the slab. spread: "hero" (the game's spread that reaches the end wall lowest: the chick
-          clears the lava), None (no spread: in a slot longer than 2 the egg breaks on the FLOOR), "game" (drawn
-          from seed) or (su, sv, sz) within +-EGG_SPREAD. others = the chicks in the slot: an egg that meets one
-          breaks on it (ThrownEgg.onHitEntity). strict raises if the newborn's box would touch the lava (the game
-          would burn it at once) or if a chick in `others` is hit. The chick is hidden from `since` (default: the
-          first frame of `shot`, else the whole film before) until it hatches. near=None: hidden for its first 2 ticks when the
-          camera is within 3.5 blocks (ThrowableProjectile.shouldRenderAtSqrDistance), from the shot's camera.
+          10 dark smoke puffs at the mouth (smoke=False: none; at this size a wisp, hardly seen in the proofs);
+          `hatch` chicks (0, 1, 4 or "game" = drawn from seed: 1 in 8, then 1 in 32 four) = `chick` (an Animal, or a
+          list) placed ON the hit frame at the egg's position, pushed out of the wall by half its width, facing back
+          the way the egg came, and falling the last bit onto the slab. spread: "hero" (the game's spread that reaches
+          the end wall lowest: the chick clears the lava), None (no spread: in a slot longer than 2 the egg breaks on
+          the FLOOR), "game" (drawn from seed) or (su, sv, sz) within +-EGG_SPREAD. others = the chicks in the slot:
+          an egg that meets one breaks on it (ThrownEgg.onHitEntity). strict raises if the newborn's box would touch
+          the lava (the game would burn it at once) or if a chick in `others` is hit. The chick is hidden from `since`
+          (default: the first frame of `shot`, else the whole film before) until it hatches. near=None: hidden for its
+          first 2 ticks when the camera is within 3.5 blocks (ThrowableProjectile.shouldRenderAtSqrDistance), from the
+          shot's camera.
           streak=False: the egg has no motion blur (the game draws a crisp egg every frame; at 0.9 block a frame the
           film's half-frame shutter smears it into a faint haze, measured); streak=True keeps the film's blur.
           Returns dict(frame_launch, frame_hit (first frame the burst shows and the egg is gone), time_hit, hit
@@ -103,8 +109,10 @@ PUBLIC API
   add_chicken(st, name, baby=False, variant="temperate")
       engine.animals' own rig with the variant's texture (ChickenVariants: temperate and warm use the NORMAL model,
       cold's adult has its own ColdChickenModel, not built: a cold ADULT raises; a cold chick is fine).
-  grow_up(chick, adult, frame, since=None) -> frame    AgeableMob.setAge crossing 0: on `frame` the chick is gone and the adult
-                                           (a separate Animal, built beforehand) stands on its spot with its yaw. No
+  grow_up(chick, adult, frame, since=None) -> frame
+                                           AgeableMob.setAge crossing 0: on `frame` the chick is gone and the adult
+                                           (a separate Animal, built beforehand; hidden from `since`, default the
+                                           film's start) stands on its spot with its yaw. No
                                            particles, no scaling: instant. Under a lava ceiling it burns the same tick:
                                            cook(adult, frame) (or frame + 1).
   feed(player, chick, frame, camera=None, seed=0, glow=None, reach=None) -> [Burst]
@@ -183,7 +191,8 @@ room, the ladder and the earth; this module owns the machine)
         CF.cooker(b, dispenser=(-22, -18, -4), facing="east", front="south", length=4, tube=3)   # LAST
     v = village.build_village(scene, seed=1, edit=hook)
     ck = CF.finish(v); ck.register(st)
-    gary = CF.add_chicken(st, "gary", baby=True, variant="warm"); gary_big = CF.add_chicken(st, "gary_big", variant="warm")
+    gary = CF.add_chicken(st, "gary", baby=True, variant="warm")
+    gary_big = CF.add_chicken(st, "gary_big", variant="warm")
     me = CF.add_chicken(st, "me", baby=True); farmer = CF.add_farmer(st, "farmer")
     # beat 5: the egg (in a shot from behind the slot: st.see_through(s, "cooker_back"); never the film's first shot)
     gary.place(f0, ck.anchors["cooker_chick_1_back"], ck.yaws["cooker_chick_1_back"])
@@ -230,20 +239,44 @@ WHAT THE GAME DOES (read from the 26.3 classes; FACTS has the short list)
     colour random x 0.3, quad x 0.75, lifetime 8 / (r x 0.8 + 0.2), gravity -0.1, friction 0.96).
   - ChickenVariants: temperate and warm NORMAL models (chicken_warm.png / chicken_warm_baby.png), cold COLD.
 
-MEASURED (self-test `$BPY -m engine.chickenfarm`, numbers; proof stills listed under SELF-TEST)
+MEASURED (self-test `$BPY -m engine.chickenfarm`: 45 numeric checks; proof stills out/test/chickenfarm_*.png at
+540 x 960, 16 spp, through films.lookdev.Stage, each looked at)
   - Box heights (local, slab cell bottom = 0): chick top 0.9 (clear of the lava at 1.0), grown chicken 1.2 (0.2 in
     it), a chick in a hopper bowl 1.0875 (in it: the brief's design kills chicks).
   - Egg flight, no spread: a 2-long slot -> the end wall in tick 2 at z 0.531; length 3 or 4 -> the FLOOR at
-    local u 3.50 (2.50 past the dispenser's face) in tick 3. Length 4 (the story's slot): 20.7 % of the game's
-    eggs reach the end wall, at z 0.50-0.75; the hero spread sz 0.0498 hits it at z 0.56 in tick 4 (frame + 4.8),
-    the newborn's top 0.96, clear of the lava. Eggs reaching the wall above z 0.6 (36 % of them) would hatch a
-    chick that touches the lava and burns at once (strict=True refuses them).
-  - lay(): with the hopper busy since the frame before, the egg is drawn 8 frames (7 ticks), rising 0.4.
+    local u 3.50 (2.50 past the dispenser's face) in tick 3. Length 4 (the story's slot): 20-21 % of the game's
+    eggs reach the end wall (z 0.50-0.75); the hero spread sz 0.0525 hits it at z 0.56 in tick 4 (frame + 5),
+    the newborn's top 0.96, clear of the lava; it drops 0.06 onto the slab. Of the eggs that reach the wall, those
+    above z 0.6 (about a third) would hatch a chick that touches the lava (strict=True refuses them).
+  - lay(): busy since one tick before, the egg is drawn 9 frames (7 ticks), rising 0.38, taken in the air.
+  - The cooked drop (feathers 1): its box top passes the lava's underside on tick 2, it is gone on tick 3. Its
+    SPRITE is drawn 0.31-0.51 above its entity position (ItemEntityRenderer hover + bob, engine.mobs): on the
+    death tick it is already half inside the lava and behind the hen's own flames (0.16 toward the camera).
+  - reach(): from <name>_window_<u> (0.4 off the glass, between two posts) a chick at the back of the slot behind
+    the gap is in reach (2.15); one step further back the glass stops the pick ray to a chick right behind it.
+  - Lights (palette_check): the room through the glass, lit stone G/R 0.93 (passes); the slot under the lava
+    with its diffuse bounce (bounce=True, the default) 0.84 (fails the stone rule: warm, not magenta), with
+    bounce=False 0.97; the farmer in daylight: shirt hue 179-180, trousers min channel 51-54; eating under the
+    lava light: shirt hue 174, trousers 33 (pass). With the plain #FFD88C tint: stone 0.80-0.89, shirt 168 (fail).
+  - Egg motion: at 0.9 block a frame the 0.5-frame shutter smears the egg into a faint haze (measured on a
+    still); streak=False (default) draws it crisp.
+  - Proof stills: room (from the room at chick height: the sign row with "Lava / Chicken", the lava glowing
+    between the posts, the orange underside over three chicks, the chest sunk in the floor; no black glass edge),
+    below (inside the slot: the ceiling fills the top half, chicks lit from above), below_flat (the same,
+    bounce=False), fire (down the slot from the end wall: the egg in flight between the chicks parked off its
+    line), hatch (the newborn at the end wall facing back, an egg crumb at its feet), burn (Gary's adult tipping
+    out of the lava, red, the fire overlay where he stood; its upper part inside the lava), drop (the hen with a
+    feather in her loot: flames and the tipping body; the cooked chicken itself is not seen, see above), eat (the
+    bearded farmer three-quarter, drumstick at his mouth, tan crumbs falling), farmer (close / medium / wide at
+    phone size 360 x 640: Steve at once, a short dark-brown beard on jaw and chin, mouth showing).
 
 NOT THE GAME (film choices)
   - The lava lights: an area light under the lava's underside facing down onto the slot (fixtures.lava_light only
-    faces up) and one in the plane of its front face, toward the room, both in the game's block-light colour
-    #FFD88C at CEILING_WATTS / FRONT_WATTS per block (smoothed falloff). The game's light at level 14 is paler.
+    faces up), one in the plane of its front face toward the room, and a weak one on the sign boards' fronts (the
+    game lights a face by the cell in front of it), at CEILING_WATTS / FRONT_WATTS / BOARD_WATTS per block, smoothed
+    falloff, in the game's block-light colour AT THE LEVEL each stands in for (block_light_color: 14 under the
+    lava, 13 in the room: #FFD88C mixed toward white as lightmap.fsh does; color= overrides). With the plain tint
+    #FFD88C (fixtures' default) lit stone measured G/R 0.80-0.89 and Steve's shirt hue 168: palette_check failed.
   - The hero egg is ONE of the game's eggs (its spread is inside the game's range) chosen to reach the end wall;
     most of the game's eggs in a 4-long slot break on the floor.
   - Smoke and item particles are drawn with a small self-light (glow) so that they read in the dark slot.
@@ -276,9 +309,10 @@ SELF-TEST
                                                   Two Apples' "under" sky: room (from the room, the side) below
                                                   (inside the slot, the ceiling) fire (the egg in flight, smoke)
                                                   hatch (the burst and the newborn) burn (a grown chicken burning)
-                                                  drop (the burning cooked chicken, feathers=1) eat (the farmer
-                                                  eating, crumbs); farmer (golden sky: the face at three sizes,
-                                                  shown at phone size).
+                                                  drop (feathers=1: the drop is not seen) eat (the farmer eating,
+                                                  crumbs) below_flat (cooker(bounce=False)); farmer (golden sky:
+                                                  the face at three sizes, shown at phone size).
+    $BPY -m engine.chickenfarm palette NAME ...   tools.palette_check on stills already rendered (no rendering).
 """
 import math
 
@@ -359,6 +393,16 @@ BOARD_WATTS = 6.0                            # per block: the sign boards' front
 #                                              front of it: level 13-14 next to lava; the front light only reaches
 #                                              the boards' backs)
 GLASS_NUDGE = 0.002                          # glass faces against partial neighbours move this far in (bug 1)
+LIGHT_LEVELS = dict(down=14, front=13, boards=13)    # the game's block light the module's lava lights stand in for:
+#                                              the slot under the lava (14), the room cells in front of it (13)
+
+
+def block_light_color(level, tint=fixtures.LAVA_LIGHT_COLOR):
+    """The colour of the game's block light at `level` (0..15): lightmap.fsh mixes the tint (#FFD88C) toward white
+    by 0.9 (2 l - 1)^2, l = level / 15 (fixtures transcribed it): level 14 = (1, 0.95, 0.85), 13 = (1, 0.92, 0.77)."""
+    lv = max(0.0, min(1.0, float(level) / 15.0))
+    k = 0.9 * (2.0 * lv - 1.0) ** 2 if lv > 0.5 else 0.0
+    return tuple(c + (1.0 - c) * k for c in tint)
 FLAMMABLE = ("_planks", "_log", "_wood", "_wool", "_fence", "_fence_gate", "_sign", "_stairs", "_slab", "chest",
              "hay_block", "bookshelf", "_leaves", "barrel", "composter", "_carpet", "crafting_table", "ladder")
 
@@ -587,8 +631,7 @@ def _area_light(coll, name, centre, normal, along, size_along, size_across, watt
 
 def cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coop=1, name="cooker", signs=True,
            sign_lines=("", "Lava", "Chicken", ""), sign_at=None, chest=True, wall="stone", back="stone_bricks",
-           ceiling_watts=CEILING_WATTS, front_watts=FRONT_WATTS, board_watts=BOARD_WATTS,
-           color=fixtures.LAVA_LIGHT_COLOR):
+           ceiling_watts=CEILING_WATTS, front_watts=FRONT_WATTS, board_watts=BOARD_WATTS, color=None, bounce=True):
     """Build the slab-over-hopper chicken cooker into the World of `where` (the village builder inside the edit
     hook, or a fixtures.site): see the module docstring. Call it LAST in the hook. Returns its dict (v.sets[name])."""
     world, coll, v, b = fixtures._where(where)
@@ -671,14 +714,18 @@ def cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coo
     lava_cells = [F.cell(u, 0, 1) for u in range(1, L + 1)]
     cells["lava"] = lava_cells
     lava = fixtures.lava(where, lava_cells, light=False, name=name + "_lava")
+    if not bounce:                                    # the lava texture's glow lights nothing diffusely: only the
+        for ob in lava.objects:                       # game-coloured lights below do (set before any Fluid.show())
+            ob.visible_diffuse = False
+    tones = {k: (block_light_color(lv) if color is None else color) for k, lv in LIGHT_LEVELS.items()}
     down = _area_light(coll, name + "_lava_down", F.point(1.0 + L / 2.0, 0.5, 1.0 - 0.004), (0.0, 0.0, -1.0),
-                       F.vec(1, 0), L, 1.0, ceiling_watts * L, color)
+                       F.vec(1, 0), L, 1.0, ceiling_watts * L, tones["down"])
     out = _area_light(coll, name + "_lava_front", F.point(1.0 + L / 2.0, -0.004, 1.5), F.vec(0, -1), F.vec(1, 0),
-                      L, 1.0, front_watts * L, color)
+                      L, 1.0, front_watts * L, tones["front"])
     lava.lights.extend([down, out])
     if signs and board_watts > 0:                     # the boards' fronts, from 0.35 in front of the sign row
         board = _area_light(coll, name + "_lava_boards", F.point(1.0 + L / 2.0, -1.35, 1.75), F.vec(0, 1),
-                            F.vec(1, 0), L, 0.6, board_watts * L, color)
+                            F.vec(1, 0), L, 0.6, board_watts * L, tones["boards"])
         lava.lights.append(board)
     sign_ob = None
     if signs and sign_lines and any(sign_lines):
@@ -1014,7 +1061,8 @@ class Cooker:
         # the break: 8 ITEM particles of the egg at the hit point (entity event 3)
         r = _rng(seed, f0, 3)
         hp = fl["point"]
-        vels = [Vector(tuple((float(r.random()) - 0.5) * EGG_BURST[1] for _k in range(3))) for _i in range(EGG_BURST[0])]
+        vels = [Vector(tuple((float(r.random()) - 0.5) * EGG_BURST[1] for _k in range(3)))
+                for _i in range(EGG_BURST[0])]
         burst = item_burst(item, time_hit, [hp] * EGG_BURST[0], vels, camera=camera, village=self.v, glow=glow,
                            seed=seed * 31 + f0)
         puff = None
@@ -1718,7 +1766,7 @@ def sign_text(where, cell, facing="south", lines=("", "Lava", "Chicken", ""), na
 # ----------------------------------------------------------------------------------------------------
 # self-test: numbers
 # ----------------------------------------------------------------------------------------------------
-def _proof_site(scene, length=4, tube=3, room=True):
+def _proof_site(scene, length=4, tube=3, room=True, bounce=True):
     """A stand-alone set (fixtures.site) with the cooker, a room in front of it and a lantern: what the proof
     stills and the numeric checks use. Returns (site, Cooker)."""
     from . import props
@@ -1739,7 +1787,8 @@ def _proof_site(scene, length=4, tube=3, room=True):
         w.fill(-3, -7, -1, L + 3, -7, 3, "stone_bricks")                # the room's front wall
         w.fill(-2, -1, -1, -1, 1, 2, "stone")                           # earth beside the tube
         w.set(L + 1, -3, 2, "lantern", {"hanging": "true", "waterlogged": "false"})
-    res = cooker(site, (0, 0, 0), facing="east", front="south", length=L, tube=tube, coop=1, name="cooker")
+    res = cooker(site, (0, 0, 0), facing="east", front="south", length=L, tube=tube, coop=1, name="cooker",
+                 bounce=bounce)
     w.build(coll, "cf_world")
     ck = finish(site, "cooker")
     if room:
@@ -2007,7 +2056,7 @@ def _check():
 # ----------------------------------------------------------------------------------------------------
 UNDER = {"under": dict(preset="dusk", az=187.0, el=5.0, key=0.0, ambient=0.0, bloom=1.3, grade="neutral", haze=0.0)}
 GOLD = {"gold": dict(preset="golden", az=62.0, el=27.0, bloom=1.0, grade="warm")}
-STILLS = ("room", "below", "fire", "hatch", "burn", "drop", "eat", "farmer")
+STILLS = ("room", "below", "fire", "hatch", "burn", "drop", "eat", "farmer", "below_flat")
 
 
 def _stage(scene, site, skies):
@@ -2021,9 +2070,9 @@ def _stage(scene, site, skies):
     return st, film
 
 
-def _proof_cooker(scene):
+def _proof_cooker(scene, bounce=True):
     """The cooker proof film (under sky): returns {still name: frame}."""
-    site, ck = _proof_site(scene)
+    site, ck = _proof_site(scene, bounce=bounce)
     st, film = _stage(scene, site, UNDER)
     F = ck.frame
     A = ck.anchors
@@ -2076,7 +2125,7 @@ def _proof_cooker(scene):
     park(s.frame_start)
     s.lens(24, 8.0)
     s.move(F.point(4.97, 0.5, 0.74), F.point(1.0, 0.5, 0.66))      # in the end wall (see-through), down the slot
-    s.focus(F.point(2.8, 0.5, 0.64))
+    s.focus(F.point(1.93, 0.5, 0.75))                                 # the egg on the still's frame
     st.see_through(s, "cooker_end")
     r = ck.fire(s.frame_start + 6, hatch=0, others=[gary] + chicks, camera=s, seed=3, shot=s)
     st.use(s, gary, *chicks)
@@ -2210,12 +2259,16 @@ def _stills(names):
     unknown = [n for n in names if n not in STILLS]
     if unknown:
         raise SystemExit("unknown still(s) %s; use %s" % (unknown, ", ".join(STILLS)))
-    if any(n != "farmer" for n in names):
+    if any(n not in ("farmer", "below_flat") for n in names):
         scene = quick.reset()
         frames = _proof_cooker(scene)
         for n in names:
-            if n != "farmer":
+            if n not in ("farmer", "below_flat"):
                 _render(scene, n, frames[n])
+    if "below_flat" in names:                         # cooker(bounce=False): the lava lights nothing diffusely
+        scene = quick.reset()
+        frames = _proof_cooker(scene, bounce=False)
+        _render(scene, "below_flat", frames["below"])
     if "farmer" in names:
         scene = quick.reset()
         frames = _proof_farmer(scene)
@@ -2223,13 +2276,60 @@ def _stills(names):
         _farmer_sheet(paths)
 
 
+def _palette(names):
+    """tools.palette_check on proof stills already rendered (the scene is built again, nothing is rendered)."""
+    import os
+
+    from tools import palette_check as pc
+
+    from . import quick
+
+    failed = 0
+    cook = [n for n in names if n not in ("farmer", "below_flat")]
+    groups = []
+    if cook:
+        groups.append((_proof_cooker, cook))
+    if "below_flat" in names:
+        groups.append((lambda sc: dict(below_flat=_proof_cooker(sc, bounce=False)["below"]), ["below_flat"]))
+    if "farmer" in names:
+        groups.append((_proof_farmer, ["farmer_close", "farmer_medium", "farmer_wide"]))
+    for build, todo in groups:
+        scene = quick.reset()
+        frames = build(scene)
+        for n in todo:
+            scene.camera = next(s.camera for s in _films(scene) if s.frame_start <= frames[n] <= s.frame_end)
+            scene.frame_set(frames[n])
+            rec = pc.probe(scene)
+            path = os.path.join(quick.TEST_DIR, "chickenfarm_%s.png" % n)
+            failed += pc.print_report("chickenfarm_" + n, pc.evaluate(rec, path))
+    return failed
+
+
+def _films(scene):
+    """Every shots.Shot camera of the scene's films (for _palette): objects named cam_<shot> with their range."""
+    import types
+
+    out = []
+    for m in scene.timeline_markers:
+        if m.name.startswith("shot_") and m.camera is not None:
+            out.append(m)
+    out.sort(key=lambda m: m.frame)
+    shots = []
+    for i, m in enumerate(out):
+        end = out[i + 1].frame - 1 if i + 1 < len(out) else scene.frame_end
+        shots.append(types.SimpleNamespace(camera=m.camera, frame_start=m.frame, frame_end=end))
+    return shots
+
+
 def _selftest(argv):
-    """`$BPY -m engine.chickenfarm` (numbers) or `$BPY -m engine.chickenfarm stills NAME ...`."""
+    """`$BPY -m engine.chickenfarm` (numbers), `... stills NAME ...` (proof stills) or `... palette NAME ...`."""
     import sys
 
     if argv and argv[0] == "stills":
         _stills(argv[1:])
         return 0
+    if argv and argv[0] == "palette":
+        return 1 if _palette(argv[1:]) else 0
     n = _check()
     sys.stdout.flush()
     return 1 if n else 0
