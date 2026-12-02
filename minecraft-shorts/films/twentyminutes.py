@@ -128,21 +128,26 @@ def _import(seq):
 
 
 # The narration: stories/ironfarm.json word for word, one entry per sentence (161 words). Pauses are after the
-# sentence, voice to voice; default 0.35 s. Spoken length 46.6 s; with these pauses (15.15 s), the lead 0.3 s and the
-# tail 2.3 s the film is 64.25 s = 1542 frames. The story's risk "LENGTH" asked to open the pauses after the short
-# lines so that each shot runs about two seconds, a second after "ended" and a two-second tail: done (the comments).
+# sentence, voice to voice, in FILM seconds (the tape speed never shortens them); default 0.35 s.
+# THE CLIENT'S NARRATOR (Dec 2): am_adam played 1.35 x faster with the pitch rising (tape_speed: the reels'
+# ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Every word and every pause as
+# before but b03's (0.8 -> 1.2 s: the tilt of beat 4 starts in that silence, see SHOTS). No line is a question (no
+# "lift"). See THE VOICE IS COMMITTED in the docstring for the numbers (it was 64.25 s = 1542 frames with am_michael).
 NARRATION = {
-    "voice": "am_michael", "speed": 1.0,
+    "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
     "tail": 2.3,                                    # the last image holds two seconds after the last word, then the
     #                                                 last 6 frames are black (END_BLACK: the story's cut to black)
-    "say": {"lives": "livs"},                       # "My mom lives at the top": the verb (the voice said /laɪvz/)
+    "say": {"lives": "livs"},                       # "My mom lives at the top": the verb (the phonemiser says /laɪvz/,
+    #                                                 the noun, in either voice)
     "lines": [
         {"text": "In this village, everyone is afraid of the player.", "id": "b01", "pause": 0.4},
-        {"text": "I'm not.", "id": "b02", "pause": 1.15},          # opened: the shot runs about two seconds
-        {"text": "He only takes grownups.", "id": "b03", "pause": 0.8},     # opened: the push and the baby's run
+        {"text": "I'm not.", "id": "b02", "pause": 1.15},          # opened: Steve's legs, then the baby alone
+        # 1.2 s (was 0.8): the push and the baby's run keep their 1.8 s, and the tilt of beat 4 starts 0.5 s before
+        # "My": with the cut 2 frames before "My" the tilt was 1.17 s for 11.7 degrees and a focus pull (re-voice)
+        {"text": "He only takes grownups.", "id": "b03", "pause": 1.2},
         {"text": "My mom lives at the top of his glass tower now.", "id": "b04", "pause": 0.65, "speed": 0.95},
-        #   (0.95: at 1.0 "at the top" came out so fast that the caption "the" was on screen for ONE frame (213);
-        #    the pause opened from 0.5 so the straw hat after the cut holds 1.7 s)
+        #   (0.95 since am_michael, whose "at the top" at 1.0 gave the caption "the" ONE frame; kept: it is the tilt's
+        #    sentence, and every frame of it counts; the pause so the straw hat after the cut holds about 1.3 s)
         {"text": "I would wave, but our arms don't do that.", "id": "b05", "pause": 0.6},   # a beat on the stillness
         {"text": "He gave her a bed, and a zombie in a box.", "id": "b06", "pause": 0.35},
         {"text": "The zombie can't reach her.", "id": "b07", "pause": 0.45},
@@ -163,7 +168,8 @@ NARRATION = {
         {"text": "He counted us twice, then brought one more bed.", "id": "b21", "pause": 0.6},
         {"text": "I'm still not afraid of the player.", "id": "b22", "pause": 0.6},
         {"text": "I'm afraid of the zombie.", "id": "b23", "pause": 0.75},  # before the last line
-        # the last line a tenth slower: the storyteller slows down for the punchline (the series' endings)
+        # the last line a tenth slower: the storyteller slows down for the punchline (the series' endings; The Hello's
+        # ending in the same voice is at 0.9 too). A statement, not a question: no "lift"
         {"text": "Apparently that counts.", "id": "b24", "speed": 0.9},
     ],
 }
@@ -188,8 +194,10 @@ SKIES = {
 }
 
 # The shot plan: (shot = the function's name, beat, sequence file, sky, where it starts). A start is a sentence id (the
-# cut is Sentence.cut: two frames before its first word) or (sentence id, word): a cut inside the sentence before that
-# word (nar.cut_before: never inside the word before it). One shot per beat, except beat 4 (two: the tilt, then the
+# cut is Sentence.cut: two frames before its first word), (sentence id, word): a cut inside the sentence before that
+# word (nar.cut_before: never inside the word before it), or ("before", sentence id, frames): a cut in the silence
+# before the sentence, `frames` before its first word (the tilt of beat 4 starts so: 12 frames, half a second, of the
+# tilt before "My"; asserted to fall after the word before it has ended). One shot per beat, except beat 4 (two: the tilt, then the
 # straw hat on the 200 mm lens, the story's own fallback) and beats 23 + 24 (the window shot of 23 is HELD through
 # "Apparently that", and the cut on "counts" goes to the platform framing of beat 9: the story's own fallback for the
 # last line).
@@ -197,7 +205,7 @@ SHOTS = [
     ("sq01_afraid", 1, "square", "gold", "b01"),
     ("sq02_imnot", 2, "square", "gold", "b02"),
     ("sq03_grownups", 3, "square", "gold", "b03"),
-    ("sq04_tilt", 4, "square", "gold", "b04"),
+    ("sq04_tilt", 4, "square", "gold", ("before", "b04", 12)),   # in the silence, 12 frames before "My" (b03's pause)
     ("sq04_hat", 4, "square", "gold", ("b04", "glass")),     # the cut inside the line: the straw hat at the glass
     ("sq05_wave", 5, "square", "gold", "b05"),
     ("ce06_bed", 6, "cell", "gold", "b06"),
@@ -235,6 +243,12 @@ def timeline(nar):
     for name, _beat, _seq, _sky, start in SHOTS:
         if isinstance(start, str):
             sent, cut = nar.sentence(start), nar.sentence(start).cut
+        elif start[0] == "before":                           # in the silence BEFORE a sentence (see SHOTS)
+            sent = nar.sentence(start[1])
+            first = sent.words[0]
+            cut = first.frame - int(start[2])
+            if first.index > 0:
+                assert nar.words[first.index - 1].frame_end < cut, "%s: the cut is not in a silence" % name
         else:
             sent = nar.sentence(start[0])
             cut = nar.cut_before(nar.word(start[1], sentence=sent))

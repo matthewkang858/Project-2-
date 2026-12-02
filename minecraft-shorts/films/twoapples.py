@@ -139,10 +139,15 @@ def _import(seq):
 
 
 # The narration: stories/underground.json word for word, one entry per sentence (164 words). Pauses are after the
-# sentence, voice to voice (default 0.35 s). Spoken length 49.7 s; with these pauses (12.4 s), the lead 0.3 s and
-# the tail 2.3 s the film is about 64.8 s. Long pauses where the story turns or the picture needs its time (comments).
+# sentence, voice to voice, in FILM seconds (the tape speed never shortens them; default 0.35 s). Long pauses where
+# the story turns or the picture needs its time (comments).
+# THE CLIENT'S NARRATOR (Dec 2): am_adam played 1.35 x faster with the pitch rising (tape_speed: the reels' ElevenLabs
+# "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Speech 33.0 s at 4.97 words/s; with these
+# pauses (12.8 s), the lead 0.3 s and the tail 2.3 s the film is 48.79 s = 1171 frames (it was 65.33 s = 1568 with
+# am_michael at 1.0). Every pause is as before but b20's (0.9 -> 1.1 s: sq20, see its comment). No line is a
+# question: no "lift" (engine/narration.py WRITING FOR THE VOICE).
 NARRATION = {
-    "voice": "am_michael", "speed": 1.0,
+    "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
     "tail": 2.3,                                    # the last image holds two seconds after the last word, then the
     #                                                 last 6 frames are black (END_BLACK: the story's cut to black)
     "lines": [
@@ -151,7 +156,12 @@ NARRATION = {
         {"text": "The player walked into him until he was downstairs.", "id": "b03", "pause": 0.65},   # the drop
         {"text": "That evening, I jumped on dad's bed.", "id": "b04", "pause": 0.45},
         {"text": "Nobody told me to stop.", "id": "b05", "pause": 0.8},          # the locked hold: the story turns
-        {"text": "So I went down to find him.", "id": "b06", "pause": 0.5},
+        # 0.4815, not 0.5: 18.5 ms (inaudible) that put the fast voice's words of b07 and b13 on the frame grid so
+        # that every caption is on for two frames (at 0.5 the 'a' of "It's a trading" and of "him a golden", each
+        # spoken in under a frame after a two-frame word, were on for ONE frame: engine.narration captions() can
+        # lengthen neither). Every pause from 0.4788 to 0.4842 passes (the layout simulated on the spoken clips);
+        # this is the middle. tools.twoapples_timeline --check
+        {"text": "So I went down to find him.", "id": "b06", "pause": 0.4815},
         {"text": "It's a trading hall, and dad has the last tiny room.", "id": "b07", "pause": 0.4},
         {"text": "The player keeps one zombie down here.", "id": "b08", "pause": 0.55},
         {"text": "He pulls a lever, and dad's wall opens.", "id": "b09", "pause": 0.45},
@@ -165,7 +175,10 @@ NARRATION = {
         {"text": "Then he's dad again, and Mending costs one emerald.", "id": "b17", "pause": 0.4},
         {"text": "Dad thinks the player saved him.", "id": "b18", "pause": 0.45},
         {"text": "He never looks behind him.", "id": "b19", "pause": 0.85},       # the hold on the seam: the turn
-        {"text": "Babies grow up in twenty minutes.", "id": "b20", "pause": 0.9},  # the chase needs its time
+        # 1.1 s after "minutes" (was 0.9): at the fast voice sq20 is 2.1 s, and after the line the grown-up must come
+        # out of the well's shadow and slow to a walk while the other child runs on alone (the story's picture after
+        # the words); it is also the pause before the turn ("I'm still small.")
+        {"text": "Babies grow up in twenty minutes.", "id": "b20", "pause": 1.1},
         {"text": "I'm still small.", "id": "b21", "pause": 0.7},
         {"text": "The night I came down, the zombie found me first.", "id": "b22", "pause": 0.45},
         {"text": "The player only needs one zombie.", "id": "b23", "pause": 1.15},  # THE LONGEST PAUSE: before
