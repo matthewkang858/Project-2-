@@ -13,7 +13,14 @@ THE SPEC (a literal: tools/narrate.py reads it with `ast`, it never imports the 
 
     NARRATION = {
         "voice": "am_michael",        # optional (DEFAULT_VOICE); British voices (bm_*, bf_*) are spoken as en-gb
-        "speed": 1.0,                 # optional, the whole film (0.5 .. 2.0)
+        "speed": 1.0,                 # optional, the whole film (0.5 .. 2.0): the VOICE MODEL's own tempo. It
+                                      #   speaks faster or slower at the same pitch (Kokoro's speed).
+        "tape_speed": 1.35,           # optional, 1.0 = off (the default), 1.0 .. 1.6: every sentence, once spoken
+                                      #   and timed, is PLAYED this much faster with its pitch rising by the same
+                                      #   factor, like a tape run fast (CapCut's speed x1.35 with "pitch" on: the
+                                      #   reels' ElevenLabs narrator). Its words keep their exact timing (every
+                                      #   time of the sentence divided by it); pauses, lead and tail stay seconds
+                                      #   of FILM time and are not sped up. A film with it gets a 48 kHz wav.
         "lead": 0.3,                  # seconds of silence before the first word            (default 0.3)
         "tail": 1.0,                  # seconds the film runs on after the last word        (default 1.0)
         "pause": 0.35,                # silence between two sentences, voice to voice       (default 0.35)
@@ -39,7 +46,18 @@ WRITING FOR THE VOICE
     with three opened pauses = 61.9 s; a reviewer's script of 185 words in 22 sentences with numbers = 75 s;
     44 test sentences = 166 words a minute). Fewer with numbers, long words or opened pauses. Every word over
     the budget costs about 9 frames of rendering. tools/narrate.py prints the length against one minute and,
-    over 62 s, how many words to cut.
+    over 62 s, how many words to cut; under 55 s, how many to add.
+  * LENGTH WITH THE CLIENT'S NARRATOR, am_adam with "tape_speed": 1.35 (measured, tools/narrate.py --voices,
+    --selftest and the six films' scripts spoken that way): it speaks film sentences at 4.8 to 5.2 words a second
+    (4.83 on the 44 test sentences, 5.09 on The Hello; am_adam at 1.0 already speaks 11 % faster than am_michael,
+    and the tape adds 35 %). The pauses are NOT sped up, so they weigh more: with the default 0.35 s pauses a film
+    gets through 4.1 words per second, with the films' own opened pauses (0.5 to 0.7 s on average, tail 2 to 2.4 s)
+    3.5 to 3.6. ONE MINUTE HOLDS ABOUT 200 TO 210 WORDS with typical pauses, up to 240 with every pause at 0.35 s.
+    The six scripts as written for am_michael (161 to 165 words, 64 to 66 s) run 48.0 to 49.3 s at x1.35: about
+    40 words, or 11 to 12 s of opened pauses, short of a minute each (tools/narrate.py prints "LENGTH: ... SHORT
+    of one minute" with the number of words to add). The words come fast: 33 of The Hello's
+    161 are spoken in under two frames ('the' in 0.9 frames), and captions() still gives every caption its two
+    frames (18 of them start one frame sooner for it); no caption is shorter than 2 frames.
   * NUMBERS, TIMES, ABBREVIATIONS: write them as words. The phonemiser reads '14:07' as "fourteen <pause> zero
     seven", 'III' as "roman three" and makes a full stop of 'Mr.'. A plain number in digits ('12', '100%') is
     said correctly, and the caption shows the digits. Capitals without a vowel ('XP', 'TNT') are spelt out; to
@@ -53,6 +71,9 @@ PUBLIC API
                                                    is stale too, its words were timed differently)
     read_spec(film) -> dict                        the NARRATION literal of films/<film>.py, read without importing
     normalise(spec) -> dict, spec_hash(spec) -> str    canonical form of a spec and the hash a json is tied to
+                                                   (a spec without "tape_speed", or with 1.0, normalises and
+                                                   hashes exactly as before the key existed)
+    tape_speed_of(value) -> float                  a "tape_speed" checked (1.0 .. 1.6) and rounded as normalise does
     caption_form(token) -> str                     the caption of a script word ('rings,' -> 'rings')
     caption_forms(words) -> [str]                  the captions of a sentence's words (knows an open single quote)
     spoken_risks(text) -> [(word, why)]            words the voice reads by rules of its own (numbers, 'Mr.', 'III')
@@ -64,7 +85,8 @@ PUBLIC API
 
     class Narration
         .frames            film length in frames = narration length (last word end + tail), frame 1 = second 0
-        .duration          the same in seconds; .fps; .voice; .speed; .wav (path of the audio); .estimated ([Word])
+        .duration          the same in seconds; .fps; .voice; .speed; .tape_speed (1.0 = none); .wav (path of the
+                           audio); .estimated ([Word])
         .timing            'model' (normal), or 'recogniser': spoken with --recogniser-only, words several frames
                            less exact; load() prints a warning for such a narration
         .words             [Word]: .index .text .caption .start .end (seconds) .sentence (index)
@@ -138,6 +160,8 @@ JSON_VERSION = 3                 # of narration/<film>.json: raised when tools/n
                                  #   mono). load() refuses a json of another version: its word frames would differ.
 DEFAULT_VOICE = "am_michael"     # the client has not chosen yet: change it here and every narration goes stale
 DEFAULTS = {"speed": 1.0, "lead": 0.3, "tail": 1.0, "pause": 0.35, "fps": 24}
+TAPE_RANGE = (1.0, 1.6)          # "tape_speed": 1.0 = off. NOT in DEFAULTS: normalise() leaves the key out at 1.0, so
+                                 #   every spec written before it existed keeps its hash (and its json stays current)
 CUT_LEAD = 2                     # frames between a cut and the first word of the sentence that starts the shot
 HOLD = 0.30                      # seconds a word stays after it was spoken, when a long silence follows
 LONG_PAUSE = 0.60                # a silence longer than this clears the caption
@@ -336,12 +360,24 @@ def read_spec(film):
     raise NarrationError("%s has no top-level `NARRATION = {...}`" % path)
 
 
+def tape_speed_of(value):
+    """A "tape_speed" as normalise() keeps it: a number from 1.0 (off) to 1.6, rounded to 4 decimals. Raises
+    NarrationError otherwise (tools/narrate.py checks its --tape-speed with it too)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise NarrationError("NARRATION['tape_speed'] must be a number, got %r" % (value,))
+    k = round(float(value), 4)
+    if not TAPE_RANGE[0] <= k <= TAPE_RANGE[1]:
+        raise NarrationError("NARRATION['tape_speed'] must be between %.1f (off) and %.1f, got %r" % (TAPE_RANGE + (value,)))
+    return k
+
+
 def normalise(spec):
-    """Canonical form of a spec: every default filled in, every line as {'id', 'text', 'spoken', 'pause', 'speed'}.
+    """Canonical form of a spec: every default filled in, every line as {'id', 'text', 'spoken', 'pause', 'speed'};
+    'tape_speed' only when it is not 1.0 (so that a spec without it hashes as it always did).
     Raises NarrationError for anything the narrator cannot speak (unknown keys, empty sentences, bad numbers)."""
     if not isinstance(spec, dict):
         raise NarrationError("NARRATION must be a dict with a 'lines' list, got %s" % type(spec).__name__)
-    known = {"voice", "speed", "lead", "tail", "pause", "say", "lines", "fps"}
+    known = {"voice", "speed", "tape_speed", "lead", "tail", "pause", "say", "lines", "fps"}
     extra = sorted(set(spec) - known)
     if extra:
         raise NarrationError("NARRATION: unknown keys %s (known: %s)" % (extra, sorted(known)))
@@ -353,6 +389,9 @@ def normalise(spec):
         out[key] = int(value) if key == "fps" else round(float(value), 4)
     if not 0.5 <= out["speed"] <= 2.0:
         raise NarrationError("NARRATION['speed'] must be between 0.5 and 2.0, got %r" % out["speed"])
+    tape = tape_speed_of(spec.get("tape_speed", 1.0))
+    if tape != 1.0:
+        out["tape_speed"] = tape
     if out["lead"] < 0 or out["tail"] < 0 or out["pause"] < 0.05:
         raise NarrationError("NARRATION: lead and tail must be >= 0 and pause >= 0.05 s")
     say = spec.get("say") or {}
@@ -418,9 +457,10 @@ def file_sha1(path):
 def _diff(old, new):
     """One line saying what differs between two normalised specs."""
     notes = []
-    for key in ("voice", "speed", "lead", "tail", "pause", "fps"):
-        if old.get(key) != new.get(key):
-            notes.append("%s %r -> %r" % (key, old.get(key), new.get(key)))
+    for key in ("voice", "speed", "tape_speed", "lead", "tail", "pause", "fps"):
+        default = 1.0 if key == "tape_speed" else None              # (a spec leaves tape_speed out when it is off)
+        if old.get(key, default) != new.get(key, default):
+            notes.append("%s %r -> %r" % (key, old.get(key, default), new.get(key, default)))
     a, b = old.get("lines", []), new.get("lines", [])
     if len(a) != len(b):
         notes.append("%d sentences -> %d" % (len(a), len(b)))
@@ -470,6 +510,7 @@ class Narration:
         self.film = film or data.get("film", "")
         self.fps = int(fps)
         self.voice, self.speed = data.get("voice"), data.get("speed")
+        self.tape_speed = float(data.get("tape_speed", 1.0))      # (a json written before tape speeds existed: 1.0)
         self.timing = data.get("timing", "model")       # 'model', or 'recogniser' (spoken without the timed voice model)
         self.duration = float(data["duration"])
         self.wav = wav_path(self.film) if self.film else None
@@ -595,8 +636,8 @@ class Narration:
                               "estimated": w.estimated, "source": w.source})
         if not words:
             raise ValueError("no word is spoken in frames %d..%d" % (first, last))
-        data = {"film": self.film, "duration": dur, "voice": self.voice, "speed": self.speed, "timing": self.timing,
-                "words": words, "sentences": sentences}
+        data = {"film": self.film, "duration": dur, "voice": self.voice, "speed": self.speed,
+                "tape_speed": self.tape_speed, "timing": self.timing, "words": words, "sentences": sentences}
         out = Narration(data, fps=self.fps, film=self.film)
         out.wav = None
         return out
@@ -655,9 +696,10 @@ class Narration:
         """A few lines for the build log: length, words, pace, sentences with their cut frames."""
         n = len(self.words)
         speech = sum(s.end - s.start for s in self.sentences)
-        lines = ["[narration] '%s': %.2f s = %d frames at %d fps, %d sentences, %d words, voice %s x %s, "
+        lines = ["[narration] '%s': %.2f s = %d frames at %d fps, %d sentences, %d words, voice %s x %s%s, "
                  "%.2f words/s while speaking, %d words estimated%s"
                  % (self.film, self.duration, self.frames, self.fps, len(self.sentences), n, self.voice, self.speed,
+                    "" if self.tape_speed == 1.0 else " played x %s (tape speed)" % self.tape_speed,
                     n / max(speech, 1e-6), len(self.estimated),
                     "" if self.timing == "model" else "; TIMED BY THE RECOGNISER ALONE (less exact)")]
         for s in self.sentences:
@@ -855,8 +897,17 @@ def _selftest():
     changed = {"lines": ["One two.", ("Three.", 0.9), {"text": "Four  five.", "id": "end", "speed": 0.9}]}
     assert spec_hash(changed) != spec_hash(spec)
     assert spec_hash(dict(spec, voice=DEFAULT_VOICE, pause=DEFAULTS["pause"])) == spec_hash(spec)
+    # tape speed: off (absent, 1, 1.0, 1.00001) is the spec as it always was, so no existing json goes stale
+    for off in (1, 1.0, 1.00001):
+        assert normalise(dict(spec, tape_speed=off)) == norm and spec_hash(dict(spec, tape_speed=off)) == spec_hash(spec)
+    assert "tape_speed" not in norm and normalise(dict(spec, tape_speed=1.35))["tape_speed"] == 1.35
+    assert spec_hash(dict(spec, tape_speed=1.35)) != spec_hash(spec) != spec_hash(dict(spec, tape_speed=1.3))
+    assert spec_hash(normalise(dict(spec, tape_speed=1.35))) == spec_hash(dict(spec, tape_speed=1.35))
+    assert "tape_speed 1.0 -> 1.35" in _diff(norm, normalise(dict(spec, tape_speed=1.35)))
+    assert tape_speed_of(1.6) == 1.6 and tape_speed_of(1.234567) == 1.2346
     for bad in ({}, {"lines": []}, {"lines": ["..."]}, {"lines": ["a"], "speed": 3}, {"lines": ["a"], "nope": 1},
-                {"lines": [("a", 0.0)]}):
+                {"lines": [("a", 0.0)]}, {"lines": ["a"], "tape_speed": 0.9}, {"lines": ["a"], "tape_speed": 1.7},
+                {"lines": ["a"], "tape_speed": True}, {"lines": ["a"], "tape_speed": "1.35"}):
         try:
             normalise(bad)
         except NarrationError:
@@ -882,6 +933,20 @@ def _selftest():
         with contextlib.redirect_stdout(said):
             nar = load("probe", probe)
         assert nar.timing == "recogniser" and "WARNING" in said.getvalue() and "RECOGNISER" in nar.summary()
+        assert nar.tape_speed == 1.0 and nar.part(nar.sentences[1].cut).tape_speed == 1.0     # an old json: no tape
+        taped = dict(probe, tape_speed=1.35)
+        data.update(spec_hash=spec_hash(taped), spec=normalise(taped), tape_speed=1.35)
+        with open(json_path("probe"), "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        with contextlib.redirect_stdout(io.StringIO()):
+            nar = load("probe", taped)
+            try:
+                load("probe", probe)                                 # the same text without the tape speed: stale
+                raise AssertionError("load accepted a narration spoken with a tape speed the film no longer has")
+            except NarrationError as e:
+                assert "tape_speed 1.35 -> 1.0" in str(e), e
+        assert nar.tape_speed == 1.35 and nar.part(nar.sentences[1].cut).tape_speed == 1.35
+        assert "played x 1.35" in nar.summary()
         data["json_version"] = JSON_VERSION - 1
         with open(json_path("probe"), "w", encoding="utf-8") as f:
             json.dump(data, f)
@@ -896,7 +961,7 @@ def _selftest():
             if os.path.exists(os.path.join(here, name)):
                 os.remove(os.path.join(here, name))
         os.rmdir(here)
-    print("[narration] text and spec rules, stale and recogniser-only narrations: ok")
+    print("[narration] text and spec rules (tape speed included), stale and recogniser-only narrations: ok")
 
     worst, total, moved = 0.0, 0, 0
     for seed in range(400):

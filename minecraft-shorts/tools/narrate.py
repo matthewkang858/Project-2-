@@ -7,14 +7,24 @@ Runs in the TTS environment, NOT under Blender (bpy and the voice model cannot s
     $TTS tools/narrate.py <film>              # films/<film>.py NARRATION -> narration/<film>.wav + <film>.json
     $TTS tools/narrate.py <film> --check      # exit 0 if narration/<film>.json is current for the film's text, else 1
     $TTS tools/narrate.py <film> --phonemes   # print how the voice will pronounce every sentence (nothing written)
-    $TTS tools/narrate.py <film> --voice bm_george [--speed 1.1]
+    $TTS tools/narrate.py <film> --voice bm_george [--speed 1.1] [--tape-speed 1.35]
                                               # a LISTENING copy in another voice: out/test/narrate_<film>_<voice>.wav
-                                              #   (+ .json); narration/ always follows the film's own NARRATION
-    $TTS tools/narrate.py --voices [names]    # pace of each voice: words per second, words that fit in 60 s
-    $TTS tools/narrate.py --selftest          # timing accuracy on 44 film-like sentences, on the path a film takes
+                                              #   (+ .json; _x<speed>, _t<tape speed> in the name); narration/ always
+                                              #   follows the film's own NARRATION. --tape-speed 1.0 turns a film's off
+    $TTS tools/narrate.py --voices [names] [--tape-speed K]
+                                              # pace of each voice: words per second, words that fit in 60 s (with
+                                              #   K: played K times faster, as a film with that "tape_speed" has it)
+    $TTS tools/narrate.py --selftest [--voice V] [--tape-speed K]
+                                              # timing accuracy on 44 film-like sentences, on the path a film takes
                                               #   (resumable: run it again until it prints the report; it stops
-                                              #   starting work after 230 s; about six runs on a busy machine)
-    $TTS tools/narrate.py --paragraph-check   # sentence-by-sentence synthesis against whole-paragraph synthesis
+                                              #   starting work after 230 s; about six runs on a busy machine). With
+                                              #   K: on the FAST voice, against the recogniser and the sound of the
+                                              #   fast audio (out/test/narrate_selftest_<V>_t<K>_report.json)
+    $TTS tools/narrate_tape.py verify         # the tape-speed resampler against ffmpeg and the approved sample;
+                                              #   narrate_tape.py speak / encode / hear / sync: a film's text as a
+                                              #   scratch film in that voice, through render.py and narration_sync
+    $TTS tools/narrate.py --paragraph-check [--voice V] [--tape-speed K]
+                                              # sentence-by-sentence synthesis against whole-paragraph synthesis
     $TTS tools/narrate.py [<film>] --hear FILE     # recognise the words in any audio / video file; with a film,
                                                    #   locate its script words (independent of narration/*.json);
                                                    #   writes out/test/narrate_heard_<name>.json
@@ -34,6 +44,18 @@ What it does, in this order
      silence is cut by energy to a fixed margin (20 ms before the first sound, 50 ms after the last, the release
      of a final stop consonant included: sentence_end) with short fades, and the sentences are levelled to one
      speech level.
+     TAPE SPEED ("tape_speed": k in the spec, 1.0 = off; engine/narration.py). The sentence as spoken is what its
+     words are timed on (step 4, unchanged: model durations, energy, recogniser). Then the whole take is PLAYED k
+     times faster with its pitch rising by k, like a tape run fast: the samples taken as recorded at 24 kHz * k and
+     resampled to 48 kHz (tape_speed_up: an exact polyphase Kaiser-windowed sinc; tools/narrate_tape.py verify
+     compares it with ffmpeg's asetrate+aresample, the tape of the sample the client approved, which ffmpeg's
+     loudnorm then levelled: the narrator's own levelling and limiter do that here), cut with the same
+     margins and fades, and every time of the sentence (word starts and ends, first and last sound, silences,
+     the recogniser's second opinion) is divided by k (to_clip). Levelling, loudness, limiter and layout (steps
+     1-3) then work on the fast clips exactly as on any others; pauses, lead and tail are seconds of FILM time and
+     are not divided. Such a narration's wav is 48 kHz (TAPE_SR, the mp4's rate: played x1.35, Kokoro's band
+     reaches 16.2 kHz) and its json says "tape_speed" and "sample_rate". Without the key nothing of this runs:
+     the wav, the words and the hash of every narration spoken before are bit for bit what they were.
   2. Loudness: one gain for the whole film to -19 LUFS integrated for the MONO wav (ITU-R BS.1770 as measured by
      ffmpeg's ebur128), then a look-ahead limiter keeps its true peak under -2 dBTP. The film carries it as dual
      mono at full level (engine.post.mux_audio), which measures 3.01 LU more: the delivered mp4 is at -16 LUFS,
@@ -63,8 +85,9 @@ What it does, in this order
      100 ms of quiet, a word of the json must start there. Printed for every narration, stored as "onset_check";
      a word more than two frames off is listed under CHECK. tools.narration_sync repeats it on the encoded mp4.
   6. narration/<film>.json: sentences (text, start, end), words (script text, caption, start, end, sentence,
-     source), voice, speed, sample rate, duration, loudness, the words guarded against a murmur, the onset check
-     and the hash of the spec (engine.narration.spec_hash).
+     source), voice, speed, tape speed, sample rate, duration, loudness, the words guarded against a murmur, the
+     onset check and the hash of the spec (engine.narration.spec_hash). (A json written before tape speeds has no
+     "tape_speed": engine.narration reads it as 1.0, so JSON_VERSION did not change and no narration went stale.)
   It also prints the film's length against one minute, and a CHECK line with the phonemes of every sentence that
   holds a number, an abbreviation or capitals the phonemiser reads by rules of its own (engine.narration.spoken_risks).
 
@@ -98,15 +121,56 @@ sentences through the same functions a film goes through; out/test/narrate_selft
     highest peak and more than 3 dB off 0.2 to 4.4 % of the samples (at -16 LUFS mono it was up to 14 dB and 14-27 %)
   * one sentence edited, a pause opened and the lead changed in a film of eleven: no word of the ten other
     sentences moves inside its sentence (0.0000 s); the timing does not depend on the film's gain or limiter
+MEASURED AT TAPE SPEED 1.35 (the client's narrator: am_adam, "tape_speed": 1.35; --selftest --voice am_adam
+  --tape-speed 1.35, the same 44 sentences as four films, everything heard and measured on the FAST audio;
+  out/test/narrate_selftest_am_adam_t1.35_report.json. Frames at 24 fps.)
+  * the resampler (tools/narrate_tape.py verify) against ffmpeg's asetrate+aresample on the approved sample's
+    SOURCE (am_adam at 1.0): the same number of samples (387,840), lag 0, correlation 0.999996 (difference -51 dB),
+    the same energy in every band to 0.00 dB below 13 kHz and to 0.9 dB up to 16 kHz, where the band is at -42 dB;
+    above 16.2 kHz ffmpeg's default filter leaves images at -53 dB, this one -130 dB. Clicks put at known instants
+    come out at t / 1.35 within 0.8 us; output lengths equal ffmpeg's for k = 1.2, 1.35, 1.6
+  * against the APPROVED FILE itself: the same length, lag 0, but whole-file correlation 0.9945, because that file
+    was also levelled by ffmpeg's dynamic loudnorm (I=-16:TP=-1.5:LRA=11; verify rebuilds it from its source with
+    asetrate+aresample+loudnorm and gets the same file, sha1 for sha1): a gain that moves -1.0 to +2.2 dB from one
+    50 ms window to the next, each window correlating 0.99998 (median). The narrator's tape followed by the same
+    loudnorm matches the approved file to 0.999995 (difference -50 dB, gain within 0.01 dB in every window). So
+    voice, pitch and tempo are the approved ones; the loudness shaping is the narrator's own (sentence levelling,
+    -16 LUFS programme, limiter: loudnorm's own targets were -16 LUFS and -1.5 dBTP too)
+  * no word estimated, none guarded; the voice paused 13 times inside a sentence, every time at punctuation, and
+    all 13 words after a pause start on the measured return of the sound (model against it: median 3.7 ms, 33 ms
+    at most, 13 of 13 within a frame)
+  * THE DELIVERED AUDIO: in the four fast films the voice is clearly audible again after a silence 57 times, each
+    time 4.6 ms before to 11.9 ms after the json's start of the word (median 1.9 ms = 0.06 frames, worst 0.29
+    frames); the first sound measured on the fast clip itself: median 0.00 frames, worst 0.12 (5 ms). (At 1.0 the
+    two measurements share one 5 ms grid and never disagree the other way; at 1.35 the grids differ by the tape.)
+  * the recogniser on the FAST audio against the final timing: all words median 0.53 frames (22 ms), worst 3.82,
+    71 % within one frame, 89 % within two; inside speech median 0.64, worst 3.82, early on average (-0.52 frames);
+    after pauses median 0.09, worst 2.49. The worst are the recogniser's own early starts inside speech: the same
+    recogniser on the voice as SPOKEN (times / 1.35) gives median 0.49 frames, worst 3.91, 71 % and 90 %, and the cut
+    test sides with the model (cut at its starts, 10 of 16 sentences keep both words whole; at the recogniser's 1).
+    So it does NOT time the fast, high voice worse. It misses or misspells 13 of 384 words of its free transcript on
+    the fast voice against 10 as spoken ('twelve', 'ender' not heard, 'trapdoors' split): under 1 % more. Over each
+    whole fast film: median 0.43 frames, 91 % within two. The Hello at x1.35: all 161 words heard as written but
+    'grownups' (heard 'grown -ups'); one CHECK ('twice.', recogniser +137 ms): on the samples the t of 'twice'
+    starts 20 ms after the json, the recogniser had put it on the vowel
+  * loudness: -19.0 LUFS, true peak -2.4 dBTP; the limiter took only 1.2 to 2.3 dB (am_michael: 3.7 to 8.7)
 PACE (--voices, speed 1.0; words per second while speaking / with the default 0.35 s pauses / words that fit in 60 s
   with lead 0.3 and tail 1.0, on 12 SHORT sentences of 95 mostly one-syllable words: an upper bound):
     am_michael 3.69 / 3.21 / 188    am_fenrir 4.31 / 3.67 / 215    am_puck  4.32 / 3.68 / 215
     bm_george  3.12 / 2.77 / 162    bm_fable  2.96 / 2.64 / 155    af_heart 4.11 / 3.52 / 206
+    am_adam    4.11 / 3.52 / 206 (pitch 128 Hz)
+  with --tape-speed 1.35:  am_adam 5.55 / 4.53 / 265 (pitch 169 Hz)    am_michael 4.99 / 4.15 / 243
+  am_adam x1.35 on film text: 4.83 words/s while speaking on the 44 test sentences (4.11 with 0.35 s pauses: 241 words
+  in a minute), 4.8 to 5.2 on the six films' scripts, which run 48.0 to 49.3 s (64 to 66 s with am_michael): with
+  their own pauses ONE MINUTE HOLDS 200 TO 210 WORDS (engine/narration.py, WRITING FOR THE VOICE).
   Film text is slower. am_michael on the 44 test sentences (8.7 words, 12 syllables a sentence): 3.2 words/s
   while speaking, 2.8-3.0 with the pauses; on a one-minute script of 165 words in 19 sentences with three opened
   pauses: 61.9 s (2.72 words/s); on a reviewer's script of 185 words in 22 sentences with numbers: 75.0 s (2.51).
-  PLAN A ONE-MINUTE FILM AT 140 TO 165 WORDS; narrate.py prints the length and, over 62 s, how many words to cut.
+  PLAN A ONE-MINUTE FILM AT 140 TO 165 WORDS for am_michael at 1.0, AT 200 TO 210 WORDS for am_adam with "tape_speed":
+  1.35 (above); narrate.py prints the length and, over 62 s, how many words to cut, under 55 s how many to add.
   The voice's own pause between two sentences of a paragraph is 0.38-0.54 s (--paragraph-check); the default is 0.35.
+  am_adam's: 0.23-0.59 s as spoken, 0.17-0.43 s played x1.35 (--paragraph-check --voice am_adam --tape-speed 1.35;
+  its pitch 162-171 Hz, its pace 4.8-7.1 words/s sentence by sentence). A film's pauses are NOT played fast.
 """
 import argparse
 import json
@@ -169,9 +233,16 @@ MAX_SENTENCE = 27.0           # seconds: one recogniser window
 JSON_VERSION = N.JSON_VERSION # (engine.narration refuses a json of another version: its words were timed otherwise)
 SELFTEST_VERSION = 3          # of the selftest's cache file
 MINUTE = 60.0                 # the films are 'about one minute': the length a narration is reported against
+OVER, SHORT = 2.0, 5.0        # over MINUTE + OVER seconds narrate() says how many words to cut, under MINUTE - SHORT
+                              #   how many to add (am_adam x1.35 speaks the scripts written for am_michael in 48-49 s)
 MARKS = set(";:,.!?¡¿—…\"«»“”()")       # punctuation in the voice's phoneme alphabet (they carry time, no word)
 STRESS = set("ˈˌ")                       # stress marks differ between a word alone and the word in its sentence
 FRAME = 1.0 / 24.0
+TAPE_SR = 48000               # a narration with a tape speed is written at the mp4's own rate: played 1.35 x faster,
+                              #   Kokoro's band (to 12 kHz) reaches 16.2 kHz. Measured on the approved sample: 12 to
+                              #   16.2 kHz holds -28 dB of its energy (the s and t sounds), which a 24 kHz wav would cut
+TAPE_HALF, TAPE_CUTOFF, TAPE_BETA = 96, 0.97, 10.0     # the tape resampler (tape_speed_up): a Kaiser-windowed sinc,
+                              #   96 taps each side, pass band to 0.97 of the source's Nyquist, stop band -99 dB
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -332,6 +403,42 @@ def resample(x, sr_in, sr_out):
     return np.frombuffer(p.stdout, dtype="<f4").copy()
 
 
+_TAPE_TABLES = {}
+
+
+def tape_speed_up(x, k, sr_in=SR, sr_out=TAPE_SR):
+    """Mono samples played `k` times faster with the pitch rising by the same factor, like a tape run fast: the
+    samples are taken as recorded at sr_in * k and resampled to sr_out (what ffmpeg's asetrate=sr_in*k,aresample=
+    sr_out does; tools/narrate_tape.py verify compares the two). Output sample j is the band-limited value of the
+    input at position j * sr_in * k / sr_out, EXACTLY: k has at most 4 decimals (engine.narration.tape_speed_of), so
+    the ratio is a fraction and every output sample has its own filter phase (a polyphase Kaiser-windowed sinc,
+    TAPE_HALF taps each side, each phase normalised to unit gain; no interpolation between phases). So an instant t
+    of the input is the instant t / k of the output, and the output has ceil(len(x) * sr_out / (sr_in * k))
+    samples, as many as ffmpeg gives. Deterministic, float64."""
+    k = round(float(k), 4)
+    num, den = int(sr_out) * 10000, int(sr_in) * int(round(k * 10000))
+    g = math.gcd(num, den)
+    up, down = num // g, den // g                                   # output j sits at input position j * down / up
+    taps = np.arange(-TAPE_HALF + 1, TAPE_HALF + 1)
+    h = _TAPE_TABLES.get((up, down))
+    if h is None:
+        fc = TAPE_CUTOFF * min(1.0, up / float(down))               # (below 1 only when the result is band-limited)
+        t = taps[None, :] - np.arange(up)[:, None] / float(up)      # tap minus position, in input samples
+        w = np.i0(TAPE_BETA * np.sqrt(np.clip(1.0 - (t / TAPE_HALF) ** 2, 0.0, 1.0))) / np.i0(TAPE_BETA)
+        h = fc * np.sinc(fc * t) * w * (np.abs(t) < TAPE_HALF)
+        h /= h.sum(axis=1, keepdims=True)
+        _TAPE_TABLES[(up, down)] = h
+    x = np.asarray(x, dtype=np.float64)
+    n_out = -(-len(x) * up // down)
+    xp = np.concatenate([np.zeros(TAPE_HALF), x, np.zeros(TAPE_HALF + 1)])
+    out = np.empty(n_out)
+    for a in range(0, n_out, 16384):
+        pos = np.arange(a, min(n_out, a + 16384), dtype=np.int64) * down
+        idx = (pos // up)[:, None] + (taps + TAPE_HALF)[None, :]
+        out[a:a + len(pos)] = np.einsum("ij,ij->i", xp[idx], h[pos % up])
+    return out
+
+
 def read_audio(path, sr=SR):
     """Any audio or video file -> mono float32 at `sr` (decoded by ffmpeg, first audio stream)."""
     p = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-map", "0:a:0", "-ar", str(sr), "-ac", "1",
@@ -412,12 +519,19 @@ def trim_clip(raw, sr=SR):
     if not runs:
         raise ValueError("the voice produced silence")
     t0, t1 = runs[0][0], sentence_end(raw, runs, sr)
+    clip, a = cut_clip(raw, t0, t1, sr)
+    return clip, t0 - a / sr, t1 - a / sr, a / sr
+
+
+def cut_clip(raw, t0, t1, sr=SR):
+    """The samples of `raw` from PRE seconds before t0 to POST seconds after t1, faded in and out: (clip, index of
+    the clip's first sample in raw)."""
     a, b = max(0, int(round((t0 - PRE) * sr))), min(len(raw), int(round((t1 + POST) * sr)))
     clip = np.array(raw[a:b], dtype=np.float64)
     n_in, n_out = min(len(clip) // 2, int(FADE_IN * sr)), min(len(clip) // 2, int(FADE_OUT * sr))
     clip[:n_in] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(n_in) / n_in)
     clip[len(clip) - n_out:] *= 0.5 + 0.5 * np.cos(np.pi * (np.arange(n_out) + 1) / n_out)
-    return clip, t0 - a / sr, t1 - a / sr, a / sr
+    return clip, a
 
 
 def speech_level(x, sr=SR):
@@ -891,11 +1005,18 @@ def time_clip(eng, c, words, second_opinion=True):
 # a film's narration
 # ---------------------------------------------------------------------------------------------------------------
 
-def speak_sentence(eng, text, spoken, voice, speed):
+def speak_sentence(eng, text, spoken, voice, speed, tape=1.0):
     """One sentence, spoken and cut to its sound: {'spoken' (the samples as the voice made them: what the words
-    are TIMED on), 'clip' (the same until synthesise() levels and limits it: what is DELIVERED), 'onset', 'offset'
-    (first and last sound, seconds inside either), 'model' (word times from the voice model in clip time, or
-    None), 'raw_level'}. Gain and limiter move no sample in time, so times measured on 'spoken' hold for 'clip'."""
+    are TIMED on), 'onset', 'offset' (its first and last sound, seconds inside it), 'model' (word times from the
+    voice model in that time, or None), 'clip' (what is DELIVERED, once synthesise() has levelled and limited it),
+    'clip_onset', 'clip_offset' (first and last sound inside 'clip'), 'sr' (its sample rate), 'tape', 'raw_level'}.
+    Without a tape speed 'clip' IS 'spoken' (same samples, same times) until synthesise() levels and limits it; gain
+    and limiter move no sample in time, so times measured on 'spoken' hold for 'clip'.
+    With a tape speed k the whole take (with the model's own silence around it, so that the resampler never meets
+    a cut edge) is played k times faster with its pitch up (tape_speed_up, at TAPE_SR) and cut with the same margins
+    as 'spoken' (PRE / POST seconds around the sound, the same fades): its first and last sound are those of the
+    take divided by k, and to_clip(c, t) takes any time measured on 'spoken' to 'clip'."""
+    tape = float(tape)
     raw, timings = eng.speak(spoken, voice, speed)
     clip, onset, offset, shift = trim_clip(raw)
     model = None
@@ -903,8 +1024,24 @@ def speak_sentence(eng, text, spoken, voice, speed):
         words = words_from_timings(timings, N.words_of(spoken), lambda w: eng.word_phonemes(w, voice))
         if len(words) == len(N.words_of(text)):
             model = [None if w is None else (w[0] - shift, w[1] - shift) for w in words]
-    return {"spoken": clip, "clip": clip, "onset": onset, "offset": offset, "model": model,
-            "raw_level": speech_level(clip)}
+    c = {"spoken": clip, "clip": clip, "onset": onset, "offset": offset, "model": model,
+         "raw_level": speech_level(clip), "tape": 1.0, "sr": SR, "shift": shift,
+         "clip_onset": onset, "clip_offset": offset, "clip_shift": shift}
+    if tape != 1.0:
+        t0, t1 = (onset + shift) / tape, (offset + shift) / tape    # the take's first and last sound, played fast
+        fast, a = cut_clip(tape_speed_up(raw, tape), t0, t1, TAPE_SR)
+        c.update(clip=fast, tape=tape, sr=TAPE_SR, clip_onset=t0 - a / float(TAPE_SR), clip_offset=t1 - a / float(TAPE_SR),
+                 clip_shift=a / float(TAPE_SR), raw_level=speech_level(fast, TAPE_SR))
+    return c
+
+
+def to_clip(c, t):
+    """A time measured on a sentence as it was SPOKEN (c['spoken']: where its words are timed) -> the same instant
+    in the clip that is DELIVERED (c['clip']): with a tape speed k, divided by k (the take's own time, t + shift,
+    divided by k, minus where the delivered clip starts in the fast take); without one, t itself."""
+    if c["tape"] == 1.0:
+        return t
+    return (t + c["shift"]) / c["tape"] - c["clip_shift"]
 
 
 def synthesise(eng, norm, log=print):
@@ -912,15 +1049,18 @@ def synthesise(eng, norm, log=print):
     limited to the delivery loudness (independently of the pauses) while 'spoken' stays as the voice made it,
     and the loudness report."""
     clips = []
+    tape = norm.get("tape_speed", 1.0)
     for i, line in enumerate(norm["lines"]):
         t = time.time()
-        c = speak_sentence(eng, line["text"], line["spoken"], norm["voice"], norm["speed"] * line["speed"])
+        c = speak_sentence(eng, line["text"], line["spoken"], norm["voice"], norm["speed"] * line["speed"], tape)
         if c["offset"] - c["onset"] > MAX_SENTENCE:
             raise SystemExit("sentence %d is %.1f s long (limit %.0f s): split it into two lines"
                              % (i, c["offset"] - c["onset"], MAX_SENTENCE))
         clips.append(c)
-        log("  spoke %2d  %5.2f s in %4.1f s  level %6.1f dB  %s" % (i, c["offset"] - c["onset"], time.time() - t,
-                                                                    c["raw_level"], line["spoken"]))
+        log("  spoke %2d  %5.2f s in %4.1f s  level %6.1f dB  %s%s"
+            % (i, c["clip_offset"] - c["clip_onset"], time.time() - t, c["raw_level"], line["spoken"],
+               "" if tape == 1.0 else "  (spoken in %.2f s, played x %s)" % (c["offset"] - c["onset"], tape)))
+    sr = clips[0]["sr"]                                              # (SR, or TAPE_SR for a film with a tape speed)
     # 1. one speech level for every sentence
     target = float(np.median([c["raw_level"] for c in clips]))
     for c in clips:
@@ -929,23 +1069,23 @@ def synthesise(eng, norm, log=print):
 
     # 2. one gain for the film, then the limiter; measured on the sentences 0.35 s apart, whatever the film's pauses
     def canon(parts):
-        gap = np.zeros(int(0.35 * SR))
+        gap = np.zeros(int(0.35 * sr))
         seq = [gap]
         for p in parts:
             seq += [p, gap]
         return np.concatenate(seq)
 
     base = [c["clip"] for c in clips]
-    lufs0, tp0 = loudness(canon(base))
+    lufs0, tp0 = loudness(canon(base), sr)
     gain, ceiling = TARGET_LUFS - lufs0, MAX_TRUE_PEAK - 0.5
     out, curves = base, [np.ones(1)]
     for _ in range(8):
         out, curves = [], []
         for p in base:
-            y, g = limit(p * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0))
+            y, g = limit(p * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0), sr)
             out.append(y)
             curves.append(g)
-        lufs, tp = loudness(canon(out))
+        lufs, tp = loudness(canon(out), sr)
         if tp > MAX_TRUE_PEAK - 0.05:
             ceiling -= (tp - (MAX_TRUE_PEAK - 0.05)) + 0.1
             continue
@@ -955,7 +1095,7 @@ def synthesise(eng, norm, log=print):
     allg = np.concatenate(curves)
     for c, y in zip(clips, out):
         c["clip"] = y
-        c["level"] = speech_level(y)
+        c["level"] = speech_level(y, sr)
     report = {"target_lufs": round(TARGET_LUFS, 2), "programme_target_lufs": PROGRAMME_LUFS,
               "max_true_peak_db": MAX_TRUE_PEAK, "before_lufs": round(lufs0, 2), "before_true_peak_db": round(tp0, 2),
               "gain_db": round(gain, 2), "limiter_ceiling_db": round(ceiling, 2),
@@ -968,21 +1108,23 @@ def synthesise(eng, norm, log=print):
 
 
 def layout(norm, clips):
-    """Place the sentence clips on the film's time line: (samples, [(onset, offset) of each sentence in seconds],
-    duration). The first sound is at `lead`; each sentence starts `pause` after the sound of the one before ends."""
+    """Place the sentence clips on the film's time line: (samples at clips[0]['sr'], [(onset, offset) of each
+    sentence in seconds], duration). The first sound is at `lead`; each sentence starts `pause` after the sound of
+    the one before ends. These are seconds of FILM time: a tape speed shortens the sentences, never the pauses."""
     fps = norm["fps"]
+    sr = clips[0]["sr"]
     t = norm["lead"]
     spans = []
     for line, c in zip(norm["lines"], clips):
-        dur = c["offset"] - c["onset"]
+        dur = c["clip_offset"] - c["clip_onset"]
         spans.append((t, t + dur))
         t += dur + line["pause"]
     end = spans[-1][1] + norm["tail"]
     frames = int(math.ceil(end * fps - 1e-6))
     duration = frames / float(fps)
-    out = np.zeros(int(round(duration * SR)), dtype=np.float64)
+    out = np.zeros(int(round(duration * sr)), dtype=np.float64)
     for (t0, _t1), c in zip(spans, clips):
-        a = int(round((t0 - c["onset"]) * SR))
+        a = int(round((t0 - c["clip_onset"]) * sr))
         seg = c["clip"]
         lo, hi = max(0, a), min(len(out), a + len(seg))
         out[lo:hi] += seg[lo - a:hi - a]                             # margins may overlap in a short pause: they add
@@ -1034,18 +1176,22 @@ def check_onsets(words, audio, sr=SR, quiet=0.100):
     return out
 
 
-def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True):
-    """Build the narration of a film from its NARRATION spec. With `voice` / `speed` the result is a listening
-    copy under out/test (the committed narration always follows the film's own spec). Returns the json dict."""
+def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, tape=None):
+    """Build the narration of a film from its NARRATION spec. With `voice` / `speed` / `tape` (a tape speed; 1.0
+    turns the film's own off) the result is a listening copy under out/test (the committed narration always follows
+    the film's own spec). Returns the json dict."""
     spec = N.read_spec(film)
-    audition = voice is not None or speed is not None
+    audition = voice is not None or speed is not None or tape is not None
     if audition:
         spec = dict(spec)
         if voice:
             spec["voice"] = voice
         if speed:
             spec["speed"] = speed
+        if tape is not None:
+            spec["tape_speed"] = tape
     norm = N.normalise(spec)
+    k = norm.get("tape_speed", 1.0)
     name = N.film_name(film)
     if eng.want_timed and not eng.timed:
         # (refused, not warned about: timed by the recogniser alone, words inside speech start about 115 ms early
@@ -1054,7 +1200,10 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True):
                          "          Make it once with  $TTS tools/narrate.py --make-timed-model  (needs `pip install onnx`; "
                          "tools/setup_tts.sh does both),\n          or pass --recogniser-only to time the words with "
                          "the recogniser alone (several frames less exact)." % (KOKORO_TIMED, MODELS))
-    log("[narrate] %s: %d sentences, voice %s, speed %s" % (name, len(norm["lines"]), norm["voice"], norm["speed"]))
+    log("[narrate] %s: %d sentences, voice %s, speed %s%s"
+        % (name, len(norm["lines"]), norm["voice"], norm["speed"],
+           "" if k == 1.0 else ", played x %s with the pitch up (tape speed): timed as spoken, then every time / %s"
+           % (k, k)))
     for i, line in enumerate(norm["lines"]):
         risky = N.spoken_risks(line["text"])
         if risky:
@@ -1067,6 +1216,7 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True):
         log("[narrate]   WARNING: --recogniser-only: the words are timed by the recogniser alone (measured: about "
             "115 ms early inside speech, one pause in four given to the wrong word)")
     audio, spans, duration = layout(norm, clips)
+    sr = clips[0]["sr"]
     words, sentences, estimated, guarded = [], [], [], []
     for i, (line, c, (s0, s1)) in enumerate(zip(norm["lines"], clips, spans)):
         script = N.words_of(line["text"])
@@ -1074,18 +1224,22 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True):
             log("[narrate]   sentence %d: the voice was given %d words for %d script words (a respelling in 'say' "
                 "must stay one word): timed by the recogniser" % (i, len(N.words_of(line["spoken"])), len(script)))
         timed = time_clip(eng, c, script, second_opinion=second_opinion)     # on the clip AS SPOKEN, never the limited one
+
+        def film_time(t, c=c, s0=s0):
+            """A time measured on the sentence as spoken -> film seconds (with a tape speed: divided by it)."""
+            return round(s0 + to_clip(c, t) - c["clip_onset"], 4)
+
         first = len(words)
         for text, caption, tw in zip(script, N.caption_forms(script), timed):
-            entry = {"text": text, "caption": caption,
-                     "start": round(s0 + tw["start"] - c["onset"], 4), "end": round(s0 + tw["end"] - c["onset"], 4),
+            entry = {"text": text, "caption": caption, "start": film_time(tw["start"]), "end": film_time(tw["end"]),
                      "sentence": i, "source": tw["source"], "estimated": tw["estimated"]}
             if tw.get("second") is not None:                         # the recogniser's start, for the record
-                entry["second"] = round(s0 + tw["second"] - c["onset"], 4)
+                entry["second"] = film_time(tw["second"])
                 entry["second_source"] = tw["second_source"]
             if tw["estimated"]:
                 estimated.append(len(words))
             if tw.get("guarded"):
-                lo, hi, used = (round(s0 + v - c["onset"], 4) for v in tw["guarded"])
+                lo, hi, used = (film_time(v) for v in tw["guarded"])
                 guarded.append({"word": len(words), "text": text, "sound_returns": lo, "clearly_audible": hi, "start": used})
             words.append(entry)
         sentences.append({"index": i, "id": line["id"], "text": line["text"], "spoken": line["spoken"],
@@ -1094,24 +1248,25 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True):
     for a, b in zip(words, words[1:]):                               # rounding must not break the order
         if b["start"] < a["end"]:
             b["start"] = a["end"]
-    lufs, tp = loudness(audio)
+    lufs, tp = loudness(audio, sr)
     loud.update(integrated_lufs=round(lufs, 2), true_peak_db=round(tp, 2), programme_lufs=round(lufs + 3.01, 2))
     if tp > MAX_TRUE_PEAK or abs(lufs - TARGET_LUFS) > 0.6:
         log("[narrate]   WARNING: the file measures %.2f LUFS, true peak %.2f dBTP (wanted %.1f +- 0.6, under %.1f)"
             % (lufs, tp, TARGET_LUFS, MAX_TRUE_PEAK))
     # the word starts against the DELIVERED samples: where the voice is clearly audible after every silence
-    check = check_onsets(words, audio)
+    check = check_onsets(words, audio, sr)
     if audition:
-        wav = os.path.join(OUT_TEST, "narrate_%s_%s%s.wav" % (name, norm["voice"], "" if not speed else "_x%s" % speed))
+        wav = os.path.join(OUT_TEST, "narrate_%s_%s%s%s.wav" % (name, norm["voice"], "" if not speed else "_x%s" % speed,
+                                                              "" if tape is None else "_t%s" % k))
     else:
         wav = N.wav_path(name)
-    write_wav(wav, audio)
+    write_wav(wav, audio, sr)
     speech = sum(s1 - s0 for s0, s1 in spans)
     overall = len(words) / max(spans[-1][1] - spans[0][0], 1e-6)
     data = {
         "film": name, "json_version": JSON_VERSION, "spec_hash": N.spec_hash(norm), "spec": norm,
-        "voice": norm["voice"], "lang": eng.lang(norm["voice"]), "speed": norm["speed"],
-        "sample_rate": SR, "channels": 1, "fps": norm["fps"],
+        "voice": norm["voice"], "lang": eng.lang(norm["voice"]), "speed": norm["speed"], "tape_speed": k,
+        "sample_rate": sr, "channels": 1, "fps": norm["fps"],
         "duration": round(duration, 6), "frames": int(round(duration * norm["fps"])),
         "lead": norm["lead"], "tail": round(duration - spans[-1][1], 4),
         "speech_seconds": round(speech, 3), "words_per_second_speaking": round(len(words) / speech, 3),
@@ -1129,21 +1284,26 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True):
     os.replace(tmp, js)
     bad = [c for c in (w["caption"] for w in words) if any(ord(ch) > 126 or ord(ch) < 32 for ch in c)]
     log("[narrate] %s: %.2f s (%d frames at %d fps), %d words, %.2f words/s while speaking, %.2f overall; "
-        "wav %.1f LUFS mono = %.1f LUFS as the film's dual mono, true peak %.1f dBTP (limiter took up to %.1f dB, "
+        "wav %d Hz, %.1f LUFS mono = %.1f LUFS as the film's dual mono, true peak %.1f dBTP (limiter took up to %.1f dB, "
         "over 3 dB on %.1f %% of the samples); timing by %s, %d words estimated%s; %.0f s"
         % (name, duration, data["frames"], norm["fps"], len(words), data["words_per_second_speaking"],
-           overall, lufs, lufs + 3.01, tp, loud["max_gain_reduction_db"], 100 * loud["share_limited_over_3db"],
+           overall, sr, lufs, lufs + 3.01, tp, loud["max_gain_reduction_db"], 100 * loud["share_limited_over_3db"],
            data["timing"], len(estimated),
            (": " + ", ".join("%d %r" % (k, words[k]["text"]) for k in estimated)) if estimated else "",
            time.time() - t_start))
     # the length against one minute: what the words cost in frames to render
     room = MINUTE - norm["lead"] - norm["tail"]
     fit = int(room * overall)
-    if duration > MINUTE + 2.0:
+    if duration > MINUTE + OVER:
         log("[narrate]   LENGTH: %.1f s is %.1f s over one minute (%d more frames to render). At this pace (%.2f "
             "words/s with the pauses) one minute holds about %d words: this script has %d, cut about %d words or "
             "shorten pauses" % (duration, duration - MINUTE, int(round((duration - MINUTE) * norm["fps"])), overall,
                                 fit, len(words), len(words) - fit))
+    elif duration < MINUTE - SHORT:
+        log("[narrate]   LENGTH: %.1f s is %.1f s SHORT of one minute (%d frames). At this pace (%.2f words/s with "
+            "the pauses) one minute holds about %d words: this script has %d, add about %d words or open the pauses "
+            "by about %.1f s in all" % (duration, MINUTE - duration, data["frames"], overall, fit, len(words),
+                                        max(0, fit - len(words)), MINUTE - duration))
     else:
         log("[narrate]   length: %.1f s; at this pace (%.2f words/s with the pauses) one minute holds about %d words"
             % (duration, overall, fit))
@@ -1296,58 +1456,64 @@ TEST_SENTENCES = [
 ]
 
 
-def voices_report(eng, names, log=print):
-    """Pace of each voice at speed 1.0 on PACING_TEXT, sentence by sentence with the default pauses."""
+def voices_report(eng, names, log=print, tape=1.0):
+    """Pace of each voice at speed 1.0 on PACING_TEXT, sentence by sentence with the default pauses; with a tape
+    speed, the sentences as a film delivers them (played that much faster, the pauses as they are)."""
     pause, lead, tail = N.DEFAULTS["pause"], N.DEFAULTS["lead"], N.DEFAULTS["tail"]
     n_words = sum(len(N.words_of(s)) for s in PACING_TEXT)
     rows = []
     for v in names:
         speech, f0 = 0.0, []
         for s in PACING_TEXT:
-            c = speak_sentence(eng, s, N.spoken_text(s), v, 1.0)
-            speech += c["offset"] - c["onset"]
-            f0.append(pitch(c["clip"]))
+            c = speak_sentence(eng, s, N.spoken_text(s), v, 1.0, tape)
+            speech += c["clip_offset"] - c["clip_onset"]
+            f0.append(pitch(c["clip"], c["sr"]))
         speaking = n_words / speech
         overall = n_words / (speech + (len(PACING_TEXT) - 1) * pause)
         fit = (60.0 - lead - tail) * overall
-        rows.append({"voice": v, "words_per_second_speaking": round(speaking, 2), "words_per_second_with_pauses": round(overall, 2),
-                     "words_in_60s": int(fit), "median_pitch_hz": round(float(np.median([f for f in f0 if f > 0])), 0)})
+        rows.append({"voice": v, "tape_speed": tape, "words_per_second_speaking": round(speaking, 2),
+                     "words_per_second_with_pauses": round(overall, 2), "words_in_60s": int(fit),
+                     "median_pitch_hz": round(float(np.median([f for f in f0 if f > 0])), 0)})
         log("  %-11s %.2f words/s while speaking, %.2f with the default %.2f s pauses -> %3d words in 60 s "
-            "(lead %.1f, tail %.1f); pitch %3.0f Hz" % (v, speaking, overall, pause, fit, lead, tail,
-                                                        rows[-1]["median_pitch_hz"]))
-    return {"text_words": n_words, "sentences": len(PACING_TEXT), "voices": rows}
+            "(lead %.1f, tail %.1f); pitch %3.0f Hz%s" % (v, speaking, overall, pause, fit, lead, tail,
+                                                          rows[-1]["median_pitch_hz"],
+                                                          "" if tape == 1.0 else "  (played x %s)" % tape))
+    return {"text_words": n_words, "sentences": len(PACING_TEXT), "tape_speed": tape, "voices": rows}
 
 
-def paragraph_check(eng, voice, log=print):
+def paragraph_check(eng, voice, log=print, tape=1.0):
     """Sentence-by-sentence synthesis against one whole-paragraph synthesis of the same six sentences: speech
-    level, pitch and pace of every sentence in both, the pauses the model makes on its own, and the joins."""
+    level, pitch and pace of every sentence in both, the pauses the model makes on its own, and the joins. With a
+    tape speed both are measured as DELIVERED (played that much faster): the paragraph's own pauses are then the
+    voice's pauses played fast (divided by it), while a film's pauses stay seconds of film time."""
     text = PACING_TEXT[:6]
-    norm = N.normalise({"voice": voice, "lines": text})
+    norm = N.normalise(dict({"voice": voice, "lines": text}, **({} if tape == 1.0 else {"tape_speed": tape})))
     clips, _loud = synthesise(eng, norm, log=lambda *_: None)
     audio, spans, _dur = layout(norm, clips)
-    own = {"level": [speech_level(c["clip"]) for c in clips], "pitch": [pitch(c["clip"]) for c in clips],
-           "rate": [len(N.words_of(s)) / (c["offset"] - c["onset"]) for s, c in zip(text, clips)]}
+    sr = clips[0]["sr"]                                             # (TAPE_SR with a tape speed)
+    own = {"level": [speech_level(c["clip"], sr) for c in clips], "pitch": [pitch(c["clip"], sr) for c in clips],
+           "rate": [len(N.words_of(s)) / (c["clip_offset"] - c["clip_onset"]) for s, c in zip(text, clips)]}
     # the joins: the loudest sample within 15 ms of where one clip's margin ends and the next begins, and the
     # largest step between neighbouring samples there, against the largest step inside speech
     step = np.abs(np.diff(audio))
     edge_peak, edge_step = 0.0, 0.0
     for (_a0, a1), (b0, _b1) in zip(spans, spans[1:]):
         for t in (a1 + POST, b0 - PRE):
-            k = int(round(t * SR))
-            lo, hi = max(0, k - int(0.015 * SR)), min(len(audio) - 1, k + int(0.015 * SR))
+            k = int(round(t * sr))
+            lo, hi = max(0, k - int(0.015 * sr)), min(len(audio) - 1, k + int(0.015 * sr))
             edge_peak = max(edge_peak, float(np.abs(audio[lo:hi]).max()))
             edge_step = max(edge_step, float(step[lo:hi].max()))
-    whole = speak_sentence(eng, " ".join(text), " ".join(N.spoken_text(s) for s in text), voice, 1.0)
+    whole = speak_sentence(eng, " ".join(text), " ".join(N.spoken_text(s) for s in text), voice, 1.0, tape)
     words = [w for s in text for w in N.words_of(s)]
     timed = time_clip(eng, whole, words, second_opinion=whole["model"] is None)
     para = {"level": [], "pitch": [], "rate": [], "pauses": []}
     k, prev_end = 0, None
     for s in text:
         n = len(N.words_of(s))
-        t0, t1 = timed[k]["start"], timed[k + n - 1]["end"]
-        seg = whole["clip"][int(t0 * SR):int(t1 * SR)]
-        para["level"].append(speech_level(seg))
-        para["pitch"].append(pitch(seg))
+        t0, t1 = to_clip(whole, timed[k]["start"]), to_clip(whole, timed[k + n - 1]["end"])   # (as delivered)
+        seg = whole["clip"][int(t0 * sr):int(t1 * sr)]
+        para["level"].append(speech_level(seg, sr))
+        para["pitch"].append(pitch(seg, sr))
         para["rate"].append(n / (t1 - t0))
         if prev_end is not None:
             para["pauses"].append(t0 - prev_end)
@@ -1358,7 +1524,7 @@ def paragraph_check(eng, voice, log=print):
         return float(max(v) - min(v))
 
     res = {
-        "voice": voice, "sentences": len(text),
+        "voice": voice, "sentences": len(text), **({} if tape == 1.0 else {"tape_speed": tape}),
         "level_db": {"sentence_by_sentence": [round(x, 1) for x in own["level"]], "paragraph": [round(x, 1) for x in para["level"]]},
         "level_spread_db": {"sentence_by_sentence": round(spread(own["level"]), 2), "paragraph": round(spread(para["level"]), 2)},
         "pitch_hz": {"sentence_by_sentence": [round(x) for x in own["pitch"]], "paragraph": [round(x) for x in para["pitch"]]},
@@ -1390,9 +1556,14 @@ def _stats(errs):
             "late_over_1_frame": round(float(np.mean(e > FRAME + 1e-9)), 3)}
 
 
-def selftest(eng, voice, part_seconds, log=print):
+def selftest(eng, voice, part_seconds, log=print, tape=1.0):
     """Timing accuracy on TEST_SENTENCES, measured ON THE PATH A FILM TAKES, cached step by step
     (out/test/narrate_selftest_<voice>.json), so the command can be run again until everything is done.
+    With a tape speed (tape != 1.0; cache and report narrate_selftest_<voice>_t<tape>*) every step runs on the FAST
+    voice a film with that "tape_speed" delivers: the films are spoken with it, the recogniser hears the sped-up
+    clips (A, B, C, E), and every time is in delivered seconds. T adds the word starts against the recogniser on
+    the fast audio and against the sound measured on it, in frames, and the recogniser on the fast voice against
+    the same recogniser on the voice as spoken (how much worse it hears the fast, high voice).
       F  the film path. The sentences are spoken as four films of eleven: synthesise() (levelled and limited
          together to the delivery loudness), layout(), every word timed by time_clip(), exactly as narrate() does.
          Then two checks no word time of the narrator enters: in the DELIVERED samples of each film, where the
@@ -1412,14 +1583,18 @@ def selftest(eng, voice, part_seconds, log=print):
          final start of such a word and at the recogniser's, and the recogniser says what it hears on each side."""
     if not eng.timed:
         raise SystemExit("the selftest compares the model's timing with the recogniser's: run --make-timed-model first")
-    path = os.path.join(OUT_TEST, "narrate_selftest_%s.json" % voice)
+    tape = N.tape_speed_of(tape)
+    tag = voice if tape == 1.0 else "%s_t%s" % (voice, tape)
+    path = os.path.join(OUT_TEST, "narrate_selftest_%s.json" % tag)
     try:
         with open(path, encoding="utf-8") as f:
             cache = json.load(f)
     except (OSError, ValueError):
         cache = {}
-    if cache.get("version") != SELFTEST_VERSION:
+    if cache.get("version") != SELFTEST_VERSION or cache.get("tape", 1.0) != tape:
         cache = {"version": SELFTEST_VERSION}
+        if tape != 1.0:
+            cache["tape"] = tape
     t0 = time.time()
     rng_cuts = np.random.default_rng(7)
     plans = []
@@ -1452,30 +1627,48 @@ def selftest(eng, voice, part_seconds, log=print):
             continue
         if out_of_time():
             break
-        norm = N.normalise({"voice": voice, "lines": sents})
+        spec = {"voice": voice, "lines": sents}
+        if tape != 1.0:
+            spec["tape_speed"] = tape
+        norm = N.normalise(spec)
         clips, loud = synthesise(eng, norm, log=lambda *_: None)
         audio, spans, _dur = layout(norm, clips)
+        sr = clips[0]["sr"]
         film_words, per = [], []
         for s, c, (s0, _s1) in zip(sents, clips, spans):
             words = N.words_of(s)
             final = time_clip(eng, c, words, second_opinion=False)
-            # the same sentence timed on the limited delivery clip: NOT the film path, the robustness check
-            limited = time_sentence(eng, c["clip"], words, c["onset"], c["offset"], model=c["model"], second_opinion=False)
+
+            def m(t, c=c):                                           # spoken -> delivered clip time (tape: / tape)
+                return round(to_clip(c, t), 4)
+
+            # the same sentence timed on the limited delivery clip: NOT the film path, the robustness check (with a
+            # tape speed: timed directly on the FAST delivered clip, the voice model's times divided by the tape)
+            if tape == 1.0:
+                limited = time_sentence(eng, c["clip"], words, c["onset"], c["offset"], model=c["model"],
+                                        second_opinion=False)
+            else:
+                fast_model = None if c["model"] is None else \
+                    [None if x is None else (to_clip(c, x[0]), to_clip(c, x[1])) for x in c["model"]]
+                limited = time_sentence(eng, c["clip"], words, c["clip_onset"], c["clip_offset"], model=fast_model,
+                                        second_opinion=False, sr=sr)
             per.append({"text": s, "words": words, "span_start": round(s0, 4),
-                        "final": [round(w["start"], 4) for w in final], "end": [round(w["end"], 4) for w in final],
-                        "source": [w["source"] for w in final], "model_raw": [w["model_raw"] for w in final],
+                        "final": [m(w["start"]) for w in final], "end": [m(w["end"]) for w in final],
+                        "source": [w["source"] for w in final],
+                        "model_raw": [None if w["model_raw"] is None else m(w["model_raw"]) for w in final],
                         "estimated": [i for i, w in enumerate(final) if w["estimated"]],
-                        "guarded": {str(i): w["guarded"] for i, w in enumerate(final) if w.get("guarded")},
-                        "pauses": final[0].get("pauses", []), "punctuated": punctuated_words(words),
-                        "onset": round(c["onset"], 4), "offset": round(c["offset"], 4),
+                        "guarded": {str(i): [m(v) for v in w["guarded"]] for i, w in enumerate(final) if w.get("guarded")},
+                        "pauses": [(m(g0), m(g1), b) for g0, g1, b in final[0].get("pauses", [])],
+                        "punctuated": punctuated_words(words),
+                        "onset": round(c["clip_onset"], 4), "offset": round(c["clip_offset"], 4),
                         "on_limited_clip": [round(w["start"], 4) for w in limited],
-                        "runs_spoken": len(sound_runs(c["spoken"])), "runs_limited": len(sound_runs(c["clip"]))})
-            film_words += [{"text": t, "start": s0 + w["start"] - c["onset"], "end": s0 + w["end"] - c["onset"]}
-                           for t, w in zip(words, final)]
-        check = check_onsets(film_words, audio)
-        lufs, tp = loudness(audio)
-        wav = os.path.join(OUT_TEST, "narrate_selftest_%s_film%d.wav" % (voice, g))
-        write_wav(wav, audio)
+                        "runs_spoken": len(sound_runs(c["spoken"])), "runs_limited": len(sound_runs(c["clip"], sr))})
+            film_words += [{"text": t, "start": s0 + to_clip(c, w["start"]) - c["clip_onset"],
+                            "end": s0 + to_clip(c, w["end"]) - c["clip_onset"]} for t, w in zip(words, final)]
+        check = check_onsets(film_words, audio, sr)
+        lufs, tp = loudness(audio, sr)
+        wav = os.path.join(OUT_TEST, "narrate_selftest_%s_film%d.wav" % (tag, g))
+        write_wav(wav, audio, sr)
         cache[key] = {"texts": sents, "sentences": per, "wav": os.path.basename(wav),
                       "starts": [round(w["start"], 4) for w in film_words],
                       "loudness": dict(loud, integrated_lufs=round(lufs, 2), true_peak_db=round(tp, 2)),
@@ -1496,31 +1689,42 @@ def selftest(eng, voice, part_seconds, log=print):
                 break
             words = N.words_of(s)
             rec = {"text": s, "words": words}
-            c = speak_sentence(eng, s, N.spoken_text(s), voice, 1.0)        # the same samples as in the film (deterministic)
-            recog = time_by_recogniser(eng, c["spoken"], words, c["onset"], c["offset"], free=True)
+            c = speak_sentence(eng, s, N.spoken_text(s), voice, 1.0, tape)  # the same samples as in the film (deterministic)
+            # (without a tape speed c["clip"] IS c["spoken"]: the recogniser hears the voice as spoken, as it always did)
+            recog = time_by_recogniser(eng, c["clip"], words, c["clip_onset"], c["clip_offset"], free=True, sr=c["sr"])
             rec["R"] = {"recogniser": [round(w["start"], 4) for w in recog], "recogniser_source": [w["source"] for w in recog],
                         "raw_forced": [w["raw_forced"] for w in recog], "kind": [w["recognised"]["kind"] for w in recog]}
-            # B: pieces with known boundaries, timed by the recogniser alone
+            if tape != 1.0:
+                # the same recogniser on the voice as SPOKEN (its times divided by the tape speed): how much worse it
+                # hears the fast, high voice; and where the sound starts on the fast clip, measured there
+                spoken = time_by_recogniser(eng, c["spoken"], words, c["onset"], c["offset"], free=True)
+                rec["R_spoken"] = {"recogniser": [round(to_clip(c, w["start"]), 4) for w in spoken],
+                                   "kind": [w["recognised"]["kind"] for w in spoken]}
+                rec["fast_sound_starts"] = [round(a, 4) for a, _b in sound_runs(c["clip"], c["sr"])]
+            # B: pieces with known boundaries, timed by the recogniser alone (with a tape speed: each piece played fast)
+            srp = SR if tape == 1.0 else TAPE_SR
             edges = [0] + cuts + [len(words)]
             firsts, truth, gaps, buf, cur = [], [], [], [], 0.0
             for p, (a, b) in enumerate(zip(edges, edges[1:])):
                 raw, _t = eng.speak(N.spoken_text(" ".join(words[a:b])), voice, 1.0)
-                rr = sound_runs(raw)
-                x = np.array(raw[int(round(rr[0][0] * SR)):int(round(rr[-1][1] * SR))], dtype=np.float64)
-                nf = int(0.003 * SR)
+                if tape != 1.0:
+                    raw = tape_speed_up(raw, tape)
+                rr = sound_runs(raw, srp)
+                x = np.array(raw[int(round(rr[0][0] * srp)):int(round(rr[-1][1] * srp))], dtype=np.float64)
+                nf = int(0.003 * srp)
                 x[:nf] *= np.linspace(0.0, 1.0, nf)
                 x[-nf:] *= np.linspace(1.0, 0.0, nf)
                 gap = 0.0 if (p == 0 or p % 2 == 1) else 0.25           # pieces 1, 3, ... butt against the one before
                 if p:
-                    buf.append(np.zeros(int(round(gap * SR))))
-                    cur += int(round(gap * SR)) / SR
+                    buf.append(np.zeros(int(round(gap * srp))))
+                    cur += int(round(gap * srp)) / srp
                 truth.append(cur)
                 gaps.append(gap)
                 buf.append(x)
-                cur += len(x) / SR
+                cur += len(x) / srp
                 firsts.append(a)
-            joined = np.concatenate([np.zeros(int(PRE * SR))] + buf + [np.zeros(int(POST * SR))])
-            t_b = time_by_recogniser(eng, joined, words, PRE, PRE + cur)
+            joined = np.concatenate([np.zeros(int(PRE * srp))] + buf + [np.zeros(int(POST * srp))])
+            t_b = time_by_recogniser(eng, joined, words, PRE, PRE + cur, sr=srp)
             rec["B"] = {"first_words": firsts, "gap": gaps, "truth": [round(PRE + t, 4) for t in truth],
                         "recogniser": [round(t_b[a]["start"], 4) for a in firsts],
                         "raw_forced": [t_b[a]["raw_forced"] for a in firsts], "source": [t_b[a]["source"] for a in firsts]}
@@ -1568,18 +1772,19 @@ def selftest(eng, voice, part_seconds, log=print):
             if out_of_time():
                 break
             d, fd = done[idx], finals[idx]
-            c = speak_sentence(eng, d["text"], N.spoken_text(d["text"]), voice, 1.0)
+            c = speak_sentence(eng, d["text"], N.spoken_text(d["text"]), voice, 1.0, tape)
             res = {"word": d["words"][i], "before": d["words"][i - 1],
                    "difference_ms": round(1000 * (d["R"]["recogniser"][i] - fd["final"][i]))}
+            src, srp = c["clip"], c["sr"]                                # (the voice as spoken, or played fast)
             for name, t in (("model", fd["final"][i]), ("recogniser", d["R"]["recogniser"][i])):
-                k = int(round(t * SR))
-                nf = int(0.004 * SR)
-                a, b = np.array(c["spoken"][:k]), np.array(c["spoken"][k:])
+                k = int(round(t * srp))
+                nf = int(0.004 * srp)
+                a, b = np.array(src[:k]), np.array(src[k:])
                 a[-nf:] *= np.linspace(1.0, 0.0, nf)
                 b[:nf] *= np.linspace(0.0, 1.0, nf)
-                pad = np.zeros(int(0.2 * SR))
-                ha = [h[0] for h in eng.recognise(resample(np.concatenate([pad, a, pad]), SR, 16000))]
-                hb = [h[0] for h in eng.recognise(resample(np.concatenate([pad, b, pad]), SR, 16000))]
+                pad = np.zeros(int(0.2 * srp))
+                ha = [h[0] for h in eng.recognise(resample(np.concatenate([pad, a, pad]), srp, 16000))]
+                hb = [h[0] for h in eng.recognise(resample(np.concatenate([pad, b, pad]), srp, 16000))]
                 res[name] = {"heard_before": " ".join(ha), "heard_after": " ".join(hb),
                              "before_ends_with_word": bool(ha) and N.letters(ha[-1]) == N.letters(d["words"][i - 1]),
                              "after_starts_with_word": bool(hb) and N.letters(hb[0]) == N.letters(d["words"][i])}
@@ -1684,7 +1889,46 @@ def selftest(eng, voice, part_seconds, log=print):
             "audio_before_ends_with_the_word_before": sum(c[name]["before_ends_with_word"] for c in cuts),
             "audio_after_starts_with_the_word": sum(c[name]["after_starts_with_word"] for c in cuts),
             "both": sum(c[name]["before_ends_with_word"] and c[name]["after_starts_with_word"] for c in cuts)}
-    out = os.path.join(OUT_TEST, "narrate_selftest_%s_report.json" % voice)
+    if tape != 1.0:
+        # T: the word starts of the fast voice against what can be measured on the fast audio itself, in frames
+        def frames(st):
+            if not st.get("n"):
+                return st
+            return {"n": st["n"], "median_frames": round(st["median_ms"] / (1000 * FRAME), 2),
+                    "worst_frames": round(st["max_ms"] / (1000 * FRAME), 2), "within_1_frame": st["within_1_frame"],
+                    "within_2_frames": st["within_2_frames"],
+                    "signed_mean_frames": round(st["signed_mean_ms"] / (1000 * FRAME), 2)}
+
+        fast_sound, sp_all, sp_mid, sp_kinds, sp_misheard = [], [], [], {}, []
+        for d, fd in zip(done, finals):
+            starts = np.array(d["fast_sound_starts"])
+            for i, w in enumerate(d["words"]):
+                if i == 0 or fd["source"][i] == "energy":            # the sound starts with this word
+                    fast_sound.append(float(starts[np.argmin(np.abs(starts - fd["final"][i]))]) - fd["final"][i])
+                e = d["R_spoken"]["recogniser"][i] - fd["final"][i]
+                sp_all.append(e)
+                if i and fd["source"][i] != "energy":
+                    sp_mid.append(e)
+                kind = d["R_spoken"]["kind"][i]
+                sp_kinds[kind] = sp_kinds.get(kind, 0) + 1
+                if kind != "exact":
+                    sp_misheard.append("%s (%s)" % (N.caption_form(w), kind))
+        report.update({
+            "T_tape_speed": tape, "T_sample_rate": TAPE_SR,
+            "T_word_starts_vs_clearly_audible_voice_in_the_delivered_films": frames(_stats(found)),
+            "T_word_starts_vs_first_sound_measured_on_the_fast_clip": frames(_stats(fast_sound)),
+            "T_word_starts_vs_recogniser_on_the_fast_audio_all_words": frames(report["A_recogniser_vs_final_all_words"]),
+            "T_word_starts_vs_recogniser_on_the_fast_audio_inside_speech": frames(report["A_recogniser_vs_final_inside_speech"]),
+            "T_word_starts_vs_recogniser_on_the_fast_audio_after_pauses": frames(report["A_recogniser_vs_final_after_pauses"]),
+            "T_word_starts_vs_recogniser_on_the_whole_fast_films": frames(report["C_whole_file_recognition_vs_final"]),
+            "T_same_recogniser_on_the_voice_as_spoken_all_words": frames(_stats(sp_all)),
+            "T_same_recogniser_on_the_voice_as_spoken_inside_speech": frames(_stats(sp_mid)),
+            "T_recogniser_vs_truth_no_gap_fast": frames(report["B_recogniser_vs_truth_no_gap"]),
+            "T_recogniser_vs_truth_250ms_gap_fast": frames(report["B_recogniser_vs_truth_250ms_gap"]),
+            "T_free_transcript_fast": {"kinds": kinds, "not_heard_as_written": misheard},
+            "T_free_transcript_as_spoken": {"kinds": sp_kinds, "not_heard_as_written": sp_misheard},
+        })
+    out = os.path.join(OUT_TEST, "narrate_selftest_%s_report.json" % tag)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=1)
     for key, val in report.items():
@@ -1741,6 +1985,10 @@ def main(argv=None):
     ap.add_argument("film", nargs="?", help="module name under films/ (its NARRATION literal is the script)")
     ap.add_argument("--voice", help="listen to another voice: writes out/test/narrate_<film>_<voice>.wav, not narration/")
     ap.add_argument("--speed", type=float, help="listen at another speed (also a copy under out/test)")
+    ap.add_argument("--tape-speed", type=float, metavar="K",
+                    help="play the voice K times faster with its pitch up (1.0 .. 1.6; 1.0 = off): a listening copy "
+                         "under out/test for a film, the pace for --voices, the fast-voice run of --selftest and "
+                         "--paragraph-check (not with --check, --hear, --phonemes)")
     ap.add_argument("--check", action="store_true", help="only say whether narration/<film>.json is current (exit 0 / 1)")
     ap.add_argument("--force", action="store_true", help="speak again even when the narration is current")
     ap.add_argument("--phonemes", action="store_true", help="print the phonemes of every sentence and stop")
@@ -1753,28 +2001,44 @@ def main(argv=None):
     ap.add_argument("--part-seconds", type=float, default=230.0, help="--selftest: stop starting new work after this long")
     ap.add_argument("--threads", type=int, default=2, help="CPU threads for the voice and the recogniser (default 2)")
     args = ap.parse_args(argv)
+    if args.check and (args.voice is not None or args.speed is not None or args.tape_speed is not None):
+        ap.error("--check says whether narration/<film>.json is current for the film's OWN NARRATION; --voice, --speed "
+                 "and --tape-speed make a listening copy under out/test, which is never checked: leave them out")
+    if args.tape_speed is not None and (args.hear or args.phonemes or args.make_timed_model):
+        ap.error("--tape-speed changes nothing for --hear (it measures the file as it is), --phonemes or "
+                 "--make-timed-model: leave it out")
     if args.make_timed_model:
         make_timed_model()
         return 0
     eng = Engines(args.threads, timed=not args.recogniser_only)
     voice = args.voice or N.DEFAULT_VOICE
+    tape = None
+    if args.tape_speed is not None:
+        try:
+            tape = N.tape_speed_of(args.tape_speed)
+        except N.NarrationError as e:
+            ap.error(str(e))
 
     if args.voices is not None:
         names = args.voices or ["am_michael", "am_fenrir", "am_puck", "bm_george", "bm_fable", "af_heart"]
-        print("[narrate] pace on %d sentences, %d words, speed 1.0:" % (len(PACING_TEXT), sum(len(N.words_of(s)) for s in PACING_TEXT)))
-        rep = voices_report(eng, names)
+        print("[narrate] pace on %d sentences, %d words, speed 1.0%s:" % (len(PACING_TEXT), sum(len(N.words_of(s)) for s in PACING_TEXT),
+                                                                        "" if not tape or tape == 1.0 else ", played x %s" % tape))
+        rep = voices_report(eng, names, tape=tape or 1.0)
         os.makedirs(OUT_TEST, exist_ok=True)
-        with open(os.path.join(OUT_TEST, "narrate_voices.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(OUT_TEST, "narrate_voices%s.json" % ("" if not tape or tape == 1.0 else "_t%s" % tape)),
+                  "w", encoding="utf-8") as f:
             json.dump(rep, f, indent=1)
         return 0
     if args.selftest:
-        rep = selftest(eng, voice, args.part_seconds)
+        rep = selftest(eng, voice, args.part_seconds, tape=tape or 1.0)
         return 0 if rep else (2 if rep is None else 1)
     if args.paragraph_check:
-        print("[narrate] sentence-by-sentence against paragraph synthesis, voice %s:" % voice)
-        rep = paragraph_check(eng, voice)
+        print("[narrate] sentence-by-sentence against paragraph synthesis, voice %s%s:"
+              % (voice, "" if not tape or tape == 1.0 else ", both played x %s" % tape))
+        rep = paragraph_check(eng, voice, tape=tape or 1.0)
         os.makedirs(OUT_TEST, exist_ok=True)
-        with open(os.path.join(OUT_TEST, "narrate_paragraph_%s.json" % voice), "w", encoding="utf-8") as f:
+        with open(os.path.join(OUT_TEST, "narrate_paragraph_%s%s.json" % (voice, "" if not tape or tape == 1.0 else "_t%s" % tape)),
+                  "w", encoding="utf-8") as f:
             json.dump(rep, f, indent=1)
         return 0
     if args.hear:
@@ -1798,10 +2062,10 @@ def main(argv=None):
     if args.check:
         print("[narrate] narration of '%s' is %s" % (name, "current" if current else "NOT current"))
         return 0 if current else 1
-    if current and not (args.force or args.voice or args.speed):
+    if current and not (args.force or args.voice or args.speed or tape is not None):
         print("[narrate] narration of '%s' is current (spec %s): nothing to do (--force speaks it again)" % (name, N.spec_hash(norm)))
         return 0
-    narrate(name, eng, voice=args.voice, speed=args.speed)
+    narrate(name, eng, voice=args.voice, speed=args.speed, tape=tape)
     return 0
 
 
