@@ -7,6 +7,10 @@
         the scratch directory given by --dir (default out/test, prefix hello_dg_var).
 
 One build per call (sky gold). Prefix with `nice -n 5 timeout 290`. Nothing in films/ or engine/ is written.
+STALE SINCE THE RE-VOICE (Dec 2): the frame numbers written in `door` and `check` (1240-1360, 1266-1318,
+1300-1357, 1338, 1358-1440) are the 1544-frame film's; on the 1220-frame film they land in other shots.
+tools/hello_door_gold_revoice.py measures the same things (the door, the walk, the flesh-head gap, dg21) on frames
+read from the plan; `variant` (frames given on the command line) is still good.
 """
 import argparse
 import math

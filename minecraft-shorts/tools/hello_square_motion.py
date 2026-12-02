@@ -2,11 +2,15 @@
 of chosen frames to look at (the director's motion check; no Blender needed).
 
     python3 tools/hello_square_motion.py mp4 [--dir out/preview/hello/270x480_5spp] [--fps 24]
-        -> out/test/hello_square_motion.mp4 (sq01 1-71, sq09 541-604, sq10 605-672, sq11 673-718, in film order,
+        -> out/test/hello_square_motion.mp4 (sq01 1-50, sq09 405-449, sq10 450-500, sq11 501-537, in film order:
+           the re-voiced film of Dec 2, 1220 frames; the old voice's were 1-71, 541-604, 605-672, 673-718;
            every frame that exists in --dir; a missing frame is reported and the previous one is held)
     python3 tools/hello_square_motion.py strip F1 F2 ... [--dir ...] [--name NAME] [--cols 8] [--scale 1.0]
         -> out/test/hello_square_strip_<NAME>.png: the frames side by side, each labelled with its number
-Run from the project root. Writes only those two kinds of files.
+    python3 tools/hello_square_motion.py diff A B [--dir ...]
+        prints the frame-to-frame change (mean absolute difference of the 8-bit RGB values) of frames A..B: the
+        motion of a shot in one number per frame (to compare a re-timed shot with its approved preview)
+Run from the project root. Writes only those two kinds of files (diff writes nothing).
 """
 import argparse
 import os
@@ -16,7 +20,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHOTS = (("sq01_guard", 1, 71), ("sq09_watches", 541, 604), ("sq10_grownups", 605, 672), ("sq11_stare", 673, 718))
+SHOTS = (("sq01_guard", 1, 50), ("sq09_watches", 405, 449), ("sq10_grownups", 450, 500), ("sq11_stare", 501, 537))
 
 
 def _frame(d, f):
@@ -83,10 +87,35 @@ def cmd_strip(args):
     return 0
 
 
+def cmd_diff(args):
+    """Frame-to-frame mean absolute difference over args.frames[0]..args.frames[1]."""
+    import numpy as np
+    from PIL import Image
+    d = os.path.join(ROOT, args.dir)
+    a, b = args.frames[0], args.frames[1]
+    prev, vals = None, []
+    for f in range(a, b + 1):
+        p = _frame(d, f)
+        if not os.path.exists(p):
+            print("[motion] no frame %d" % f)
+            prev = None
+            continue
+        im = np.asarray(Image.open(p).convert("RGB"), dtype=np.float32)
+        if prev is not None:
+            vals.append((f, float(np.abs(im - prev).mean())))
+        prev = im
+    for f, v in vals:
+        print("  %4d  %.2f" % (f, v))
+    if vals:
+        xs = [v for _f, v in vals]
+        print("[motion] %d-%d: mean %.2f  min %.2f  max %.2f" % (a, b, sum(xs) / len(xs), min(xs), max(xs)))
+    return 0
+
+
 def main(argv):
     """See the module docstring."""
     ap = argparse.ArgumentParser(prog="tools.hello_square_motion")
-    ap.add_argument("cmd", choices=("mp4", "strip"))
+    ap.add_argument("cmd", choices=("mp4", "strip", "diff"))
     ap.add_argument("frames", nargs="*", type=int)
     ap.add_argument("--dir", default=os.path.join("out", "preview", "hello", "270x480_5spp"))
     ap.add_argument("--fps", type=int, default=24)
@@ -96,7 +125,7 @@ def main(argv):
     ap.add_argument("--cols", type=int, default=8)
     ap.add_argument("--scale", type=float, default=1.0)
     args = ap.parse_args(argv)
-    return {"mp4": cmd_mp4, "strip": cmd_strip}[args.cmd](args)
+    return {"mp4": cmd_mp4, "strip": cmd_strip, "diff": cmd_diff}[args.cmd](args)
 
 
 if __name__ == "__main__":

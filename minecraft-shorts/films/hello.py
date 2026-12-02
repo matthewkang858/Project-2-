@@ -1,7 +1,7 @@
-"""The Hello: 64.33 narrated seconds (1544 frames), 22 sentences, 24 shots, four skies. Told by a baby villager.
+"""The Hello: 50.83 narrated seconds (1220 frames), 23 sentences, 25 shots, four skies. Told by a baby villager.
 
-    "In this town, the player used to protect us. ... He crouched, once, and he stayed down. The player had blue
-     eyes."      (stories/herobrine.json: the story, the picture of every beat, the risks and their fallbacks)
+    "In this town, the player used to protect us. ... He crouched, once, and he stayed down. Wait. I thought the
+     player had blue eyes?"   (stories/herobrine.json: the story, the picture of every beat, the risks, fallbacks)
 
 This file is the lead director's: the narration (the clock of the film), the skies, the shot plan and build().
 The pictures are made by five sequence files, one location each, one function per shot (the contract, the set,
@@ -10,12 +10,13 @@ the places, the shared cameras, the cast and the helpers: films/hello_common.py)
     films/hello_square.py      sq01 sq09 sq10 sq11                 village square, golden hour
     films/hello_door_night.py  dn02 dn18 dn19                      the child's door at night
     films/hello_interior.py    in03 in16 in17                      inside the child's house (beat 3 ends in gold)
-    films/hello_door_gold.py   dg04 dg05 dg15_a/b/c dg20 dg21 dg22 the child's door in golden light
+    films/hello_door_gold.py   dg04 dg05 dg15_a/b/c dg20 dg21 dg22 dg23   the child's door in golden light
     films/hello_meadow.py      me06 me07 me08 me12 me13 me14       exit gate, meadow road, forest wall, the signs
 
     $TTS tools/narrate.py hello --check                  # the voice is spoken and committed: narration/hello.*
     $BPY -m tools.hello_timeline [--json]                # the shot plan with frames and words; caption proof
-    $BPY -m tools.hello_shots render --shots dg04_hello --frame 226 --zones      # stills of single shots (one
+    $BPY -m tools.hello_revoice_retime                   # every shot's frames and words: delivered film -> now
+    $BPY -m tools.hello_shots render --shots dg04_hello --frame 160 --zones      # stills of single shots (one
                                                          #   build per sky; 540x960, 16 samples by default)
     $BPY -m tools.hello_shots tiles --sky gold; ... sheet   # one tile per shot -> out/test/hello_shots_sheet.png
     $BPY -m render hello --still 12.0 --zones            # one frame through render.py
@@ -25,18 +26,44 @@ the places, the shared cameras, the cast and the helpers: films/hello_common.py)
                                                          #   16 samples (set in build(); never pass --res/--samples)
 
 THE VOICE IS COMMITTED. Changing a word, a pause, the voice or the speed below makes narration/hello.json stale
-(build stops) and, once spoken again, moves every cut after it: do not, unless the orchestrator says so. (Spoken
-twice: at speed 1.0 throughout, 63.79 s; then with the last two lines at 0.9 and the tail 2.3 s, 64.33 s: every
-cut up to dg21's start stayed where it was.)
+(build stops) and, once spoken again, moves every cut after it: do not, unless the orchestrator says so. Spoken
+three times: am_michael at speed 1.0 throughout, 63.79 s; then with the last two lines at 0.9 and the tail 2.3 s,
+64.33 s (1544 frames: the film delivered on Nov 26, out/hello.mp4); then (Dec 2, the client's changes) in the
+client's narrator, am_adam with "tape_speed": 1.35 (Kokoro's am_adam played 1.35 x faster with the pitch rising:
+the reels' ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED), with the new ending
+"Wait." / "I thought the player had blue eyes?" and the close-up after it: 50.83 s (1220 frames). Every word of
+b01-b21 is as before, every pause but b20's (0.5 -> 0.8 s) too; the speech runs 32.2 s at 5.09 words a second
+(47.4 s at 3.4 before). EVERY CUT MOVED: the sequence directors re-time their shots from the lead's re-voice notes
+(scratchpad hello_revoice_plan.json; tools/hello_revoice_retime.py prints every shot old -> new with its words).
+The client knows the films now run about 50 s, not a minute: narrate.py's "LENGTH: ... SHORT of one minute" is
+expected for this voice. Its one CHECK ('twice.', recogniser +137 ms) is the one the narrator's self-test found
+on this film at x1.35: the recogniser puts the word on its vowel, the json on the t (20 ms after it on the samples).
+The recogniser on narration/hello.wav hears all 164 words as written ('grownups' as "grown -ups"), "Wait." as a
+sentence of its own, and "eyes." (see THE ENDING).
 
 GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below):
 a broken file or shot prints "[hello] !!! ..." and gets a stand-in; HELLO_STRICT=1 makes every error fatal.
 
-THE SHOT LENGTHS: every shot is 1.25 to 4.25 s except dg15_b (0.88 s, "he is one house"): the middle one of the
-three jump cuts of beat 15, which quicken on purpose; the cuts sit on word boundaries ("he", "closer").
-THE END: the last image holds 2.0 s after the last word, then the last 6 frames are black (END_BLACK).
+THE SHOT LENGTHS (the faster voice): every shot is 1.5 to 3.25 s (sq11 1.54 s, the shortest; dg22 3.21 s, the
+longest), except the three jump cuts of beat 15, which quicken on purpose and are bound to the words of one
+sentence (no pause can lengthen them): dg15_a 0.83 s ("Every time I look,"), dg15_b 0.50 s ("he is one house"),
+dg15_c 1.08 s ("closer." and its pause). (With am_michael the rule was 1.25 to 4.25 s, dg15_b 0.88 s.) Under 1.3 s
+a shot carries one action, not two: the jump cuts cannot hold two 9-frame head turns each (the door_gold note).
+THE ENDING (beats 21-23): dg21 "He crouched, once, and he stayed down." and its 1.5 s of silence (the story keeps
+it); dg22, the two-shot of beat 4 again: "Wait." (1091), 0.9 s of silence, "I thought the player had blue eyes?"
+(1121-1153), the caption "eyes" held 0.5 s on the white eyes (to 1165); dg23, the CLOSE-UP of his face from 1166:
+the blank white eyes, faintly glowing, held 2.0 s (1166-1214), then the last 6 frames black (END_BLACK, 1215-1220).
+The ending's voice was chosen on listening variants (tools/hello_revoice_ending.py: "." against "?", "Wait."
+against "Wait...", Kokoro speed 1.0 against 0.9, the pause after "Wait." 0.4-0.9 s and before it 1.5 / 1.8 s;
+copies out/test/hello_ending_*.wav). Measured: Kokoro's am_adam gives this declarative sentence NO question rise for
+its "?": over "eyes" the "?" and "." takes are within 1 Hz; every take accents "eyes" 1.5-2.6 semitones over
+"blue" for about 60 ms and then falls into the voice's creak (the recogniser writes "eyes." for all). Kept: "?"
+(the client's intent, harmless), "Wait." (the client's), 0.9 (the storyteller slows for the end, as before; the
+accent on "eyes" is +2.3 st against +1.5 at 1.0), 0.9 s after "Wait." (shorter, the recogniser hears "Wait,": one
+phrase, not the client's two sentences).
 
-THE LEAD'S PASS (after the five sequences were shot and reviewed; the narration and the cuts untouched)
+THE LEAD'S PASS (Nov 26, after the five sequences were shot and reviewed, with am_michael's 1544 frames; the
+narration and the cuts untouched then)
   Skies:  "dawn" is the DUSK preset at elevation 4 with the clouds moved (me07 / me08: a pink sunrise over the wood
           with the last stars; the 'golden' dawn read as beat 6's afternoon). "night" has its moon in the north-east
           behind house_a (azimuth 35, was 176): the west front is in moonshadow, its two door torches light the door;
@@ -57,6 +84,7 @@ THE LEAD'S PASS (after the five sequences were shot and reviewed; the narration 
           pass; the list is in its report); nothing jumps that the story does not ask for.
 """
 import importlib
+import math
 import os
 import sys
 import traceback
@@ -103,12 +131,16 @@ def _import(seq):
 STAND_IN = {"square": ("square_long", "gold"), "door_night": ("door_front", "night_door"),
             "interior": ("bed", "night_room"), "door_gold": ("two_shot", "gold"), "meadow": ("set:gate", "gold")}
 
-# The narration: stories/herobrine.json word for word, one entry per sentence (161 words). Pauses are after the
-# sentence, voice to voice; default 0.35 s. Spoken length 47.4 s; with these pauses the film is 64.33 s = 1544 frames.
+# The narration: stories/herobrine.json word for word, one entry per sentence (164 words, 23 sentences). Pauses are
+# after the sentence, voice to voice, in FILM seconds (the tape speed never shortens them); default 0.35 s.
+# THE CLIENT'S NARRATOR (Dec 2): am_adam played 1.35 x faster with the pitch rising (tape_speed: the reels'
+# ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Speech 32.2 s at 5.09 words/s;
+# with these pauses the film is 50.83 s = 1220 frames (it was 64.33 s = 1544 with am_michael at 1.0).
 NARRATION = {
-    "voice": "am_michael", "speed": 1.0,
-    "tail": 2.3,                                    # the last image holds two seconds after the last word, then the
-    #                                                 last 6 frames are black (END_BLACK: the story's cut to black)
+    "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
+    "tail": 2.8,                                    # after "eyes": its caption holds 0.5 s on the two-shot (the film's
+    #                                                 last word: engine.narration LAST_HOLD), the close-up dg23 then
+    #                                                 holds about 2.0 s, and the last 6 frames are black (END_BLACK)
     "lines": [
         {"text": "In this town, the player used to protect us.", "id": "b01"},
         {"text": "He fought every zombie that knocked on our door.", "id": "b02"},
@@ -129,12 +161,19 @@ NARRATION = {
         {"text": "The nights last all night.", "id": "b17", "pause": 0.9},
         {"text": "Last night a zombie knocked on our door until sunrise.", "id": "b18"},
         {"text": "He stood beside it and watched.", "id": "b19", "pause": 1.0},          # their two backs
-        {"text": "So this morning I walked up to him and waited for my hello.", "id": "b20", "pause": 0.5},
-        # the last two lines a tenth slower than the rest: the storyteller slows down for the ending (at 1.0 they
-        # went by at 3.3-3.4 words per second, the film's average, as fast as "Nobody built the sand pyramid")
+        # 0.8 s after "hello" (was 0.5): the child's two nods come after it reaches his feet, and the wait is felt
+        {"text": "So this morning I walked up to him and waited for my hello.", "id": "b20", "pause": 0.8},
+        # the ending a tenth slower than the rest (Kokoro speed 0.9, before the tape): the storyteller slows down
         {"text": "He crouched, once, and he stayed down.", "id": "b21", "pause": 1.5, "speed": 0.9},   # the second
         #                                                                                             of silence
-        {"text": "The player had blue eyes.", "id": "b22", "speed": 0.9},
+        # THE NEW ENDING (the client: "Wait. I thought the player had blue eyes." as more of a question, then a
+        # close-up of his face). Chosen on listening variants (tools/hello_revoice_ending.py; the table in the
+        # lead's re-voice report): "Wait." stands alone only with 0.9 s after it (the recogniser writes "Wait," at
+        # 0.4-0.8 s: one phrase); the "?" is the client's intent, though Kokoro's am_adam gives this declarative
+        # sentence no measurable rise for it (F0 over "eyes" within 1 Hz of the "." take): every take accents
+        # "eyes" 1.5-2.6 semitones over "blue" and ends in the voice's creak
+        {"text": "Wait.", "id": "b22", "pause": 0.9, "speed": 0.9},
+        {"text": "I thought the player had blue eyes?", "id": "b23", "speed": 0.9},
     ],
 }
 
@@ -172,8 +211,11 @@ SKIES = {
 }
 
 # The shot plan: (shot = the function's name, beat, sequence file, sky, where it starts). A start is a sentence
-# id (the cut is Sentence.cut: two frames before its first word) or (sentence id, word): a cut inside the
-# sentence before that word (nar.cut_before: never inside the word before it).
+# id (the cut is Sentence.cut: two frames before its first word), (sentence id, word): a cut inside the sentence
+# before that word (nar.cut_before: never inside the word before it), or ("after", sentence id, frames): a cut in
+# the silence AFTER the sentence, `frames` after the first frame on which its last word is neither sounding nor
+# captioned (the film's last word keeps its caption engine.narration.LAST_HOLD = 0.5 s after it ends, and a
+# caption never crosses a cut: tools/hello_timeline --check). The close-up of the end starts so.
 SHOTS = [
     ("sq01_guard", 1, "square", "gold", "b01"),
     ("dn02_fight", 2, "door_night", "night", "b02"),
@@ -198,12 +240,13 @@ SHOTS = [
     ("dn19_beside", 19, "door_night", "night", "b19"),
     ("dg20_walkup", 20, "door_gold", "gold", "b20"),
     ("dg21_crouch", 21, "door_gold", "gold", "b21"),
-    ("dg22_eyes", 22, "door_gold", "gold", "b22"),
+    ("dg22_eyes", 22, "door_gold", "gold", "b22"),            # "Wait." and the question, on the two-shot of beat 4
+    ("dg23_closeup", 23, "door_gold", "gold", ("after", "b23", 0)),   # the close-up of his face, after the words
 ]
 SKY_CHANGE = {"in03_bed": ("ended", "gold")}       # inside this shot the night ends ON this word: gold from there
 DIPS = {"me07_return": dict(out=4, hold=1, back=4)}    # the night that passed: black on the cut and one frame more
 END_BLACK = 6      # the story's "then cut to black": the last 6 frames (0.25 s) are black (an encoder dip with no
-#                    way back), after a hold of 2.06 s on the white eyes; the Reel then loops to frame 1
+#                    way back), after the close-up's hold on the white eyes (dg23: about 2 s); the Reel then loops
 
 
 def timeline(nar):
@@ -212,6 +255,15 @@ def timeline(nar):
     for name, _beat, _seq, _sky, start in SHOTS:
         if isinstance(start, str):
             sent, cut = nar.sentence(start), nar.sentence(start).cut
+        elif start[0] == "after":                            # in the silence after a sentence (see SHOTS)
+            sent = nar.sentence(start[1])
+            last = sent.words[-1]
+            clear = last.frame_end + 1                        # the first frame in which it is no longer spoken
+            if last.index == len(nar.words) - 1:              # the film's last word: its caption is held after it
+                clear = max(clear, int(math.ceil((last.end + narration.LAST_HOLD) * nar.fps - 1e-6)) + 1)
+            elif last.index + 1 < len(nar.words):
+                assert nar.words[last.index + 1].frame > clear + int(start[2]), "%s: no silence to cut in" % name
+            cut = clear + int(start[2])
         else:
             sent = nar.sentence(start[0])
             cut = nar.cut_before(nar.word(start[1], sentence=sent))
@@ -224,10 +276,15 @@ def timeline(nar):
         mine = [w for w in nar.words if a <= w.frame <= b]
         words = [(w.caption, w.frame) for w in mine]
         # no word across a cut: a word ends inside its shot, or (running speech, beat 15) in the very frame the
-        # next word starts in, which is then the first frame of the next shot and shows that next word
-        last = mine[-1]
-        assert last.frame_end <= b or (last.frame_end == b + 1 and nar.words[last.index + 1].frame == b + 1), \
-            "a word straddles the end of %s" % name
+        # next word starts in, which is then the first frame of the next shot and shows that next word. A shot
+        # that starts after the words (dg23) has none, and the word before it ended before its first frame.
+        if mine:
+            last = mine[-1]
+            assert last.frame_end <= b or (last.frame_end == b + 1 and nar.words[last.index + 1].frame == b + 1), \
+                "a word straddles the end of %s" % name
+        else:
+            before = [w for w in nar.words if w.frame < a]
+            assert not before or before[-1].frame_end < a, "a word straddles the start of %s" % name
         row = HC.ShotInfo(name=name, beat=beat, sequence=seq, sky=sky, sentence=sent, frame_start=a, frame_end=b,
                           frames=b - a + 1, seconds=(b - a + 1) / float(nar.fps), words=words)
         if name in SKY_CHANGE:

@@ -11,30 +11,42 @@ THE ROOM (hello_common's docstring has it block by block): the bed wing x 15..20
   (17..18, -8, 2) behind the child's bed. The west wing: the one pane facing the plaza at (10, -11, 2); the film
   moves house_a's chair RIGHT UNDER it (oak stairs facing east at (11, -11): the seat is its west half, z 1.5, the
   back its east half, z 2.0) and the table beside it at (11, -10) (hello_common._edit).
+FRAMES: every frame number below is the RE-VOICED film's (Dec 2: the client's narrator, 1220 frames; the delivered
+  film had 1544 and these shots at 145-210, 998-1046, 1047-1100). Nothing in the code holds a frame number: the
+  shots read their words (C.at), the sky change (C.T) and their own first / last frames, and both pushes are speeds
+  or paths, so the re-voice moved every action with its word. Re-timed and re-measured in the re-voice pass.
 THE BED CAMERA of beats 3 and 16 (BED_CAM, ONE constant used by both shots, with the same linear push speed, so
-  in16 is exactly the first 49 frames of in03's camera path): inside the room, high at the west end of the bed wing
+  in16 is exactly the first 40 frames of in03's camera path): inside the room, high at the west end of the bed wing
   and a little toward Steve's side, 21 mm, looking east down both beds to the pillows. The red bed with Steve in
   iron is at the right and nearer, the child's white bed at the left, the wall torch between the pillows, and the
   gable pane above it, through which the camera sees SKY: purple night with stars, then (from "ended") blue sky
   with white clouds. (The plan's camera stood outside the south wall, 32 mm: both heads were 60-80 px blobs
   touching each other in a small lit box in the middle of a dark frame, and its north window showed the lamp-post
   block, never a sky: every line through those panes from a camera that holds both heads ends on a block.)
-  MEASURED (tools.hello_geo, 540x960): at 146 the child's head x 19-34 %, y 50-58 %, face 58 px (eyes y 53 %);
-  Steve's head x 62-75 %, y 52-61 %, face 64 px (eyes y 55 %); a quarter of the frame width between the heads; the
-  pane about x 42-64 %, y 10-25 % (sky through its middle and top: ray casts --through; its lowest row shows the
-  canopy of a tree east of the house). At 210 (end of the push): child 17-35 %, Steve 63-77 %, faces 61 / 67 px.
+  MEASURED (tools.hello_geo, 540x960; the child's face is its true width, a quarter block: the docstrings before
+  the lead's pass gave it twice that): at 101 the child's head x 19-34 %, y 50-58 %, face 29 px (eyes y 53 %);
+  Steve's head x 62-75 %, y 52-61 %, face 64 px (eyes y 55.5 %); a quarter of the frame width between the heads;
+  the pane about x 42-64 %, y 10-25 % (sky through its middle and top: ray casts --through; its lowest row shows
+  the canopy of a tree east of the house). At 149 (end of in03's push, 0.17 block): child 17-36 %, Steve 63-76 %,
+  faces 30 / 66 px.
 THE SKIES: "night" (since the lead's pass the moon in the north-east behind the house, azimuth 35, elevation 21;
-  it was in the west, azimuth 176: inside the room nothing changed, in03@160 mean luma 80.0 -> 80.1, the pane still
+  it was in the west, azimuth 176: inside the room nothing changed, in03@160 of the delivered film mean luma 80.0
+  -> 80.1 (re-voiced: 80.0-80.1 on 101-124), the pane still
   purple night with stars) and, from the word "ended" in beat 3, "gold"
   (sun azimuth 215, elevation 24). The film calls st.sky_change; the shot keys the light on both sides:
   C.lights(s, "night_room", **room) and, from the change, C.lights(s, "gold_room", at=change, **room) (the SAME
   near / radius: Stage.lights at= sets every light again) + C.morning(s, change) (hello_common.MORNING: a warm
-  shadowless 1300 W light inside the north window, behind the child's bed).
-  MEASURED at the snap with BED_CAM (mean luminance of 540x960 stills, 181 night against 195 gold,
-  out/test/hello_in_t5_in03_bed_181.png / _195.png): the pane 84 -> 156 (x1.85), walls 117 -> 183 (x1.56), floor
-  72 -> 140 (x1.93), the child's bed 127 -> 188 (x1.48), the red bed 92 -> 116 (x1.26), whole frame 80 -> 142
-  (x1.77). palette_check in03@160 (night), in03@195 (gold), in16@1020 pass every check they make (night ones
-  re-run under the lead's moon: stone G/R 0.97, planks s 0.48 / 0.49, heroes 100 % inside).
+  shadowless light inside the north window, behind the child's bed; 600 W since the final QC, was 1300 W).
+  MEASURED at the snap with BED_CAM, MORNING at 600 W (the first frames of the film rendered with it; mean luma
+  of 540x960 / 16-sample stills, 124 night against 125 gold, boxes of tools/hello_interior_wall.py, the wall box
+  the final QC's x 110-440, y 250-440): the east wall 116.6 -> 142.6 (x1.22; p95 193 -> 213; over luma 235 0.34 ->
+  0.33 %: the torch flame only, mapped at 137), the pane 91 -> 147 (x1.61), floor 72 -> 104 (x1.43), the child's
+  bed 128 -> 164 (x1.28), the red bed's side 63 -> 53 (x0.83: torch-lit, the torches go to 0.35), whole frame
+  80.1 -> 107.3 (x1.34). The room gets brighter at the snap and the wall keeps its cobblestone (mean 142.6-143.2 on
+  125-149: the sunlit cobblestone of the gold shots is 133-144). At 1300 W (the delivered film, old frames 181 /
+  195, other boxes) it was whole frame x1.77, walls x1.56 and the wall cream-white (mean 181, 8.2 % over 235).
+  palette_check in03@118 (night), in03@137 and @149 (gold), in16@751 pass every check they make (numbers in the
+  shots' MEASURED).
 LIGHT: house_a's torches and its room fill are one group ("house_a"): raise them only together (LIGHTS
   "night_room"); lit cobblestone and villager skin are at the palette limit in there (CONTRACT.md). Film-local
   lights: C.fill("in_<name>", ...) (the name must start with "in"): only "in_pane" (beat 17).
@@ -57,18 +69,21 @@ KID_WINDOW = HC.PLACES["window_chair"]     # (11.75, -10.15, 2.0): the shared pl
 # wing, a little toward Steve's side, looking east down the two beds to their pillows: the red bed and Steve at the
 # right and nearer, the child's white bed at the left, the wall torch between the pillows, and the east gable's
 # glass pane above it, through which the camera sees SKY (night: stars; from "ended": day). A slow linear dolly in
-# (BED_PUSH blocks a frame, the same speed in both shots, so in16 is the first 49 frames of in03's path).
+# (BED_PUSH blocks a frame, the same speed in both shots, so in16 is the first 40 frames of in03's path; a speed,
+# not a path: shorter shots push less, 0.17 block over in03's 49 frames, 0.14 over in16's 40, at the approved pace)
 BED_CAM = dict(pos=(15.5, -11.95, 3.75), target=(19.6, -10.65, 2.15), lens=21.0, fstop=2.8)
 BED_PUSH = 0.0035
 BED_SEED = 31
 CHILD_TURN = math.radians(35.0)     # the child's head turned toward Steve's pillow (about the body's long axis)
 
 # beat 17 (the story's fallback, from outside): low behind his right shoulder, below his eyes, looking up: the
-# starry sky over the roof, his head beside the lit pane, a slow push in (ease_out: at speed on the first frame)
+# starry sky over the roof, his head beside the lit pane, a slow push in. A PATH (0.54 block, start and end framings
+# approved): over the re-voiced 45 frames it runs 0.012 block a frame (0.010 over the delivered film's 54)
 WINDOW_CAM = dict(pos=(4.8, -12.6, 1.1), target=(10.0, -10.6, 2.7), lens=30.0, fstop=2.0,
                   pos1=(5.3, -12.42, 1.2), target1=(10.0, -10.6, 2.7))
-WINDOW_EASE = "linear"   # the push at one speed to the cut: with ease_out it came to a full stop, and 1088-1100 changed
-#                          by only 0.08-0.22 grey levels a frame (the whole-film preview): a paused picture before dn18
+WINDOW_EASE = "linear"   # the push at one speed to the cut: with ease_out it came to a full stop, and the last 13 frames
+#                          (the delivered film's preview) changed by only 0.08-0.22 grey levels a frame: a paused picture
+#                          before dn18. Linear, re-voiced: 0.50-0.53 a frame from 782 to 826 (270x480 preview)
 
 
 def _beds(C):
@@ -92,9 +107,10 @@ def _turn_head(c, f0, f1, angle):
 
 
 def in03_bed(st, s, C, nar):
-    """BEAT 3  "When he slept, the night just ended."   frames 145-210 (66 f, 2.75 s): sky night on 145-181, GOLD
-    from 182 (the word "ended") to 210 (29 frames). Words: When 147, he 149, slept 152, the 165, night 168,
-    just 176, ended 182. The pause after it is 0.8 s: the morning is seen.
+    """BEAT 3  "When he slept, the night just ended."   frames 101-149 (49 f, 2.04 s): sky night on 101-124, GOLD
+    from 125 (the word "ended") to 149 (25 frames). Words: When 103, he 105, slept 107, the 115, night 116,
+    just 121, ended 125 (sounding to 133). The pause after it is 0.8 s: the morning is seen (134-149).
+    (The delivered film: 145-210, gold 182-210, 29 frames.)
 
     STORY: Inside the house, locked off from beside the foot of the nearer bed, looking across both beds to the
     side wall, whose two-pane window sits just behind the far bed. Steve lies in the red bed in the foreground, the
@@ -108,16 +124,18 @@ def in03_bed(st, s, C, nar):
     WHAT IT NOW DOES (BED_CAM, module docstring): from the west end of the bed wing, high, looking east down both
     beds: Steve in iron (chestplate, leggings, boots, no helmet, empty hands) asleep on the red bed at the right,
     nearer; the child in its white bed at the left; the wall torch between the pillows; above it the gable pane,
-    the room's window to the sky. A slow linear dolly in (0.0035 block a frame, 0.23 block over the shot) and a
-    tiny handheld: moving on frame 145.
-      145 .. 149      both lie still, the child's face up (only its brow and eyes reach the lens)
-      "slept" 152     the child turns its head 35 degrees toward him (150 .. 162, about the body's long axis): its
-                      face comes round to him and to the lens and stays there to the end of the shot
-      145 .. 181      night: purple sky with stars in the pane, the torch-lit cobblestone wall, warm floor
-      "ended" 182     the SAME frame in gold (the film's st.sky_change): blue sky and white clouds in the pane, the
-                      torches down to 0.35 (C.lights "gold_room", at=182, same near / radius) and C.morning on: the
-                      whole room brighter (whole frame x1.77, pane x1.85, floor x1.93, walls x1.56, the child's bed
-                      x1.48, the red bed x1.26). Nobody moves: the push and the handheld go on through the change.
+    the room's window to the sky. A slow linear dolly in (0.0035 block a frame, 0.17 block over the shot: the
+    approved speed, so the shorter shot pushes less) and a tiny handheld: moving on frame 101.
+      101 .. 104      both lie still, the child's face up (only its brow and eyes reach the lens)
+      "slept" 107     the child turns its head 35 degrees toward him (105 .. 117 = "slept" -2 .. +10, about the
+                      body's long axis; it starts on "he" 105 and is round on 117, under "night"): its face comes round to him
+                      and to the lens and stays there to the end of the shot (7 frames held before the change)
+      101 .. 124      night: purple sky with stars in the pane, the torch-lit cobblestone wall, warm floor
+      "ended" 125     the SAME frame in gold (the film's st.sky_change): blue sky and white clouds in the pane, the
+                      torches down to 0.35 (C.lights "gold_room", at=125, same near / radius) and C.morning on
+                      (600 W): the whole room brighter (whole frame x1.34, pane x1.61, floor x1.43, wall x1.22, the
+                      child's bed x1.28; the torch-lit red bed's side x0.83). Nobody moves: the push and the
+                      handheld go on through the change; 25 gold frames, 16 of them after the word.
     WHY IRON: the brief has him in iron in beats 1 to 5 and a player sleeps in his armor; with this camera his face
       reads on the pillow (64 px, eyes y 55 %), and the plain teal shirt stays the watcher's sign (beats 7 onward).
       The sword is taken out of his hand for the night (Player.hold(None)).
@@ -129,12 +147,21 @@ def in03_bed(st, s, C, nar):
     RISK (story): the hard change from night to gold inside one frame can read as a glitch: the camera keeps moving
       through it and nobody moves, so only the light changes; the "four-frame dissolve" is not available (one sky
       per frame).
-    MEASURED: hello_geo at 146: child's head x 19-34 %, y 50-58 %, face 58 px; Steve's head x 62-75 %, y 52-61 %,
-      face 64 px; at 210: 17-35 % / 63-77 %, 61 / 67 px. palette_check in03@160 (night): stone G/R 0.98, planks
-      s 0.48, heroes steve and child 100 % inside the safe area; in03@195 (gold): stone G/R 0.94, planks s 0.54, robe
-      hue 18, heroes 100 % inside. (The shirt check of the plan's night still is not made any more: the chestplate
-      covers the shirt.) Stills: out/test/hello_in_final_in03_bed_175_zones.png (night, after the head turn),
-      hello_in_final_in03_bed_195_zones.png (gold), hello_in_t5_in03_bed_181.png (the last night frame).
+    MEASURED (re-voice pass): hello_geo at 101: child's head x 19-34 %, y 50-58 %, face 29 px; Steve's head x 62-75
+      %, y 52-61 %, face 64 px; at 149: 17-36 % / 63-76 %, 30 / 66 px. palette_check in03@118 (night): stone G/R
+      0.97, planks s 0.48, heroes steve x 63-74 % and child x 22-34 %, 100 % inside the safe area; in03@137 (gold):
+      stone G/R 0.94, planks s 0.56, robe hue 16, steve x 63-76 %, child x 20-34 %, 100 % inside; in03@149 the
+      same (G/R 0.94, s 0.56, hue 16). (The shirt check of the plan's night still is not made any more: the
+      chestplate covers the shirt.) THE MORNING LAMP at 600 W (hello_common.MORNING; never rendered in the film
+      before this pass): the east wall box (x 110-440, y 250-440) mean 142.6 / 142.8 / 143.2 at 125 / 137 / 149,
+      p95 213, 0.33-0.35 % over luma 235 = the torch flame only (the pixels over 235 mapped at 137); the night before
+      it (124) 116.6 / 193 / 0.34 %. The white bed's blanket is the brightest thing in the room (luma up to 240,
+      max rgb 250 / 244 / 233: near-white wool in the morning light, no channel clipped). No change to MORNING.
+      Stills (540x960 / 16, zones): out/test/hello_in_rv_in03_bed_118_zones.png (night, after the head turn),
+      hello_in_rv_in03_bed_124_zones.png (the last night frame), hello_in_rv_in03_bed_125_zones.png (the change,
+      "ended"), hello_in_rv_in03_bed_137_zones.png, hello_pal_in03_bed_149_zones.png (the last frame).
+      Motion (270x480 / 7 preview): frame-to-frame 0.55-0.56 grey levels on 101-104, the head turn on top
+      105-117, 30.99 on the snap 124 -> 125, 0.86 a frame in gold to 149 (no stop before dg04).
     """
     f0, f1 = s.frame_start, s.frame_end
     steve = C.actor("steve_iron", "in")
@@ -157,8 +184,9 @@ def in03_bed(st, s, C, nar):
 
 
 def in16_empty(st, s, C, nar):
-    """BEAT 16  "He doesn't sleep anymore."   frames 998-1046 (49 f, 2.04 s), sky night.
-    Words: He 1000, doesn't 1002, sleep 1010, anymore 1020. The pause after it is 0.7 s.
+    """BEAT 16  "He doesn't sleep anymore."   frames 742-781 (40 f, 1.67 s), sky night.
+    Words: He 744, doesn't 746, sleep 751, anymore 757 (sounding to 767). The pause after it is 0.7 s.
+    (The delivered film: 998-1046, 49 frames.)
 
     STORY: Night inside the house, the exact camera of beat 3. The red bed in the foreground is empty. Beyond it the
     baby villager lies in its own bed with its head turned toward the empty one. The window behind stays moonlit
@@ -167,15 +195,18 @@ def in16_empty(st, s, C, nar):
     that does not change.
 
     WHAT IT NOW DOES: BED_CAM exactly as in03 (the same start, the same linear push speed and handheld seed: these
-    49 frames are in03's first 49), the same night light. The red bed at the right is EMPTY and made; the child
-    lies in its bed at the left with its head already turned 35 degrees to the empty pillow (and so to the lens) from
-    the first frame, held to the last: in03's pose after "slept", without him. The pane above the torch shows the
-    purple night sky with stars for the whole shot. Moving on frame 998: the push and the handheld.
+    40 frames are in03's first 40; the handheld's noise runs on the film's clock, so it is not the same wobble),
+    the same night light. The red bed at the right is EMPTY and made; the child lies in its bed at the left with its
+    head already turned 35 degrees to the empty pillow (and so to the lens) from the first frame, held to the last:
+    in03's pose after "slept", without him. The pane above the torch shows the purple night sky with stars for the
+    whole shot. Moving on frame 742: the push and the handheld. Nothing is timed but the shared push.
     SHARED: BED_CAM, the night light of in03 ("night_room", near house_a_center, radius 14), CHILD_TURN.
-      Cast: C.actor("child", "in") (placed again on 998: lie_down is a cut).
-    MEASURED: hello_geo at 998: the child's head x 18-36 %, y 49-59 %, face 58 px; at 1046: 17-36 %, 61 px.
-      palette_check in16@1020: stone G/R 0.97, planks s 0.49, hero child 100 % inside the safe area.
-      Still: out/test/hello_in_final_in16_empty_1020_zones.png.
+      Cast: C.actor("child", "in") (placed again on 742: lie_down is a cut).
+    MEASURED (re-voice pass): hello_geo at 742: the child's head x 18-36 %, y 49-59 %, face 29 px, camera exactly
+      in03's at 101 (15.50, -11.95, 3.75); at 781: 17-36 %, 30 px, camera (15.62, -11.91, 3.70). palette_check
+      in16@751 ("sleep"): stone G/R 0.97, planks s 0.49, hero child x 22-34 %, y 50-57 %, 100 % inside the safe
+      area. Still: out/test/hello_pal_in16_empty_751_zones.png. Motion (270x480 / 7 preview): 0.52-0.62 grey levels
+      a frame from 742 to 781, luma 79.3-79.5 (in03's night 80.0-80.1).
     NEIGHBOURS: before, dg15_c (late gold at the door: he is at the corner of the house); after, in17_window (the same
       night, the child at the window). Hard cuts.
     """
@@ -191,8 +222,9 @@ def in16_empty(st, s, C, nar):
 
 
 def in17_window(st, s, C, nar):
-    """BEAT 17  "The nights last all night."   frames 1047-1100 (54 f, 2.25 s), sky night.
-    Words: The 1049, nights 1051, last 1059, all 1068, night 1073. The pause after it is 0.9 s.
+    """BEAT 17  "The nights last all night."   frames 782-826 (45 f, 1.88 s), sky night.
+    Words: The 784, nights 786, last 792, all 797, night 801 (sounding to 807). The pause after it is 0.9 s.
+    (The delivered film: 1047-1100, 54 frames.)
 
     STORY: The same room, the other end. The baby villager stands on the chair beside the table under the west
     window, the one window that faces the plaza, its big nose in profile close to the pane. Through the glass, small
@@ -204,7 +236,7 @@ def in17_window(st, s, C, nar):
     child's face in the torch-lit window pane."
     WHY THE FALLBACK (measured): the pane's sill is 2 blocks above the plaza; from any camera inside at the child's
     height a standing figure out on the plaza is wholly below the sill line (rays to his knees, chest and eyes hit
-    the wall or the table: out/test/hello_scout_night_in17_window_1075.png showed no figure). From outside the
+    the wall or the table: out/test/hello_scout_night_in17_window_1075.png, the old film's frame, showed no figure). From outside the
     picture also keeps his progression: the corner (15c), under the window (17), beside the door (19).
 
     WHAT IT NOW DOES (WINDOW_CAM): low on the plaza behind his right shoulder, below his eyes (z 1.1), 30 mm f/2.0,
@@ -212,11 +244,15 @@ def in17_window(st, s, C, nar):
     lit pane below the eaves with the CHILD'S WHOLE FACE in it (brow, eyes, nose, crossed arms below), looking out
     and down at him; his head (from behind, tipped up at the pane: Player.watch from the first frame) beside the
     pane at the same height, his teal shoulder and arm big and soft in the lower left; his body dead still. A slow
-    LINEAR push in (WINDOW_EASE, 0.54 block over the shot, 0.01 block a frame to the cut) with the handheld on top
-    (0.004). Nothing else moves: the two of them look at each other through "nights" 1051 .. "night" 1073 and the
-    0.9 s after it. Since the review of the whole-film preview the push is linear: with ease_out it came to a full
-    stop and 1088-1100 changed by 0.08-0.22 grey levels a frame, a paused picture before the cut (now 0.43-0.45 on
-    the preview, 1047-1060 0.45; the first and last frames are the same as before).
+    LINEAR push in (WINDOW_EASE, 0.54 block over the shot: 0.012 block a frame to the cut since the re-voice, 0.010
+    over the delivered film's 54 frames) with the handheld on top (0.004). Nothing else moves: the two of them look
+    at each other through "nights" 786 .. "night" 801 and the 0.9 s after it. Since the review of the whole-film
+    preview the push is linear: with ease_out it came to a full stop and its last 13 frames changed by 0.08-0.22
+    grey levels a frame, a paused picture before the cut (linear: 0.43-0.45 at the old length).
+    RE-VOICED: the PATH is kept (the approved first and last framings, 782 = the old 1047, 826 = the old 1100 to
+    0.002 block), so the push is 20 % faster: 0.50-0.53 grey levels a frame on the 270x480 / 7 preview from 782 to
+    826, even, no stop; at this size the window and the child's face hardly grow (face 27 -> 29 px), and it reads as
+    the same slow drift. Keeping the old speed instead would have ended 0.09 block short of the approved end frame.
     THE CHILD STANDS ON THE CHAIR'S BACK (KID_WINDOW (11.75, -10.15, 2.0), the high east half of the oak stairs,
       top z 2.0; PLACES "window_chair" since the lead's pass), not on its seat: on the seat (11.25, -10.5, 1.5) its
       eyes are at z 2.16 (the first PLACES comment said 2.3), 0.16 above the sill, and from any camera outside only
@@ -230,25 +266,24 @@ def in17_window(st, s, C, nar):
     SHARED: PLACES "watch_window" (7.3, -10.95), unchanged, facing the pane; the night light of the room
       ("night_room": the torch-lit room seen through the pane). WINDOW_CAM is this shot's own camera
       (C.cam(s, None, **WINDOW_CAM); the stub CAMS "window_out" is gone). Cast: C.actor("child", "in") (in in16
-      before: placed again on 1047: lie_down / place are cuts), C.actor("watcher", "in") via C.watcher.
+      before: placed again on 782: lie_down / place are cuts), C.actor("watcher", "in") via C.watcher.
       Film-local light PANE_FILL ("in_pane", 260 W, torch colour) in the room between the glass and the child's
       face: without it the face is a dark brown shape; at 120 W it was a muddy mauve no brighter than the logs
       around the pane (face rgb 75,59,65 against 66,55,57); at 260 W it is
-      about 1.3x the logs (face rgb 99,76,75 against 74,61,59 and 78,65,60 at 1065) and the green eyes read.
-    MEASURED (hello_geo; its face column measured every face as an adult's until the lead's pass: the child's face
-      sizes here are twice its true 27-29 px): at 1047 the child's eyes x 54 %, y 56 %, head x 48-60 %, y 52-58 %,
-      face 53 px, 9 degrees off the lens; his head x -1..32 %, y 51-66 %, 157 degrees off; at 1100: child head x 48-60
-      %, y 52-59 %, face 57 px; his head x -14..28 %, y 50-69 % (the caption band crosses his head and the wall: a big
-      soft foreground shape). palette_check in17@1065 (PANE_FILL 260 W): stone G/R 1.01, planks s 0.32, the child's
-      skin s 0.32, Steve shirt hue 189, his trousers min channel 37, hero child x 49-59 %, y 53-58 %, 100 % inside the
-      safe area; in17@1100: G/R 1.02, planks s 0.33, skin s 0.33, shirt hue 189, trousers 36, hero child 100 % inside.
-      Still: out/test/hello_in_final_in17_window_1065_zones.png. UNDER THE LEAD'S MOON (north-east, behind the house):
-      palette_check in17@1065 stone G/R 1.00, planks s 0.20, the child's skin rgb(115,83,78) s 0.32, shirt hue 191,
-      trousers min channel 13 (limit 12: his legs are in the moon's shadow), hero child 100 % inside; whole frame luma
-      59 (was 79). Still: out/test/hello_lead_in17_window_1065_zones.png. WITH THE LINEAR PUSH (review pass):
-      out/test/hello_review_fix_in17_window_1100_zones.png; hello_palette in17@1065: trousers min channel 13, shirt
-      hue 190, G/R 1.00, hero child 100 % inside; in17@1100: trousers min channel 12 (AT the limit 12: his legs in
-      the moon's shadow), shirt hue 191, skin s 0.32, hero child x 49-59 %, y 53-58 %, 100 % inside: all pass.
+      about 1.3x the logs (face rgb 99,76,75 against 74,61,59 and 78,65,60 at the old 1065) and the green eyes read.
+    MEASURED (re-voice pass; hello_geo, true child face widths): at 782 the child's eyes x 54 %, y 56 %, head x
+      48-60 %, y 52-58 %, face 27 px, 9 degrees off the lens; his head x -1..32 %, y 51-66 %, 157 degrees off; at
+      826: child head x 48-60 %, y 52-59 %, face 29 px; his head x -13..28 %, y 50-69 % (the caption band crosses his
+      head and the wall: a big soft foreground shape). palette_check in17@800 (between "all" and "night"): stone G/R
+      1.00, planks s 0.19, Steve shirt hue 190, his trousers min channel 13 (limit 12: his legs are in the moon's
+      shadow), plants value ratio 1.12, hero child x 49-59 %, y 53-57 %, 100 % inside the safe area; in17@826 (the
+      last frame): G/R 1.00, planks s 0.20, the child's skin rgb(114,83,78) s 0.32, shirt hue 191, trousers min
+      channel 12 (AT the limit, as the approved old 1100), hero child x 49-60 %, y 53-58 %, 100 % inside: all pass.
+      Stills (540x960 / 16, zones): out/test/hello_pal_in17_window_800_zones.png, hello_pal_in17_window_826_zones.png.
+      Motion: whole frame luma 58.6-60.9 (the delivered film's 59-62).
+      Before the re-voice (old frames): PANE_FILL 260 W with the look-dev moon in the west: in17@1065 G/R 1.01, skin
+      s 0.32, trousers 37; under the lead's moon (north-east, behind the house) whole frame luma 59 (was 79), trousers
+      13; stills out/test/hello_lead_in17_window_1065_zones.png, hello_review_fix_in17_window_1100_zones.png.
     NEIGHBOURS: before, in16_empty; after, dn18_knock (outside: the zombie at the door, the same night). Hard cuts.
     """
     f0, f1 = s.frame_start, s.frame_end

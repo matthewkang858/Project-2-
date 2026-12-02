@@ -2,14 +2,14 @@
  "slug": "herobrine",
  "premise": "In this town the player used to protect us. But one day he went into the woods wearing his best armor and now he just stands around and watches us. (Player got replaced by herobrine) (This one is told from the perspective of a baby villager)",
  "title": "The Hello",
- "logline": "A baby villager who only wants back the crouch-crouch hello the player gave him every morning watches the thing that came out of the woods stand one house closer each day, walks up to it after a night in which it let a zombie knock until sunrise, and gets his hello from a face that does not have the player's eyes.",
- "narration": "In this town, the player used to protect us. He fought every zombie that knocked on our door. When he slept, the night just ended. Every morning he crouched at me, twice. That meant hello. One day he put on his best armor and walked into the woods. He came back at sunrise without it. He didn't crouch. Now he just stands around and watches us. The grownups say players stand still sometimes. I watch him back. He used to take the trunk and leave the tree floating. Now he only takes the leaves. Nobody built the sand pyramid in the meadow. Every time I look, he is one house closer. He doesn't sleep anymore. The nights last all night. Last night a zombie knocked on our door until sunrise. He stood beside it and watched. So this morning I walked up to him and waited for my hello. He crouched, once, and he stayed down. The player had blue eyes.",
- "word_count": 161,
- "why_this_version": "The base is the editor's script The Hello. I was shown no other drafts, so nothing was grafted at this stage. The narration is kept word for word (161 words, 22 sentences): it passed the count, the format rules, the Minecraft check and the cold read, and its three pay-offs (the night that no longer ends, the zombie nobody fights, the hello that comes back wrong) all land. Every change is in the pictures, where the script would have cost wrong renders. Cut: the one-swing zombie kill and its death puff (untrue), the lintel behind his head (impossible once he faces the door), the head sinking level with the child's face (a sneaking player is still taller than a baby villager), the child on its bed at a window (the beds are not at a window), the window behind the pillows (there is none) and the standalone empty-bed shot (a repeat of an earlier picture). Added: a hello staged on the plaza so the last shot can truly reuse its camera, the empty red bed seen from the camera of beat 3, the child on the chair at the one window that faces the plaza, real wall torches as the night key, and notes on the five sky segments and the west-facing door. The plan runs about 64 seconds for about 49 seconds of speech.",
+ "logline": "A baby villager who only wants back the crouch-crouch hello the player gave him every morning watches the thing that came out of the woods stand one house closer each day, walks up to it after a night in which it let a zombie knock until sunrise, and gets his hello from a face that does not have the player's eyes: \"Wait. I thought the player had blue eyes?\"",
+ "narration": "In this town, the player used to protect us. He fought every zombie that knocked on our door. When he slept, the night just ended. Every morning he crouched at me, twice. That meant hello. One day he put on his best armor and walked into the woods. He came back at sunrise without it. He didn't crouch. Now he just stands around and watches us. The grownups say players stand still sometimes. I watch him back. He used to take the trunk and leave the tree floating. Now he only takes the leaves. Nobody built the sand pyramid in the meadow. Every time I look, he is one house closer. He doesn't sleep anymore. The nights last all night. Last night a zombie knocked on our door until sunrise. He stood beside it and watched. So this morning I walked up to him and waited for my hello. He crouched, once, and he stayed down. Wait. I thought the player had blue eyes?",
+ "word_count": 164,
+ "why_this_version": "The base is the editor's script The Hello. I was shown no other drafts, so nothing was grafted at this stage. The narration is kept word for word (161 words, 22 sentences): it passed the count, the format rules, the Minecraft check and the cold read, and its three pay-offs (the night that no longer ends, the zombie nobody fights, the hello that comes back wrong) all land. Every change is in the pictures, where the script would have cost wrong renders. Cut: the one-swing zombie kill and its death puff (untrue), the lintel behind his head (impossible once he faces the door), the head sinking level with the child's face (a sneaking player is still taller than a baby villager), the child on its bed at a window (the beds are not at a window), the window behind the pillows (there is none) and the standalone empty-bed shot (a repeat of an earlier picture). Added: a hello staged on the plaza so the last shot can truly reuse its camera, the empty red bed seen from the camera of beat 3, the child on the chair at the one window that faces the plaza, real wall torches as the night key, and notes on the five sky segments and the west-facing door. The plan runs about 64 seconds for about 49 seconds of speech. RE-VOICED FOR THE CLIENT (Dec 2): the narrator is now the client's, am_adam played 1.35 times faster with the pitch rising (the reels' ElevenLabs Adam sped up with pitch on); the words of beats 1 to 21 are kept word for word and the film runs about 51 seconds instead of 64 (the client was told the films run about 50 s). The client changed the ending: the last line \"The player had blue eyes.\" became two sentences, \"Wait.\" and \"I thought the player had blue eyes?\", said as a half question, the child realising (beat 22), followed by a close-up of his face (beat 23, new). 164 words, 23 sentences. One pause opened: 0.8 s after beat 20 (was 0.5) for the child's nods at his feet; the second of silence after \"stayed down\" (1.5 s) is kept.",
  "beats": [
   {
    "line": "In this town, the player used to protect us.",
-   "picture": "Golden hour. Steve in iron chestplate, leggings and boots, no helmet, iron sword in hand, stands guard by the well looking out along the path. The baby villager stands at his leg, about half his height, big head tipped back to look up at him. Low camera at child height from the front three-quarter, long lens, both faces in the upper half of the frame, two adult villagers soft in the background. Slow push in. About 3 seconds.",
+   "picture": "Golden hour. Steve in iron chestplate, leggings and boots, no helmet, iron sword in hand, stands guard by the well looking out along the path. The baby villager stands at his leg, about half his height, big head tipped back to look up at him. Low camera at child height from the front three-quarter, long lens, both faces in the upper half of the frame, two adult villagers soft in the background. Slow push in. About 2.1 seconds.",
    "location": "Village square (well and bell), golden hour",
    "cast": [
     "baby villager (narrator)",
@@ -26,7 +26,7 @@
   },
   {
    "line": "He fought every zombie that knocked on our door.",
-   "picture": "Night. Low from the plaza, a tight vertical frame on the child's oak door with about one block of wall either side, the two wall torches beside the door as the key light. A zombie on the step hits the door with both arms out. Steve steps in from the right and swings once: the zombie flashes red and is knocked back out of frame to the left. Steve ends planted in front of the door, sword up. No kill is shown. This exact framing returns in beat 18. About 3 seconds.",
+   "picture": "Night. Low from the plaza, a tight vertical frame on the child's oak door with about one block of wall either side, the two wall torches beside the door as the key light. A zombie on the step hits the door with both arms out. Steve steps in from the right and swings once: the zombie flashes red and is knocked back out of frame to the left. Steve ends planted in front of the door, sword up. No kill is shown. This exact framing returns in beat 18. About 2.1 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), night",
    "cast": [
     "Steve",
@@ -43,7 +43,7 @@
   },
   {
    "line": "When he slept, the night just ended.",
-   "picture": "Inside the house, locked off from beside the foot of the nearer bed, looking across both beds to the side wall, whose two-pane window sits just behind the far bed. Steve lies in the red bed in the foreground, the baby villager in the far bed with its head turned toward him and the lens. The window is moonlit blue with stars. On the word ended the window and the light in the room snap to golden morning inside the same frame. Neither of them has moved. About 3 seconds.",
+   "picture": "Inside the house, locked off from beside the foot of the nearer bed, looking across both beds to the side wall, whose two-pane window sits just behind the far bed. Steve lies in the red bed in the foreground, the baby villager in the far bed with its head turned toward him and the lens. The window is moonlit blue with stars. On the word ended the window and the light in the room snap to golden morning inside the same frame. Neither of them has moved. About 2.0 seconds.",
    "location": "Inside the child's house (two beds, chair and table under the west window), night snapping to golden hour in the same frame",
    "cast": [
     "Steve",
@@ -59,7 +59,7 @@
   },
   {
    "line": "Every morning he crouched at me, twice.",
-   "picture": "Golden morning on the plaza at the foot of the doorstep. Steve has stepped outside and stands two blocks from the door, facing it, no helmet. The child has come down the step and stands at his feet. Close two-shot from child height, camera with its back to the door looking out: the child low in the foreground, three-quarter from behind with its nose showing, Steve's face filling the upper part of the frame, pitched down at the child, the white and dark blue eye pixels clearly readable, a roofline across the plaza as a fixed line behind his head. He drops into the sneak pose and stands again, twice, quickly. The last shot of the film uses this camera exactly. About 3 seconds.",
+   "picture": "Golden morning on the plaza at the foot of the doorstep. Steve has stepped outside and stands two blocks from the door, facing it, no helmet. The child has come down the step and stands at his feet. Close two-shot from child height, camera with its back to the door looking out: the child low in the foreground, three-quarter from behind with its nose showing, Steve's face filling the upper part of the frame, pitched down at the child, the white and dark blue eye pixels clearly readable, a roofline across the plaza as a fixed line behind his head. He drops into the sneak pose and stands again, twice, quickly. The last shot of the film uses this camera exactly. About 1.8 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), golden hour",
    "cast": [
     "Steve",
@@ -74,7 +74,7 @@
   },
   {
    "line": "That meant hello.",
-   "picture": "Reverse angle from beside Steve's hip, his arm and iron leg at the edge of the frame. The baby villager looks straight up at him and nods twice in answer, the only hello a villager can do, then turns and runs off along the plaza with its big head bobbing. About 2 seconds.",
+   "picture": "Reverse angle from beside Steve's hip, his arm and iron leg at the edge of the frame. The baby villager looks straight up at him and nods twice in answer, the only hello a villager can do, then turns and runs off along the plaza with its big head bobbing. About 1.7 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), golden hour",
    "cast": [
     "baby villager (narrator)",
@@ -87,7 +87,7 @@
   },
   {
    "line": "One day he put on his best armor and walked into the woods.",
-   "picture": "Golden hour at the exit gate, low wide lens, camera still. Steve in full enchanted diamond armor, the glint sliding over it, diamond sword in hand, walks away from the camera down the meadow road toward the black wall of dark oak trunks at its far end, getting small and bright against it. In the foreground the baby villager stands on the last path block in three-quarter profile, watching him go. About 4 seconds. The next shot repeats this framing.",
+   "picture": "Golden hour at the exit gate, low wide lens, camera still. Steve in full enchanted diamond armor, the glint sliding over it, diamond sword in hand, walks away from the camera down the meadow road toward the black wall of dark oak trunks at its far end, getting small and bright against it. In the foreground the baby villager stands on the last path block in three-quarter profile, watching him go. About 3.0 seconds. The next shot repeats this framing.",
    "location": "Meadow road beyond the exit gate (lone oaks, sand pyramid, dark forest wall at the far end), golden hour",
    "cast": [
     "Steve",
@@ -101,7 +101,7 @@
   },
   {
    "line": "He came back at sunrise without it.",
-   "picture": "A six-frame dip to black, then the identical framing. The road is empty except for one figure in Steve's plain teal shirt, no armor, empty hands, standing dead still at the far end where the trees begin, facing the village. He is out of focus and too small for a face to be read, but large enough that bare arms and a bare head show. The child, on the same path block, lifts its head. No camera move. About 3 seconds.",
+   "picture": "A six-frame dip to black, then the identical framing. The road is empty except for one figure in Steve's plain teal shirt, no armor, empty hands, standing dead still at the far end where the trees begin, facing the village. He is out of focus and too small for a face to be read, but large enough that bare arms and a bare head show. The child, on the same path block, lifts its head. No camera move. About 2.0 seconds.",
    "location": "Meadow road beyond the exit gate (lone oaks, sand pyramid, dark forest wall at the far end), golden hour playing as sunrise",
    "cast": [
     "the watcher (far, face unreadable)",
@@ -115,7 +115,7 @@
   },
   {
    "line": "He didn't crouch.",
-   "picture": "The same road from the side, at child height. The shot opens on the child's last two running steps. It stops three blocks short of him, tips its head back and nods twice. His teal shoulder and the back of his head sit out of focus at the edge of the foreground. Nothing comes back. Hold on the child with its head still tipped up. About 2.5 seconds.",
+   "picture": "The same road from the side, at child height. The shot opens on the child's last two running steps. It stops three blocks short of him, tips its head back and nods twice. His teal shoulder and the back of his head sit out of focus at the edge of the foreground. Nothing comes back. Hold on the child with its head still tipped up. About 2.0 seconds.",
    "location": "Meadow road beyond the exit gate (lone oaks, sand pyramid, dark forest wall at the far end), golden hour",
    "cast": [
     "baby villager (narrator)",
@@ -129,7 +129,7 @@
   },
   {
    "line": "Now he just stands around and watches us.",
-   "picture": "Village square, long lens, locked off. A farmer carries wheat past the well and a librarian crosses in the foreground, both sharp, and two baby villagers run past playing, staggered so they do not merge. Far behind them at the mouth of the path he stands facing this way, small and soft, the only thing in the picture that does not move. Nobody looks at him. About 3 seconds.",
+   "picture": "Village square, long lens, locked off. A farmer carries wheat past the well and a librarian crosses in the foreground, both sharp, and two baby villagers run past playing, staggered so they do not merge. Far behind them at the mouth of the path he stands facing this way, small and soft, the only thing in the picture that does not move. Nobody looks at him. About 1.9 seconds.",
    "location": "Village square (well and bell), golden hour",
    "cast": [
     "the watcher (far background, face unreadable)",
@@ -144,7 +144,7 @@
   },
   {
    "line": "The grownups say players stand still sometimes.",
-   "picture": "By the well, camera at child height looking up. A farmer and a toolsmith face each other, heads nodding, arms crossed, noses in profile. The baby villager stands between and in front of them, clear of their arms, looks from one to the other, then turns its head past them toward the path, where he is a small still shape in the gap between the two adults. About 2.5 seconds.",
+   "picture": "By the well, camera at child height looking up. A farmer and a toolsmith face each other, heads nodding, arms crossed, noses in profile. The baby villager stands between and in front of them, clear of their arms, looks from one to the other, then turns its head past them toward the path, where he is a small still shape in the gap between the two adults. About 2.1 seconds.",
    "location": "Village square (well and bell), golden hour",
    "cast": [
     "farmer",
@@ -159,7 +159,7 @@
   },
   {
    "line": "I watch him back.",
-   "picture": "Portrait lens past his hip and still hand at the foreground edge of the frame. The baby villager stands alone in the middle of the path, three-quarter to the lens, head tipped all the way up, staring. Two children run past behind it. Slow push in on the big head. About 2 seconds.",
+   "picture": "Portrait lens past his hip and still hand at the foreground edge of the frame. The baby villager stands alone in the middle of the path, three-quarter to the lens, head tipped all the way up, staring. Two children run past behind it. Slow push in on the big head. About 1.5 seconds.",
    "location": "Village square (well and bell), golden hour",
    "cast": [
     "baby villager (narrator)",
@@ -173,7 +173,7 @@
   },
   {
    "line": "He used to take the trunk and leave the tree floating.",
-   "picture": "Meadow, low wide shot against a clean horizon. A lone oak with its lower trunk gone: the leafy canopy and its last two logs hang in mid-air three blocks above the grass. The baby villager stands in the gap underneath, looking straight up at it. About 3.5 seconds.",
+   "picture": "Meadow, low wide shot against a clean horizon. A lone oak with its lower trunk gone: the leafy canopy and its last two logs hang in mid-air three blocks above the grass. The baby villager stands in the gap underneath, looking straight up at it. About 2.2 seconds.",
    "location": "Meadow road beyond the exit gate (lone oaks, sand pyramid, dark forest wall at the far end), golden hour",
    "cast": [
     "baby villager (narrator)"
@@ -185,7 +185,7 @@
   },
   {
    "line": "Now he only takes the leaves.",
-   "picture": "Three lone oaks stripped to bare logs against the sky, not one leaf block left. He stands among them with his back to the camera, facing the village roofs in the distance. The baby villager is small at the edge of the frame, nose in profile, looking at him. About 2.2 seconds.",
+   "picture": "Three lone oaks stripped to bare logs against the sky, not one leaf block left. He stands among them with his back to the camera, facing the village roofs in the distance. The baby villager is small at the edge of the frame, nose in profile, looking at him. About 1.6 seconds.",
    "location": "Meadow road beyond the exit gate (lone oaks, sand pyramid, dark forest wall at the far end), golden hour",
    "cast": [
     "the watcher (from behind)",
@@ -197,7 +197,7 @@
   },
   {
    "line": "Nobody built the sand pyramid in the meadow.",
-   "picture": "A neat three-layer pyramid of sand blocks sits on the grass, taller than the child, with the bare trunks behind it. The baby villager walks half way around it and stops, nose in profile. Slow sideways track. About 2.7 seconds.",
+   "picture": "A neat three-layer pyramid of sand blocks sits on the grass, taller than the child, with the bare trunks behind it. The baby villager walks half way around it and stops, nose in profile. Slow sideways track. About 2.2 seconds.",
    "location": "Meadow road beyond the exit gate (lone oaks, sand pyramid, dark forest wall at the far end), golden hour",
    "cast": [
     "baby villager (narrator)"
@@ -209,7 +209,7 @@
   },
   {
    "line": "Every time I look, he is one house closer.",
-   "picture": "Late gold at the child's door. The baby villager, sharp in the lower foreground on the step, turns its head to look along the house fronts: he stands small and soft beyond the next house. The child looks away and back, jump cut in the same frame: he is at the next house, same pose. Once more: he is at the corner of the child's own house. About 3 seconds.",
+   "picture": "Late gold at the child's door. The baby villager, sharp in the lower foreground on the step, turns its head to look along the house fronts: he stands small and soft beyond the next house. The child looks away and back, jump cut in the same frame: he is at the next house, same pose. Once more: he is at the corner of the child's own house. About 2.4 seconds (three cuts of 0.8, 0.5 and 1.1 seconds).",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), golden hour",
    "cast": [
     "baby villager (narrator)",
@@ -222,7 +222,7 @@
   },
   {
    "line": "He doesn't sleep anymore.",
-   "picture": "Night inside the house, the exact camera of beat 3. The red bed in the foreground is empty. Beyond it the baby villager lies in its own bed with its head turned toward the empty one. The window behind stays moonlit blue. Locked off, nothing moves. About 2.2 seconds.",
+   "picture": "Night inside the house, the exact camera of beat 3. The red bed in the foreground is empty. Beyond it the baby villager lies in its own bed with its head turned toward the empty one. The window behind stays moonlit blue. Locked off, nothing moves. About 1.7 seconds.",
    "location": "Inside the child's house (two beds, chair and table under the west window), night",
    "cast": [
     "baby villager (narrator)"
@@ -235,7 +235,7 @@
   },
   {
    "line": "The nights last all night.",
-   "picture": "The same room, the other end. The baby villager stands on the chair beside the table under the west window, the one window that faces the plaza, its big nose in profile close to the pane. Through the glass, small on the moonlit plaza, he stands facing the house. Very slow push toward the window. About 2.5 seconds.",
+   "picture": "The same room, the other end. The baby villager stands on the chair beside the table under the west window, the one window that faces the plaza, its big nose in profile close to the pane. Through the glass, small on the moonlit plaza, he stands facing the house. Very slow push toward the window. About 1.9 seconds.",
    "location": "Inside the child's house (two beds, chair and table under the west window), night",
    "cast": [
     "baby villager (narrator)",
@@ -250,7 +250,7 @@
   },
   {
    "line": "Last night a zombie knocked on our door until sunrise.",
-   "picture": "The exact framing of beat 2. A zombie stands on the step hitting the oak door, the door shudders with each blow, and the break cracks climb and reset without ever finishing. The right side of the frame, where Steve stepped in, stays empty for the whole line. About 3.2 seconds.",
+   "picture": "The exact framing of beat 2. A zombie stands on the step hitting the oak door, the door shudders with each blow, and the break cracks climb and reset without ever finishing. The right side of the frame, where Steve stepped in, stays empty for the whole line. About 2.6 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), night",
    "cast": [
     "zombie"
@@ -264,7 +264,7 @@
   },
   {
    "line": "He stood beside it and watched.",
-   "picture": "The camera drifts about a block and a half to the left, off the zombie. He was standing just outside the frame the whole time, two blocks along the wall from the zombie, seen from behind, facing the door. The zombie keeps hitting the door and never turns toward him. Torch light on the wall in front of them, their two backs to us. About 2.5 seconds.",
+   "picture": "The camera drifts about a block and a half to the left, off the zombie. He was standing just outside the frame the whole time, two blocks along the wall from the zombie, seen from behind, facing the door. The zombie keeps hitting the door and never turns toward him. Torch light on the wall in front of them, their two backs to us. About 2.2 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), night",
    "cast": [
     "the watcher (from behind)",
@@ -278,7 +278,7 @@
   },
   {
    "line": "So this morning I walked up to him and waited for my hello.",
-   "picture": "Golden morning at the same door. One piece of rotten flesh spins on the step where the zombie stood. He has not moved from his spot. The door opens and the baby villager comes out, down the step, walking not running, up to him. Side-on long lens along the house wall: the child stops at his feet, tips its head all the way back and nods twice. He is cropped at the shoulders by the top of the frame. About 4.2 seconds.",
+   "picture": "Golden morning at the same door. One piece of rotten flesh spins on the step where the zombie stood. He has not moved from his spot. The door opens and the baby villager comes out, down the step, walking not running, up to him. Side-on long lens along the house wall: the child stops at his feet, tips its head all the way back and nods twice. He is cropped at the shoulders by the top of the frame. About 3.2 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), golden hour playing as morning",
    "cast": [
     "baby villager (narrator)",
@@ -292,7 +292,7 @@
   },
   {
    "line": "He crouched, once, and he stayed down.",
-   "picture": "The same place, camera a little behind his shoulder line, the frame cropped at his chin. He sinks slowly into the sneak pose: the torso leans forward and his head comes down into the picture from above, seen three-quarter from behind, pitched down at the child. He is still taller than the child, so he ends leaning over it. He holds there. Neither of them moves. One second of silence. About 3.5 seconds.",
+   "picture": "The same place, camera a little behind his shoulder line, the frame cropped at his chin. He sinks slowly into the sneak pose: the torso leans forward and his head comes down into the picture from above, seen three-quarter from behind, pitched down at the child. He is still taller than the child, so he ends leaning over it. He holds there. Neither of them moves. A second and a half of silence. About 3.0 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), golden hour",
    "cast": [
     "the watcher (three-quarter from behind)",
@@ -305,8 +305,8 @@
    ]
   },
   {
-   "line": "The player had blue eyes.",
-   "picture": "The camera of beat 4, exactly, the same roofline behind his head. His face, turned down to the child and the lens, fills the upper part of the frame: where the blue was, both pixels of each eye are blank white, faintly glowing. He stays down. Hold two seconds on the two of them, the child's big head below the white eyes, then cut to black. About 4 seconds.",
+   "line": "Wait. I thought the player had blue eyes?",
+   "picture": "The camera of beat 4, exactly, the same roofline behind his head. His face, turned down to the child and the lens, fills the upper part of the frame: where the blue was, both pixels of each eye are blank white, faintly glowing, readable from the cut. He stays down. The child sees them: \"Wait.\" A beat of silence on the two of them, the child's big head below the white eyes, then the half question, the child realising rather than asking. The word eyes stays on screen under the white eyes for half a second, then the cut to the close-up. About 3.2 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), golden hour",
    "cast": [
     "the watcher (face, first time seen)",
@@ -314,20 +314,38 @@
    ],
    "props_and_effects": [
     "white-eyed Steve skin",
-    "eyes slightly emissive in this shot only",
+    "eyes slightly emissive in this shot and the next only",
     "same camera and same fill light as beat 4",
-    "two-second hold, then cut to black"
+    "a small settle of his head on the cut, then only the handheld",
+    "\"Wait.\" alone, 0.9 seconds of silence after it, the question spoken a tenth slower like beat 21"
+   ]
+  },
+  {
+   "line": "",
+   "picture": "No words: the close-up after the last one. The same face from closer, on the axis of the two-shot, a punch-in: his face fills the frame, pitched down toward the child below the lens, the blank white eyes faintly glowing in the upper part of the frame, his teal shoulders below, the child's big head soft at the lower edge. A very slow push in, nothing else moves. Hold about two seconds on the white eyes, then cut to black. About 2.3 seconds, the last quarter second black.",
+   "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), golden hour",
+   "cast": [
+    "the watcher (face, close-up)",
+    "baby villager (narrator, soft at the edge of the frame)"
+   ],
+   "props_and_effects": [
+    "white-eyed Steve skin, eyes slightly emissive (the same figure as beat 22)",
+    "the same doorstep fill as beats 4 and 22",
+    "very slow push in",
+    "two-second hold",
+    "cut to black (the last six frames)",
+    "no caption (no words)"
    ]
   }
  ],
  "locations": [
   "Village square with the well and bell and the mouth of the path: golden hour (beats 1 and 9 to 11)",
-  "Front of the child's house on the plaza (house_a: oak door with one step, two wall torches beside it, one window in the same wall): night (beats 2, 18, 19) and golden hour playing as morning (beats 4, 5, 15, 20 to 22)",
+  "Front of the child's house on the plaza (house_a: oak door with one step, two wall torches beside it, one window in the same wall): night (beats 2, 18, 19) and golden hour playing as morning (beats 4, 5, 15, 20 to 23)",
   "Inside the child's house (two beds with a side window behind them, chair and table under the window that faces the plaza): night (beats 3, 16, 17) with one snap to golden morning at the end of beat 3",
   "Meadow road beyond the exit gate, with the lone oaks, the sand pyramid and a dark oak forest wall at the far end: golden hour (beats 6 to 8 and 12 to 14)"
  ],
  "new_assets_needed": [
-  "The watcher: Steve's model with a white-eyed skin (steve.png with the two #523d89 iris pixels painted white, so each eye is two white pixels), non-emissive everywhere except the last shot",
+  "The watcher: Steve's model with a white-eyed skin (steve.png with the two #523d89 iris pixels painted white, so each eye is two white pixels), non-emissive everywhere except the last two shots (beats 22 and 23)",
   "Zombie: model and texture, arms-out pose, an arm swing for knocking, a red hurt flash and one knockback hop (no death animation needed)",
   "Iron armor on Steve (chestplate, leggings, boots, no helmet) and a held iron sword",
   "Full diamond armor on Steve (helmet, chestplate, leggings, boots) with the enchantment glint on armor, and a held diamond sword",
@@ -340,10 +358,11 @@
   "Rotten flesh dropped item",
   "Oak door shudder and the break-crack overlay applied to the door model, climbing and resetting",
   "Film-local shadowless fill light for the doorstep shots, identical in beats 4 and 22 (the door of house_a faces west)",
-  "Two sky modules (night and golden hour) and an edit list of five segments (gold: beat 1, night: beat 2 and the first half of beat 3, gold: the end of beat 3 to beat 15, night: beats 16 to 19, gold: beats 20 to 22), every join on a word boundary, captions timed per segment, plus the six-frame dip to black before beat 7"
+  "Two sky modules (night and golden hour) and an edit list of five segments (gold: beat 1, night: beat 2 and the first half of beat 3, gold: the end of beat 3 to beat 15, night: beats 16 to 19, gold: beats 20 to 23), every join on a word boundary, captions timed per segment, plus the six-frame dip to black before beat 7",
+  "The close-up of beat 23: a camera of its own on the axis of the two-shot of beats 4 and 22, the face filling the frame (inside the Reels safe area), no words, the cut to black after it"
  ],
  "risks": [
-  "The player had blue eyes: the iris texel is #523d89, the same indigo as his trousers, and can read purple or dark under warm light. Fallback: light beats 4 and 22 with the same near-neutral film-local fill, keep the face at least a third of the frame wide, and give the white eyes a slight glow in beat 22 only. Do not swap the line. It still works if the iris only reads as dark, because the picture carries the white.",
+  "Wait. I thought the player had blue eyes?: the iris texel is #523d89, the same indigo as his trousers, and can read purple or dark under warm light. Fallback: light beats 4 and 22 with the same near-neutral film-local fill, keep the face at least a third of the frame wide, and give the white eyes a slight glow in beats 22 and 23 only. Do not swap the line. It still works if the iris only reads as dark, because the picture carries the white. The question: the narrator's voice (Kokoro am_adam) gives this declarative sentence no rising intonation for its question mark (measured: the same pitch over eyes as with a full stop, an accent on eyes of about two semitones over blue, then the voice's creak); the half question rests on Wait. standing alone and the slower pace. If the client wants a clear rise it needs another voice or a recorded line.",
   "Doorstep light (beats 4, 15, 20 to 22): the door of house_a faces west, so with the look-dev golden sun (azimuth 62) the frontage and his face are in the house's own shadow. Fallback: choose the gold module's sun 60 to 120 degrees off the doorstep lens axis, or add one shadowless film-local fill keyed visible for those shots only, with the same strength in beats 4 and 22.",
   "Every morning he crouched at me, twice, and He crouched, once, and he stayed down: the sneak pose is a drop of a third of a block plus a lean and can vanish at phone size. Fallback: a fixed roofline behind his head in beats 4 and 22, six frames down and six up for each quick crouch, and in beat 21 crop at his chin so the head enters the picture as he sinks.",
   "His face before the reveal: two white eye pixels can show as bright dots even at distance and spoil the ending. Fallback: before beat 22 he is only seen from behind, cropped at the shoulders, or beyond focus with a face under about ten pixels. If dots still show in beats 7, 9, 10, 15 or 17, use the normal Steve skin for those shots.",
@@ -357,7 +376,7 @@
   "He used to take the trunk and leave the tree floating: the canopy must read as hanging in the air, not as a tree behind a rise. Fallback: three clear blocks of sky under the two remaining logs, the camera low on the road looking north for a clean horizon, the child in the gap for scale.",
   "The grownups say players stand still sometimes: the line is a thought with no action. Fallback: keep him visible in the gap between the two adults and hold the child's head turn toward him to the last frame. The child stands in front of the adults, not tucked between them.",
   "The child from behind is a brown box under a pink box. Fallback: in beats 4, 11, 13, 14, 17 and 22 stage the child for its nose in profile or three-quarter, cheated about twenty degrees toward the camera.",
-  "Length and joins: 161 words is about 49 seconds of speech and the shot plan runs about 64 seconds, in five sky segments. If the narrator runs slow, cut I watch him back first (157 words), then drop He doesn't sleep anymore and play The nights last all night over the shot from beat 3's camera (153 words). Never trim the second of silence before the last line or the two-second hold after it."
+  "Length and joins: 164 words, about 32 seconds of speech in the client's fast narrator, and the shot plan runs about 51 seconds in five sky segments; the shots are shorter than in the first cut (1.5 to 3.2 seconds) and the three jump cuts of beat 15 are 0.5 to 1.1 seconds, bound to the words of one sentence. If the narration must be shorter, cut I watch him back first, then drop He doesn't sleep anymore and play The nights last all night over the shot from beat 3's camera. Never trim the second of silence before Wait., the beat of silence after it, or the close-up's hold."
  ],
  "problems_fixed_by_checker": [
   "Format (no change needed): counted word by word and by script. 161 words, 22 sentences, longest sentence 13 words, no numerals, dashes, semicolons, quotation marks or parentheses. The first sentence is the user's opening words. The Herobrine name is never spoken.",

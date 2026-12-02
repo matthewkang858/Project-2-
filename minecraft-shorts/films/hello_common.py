@@ -5,7 +5,7 @@
     films/hello_square.py      beats 1, 9, 10, 11     village square, golden hour        (one director per file)
     films/hello_door_night.py  beats 2, 18, 19        the child's door at night, the zombie
     films/hello_interior.py    beats 3, 16, 17        inside the child's house (night; beat 3 ends in gold)
-    films/hello_door_gold.py   beats 4, 5, 15, 20-22  the child's door in golden light
+    films/hello_door_gold.py   beats 4, 5, 15, 20-23  the child's door in golden light (23: the close-up of the end)
     films/hello_meadow.py      beats 6-8, 12-14       exit gate, meadow road, forest wall, the three signs
 
     $BPY -m tools.hello_timeline [--check]    the shot plan: frames, words, skies (no scene is built); caption proof
@@ -33,6 +33,11 @@ THE LEAD'S PASS (Nov 26, after the five sequences were shot and reviewed; every 
     tools/hello_palette.py  counts a hero's red hurt twins (a zombie in its red flash is visible)
   Tested and NOT adopted: a cheat of PLACES["hello_child"] / CAMS["two_shot"] showing the child's nose in dg04 / dg22
   (see the comment at CAMS["two_shot"]).
+THE RE-VOICE (Dec 2: the client's narrator, am_adam x1.35, and the new ending; films/hello.py THE VOICE IS
+COMMITTED): the film is 1220 frames (was 1544) and EVERY cut moved. Frame numbers in comments and docstrings of this
+file and of the sequence files written before it are the 1544-frame film's (tools/hello_revoice_retime.py maps
+every shot and word old -> new). Nothing shared moved: the places, cameras, lights and cast are as they were; the
+new shot dg23_closeup (beat 23, door_gold) uses the watcher_eyes instance of dg22.
 
 A sequence file exposes ONE FUNCTION PER SHOT, named like the shot:  def dn02_fight(st, s, C, nar)
     st   films.lookdev.Stage (st.use / st.hero / st.lights / st.see_through / st.remove / st.key; st.v = the Village)
@@ -102,7 +107,8 @@ SHARED (decided once, used by two shots or two sequences)
                       house (15c), under its window (17), beside the door (19-22). Before them: the far end of the
                       meadow road (C.A["forest_gap"], 7, 8), the mouth of the exit road (PLACES["watch_square"],
                       9-11), among the bare oaks (13)
-  PLACES["hello_child"]  the child at his feet: beats 4, 5 (start), 20 (end), 21, 22
+  PLACES["hello_child"]  the child at his feet: beats 4, 5 (start), 20 (end), 21, 22 (and 23, if the close-up
+                      shows it)
   PLACES["step"]      the zombie's place on the step (breaking.stand_point): beats 2, 18, 19; the rotten flesh
                       lies there in beat 20
   RED_BED / CHILD_BED the beds of Steve and the child: beats 3 and 16 (the red one is Steve's, in front)
@@ -204,7 +210,7 @@ PLACES = {
     "step_child": (9.72, -7.28, 1.0),     # the child on the step's high half (beat 15); its low half is z 0.5
     "watch_door": (8.9, -5.4),            # THE WATCHER'S PLACE BY THE DOOR, facing WATCH_YAW: two blocks along the
     #                                       wall north of the step (2.2 from the zombie's place), 1.1 out from the
-    #                                       wall, at the corner of the child's own house. Beats 15c, 19, 20, 21, 22;
+    #                                       wall, at the corner of the child's own house. Beats 15c, 19-23;
     #                                       Steve stands exactly here, facing the same way, in beat 4. Chosen on
     #                                       stills: from (8.45, -5.35) a lamp post stood behind his head in beat 4.
     "watch_face": (9.75, -7.2, 1.6),      # the point he faces from watch_door: THE DOOR (65 degrees south of east).
@@ -337,15 +343,17 @@ LIGHTS = {
 # measured beds and floor x0.79, walls x0.80). C.morning(s) keys it; measured on out/test/hello_scout_night_in03_bed_160
 # against hello_scout_gold_in03_bed_195 (see the interior docstring for the numbers).
 # 600 W since the final QC (was 1300 W): the light is 1.6 blocks from the cobblestone east wall, and at 1300 W that
-# wall went cream-white with its lightest stones clipped (182-210; wall box x 110-440, y 250-440 at 540x960: mean
+# wall went cream-white with its lightest stones clipped (182-210 of the 1544-frame film, now 125-149; wall box
+# x 110-440, y 250-440 at 540x960: mean
 # 181, p95 237, 8.2 % above luma 235; the night before it 116 / 193 / 0.35 %, the torch flame only). Measured at 195
 # with only this light changed: 0 W 85.5 / 132, 500 W 135 / 200, 700 W 150 / 222, 900 W 161.5 / 230.5 and 1.2 %
 # over 235: at 500-700 W only the torch flame is over 235 and the wall's mean is that of the sunlit cobblestone of
 # the gold shots (dg04 133-136, dg21 144). It is the ONLY light changed: the sky, the torches ("gold_room") and the
-# night are as before, and only in03's gold frames 182-210 see it (the light is hidden everywhere else).
+# night are as before, and only in03's gold frames see it (125-149 since the re-voice; hidden everywhere else).
+# NOT RENDERED at 600 W in the film yet: the interior director renders in03's gold frames (re-voice notes).
 MORNING = dict(pos=(18.4, -9.0, 2.7), watts=600.0, color=(1.0, 0.9, 0.78))
 
-EYE_GLOW = 1.5                         # emission of the white eyes in beat 22 (players.HEROBRINE_GLOW is 3.0, made
+EYE_GLOW = 1.5                         # emission of the white eyes in beats 22-23 (players.HEROBRINE_GLOW is 3.0, made
 #                                        for dusk and night; in golden light 1.5 is "faintly glowing")
 
 # role -> how Hello.actor builds it
@@ -466,7 +474,8 @@ class Hello:
                steve_diamond  Steve, full enchanted diamond armor, diamond sword                  (beat 6)
                watcher        Steve's own skin, no armor, empty hands, built dead still (no idle, no arm sway,
                               arms straight): every shot before the last
-               watcher_eyes   the same figure with the blank white eyes, glowing EYE_GLOW: BEAT 22 ONLY
+               watcher_eyes   the same figure with the blank white eyes, glowing EYE_GLOW: BEATS 22 AND 23 ONLY
+                              (dg22's two-shot and dg23's close-up: one instance, C.watcher(s, "dg", role=...))
                zombie         the zombie of engine.undead
         tag    starts with your sequence prefix (sq, dn, in, dg, me); a further twin is just another tag:
                C.actor("child", "dg"), C.actor("child", "dg2"), C.actor("watcher", "me3").
@@ -555,7 +564,7 @@ class Hello:
         return pos
 
     def watcher(self, s, tag, frame=None, place="watch_door", yaw=None, role="watcher"):
-        """The watcher (role "watcher", or "watcher_eyes" in dg22) placed on `place` on `frame` (default: the shot's
+        """The watcher (role "watcher", or "watcher_eyes" in dg22 / dg23) placed on `place` on `frame` (default: the shot's
         first frame), facing WATCH_YAW at watch_door (else `yaw`, default: facing the child's door), dead still,
         in shot s (st.use). Returns him."""
         him = self.actor(role, tag)
