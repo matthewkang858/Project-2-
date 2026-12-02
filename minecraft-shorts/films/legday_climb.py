@@ -428,8 +428,9 @@ def cl12_legday(st, s, C, nar):
       522 | 523 (or 1061 | 1062).
       MEASURED (the climb director, Dec 2; tools/legday_climb_probe every frame; tools/legday_climb_check; stills
       out/test/legday_climbrv_cl12_legday_534 / _539[_zones].png (540x960, 16 samples); tools/legday_climb_palette
-      534; the motion out/test/legday_climb_revoice_motion.mp4, every frame of this shot): the legs hero 87-100 %
-      inside the safe area (100 % on "leg" and "day"); Kai's back foot reaches the top of the caption band for a frame
+      534; the motion out/test/legday_climb_revoice_motion.mp4 and, re-joined in the fix pass with this shot's
+      unchanged frames at step 1, out/test/legday_climb_fix_motion.mp4, every frame of this shot): the legs hero
+      87-100 % inside the safe area (100 % on "leg" and "day"); Kai's back foot reaches the top of the caption band for a frame
       at a time once a step (y 62-65 % on 523, 531-532, 536, 544; with no trim 66-67 % on the first two frames),
       its toe in the frame's left third (x 15-35 %, looked at on the preview) touching the band's top edge (the
       caption word is centred); Steve's head in the top UI zone
@@ -520,7 +521,8 @@ def cl23_legday(st, s, C, nar):
       Kai 0.94 of full swing, on "day" (1078) 0.95 / 0.91. Hero: the legs.
       MEASURED (the climb director, Dec 2; stills out/test/legday_climbrv_cl23_legday_1073[_zones].png (540x960, 16
       samples, two bands joined); tools/legday_climb_palette --sky dusk 1073; the motion
-      out/test/legday_climb_revoice_motion.mp4): palette_check 1073 ("leg"): stone G/R 0.95, Steve's shirt hue 178,
+      out/test/legday_climb_revoice_motion.mp4; every frame at step 1 in out/test/legday_climb_fix_motion.mp4):
+      palette_check 1073 ("leg"): stone G/R 0.95, Steve's shirt hue 178,
       pants min 33, hero 'legs' x 12-76 %, y 32-56 %, 100 % inside: all pass; lit from above-left by the lantern, the
       stone grey-blue, the anvils chipped. The same poses as cl12 on the same frames
       (tools/legday_climb_check: largest difference 0.00000, camera included). On the motion (every other frame,
