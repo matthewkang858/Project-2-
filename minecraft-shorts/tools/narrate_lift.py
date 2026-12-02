@@ -7,7 +7,8 @@
                                                       #   -> out/test/narrate_lift_reference.json (resumable: run again
                                                       #   until it prints the table)
     $TTS tools/narrate_lift.py methods [ST ...]       # PSOLA, PSOLA with the creak's pulses, WORLD with only the F0
-                                                      #   replaced, WORLD as the narrator does it, the hybrid, on The
+                                                      #   replaced, + the aperiodicity's noise, with the first version's
+                                                      #   envelope analysis, WORLD as the narrator does it, the hybrid, on The
                                                       #   Hello's question take: F0 reached, voicing, harmonicity, band
                                                       #   periodicity (buzz), spectral flux and clicks at the edges, band
                                                       #   levels, the recogniser -> out/test/narrate_lift_methods.json
@@ -88,7 +89,7 @@ FILMS = ["hello", "twoapples", "twentyminutes", "crammys", "legday", "sixseconds
 
 def f0_track(x, sr, floor=60.0, ceiling=400.0, step=0.005):
     """(times, F0 in Hz or 0) by Praat's cross-correlation method: the modal voice."""
-    import parselmouth
+    parselmouth = T.lift_module("parselmouth")
 
     snd = parselmouth.Sound(np.asarray(x, dtype=np.float64), sampling_frequency=sr)
     p = snd.to_pitch_cc(time_step=step, pitch_floor=floor, pitch_ceiling=ceiling)
@@ -97,7 +98,7 @@ def f0_track(x, sr, floor=60.0, ceiling=400.0, step=0.005):
 
 def creak_track(x, sr, step=0.005):
     """(times, F0 or 0) with a 40 Hz floor (autocorrelation): pitches the voice's creak (50-65 Hz as spoken)."""
-    import parselmouth
+    parselmouth = T.lift_module("parselmouth")
 
     snd = parselmouth.Sound(np.asarray(x, dtype=np.float64), sampling_frequency=sr)
     p = snd.to_pitch_ac(time_step=step, pitch_floor=40.0, pitch_ceiling=400.0, voicing_threshold=0.3)
@@ -106,7 +107,7 @@ def creak_track(x, sr, step=0.005):
 
 def hnr_track(x, sr, step=0.005, floor=60.0):
     """(times, harmonics-to-noise ratio in dB; -200 where unvoiced) by Praat (cc)."""
-    import parselmouth
+    parselmouth = T.lift_module("parselmouth")
 
     snd = parselmouth.Sound(np.asarray(x, dtype=np.float64), sampling_frequency=sr)
     h = snd.to_harmonicity_cc(time_step=step, minimum_pitch=floor)
@@ -412,7 +413,7 @@ def psola(x, sr, plan, lift, pulses=False):
     """The same glide by Praat's PSOLA (Manipulation: pitch tier replaced over the span, overlap-add). pulses=True
     first replaces the manipulation's pulses with a 40 Hz-floor point process, so the creak's own glottal pulses
     are there to be moved (PSOLA leaves a stretch without pulses as it is)."""
-    import parselmouth
+    parselmouth = T.lift_module("parselmouth")
     from parselmouth.praat import call
 
     snd = parselmouth.Sound(np.asarray(x, dtype=np.float64), sampling_frequency=sr)
@@ -533,6 +534,11 @@ def measure_edit(eng, x, y, sr, plan, lift, first, last, onset, offset, shift, r
     out["correlation_before_rise_start"] = round(float(np.corrcoef(x[:i0], y[:i0])[0, 1]), 6)
     out["difference_before_rise_start_db"] = round(T.db(np.sqrt(np.mean((x[:i0] - y[:i0]) ** 2)) / np.sqrt(np.mean(x[:i0] ** 2))), 1) \
         if np.any(x[:i0] != y[:i0]) else None
+    xa, ya = x[a:i0], y[a:i0]                                      # the one-period crossfade into the edit
+    out["crossfade_ms"] = round(1000.0 * (i0 - a) / sr, 2)
+    out["crossfade_correlation"] = round(float(np.corrcoef(xa, ya)[0, 1]), 4) if i0 - a > 2 else None
+    out["crossfade_difference_db"] = round(T.db(np.sqrt(np.mean((xa - ya) ** 2)) / np.sqrt(np.mean(xa ** 2))), 1) \
+        if i0 - a > 2 else None
     # spectral flux at the edit's edges against the take's own speech
     cx, Sx, rx = _spectra(x, sr)
     cy, Sy, _ry = _spectra(y, sr)
@@ -583,9 +589,9 @@ def measure_edit(eng, x, y, sr, plan, lift, first, last, onset, offset, shift, r
 
 
 def methods(lifts=(3.5,)):
-    """PSOLA, PSOLA with the creak's pulses, WORLD with only the F0 replaced, WORLD as the narrator does it, and the
-    hybrid, on
-    The Hello's question take (am_adam at 0.9, as spoken), rise from 'eyes' and from 'blue'."""
+    """PSOLA, PSOLA with the creak's pulses, WORLD with only the F0 replaced, with the aperiodicity's noise added
+    (no smoothing), with the first version's envelope analysis (analysis='rise'), WORLD as the narrator does it, and
+    the hybrid, on The Hello's question take (am_adam at 0.9, as spoken), rise from 'eyes' and from 'blue'."""
     eng = T.Engines(2)
     raw, timings = eng.speak(N.spoken_text(QUESTION), VOICE, Q_SPEED)
     x = np.asarray(raw, dtype=np.float64)
@@ -602,14 +608,18 @@ def methods(lifts=(3.5,)):
             per = int(round(T.SR / plan["f_rise"]))
             first = int(round(plan["t_rise"] * T.SR)) - per
             last = int(round(plan["t_vend"] * T.SR)) + int(round(T.LIFT_TAIL * T.SR))
-            for name in ("psola", "psola_pulses", "world_plain", "world", "hybrid"):
+            for name in ("psola", "psola_pulses", "world_plain", "world_noise", "world_rise", "world", "hybrid"):
                 t0 = time.time()
                 if name == "psola":
                     y = psola(x, T.SR, plan, lift)
                 elif name == "psola_pulses":
                     y = psola(x, T.SR, plan, lift, pulses=True)
                 elif name == "world_plain":                         # F0 replaced, nothing else
-                    y, _i = T.lift_pitch(x, T.SR, plan, lift, smooth=0.0, aperiodicity="modal", micro=False)
+                    y, _i = T.lift_pitch(x, T.SR, plan, lift, smooth=0.0, aperiodicity="modal")
+                elif name == "world_noise":                         # + the aperiodicity's noise, no smoothing
+                    y, _i = T.lift_pitch(x, T.SR, plan, lift, smooth=0.0)
+                elif name == "world_rise":                          # the first version's envelope analysis
+                    y, _i = T.lift_pitch(x, T.SR, plan, lift, analysis="rise")
                 elif name == "world":                               # the narrator's (lift_pitch's defaults)
                     y, _i = T.lift_pitch(x, T.SR, plan, lift)
                 else:

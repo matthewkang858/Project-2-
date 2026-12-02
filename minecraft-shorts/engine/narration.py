@@ -78,11 +78,13 @@ WRITING FOR THE VOICE
     43 takes in 11 other voices the same; the vocabulary's intonation arrows (↗) change nothing
     (tools/narrate_lift.py reference). The voice does rise before a comma ("In this town," +3.7 st median, in modal
     voice), never at a question mark. So a line that must SOUND like a question, above all a declarative one the
-    listener cannot tell from its words ("You had blue eyes?", "I thought...?"), gets a "lift": 2 is a hint,
-    3.5 a clear half-question, 5 an open, surprised one, 7 the most it takes (beyond the voice's own rises,
-    1.8-5.2 st). A question that starts with its verb or a wh- word ("Did he...?", "Why...?") is heard as one without
-    a rise; lift it only if the delivery should be asking, not telling. Spread over two words with "lift_from" when
-    the last word is short or the rise should start earlier ("blue eyes").
+    listener cannot tell from its words ("You had blue eyes?", "I thought...?"), gets a "lift" in semitones. The
+    voice's own rises before a comma measure 1.8 to 5.2 st (median 3.7), so 3.5 is a rise of the voice's own size;
+    how 2, 3.5 and 5 sound (a hint, a half-question, an open one?) is FOR THE EAR TO DECIDE, nobody has listened yet
+    (out/test/hello_question_choices.mp3 has them on The Hello's last line). 7 is a cap, not a measured limit.
+    Whether a question that starts with its verb or a wh- word ("Did he...?") needs a lift to be heard as one was
+    not tested: it ends low like the others. Spread over two words with "lift_from" when the last word is short or
+    the rise should start earlier ("blue eyes"; measured: it also voices the gap before "eyes", "blue-eyes").
 
 PUBLIC API
     load(film, spec=None, fps=24) -> Narration     read narration/<film>.json and CHECK it against the film's text
@@ -187,8 +189,8 @@ DEFAULTS = {"speed": 1.0, "lead": 0.3, "tail": 1.0, "pause": 0.35, "fps": 24}
 TAPE_RANGE = (1.0, 1.6)          # "tape_speed": 1.0 = off. NOT in DEFAULTS: normalise() leaves the key out at 1.0, so
                                  #   every spec written before it existed keeps its hash (and its json stays current)
 LIFT_RANGE = (0.0, 7.0)          # a line's "lift" in semitones, 0 = off: left out of the normalised line at 0, so a spec
-                                 #   without it hashes as before. Up to 7: the voice's own rises are 1.8-5.2 st, and a
-                                 #   glide wider than about 7 st over a quarter second turns comic (tools/narrate.py)
+                                 #   without it hashes as before. Up to 7: a cap a little past the voice's own largest
+                                 #   rise (1.8-5.2 st, tools/narrate.py), not a measured limit
 CUT_LEAD = 2                     # frames between a cut and the first word of the sentence that starts the shot
 HOLD = 0.30                      # seconds a word stays after it was spoken, when a long silence follows
 LONG_PAUSE = 0.60                # a silence longer than this clears the caption

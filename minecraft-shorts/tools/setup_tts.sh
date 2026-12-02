@@ -19,6 +19,9 @@
 #   faster-whisper 1.2.1 the recogniser (model small.en, MIT), ctranslate2 4.9.1
 #   soundfile 0.14.0     wav writing;   numpy 2.5.5
 #   onnx 1.23.2          used ONCE by `narrate.py --make-timed-model` (exposes the model's phoneme durations)
+#   pyworld 0.3.5, praat-parselmouth 0.4.7, setuptools<81 (pyworld needs pkg_resources)
+#                        the question lift ("lift" on a NARRATION line: tools/narrate.py lift_pitch), only for
+#                        lines that have one
 # Model files:
 #   kokoro-v1.0.onnx   310 MB  sha256 7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5
 #   voices-v1.0.bin     27 MB  sha256 bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
@@ -45,7 +48,7 @@ fi
 "$TTS_ENV/bin/python" -m pip install --quiet --upgrade pip
 "$TTS_ENV/bin/python" -m pip install --quiet \
     "kokoro-onnx==0.6.1" "faster-whisper==1.2.1" "soundfile==0.14.0" "onnxruntime==1.32.0" "ctranslate2==4.9.1" \
-    "numpy==2.5.5" "onnx==1.23.2"
+    "numpy==2.5.5" "onnx==1.23.2" "praat-parselmouth==0.4.7" "pyworld==0.3.5" "setuptools<81"
 
 mkdir -p "$MODELS"
 fetch() {   # name, sha256

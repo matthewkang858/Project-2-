@@ -1,7 +1,7 @@
 {
  "film": "hello",
  "json_version": 3,
- "spec_hash": "6828287341e27e32",
+ "spec_hash": "f59fdb36b9f7a342",
  "spec": {
   "version": 1,
   "voice": "am_adam",
@@ -171,7 +171,8 @@
     "text": "I thought the player had blue eyes?",
     "spoken": "I thought the player had blue eyes?",
     "pause": 0.0,
-    "speed": 0.9
+    "speed": 0.9,
+    "lift": 3.5
    }
   ]
  },
@@ -249,14 +250,14 @@
    -17.99,
    -18.13,
    -18.61,
-   -18.03
+   -18.04
   ],
   "integrated_lufs": -19.1,
   "true_peak_db": -2.3,
   "programme_lufs": -16.09
  },
  "wav": "hello.wav",
- "wav_sha1": "01e681775748f2ce0e8b57e134f38b467c400e96",
+ "wav_sha1": "0b65437696878dd34511982698ff8649ca696ae6",
  "sentences": [
   {
    "index": 0,
@@ -532,7 +533,25 @@
    "pause_after": 0.0,
    "speed": 0.9,
    "first_word": 157,
-   "last_word": 163
+   "last_word": 163,
+   "lift": {
+    "semitones": 3.5,
+    "from_word": 163,
+    "from": "eyes?",
+    "rise_start": 47.6796,
+    "end_of_voicing": 47.8889,
+    "creak_voiced_from": 47.7685,
+    "start_hz": 185.3,
+    "end_hz": 226.8,
+    "vocoded": [
+     47.6742,
+     47.9
+    ],
+    "edited": [
+     47.6712,
+     47.903
+    ]
+   }
   }
  ],
  "words": [

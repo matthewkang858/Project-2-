@@ -3,7 +3,10 @@
 
 Runs in the TTS environment, NOT under Blender (bpy and the voice model cannot share an interpreter):
 
-    TTS=/path/to/tts-venv/bin/python          # made by tools/setup_tts.sh (kokoro-onnx, faster-whisper, soundfile)
+    TTS=/path/to/tts-venv/bin/python          # made by tools/setup_tts.sh (kokoro-onnx, faster-whisper, soundfile;
+                                              #   a QUESTION LIFT also needs praat-parselmouth 0.4.7, pyworld 0.3.5
+                                              #   and setuptools<81, which setup_tts.sh does not install yet: see
+                                              #   LIFT_PACKAGES; a film without a lift never imports them)
     $TTS tools/narrate.py <film>              # films/<film>.py NARRATION -> narration/<film>.wav + <film>.json
     $TTS tools/narrate.py <film> --check      # exit 0 if narration/<film>.json is current for the film's text, else 1
     $TTS tools/narrate.py <film> --phonemes   # print how the voice will pronounce every sentence (nothing written)
@@ -68,20 +71,28 @@ What it does, in this order
      pitch changes. lift_plan: the rise starts at the TOP of the accent of the last word (or of "lift_from"), its
      highest modal F0 (Praat, cross-correlation), where the voice's own contour has no slope to break, and runs to
      the end of voicing (the last frame pitched by a second pass with a 40 Hz floor: the creak counts). lift_target:
-     the F0 glides up by `lift` semitones in the shape of the voice's OWN terminal rises (LIFT_SHAPE: measured, the
-     top at 60 % of the span, then held: a continuation rise falls back there, a question keeps its top).
+     the F0 glides up by `lift` semitones in the shape of the voice's own terminal rises TIME-NORMALISED TO THE
+     SPAN (LIFT_SHAPE: their median shape from the low to the end of voicing, top at 60 % of the span, then held: a
+     continuation rise falls back there, a question keeps its top). Not their speed: the voice reaches 90 % of its
+     rise in 50-65 ms as spoken whatever its span (10 of 12; spans 80-190 ms, the longer ones hold longer), the lift
+     over b23's 282 ms span in about 140 ms (100 ms delivered), a slower, rising-to-the-end glide.
      lift_pitch: the WORLD vocoder (pyworld: Harvest, CheapTrick, D4C) resynthesises that span alone, the spectral
-     envelope (the timbre, the words) and the aperiodicity kept and the F0 replaced by the glide, which carries the
-     voice's own frame-to-frame movement. The creak there is VOICED (a question does not end in fry): its
-     aperiodicity becomes the modal frames' profile with more noise above 0.8-2 kHz and its pulse-to-pulse level
-     jitter is smoothed over 10 ms, which brings its harmonicity and band periodicity to the voice's own (MEASURED).
-     The span is aligned to the take's glottal pulses (the lag within half a period that matches the two periods
-     before the rise start), crossfaded in over the one period before the rise start and out over 15 ms after the
-     end of voicing; every other sample is the take's own and none is added or removed. The words are TIMED on the
-     take as the voice spoke it, the sentence is LEVELLED by it, and the film's gain and limiter ceiling are set on
-     the takes without their lifts: a lift moves no word, no duration, no frame, no sample of another sentence.
-     The json's sentence says what was done ("lift": rise start, end of voicing, Hz as delivered, edited seconds).
-     Deterministic (WORLD reseeds its noise; the same take and lift give the same samples in any process).
+     envelope (the timbre, the words) and the aperiodicity kept and the F0 replaced by the smooth glide. The creak
+     there is VOICED (a question does not end in fry): its aperiodicity becomes the modal frames' profile with more
+     noise above 0.8-2 kHz and its pulse-to-pulse level jitter is smoothed over 10 ms, which brings its harmonicity
+     and band periodicity near the voice's own (MEASURED). The span is aligned to the take's glottal pulses (the lag
+     within half a period that matches the two periods before the rise start), crossfaded in over the one period
+     before the rise start and out over 15 ms after the end of voicing; every other sample of the take is its own
+     and none is added or removed. The words are TIMED on the take as the voice spoke it, the sentence is LEVELLED
+     by it, and the film's gain and limiter ceiling are set on the takes without their lifts (the lifted clip gets
+     exactly the gain and ceiling its plain take got): a lift moves no word, no duration, no frame, no sample of
+     another sentence. The json's sentence says what was done ("lift": rise start, end of voicing, Hz as delivered,
+     "vocoded": the span and its crossfades, "edited": where the delivered samples differ from the unlifted ones
+     at all, about 3 ms wider at each end because the tape's resampler spreads the edit, by less than one 16-bit
+     step beyond 0.3 ms of it; b23: vocoded 47.6742-47.9000 s, edited 47.6712-47.9030 s, the wav differs over
+     47.6739-47.8998 s). Deterministic (WORLD reseeds its noise;
+     the same take and lift give the same samples in any process). pyworld and praat-parselmouth are imported only
+     for a lifted line (LIFT_PACKAGES).
   2. Loudness: one gain for the whole film to -19 LUFS integrated for the MONO wav (ITU-R BS.1770 as measured by
      ffmpeg's ebur128), then a look-ahead limiter keeps its true peak under -2 dBTP. The film carries it as dual
      mono at full level (engine.post.mux_audio), which measures 3.01 LU more: the delivered mp4 is at -16 LUFS,
@@ -196,19 +207,37 @@ MEASURED, THE QUESTION LIFT (tools/narrate_lift.py reference / methods / measure
     the same from "blue"): PSOLA (Praat overlap-add) changes nothing where it finds no glottal pulses: the creak
     stays (68 % of the span voiced, harmonicity 1.1 dB there); given the creak's own pulses it jumps octaves (10.3 st
     off) and roughens the modal part (3.6 dB). WORLD with only the F0 replaced voices it all (100 %, F0 within
-    0.11 st) but too strictly: band periodicity of the creak part 0.80 / 0.63 / 0.33 at 1-2.5 / 2.5-6 / 6-10 kHz,
-    the voice's own speech 0.16 / 0.11 / 0.00 (median) and 0.37 / 0.23 / 0.14 (75th percentile): buzz. WORLD as
-    lift_pitch does it: 100 % voiced, F0 within 0.48 st of the glide (median 0.00), harmonicity 8.8 dB in the creak
-    part, band periodicity 0.47 / 0.22 / 0.02; no frame of spectral flux over the take's own 99th percentile, the
-    flux at its edges the take's own (5.0 against 5.1 dB at the start), no click (second difference under 0.3 of the
-    take's own 99.9th percentile), third-octave levels above 1 kHz within 1.1 dB of the take (the timbre; below 1 kHz
-    the harmonics move with the pitch), the span's level -0.2 dB. Before the rise start the take bit for bit (the
-    one-period crossfade included: correlation 0.99993). PSOLA then WORLD (a hybrid) was no better and adds a join.
+    0.10 st) but too strictly: band periodicity of the creak part 0.80 / 0.63 / 0.33 at 1-2.5 / 2.5-6 / 6-10 kHz,
+    the voice's own speech 0.16 / 0.11 / 0.00 (median) and 0.37 / 0.23 / 0.14 (75th percentile): buzz. The noise
+    added to the aperiodicity is what cures it (0.38 / 0.24 / 0.03); WORLD as lift_pitch does it (that noise and the
+    10 ms smoothing): 100 % voiced, F0 within 0.14 st of the glide (median -0.05), 167.5 Hz at the end (168.0
+    wanted), harmonicity 8.5 dB in the creak part (the take's 2.7), band periodicity 0.44 / 0.31 / 0.02; against the
+    voice's STEADY frames in narration/hello.wav its harmonic / inter-harmonic ratio sits at their 27th to 72nd
+    percentile in every band (the reviewer's buzz probe); no frame of spectral flux over the take's own 99th
+    percentile (7.3 dB), the flux at its edges the take's own (4.9 against 5.1 dB at the start, 4.6 against 6.1 at
+    the creak's onset, 7.2 against 6.1 at the end), no click (second difference at most 0.25 of the take's own 99.9th
+    percentile), third-octave levels above 1 kHz within 0.7 dB of the take (the timbre; below 1 kHz the harmonics
+    move with the pitch), the span's level -0.1 dB. Every sample of the take up to one period (7.3 ms) before the
+    rise start is its own; over that period the crossfade differs from the take by -15 dB (correlation 0.985; from
+    "blue" -10 dB, 0.962); after the LIFT_TAIL every sample is its own again. PSOLA then WORLD (a hybrid) was no
+    better and adds a join. The first version also laid the voice's frame-to-frame F0 movement on the glide: its
+    one-sided windows at the creak (residuals of -22 to -50 cents on the falling contour) and its pool repeated from
+    the start put a step of 0.40 st (2.5 ms, delivered) at the creak's onset and the same dip every 89 ms in the
+    held top; without it the largest step in excess of the glide is 0.06 st per 2.5 ms on eyes3p5 (0.06 to 0.09 on
+    the eyes and blue5p2 candidates, 0.18 on one frame of blue3p5) and the held top stays within -0.12 .. +0.07 st of
+    it on eyes3p5 (down to -0.20 / -0.24 st for one or two frames of eyes2 / blue3p5; Praat, 2.5 ms, on the delivered
+    candidates; the reviewer's probe). That movement, measured without the bias (full windows only), is 2 cents
+    (std) around a local quadratic and moves no band periodicity by more than 0.03 or harmonicity by more than 0.5
+    dB: it was dropped. (The first version's 0.22 at 2.5-6 kHz, against 0.31 now, came from its jumps.)
   * THE WHOLE HELLO with b23 lifted 3.5 (--lift-line b23=3.5) against narration/hello.json: 1220 frames, all 164 word
-    times, sentence times, the recogniser's second opinions, gain, limiter ceiling and onset check identical; 10,815
-    of its 2,440,000 samples differ, all between 47.674 and 47.900 s: the edit. Deterministic in every process.
-  * The recogniser writes "?" for "The player had blue eyes?" from lift 5, for "Blue eyes?" at 7, never for "I thought
-    the player had blue eyes" (0 to 7): its punctuation follows the syntax more than the pitch. Every word is heard.
+    times, sentence times, the recogniser's second opinions, captions, gain, limiter ceiling and onset check
+    identical; 10,813 of its 2,440,000 samples differ, between 47.6739 and 47.8998 s, inside the json's "edited"
+    (47.6712-47.9030). Deterministic in every process.
+  * The recogniser is a WEAK proxy for "heard as a question": its punctuation depends on the decoding and on how the
+    audio is brought to 16 kHz. On the six candidates (beam 5; hear()'s 48 -> 24 -> 16 kHz, an FFT resampler and
+    ffmpeg's): "eyes?" only for lift 5 and only on two of the three paths; "Wait." becomes "Wait," on one to two
+    paths for most lifted candidates, and on all three for the committed film's own unlifted ending. Every word is
+    heard on every path. Decide a lift by listening.
 PACE (--voices, speed 1.0; words per second while speaking / with the default 0.35 s pauses / words that fit in 60 s
   with lead 0.3 and tail 1.0, on 12 SHORT sentences of 95 mostly one-syllable words: an upper bound):
     am_michael 3.69 / 3.21 / 188    am_fenrir 4.31 / 3.67 / 215    am_puck  4.32 / 3.68 / 215
@@ -1137,8 +1166,10 @@ def to_clip(c, t):
 
 # The glide's time course from the rise start (u = 0) to the end of voicing (u = 1): the voice's OWN terminal rises
 # (tools/narrate_lift.py reference: the 12 rises of am_adam before a comma in the six films' scripts, median shape
-# from leaving the low to the end of voicing, normalised) reach their top at 60 % of that span; a continuation rise
-# then falls back (to 0.49 at the end of voicing), a question keeps its top. Monotone cubic, flat at both ends.
+# from leaving the low to the end of voicing, each normalised to its own span of 80-190 ms) reach their top at 60 %
+# of that span; a continuation rise then falls back (to 0.49 at the end of voicing), a question keeps its top.
+# Monotone cubic, flat at both ends. Time-normalised: on a longer span (b23: 282 ms as spoken) it rises more slowly
+# than the voice does (its rises reach 90 % in 50-65 ms as spoken, whatever their span).
 LIFT_SHAPE = ((0.0, 0.0), (0.1, 0.168), (0.2, 0.346), (0.3, 0.536), (0.4, 0.762), (0.5, 0.940), (0.6, 1.0), (1.0, 1.0))
 LIFT_PITCH = (60.0, 400.0)    # Hz as spoken: the modal voice's pitch range (Praat, cross-correlation)
 LIFT_MODAL = 0.72             # a frame pitched under 0.72 x the sentence's median F0 is the voice's creak (50-65 Hz)
@@ -1164,10 +1195,28 @@ def lift_shape(u):
             + (-2 * s ** 3 + 3 * s ** 2) * ys[k + 1] + (s ** 3 - s ** 2) * h[k] * m[k + 1])
 
 
+LIFT_PACKAGES = '"praat-parselmouth==0.4.7" "pyworld==0.3.5" "setuptools<81"'   # (pyworld imports pkg_resources)
+
+
+def lift_module(name):
+    """parselmouth or pyworld, which only a question lift needs (imported on the first lifted line, so a film without
+    one speaks without them); missing -> SystemExit naming what to install (tools/setup_tts.sh does not yet)."""
+    import importlib
+    import warnings
+
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            return importlib.import_module(name)
+    except ImportError as e:
+        raise SystemExit("[narrate] a question lift (a line's \"lift\") needs pyworld and praat-parselmouth in the TTS "
+                         "environment: %s -m pip install %s  (%s: %s)" % (sys.executable, LIFT_PACKAGES, type(e).__name__, e))
+
+
 def _praat_pitch(x, sr, creak=False):
     """(times, F0 or 0) every LIFT_STEP: the modal voice (cross-correlation, LIFT_PITCH), or with creak=True a pass
     with a 40 Hz floor that also pitches the voice's creak."""
-    import parselmouth
+    parselmouth = lift_module("parselmouth")
 
     snd = parselmouth.Sound(np.asarray(x, dtype=np.float64), sampling_frequency=sr)
     if creak:
@@ -1222,31 +1271,33 @@ def _xfade(a, b, i0, n):
     return out
 
 
-def lift_pitch(x, sr, plan, lift, analysis="modal", smooth=0.010, aperiodicity=0.7, align=True, micro=True):
+def lift_pitch(x, sr, plan, lift, analysis="modal", smooth=0.010, aperiodicity=0.7, align=True):
     """The take `x` with its pitch lifted (lift_plan, lift_target), by the WORLD vocoder (pyworld: Harvest F0,
     CheapTrick spectral envelope, D4C aperiodicity; Morise 2016). Over [t_rise, t_vend] the F0 is replaced by the
-    glide, carrying the voice's own frame-to-frame F0 movement around its smooth contour (micro: on a modal frame
-    its own, through the creak the modal frames' sequence before it, repeated); the spectral envelope (the voice's
-    timbre, its words) is kept. The creak in the span is VOICED: its envelope analysed at the start F0 (creak has no
-    usable one) with its pulse-to-pulse level jitter averaged over `smooth` seconds, its aperiodicity replaced by the
-    modal frames' profile (median per frequency) with `aperiodicity` = 0.7 of the remaining periodicity turned to
-    noise from 0.8 to 2 kHz upward (the modal part of the span gets at least that much); the frication of a final
-    s or z after t_vend is the take's own. Measured (tools/narrate_lift.py methods): without micro, smooth and the
-    added noise the voiced creak is strictly periodic (band periodicity 0.80 / 0.63 / 0.33 at 1-2.5 / 2.5-6 / 6-10
-    kHz, the voice's own speech 0.16 / 0.11 / 0.00): a buzz; with them 0.47 / 0.22 / 0.02 and a harmonics-to-noise
-    ratio of 8.8 dB, the voice's own for a word. Only that span is resynthesised: the vocoded part is aligned to the
-    take's glottal pulses (the lag within half a period that best matches the take over the two periods before
-    t_rise), joined to it by a one-period crossfade ending at t_rise and handed back by a LIFT_TAIL crossfade after
-    t_vend. Every sample before t_rise - one period and after t_vend + LIFT_TAIL is the take's own; the length never
-    changes. Deterministic (WORLD reseeds its noise on every synthesis: same input, same samples, in any process).
-    The other values of the options are the variants tools/narrate_lift.py methods compares (analysis 'target',
-    aperiodicity 'modal' / 'replace' / 'max' / 'kept', smooth 0, micro False, align False). Returns (samples,
-    {'lag', 'align_corr', 'first', 'last'}: the lag applied and the first and last sample index of the edit)."""
-    import warnings
-
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        import pyworld
+    glide; the spectral envelope (the voice's timbre, its words) is kept, analysed at the take's own F0 where it is
+    modal voice (the cross-correlation pass, or the 40 Hz pass where that one finds the modal range) and at the
+    start F0 in the creak (creak has no usable one). The creak in the span is VOICED: its pulse-to-pulse level jitter
+    averaged over `smooth` seconds, its aperiodicity replaced by the modal frames' profile (median per frequency)
+    with `aperiodicity` = 0.7 of the remaining periodicity turned to noise from 0.8 to 2 kHz upward (the modal part
+    of the span gets at least that much); the frication of a final s or z after t_vend is the take's own.
+    Measured (tools/narrate_lift.py methods, The Hello's b23, the creak part of the span; band periodicity at
+    1-2.5 / 2.5-6 / 6-10 kHz): with the F0 replaced and nothing else 0.80 / 0.63 / 0.33, a buzz (the voice's own
+    speech 0.16 / 0.11 / 0.00 median, 0.37 / 0.23 / 0.14 75th percentile); the added noise alone 0.38 / 0.24 / 0.03;
+    with the smoothing too 0.44 / 0.31 / 0.02 and a harmonics-to-noise ratio of 8.5 dB, the voice's own for a word.
+    (The first version also laid the voice's frame-to-frame F0 movement on the glide. Measured without bias (full
+    windows) it is 2 cents (std) around a local quadratic and moves none of these figures by more than 0.03 (0.5 dB
+    of harmonicity), so it was dropped; the first version's one-sided windows at the creak and its pool repeated from
+    the start made a 0.4 st step at the creak's onset and the same dip every 89 ms delivered.)
+    Only that span is resynthesised: the vocoded part is aligned to the take's glottal pulses (the lag within half a
+    period that best matches the take over the two periods before t_rise), joined to it by a one-period crossfade
+    ending at t_rise and handed back by a LIFT_TAIL crossfade after t_vend. Every sample before t_rise - one period
+    and after t_vend + LIFT_TAIL is the take's own; the length never changes. Deterministic (WORLD reseeds its noise
+    on every synthesis: same input, same samples, in any process). The other values of the options are the variants
+    tools/narrate_lift.py methods compares (analysis 'rise': the start F0 for every frame that is not modal by the
+    cross-correlation pass, as the first version did; 'target'; aperiodicity 'modal' / 'replace' / 'max' / 'kept';
+    smooth 0; align False). Returns (samples, {'lag', 'align_corr', 'first', 'last'}: the lag applied and the first
+    and last sample index of the edit)."""
+    pyworld = lift_module("pyworld")
     x = np.asarray(x, dtype=np.float64)
     per = int(round(sr / plan["f_rise"]))
     s0 = max(0, int((plan["t_rise"] - 0.20) * sr))                 # WORLD works on the span with 200 ms before it
@@ -1261,7 +1312,12 @@ def lift_pitch(x, sr, plan, lift, analysis="modal", smooth=0.010, aperiodicity=0
     modal = fpr > LIFT_MODAL * plan["median_hz"]
     glide = lift_target(np.clip(tt, plan["t_rise"], plan["t_vend"]), plan, lift)
     f0a = f0h.copy()                                               # the F0 the envelope is analysed with
-    f0a[span] = np.where(modal[span], fpr[span], glide[span] if analysis == "target" else plan["f_rise"])
+    other = glide if analysis == "target" else np.full(len(tt), plan["f_rise"])
+    if analysis == "modal":                                        # voice the cc pass misses but the 40 Hz pass
+        ct, cf = _praat_pitch(seg, sr, creak=True)                 # pitches in the modal range: its own F0
+        cfr = np.interp(tt, ct + s0 / float(sr), cf)
+        other = np.where(cfr > LIFT_MODAL * plan["median_hz"], cfr, other)
+    f0a[span] = np.where(modal[span], fpr[span], other[span])
     sp = pyworld.cheaptrick(seg, f0a, tt - s0 / float(sr), sr)
     ap = pyworld.d4c(seg, f0a, tt - s0 / float(sr), sr)
     creak = (tt >= plan["t_creak"]) & (tt <= plan["t_vend"] + LIFT_TAIL)
@@ -1291,25 +1347,6 @@ def lift_pitch(x, sr, plan, lift, analysis="modal", smooth=0.010, aperiodicity=0
         ap[span] = np.where(creak[span, None], prof[None, :], np.maximum(ap[span], prof[None, :]))
     f0n = f0a.copy()
     f0n[span] = glide[span]
-    if micro:
-        # the voice's own frame-to-frame F0 movement around its smooth contour (Harvest, modal frames of the
-        # segment), laid on the glide: on a modal frame its own, through the creak the modal frames' sequence
-        # before it, repeated (a perfectly smooth F0 makes the vocoder's excitation strictly periodic: buzz)
-        ok = (f0h > 0) & modal
-        lf = np.where(ok, np.log(np.maximum(f0h, 1.0)), 0.0)
-        w = 7
-        num = np.convolve(lf, np.ones(w), "same")
-        den = np.convolve(ok.astype(float), np.ones(w), "same")
-        res = np.where(ok & (den >= 3), lf - num / np.maximum(den, 1.0), 0.0)
-        pool = res[ok & (den >= 3) & (tt < plan["t_creak"])][-24:]
-        idx = np.flatnonzero(span)
-        j = 0
-        for i in idx:
-            if ok[i] and den[i] >= 3 and tt[i] < plan["t_creak"]:
-                f0n[i] *= math.exp(res[i])
-            elif len(pool):
-                f0n[i] *= math.exp(pool[j % len(pool)])
-                j += 1
     y = pyworld.synthesize(f0n, sp, ap, sr, fp)
     y = np.concatenate([np.zeros(s0), y])
     y = np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)]
@@ -1379,8 +1416,10 @@ def synthesise(eng, norm, log=print):
     lufs0, tp0 = loudness(canon(base), sr)
     gain, ceiling = TARGET_LUFS - lufs0, MAX_TRUE_PEAK - 0.5
     out, curves = base, [np.ones(1)]
+    used = (gain, ceiling)                                           # the gain and ceiling `out` was made with
     for _ in range(8):
         out, curves = [], []
+        used = (gain, ceiling)
         for p in base:
             y, g = limit(p * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0), sr)
             out.append(y)
@@ -1394,8 +1433,11 @@ def synthesise(eng, norm, log=print):
         gain += TARGET_LUFS - lufs
     allg = np.concatenate(curves)
     for c, y in zip(clips, out):
-        if "clip_plain" in c:
-            y, _g = limit(c["clip"] * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0), sr)
+        if "clip_plain" in c:                                        # a lifted sentence: exactly what its plain take
+            ylift, _g = limit(c["clip"] * 10 ** (used[0] / 20.0), 10 ** (used[1] / 20.0), sr)   # got in `out`
+            d = np.flatnonzero(ylift != y)                           # where the delivery really differs from it
+            c["lift_differs"] = None if not len(d) else (int(d[0]), int(d[-1]))
+            y = ylift
         c["clip"] = y
         c["level"] = speech_level(y, sr)
     report = {"target_lufs": round(TARGET_LUFS, 2), "programme_target_lufs": PROGRAMME_LUFS,
@@ -1584,7 +1626,13 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, t
                 "rise_start": film_time(q["rise_start"]), "end_of_voicing": film_time(q["end_of_voicing"]),
                 "creak_voiced_from": None if q["creak_from"] >= q["end_of_voicing"] else film_time(q["creak_from"]),
                 "start_hz": round(q["start_hz"] * c["tape"], 1), "end_hz": round(q["end_hz"] * c["tape"], 1),
-                "edited": [film_time(q["edit_from"]), film_time(q["edit_to"])]}
+                "vocoded": [film_time(q["edit_from"]), film_time(q["edit_to"])]}
+            # every delivered sample that differs from the sentence without its lift, by however little, lies in
+            # "edited" (the tape's resampler spreads the vocoded span by about 3 ms; rounded outwards)
+            d = c.get("lift_differs")
+            a = int(round((s0 - c["clip_onset"]) * sr))                # where layout() put the clip's first sample
+            sentences[-1]["lift"]["edited"] = None if d is None else [
+                math.floor((a + d[0]) / float(sr) * 1e4) / 1e4, math.ceil((a + d[1] + 1) / float(sr) * 1e4) / 1e4]
     for a, b in zip(words, words[1:]):                               # rounding must not break the order
         if b["start"] < a["end"]:
             b["start"] = a["end"]
