@@ -336,7 +336,14 @@ LIGHTS = {
 # at 0.35): the room must get BRIGHTER at the snap, not darker (the first plan, house_a 1.3 -> 0.7 and nothing else,
 # measured beds and floor x0.79, walls x0.80). C.morning(s) keys it; measured on out/test/hello_scout_night_in03_bed_160
 # against hello_scout_gold_in03_bed_195 (see the interior docstring for the numbers).
-MORNING = dict(pos=(18.4, -9.0, 2.7), watts=1300.0, color=(1.0, 0.9, 0.78))
+# 600 W since the final QC (was 1300 W): the light is 1.6 blocks from the cobblestone east wall, and at 1300 W that
+# wall went cream-white with its lightest stones clipped (182-210; wall box x 110-440, y 250-440 at 540x960: mean
+# 181, p95 237, 8.2 % above luma 235; the night before it 116 / 193 / 0.35 %, the torch flame only). Measured at 195
+# with only this light changed: 0 W 85.5 / 132, 500 W 135 / 200, 700 W 150 / 222, 900 W 161.5 / 230.5 and 1.2 %
+# over 235: at 500-700 W only the torch flame is over 235 and the wall's mean is that of the sunlit cobblestone of
+# the gold shots (dg04 133-136, dg21 144). It is the ONLY light changed: the sky, the torches ("gold_room") and the
+# night are as before, and only in03's gold frames 182-210 see it (the light is hidden everywhere else).
+MORNING = dict(pos=(18.4, -9.0, 2.7), watts=600.0, color=(1.0, 0.9, 0.78))
 
 EYE_GLOW = 1.5                         # emission of the white eyes in beat 22 (players.HEROBRINE_GLOW is 3.0, made
 #                                        for dusk and night; in golden light 1.5 is "faintly glowing")

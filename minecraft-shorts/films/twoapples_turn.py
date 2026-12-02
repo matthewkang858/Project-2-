@@ -79,9 +79,9 @@ def tu07_hall(st, s, C, nar):
 # tu07: THE COUNTER RIDE AT A CHILD'S EYE HEIGHT (the story's fallback, the lead's choice: the look down read as a
 # cutaway model in every look at it). East along the aisle 0.75 above the floor, looking up through the windows at
 # the faces over their job blocks; from east of the solid pier at x 6 (the set builder's note) to dad's window.
-TU07_RIDE = dict(pos=(6.9, -11.0, TC.F + 0.75), target=(8.6, -13.6, TC.F + 1.45),
-                 pos1=(13.05, -11.05, TC.F + 0.78), target1=(14.25, -13.4, TC.F + 1.5), lens=24.0, fstop=2.8)
-TU07_KEYS = ((0, 0.0), (35, 0.62), (50, 0.86), (68, 0.985), (87, 1.0))   # (frames into the shot, share of the ride)
+TU07_RIDE = dict(pos=(6.85, -11.0, TC.F + 0.75), target=(8.3, -13.6, TC.F + 1.45),
+                 pos1=(13.05, -11.05, TC.F + 0.78), target1=(14.65, -13.4, TC.F + 1.5), lens=24.0, fstop=2.8)
+TU07_KEYS = ((0, 0.0), (35, 0.72), (50, 0.88), (68, 0.985), (87, 1.0))   # (frames into the shot, share of the ride)
 DAD_LOOK_LEAD = 4      # tu07: dad's head turns down to the lens this many frames before "last"
 
 

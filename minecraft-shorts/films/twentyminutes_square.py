@@ -42,7 +42,7 @@ from films import twentyminutes_set as TS
 # the plaza were hidden either by the rim (x < 30 %) or by the baby's head (x 28-66 %): their run and the door read
 # nowhere. At z 0.8 their heads clear the rim (eyes "clear" at x 16-28 %) and the door shows from z 1.6 up; the lowered
 # aim keeps the baby's head above the caption band and the pod's roof under it at y 13.6 %.
-PLAZA = dict(TC.CAMS["plaza"], pos=(9.3, -0.6, 0.7), target=(-21.85, 18.65, -0.2), pos1=(9.17, -0.52, 0.67), fstop=5.0,
+PLAZA = dict(TC.CAMS["plaza"], pos=(9.3, -0.6, 0.7), target=(-21.85, 18.65, -0.2), pos1=(9.17, -0.52, 0.67), fstop=4.0,
              ease="linear")
 # sq01: Steve walks at the lens from the plaza's north-west corner and STOPS 2.0 blocks short of the baby on "player",
 # at the frame's right (eyes x 67 %, y 32 %); he passes it in sq02
@@ -64,8 +64,13 @@ TILT_SIDE = 78.0           # sq04_tilt: the baby's nose this far from the lens o
 # drifting 0.12 down over the shot (a long lens floats: the sway on the aim is 0.05 at 37 blocks): her head and hat
 # fill about half the width; with 200 mm the glass frames of the near wall and the roof and the pillar's stone top
 # filled the frame around a small hat (the lead's tile)
-HAT = dict(TC.CAMS["hat"], lens=300.0, target=(-20.5, 18.45, 11.62), target1=(-20.5, 18.45, 11.5), ease="linear")
+HAT = dict(TC.CAMS["hat"], lens=300.0, target=(-20.5, 18.45, 11.47), target1=(-20.5, 18.45, 11.35), ease="linear")
 HAT_SWAY = 0.05
+# sq05: towers' "foot" axis (front three-quarter, south-east of the baby), 32 mm from 4.8 blocks, slowly pushing in
+# (linear) to 2.4 blocks and down to the folded arms: on "wave" the frame has room above it for the game's jump (its head's
+# top at the apex, z 2.2, at y 17 %); by "arms" .. "that" the folded arms are the middle of the frame
+FOOT_CAM = dict(pos=(-16.63, 13.61, 0.6), target=(-20.5, 16.45, 0.72), pos1=(-18.57, 15.03, 0.5),
+                target1=(-20.5, 16.45, 0.45), lens=32.0, fstop=2.8, ease="linear")
 PUSH_BABY = ("push_baby", 1.15, 5)          # (start, centre gap at the stop, frames after "grownups" it runs)
 # sq03: SIDE-ON at baby height from the plaza's north side (the set's b03 stood west of them, 18 mm: three small
 # figures in a wide frame, Steve beside her rather than behind her, and its pan ran on to x 3.0, so Mom left the
@@ -447,12 +452,22 @@ def sq05_wave(st, s, C, nar):
     NOW (stub = the set's stage_b05): camera "set:b05" (towers' foot, 35 mm f/2.8); the baby on foot_front looking
       0.8 east, 2 south, 4 up; one hop in place on "wave". Hero: the baby.
     """
-    f0 = s.frame_start
+    f0, f1 = s.frame_start, s.frame_end
     baby = C.actor("baby", "sq")
     up = C.put(baby, f0, "foot_front")
-    baby.look_at(f0, (up[0] + 0.8, up[1] - 2.0, up[2] + 4.0), ease=0)
-    towers.hop(baby, C.at(s, "wave"), C.A["foot_front"])
+    yaw = baby.yaw_at(f0)
+    fwd = (math.sin(yaw), -math.cos(yaw))
+    # its head comes up on the cut (moving on frame 1) and is tilted as far up as a head goes (35 degrees) by "I"
+    baby.look_at(f0, (up[0] + 0.8, up[1] - 2.0, up[2] + 1.5), ease=0)
+    baby.look_at(f0, (up[0] + 0.8, up[1] - 2.0, up[2] + 4.0), ease=10)
+    # "wave": the try: one jump, a hop a fifth of a block forward (the game's jump: 1.25 up, 14 frames), and it lands
+    # with its arms still folded (they never unfold)
+    w = C.at(s, "wave")
+    land = towers.hop(baby, w, (up[0] + 0.2 * fwd[0], up[1] + 0.2 * fwd[1], up[2]))
+    # "do that": nothing moves but the head, a little further round toward the tower above it
+    baby.look_at(C.at(s, "do"), (up[0] + 1.6, up[1] - 1.2, up[2] + 4.0), ease=14)
+    C.memo["sq_hop"] = (w, land)
     st.use(s, baby)
-    C.cam(s, "set:b05", focus=baby.head)
+    C.cam(s, None, focus=baby.head, **FOOT_CAM)
     st.hero(s, "baby", baby)
     C.lights(s, "tower")

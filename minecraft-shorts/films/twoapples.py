@@ -284,10 +284,13 @@ def _enforce_wall(C, r, want):
     broke the plan (or failed: its stand-in moves nothing) gets the plan forced, loudly (fatal with STRICT)."""
     w0, w1 = want
     got0, got1 = C.wall_is_open(r.frame_start), C.wall_is_open(r.frame_end)
-    if (got0, got1) == (w0 == "open", w1 == "open"):
+    # a shot the plan does not name must not move the wall at all, also not in its middle (open and shut again)
+    flips = [] if r.name in WALL else [f for f in range(r.frame_start + 1, r.frame_end + 1)
+                                        if C.wall_is_open(f) != C.wall_is_open(f - 1)]
+    if (got0, got1) == (w0 == "open", w1 == "open") and not flips:
         return
-    msg = "[twoapples] !!! %s breaks THE WALL PLAN: open on its first / last frame %s / %s, the plan says %s / %s" % (
-        r.name, got0, got1, w0, w1)
+    msg = "[twoapples] !!! %s breaks THE WALL PLAN: open on its first / last frame %s / %s, the plan says %s / %s%s" % (
+        r.name, got0, got1, w0, w1, "; the wall moves on %s" % flips[:4] if flips else "")
     if STRICT:
         raise AssertionError(msg)
     print(msg + ": forced", file=sys.stderr)
@@ -344,6 +347,8 @@ def build(scene, sky=None):
             BROKEN[r.name] = traceback.format_exc()
             print("[twoapples] !!! SHOT %s (%s) FAILED: it gets a stand-in\n%s" % (r.name, r.sequence,
                                                                                 BROKEN[r.name]), file=sys.stderr)
+            st.in_shot[r.name] = set()          # a stand-in is nobody: whatever the failed function st.use'd goes
+            st.heroes.pop(r.name, None)
             cam, light = TC.STAND_IN[r.sequence]
             C.cam(s, cam, handheld=0.004, see=())
             C.lights(s, light)

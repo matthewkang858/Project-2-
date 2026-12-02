@@ -28,9 +28,9 @@ from films import crammys_common as CC
 
 # ---------------------------------------------------------------------------------------------------------------- gd01
 # the set builder's b01 (music b1 aimed 0.25 lower): 35 mm f/2 at z 1.85 from the corridor, a slow push in of 0.6
-GD01_CAM = dict(pos=(-18.6, -0.6, 0.9), target=(-6.8, 0.25, 1.6), pos1=(-18.2, -0.55, 0.9),
-                target1=(-6.8, 0.25, 1.6), lens=33.0, fstop=2.0)
-GD01_STEVE = (5.35, 0.06)          # on the line from the lens to the totem, 5.35 blocks out and 0.06 to its left
+GD01_CAM = dict(pos=(-18.6, -0.6, 0.72), target=(-6.8, 0.18, 1.55), pos1=(-18.2, -0.55, 0.72),
+                target1=(-6.8, 0.18, 1.55), lens=33.0, fstop=2.0)
+GD01_STEVE = (5.35, 0.03)          # on the line from the lens to the totem, 5.35 blocks out and 0.03 to its left
 #                                    (north): his head hides the totem, his body the gold block (see gd01)
 GD01_YAW_OFF = 30.0                # degrees his body is turned from the lens (three-quarter front, to screen right)
 GD01_LOOK = (-6.6, 1.0, 2.62)      # "back to them": the middle of the four acts at eye height
@@ -126,6 +126,28 @@ def gd01_everyone(st, s, C, nar):
     C.lights(s, "gold")
 
 
+# ---------------------------------------------------------------------------------------------------------------- gd02
+# the set builder's b02 (music b2): 40 mm f/2.2, close on Zuri's note block on its white wool, tilt AND rise to her face
+GD02_CAM = dict(pos=(-10.9, 3.4, 0.9), target=(-7.5, 2.5, 0.6), pos1=(-10.9, 3.4, 1.9), target1=(-6.6, 2.85, 2.55),
+                lens=45.0, fstop=2.2)
+GD02_FOCUS_BLOCK = (-7.5, 2.5, 1.0)           # the note block's front face (on the wool)
+GD02_STEVE_FROM = (-5.4, -0.2, 1.0)          # Steve's walk behind her on the stage (bandstand_steve_cross, x -5.4,
+GD02_STEVE_TO = 0.85                          # y 0.6 -> 5.2, begun 0.8 further south: out of the first frames)
+GD02_PASS = 6                                 # frames after "guitar" that he is right behind her head
+
+
+def _along(pts, u):
+    """The point at fraction u of a polyline's length."""
+    segs = [(pts[i], pts[i + 1], math.dist(pts[i][:2], pts[i + 1][:2])) for i in range(len(pts) - 1)]
+    want = u * sum(d for _a, _b, d in segs)
+    for p, q, d in segs:
+        if want <= d or (p, q, d) == segs[-1]:
+            t = min(1.0, want / d) if d else 0.0
+            return tuple(p[k] + (q[k] - p[k]) * t for k in range(len(p)))
+        want -= d
+    return tuple(pts[-1])
+
+
 def gd02_zuri(st, s, C, nar):
     """BEAT 2  "Zuri keeps her note block on wool, so she plays guitar."   frames 86-178 (93 f, 3.88 s), sky gold.
     Words: Zuri 88, keeps 98, her 105, note 108, block 114, on 123, wool 127, so 143, she 147, plays 150, guitar 158.
@@ -150,18 +172,28 @@ def gd02_zuri(st, s, C, nar):
     """
     f0, f1 = s.frame_start, s.frame_end
     z = C.actor("zuri", "gd")
-    C.put(z, f0, "zuri")
-    every = 9
-    C.bd.notes["zuri"].song(z, f0 + 2, count=max(1, (f1 - f0 - 6) // every), every=every, camera=s)
     steve = C.actor("steve", "gd")
-    pts = C.v.paths["bandstand_steve_cross"]
-    steve.place(f0, pts[0], 0.0)
-    steve.walk(f0 + 8, pts, speed=1.6)
-    steve.look_at(f0 + 8, z, ease=8)
+    C.put(z, f0, "zuri")
+    pts = [tuple(p) for p in C.v.paths["bandstand_steve_cross"]]
+    enter, stop = GD02_STEVE_FROM, _along(pts, GD02_STEVE_TO)
+    C.put(steve, f0, enter, toward=stop)
+    # Zuri's riff: a tap every 9 frames from the second frame, each one semitone up (a new colour); her head on the
+    # note block while she plays, then (after the tilt has found her face) toward the lens's right: "screen right"
+    every = 9
+    C.bd.notes["zuri"].song(z, f0 + 1, count=(f1 - 8 - f0) // every, every=every, camera=s)
+    # the camera: close on the note block on its white wool, a slow creep up, the tilt AND rise to her face on
+    # "so she plays" (a written exception to ease_out: C.timing_hold_move, as fn24), held on her face to the cut
+    a, b = C.at(s, "wool") + 8, C.at(s, "plays") + 4
+    C.cam(s, None, focus=GD02_FOCUS_BLOCK, timing=C.timing_hold_move(a, b, f0=f0, creep=0.05), **GD02_CAM)
+    s.focus(z.head, at_s=s.film.seconds(b - 8))
+    # Steve crosses behind her on the stage (soft), at the game's walk, looking at her; he stops beyond her
+    behind = C.P("zuri")[1] - enter[1]            # he passes behind her head just after "guitar" (the tilt has settled)
+    go = C.at(s, "guitar") + GD02_PASS - C.walk_frames(behind, 0, ramp=(True, False))
+    steve.look_at(f0, z, ease=0)
+    steve.walk(go, [enter, stop])
+    steve.track(go, f1, z, step=3, ease=4)
     st.use(s, z, steve)
     st.hero(s, "zuri", z)
-    C.cam(s, "set:b02", focus=(-7.5, 2.5, 1.0))
-    s.focus(z.head, at_s=s.film.seconds(C.at(s, "plays") - 10))
     C.lights(s, "gold")
 
 

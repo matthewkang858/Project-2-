@@ -50,10 +50,11 @@ CE06_MOM = (-19.6, 22.35, 10.0)          # beside the red bed at its pillow end 
 # beat 7: the long lens from outside the back glass (tower_pod_north hidden from the camera, and the roof: seen edge-on
 # from eye level its frames ran along the top of her hat), north-north-west of the pod so that the line to the arms
 # passes west of the plug, level with their eyes: the arms at the left, the block of air, Mom at the right in profile
-# looking left at them, lit by the sun behind the lens, aimed 2.5 degrees low (her eyes at y 41 %, less empty sky);
-# a slow linear push of 0.8 block
-CE07_CAM = dict(pos=(-21.9, 33.0, 11.6), target=(-19.83, 19.15, 10.9), pos1=(-21.78, 32.2, 11.6),
-                target1=(-19.83, 19.15, 10.9), lens=60.0, fstop=2.8, ease="linear")
+# looking left at them, lit by the sun behind the lens; 65 mm, just wide enough for the arm tips (x 19 %, clear of the
+# phone's crop) and the back of her hat (81 %): her head is an eighth of the frame (at 60 mm with room either side, a
+# tenth); aimed 2.5 degrees low (her eyes at y 42 %, less empty sky); a slow linear push of 0.4 block
+CE07_CAM = dict(pos=(-21.9, 33.0, 11.6), target=(-19.74, 19.57, 11.0), pos1=(-21.84, 32.6, 11.6),
+                target1=(-19.74, 19.57, 11.0), lens=65.0, fstop=2.8, ease="linear")
 CE07_MOM = (-20.5, 19.25, 10.0)          # 'mom' 0.25 south: her look east is square to the lens (a true profile)
 
 # beat 23: the narrator's head comes round from the back glass (where it was in gp22, watching the player break the

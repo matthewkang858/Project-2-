@@ -120,8 +120,10 @@ def main(argv):
             nose = Vector((math.sin(hy), -math.cos(hy), 0.0))
             to_cam = Vector((cp.x - eye.x, cp.y - eye.y, 0.0)).normalized()
             off = math.degrees(math.acos(max(-1.0, min(1.0, nose.dot(to_cam)))))
-            print("   %-10s eyes %5.1f/%5.1f head x %5.1f..%5.1f y %5.1f..%5.1f face %4.0f px off %5.1f  %s" % (
-                n, ex, ey, xl, xr, yt, yb, face, off, first_hit(scene, dg, cp, eye, own=_own(c)) or "clear"))
+            wp = c.pos_at(f)
+            print("   %-10s eyes %5.1f/%5.1f head x %5.1f..%5.1f y %5.1f..%5.1f face %4.0f px off %5.1f  %s  at (%.2f, %.2f)"
+                  % (n, ex, ey, xl, xr, yt, yb, face, off, first_hit(scene, dg, cp, eye, own=_own(c)) or "clear",
+                     wp.x, wp.y))
             if args.quiet:
                 continue
             for side_, held in (getattr(c, "_hands", None) or {}).items():

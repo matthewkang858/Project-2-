@@ -36,6 +36,8 @@ SHARED: CAMS["slot"] (bx08: CAMS["slot_locked"], focus on its "boot" point; bx21
   U.SLOT_FACE); CAMS["box"] (bx24, the mirror of sq02's CAMS["lip"]: keep lens, stop, distance, eye height and the
   screen direction of the look).
 """
+import math
+
 from engine import players, undead
 from engine import underground as U
 from films import twoapples_common as TC
@@ -177,19 +179,33 @@ def bx22_found(st, s, C, nar):
       then turns his head to the zombie (C.cheat, max_off 65) on "zombie". Heroes: the child, the zombie.
     """
     f0, f1 = s.frame_start, s.frame_end
-    kid = C.actor("child", "bx")
-    C.put(kid, f0, "ug_stair_foot")
     cam = C.camera_spec("set:b22")
-    kid.look_at(f0, C.to_lens(kid, f0, (cam["pos"][0], cam["pos"][1], kid.eye_point(f0).z), cam["pos"], 30.0),
-                ease=0)
+    # the child comes down the last two half steps of ug_down and stops at the stair foot on "down" (pre-rolled:
+    # child_bx is in no shot before; he is walking on frame 1)
+    kid = C.actor("child", "bx")
+    path = [p for p in C.paths["ug_down"] if -8.0 <= p[1] <= -7.5] + \
+        [p for p in C.paths["ug_down"] if -9.4 < p[1] < -8.0] + [C.P("ug_stair_foot")]
+    stop = C.at(s, "down")
+    length = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
+    fk = stop - int(round(length / CHILD_SPEED * TC.FPS))
+    kid.place(fk, path[0], TC.yaw_to(path[0], path[1]))
+    kid.walk(fk, path, speed=CHILD_SPEED)
+    kid.look_at(fk, C.to_lens(kid, fk, C.P("ug_stair_foot"), cam["pos"], 30.0), ease=0)
+    kid.turn(stop, 0.5 * TC.yaw_to(C.P("ug_stair_foot"), cam["pos"]), ease=6)   # he stops, half turned to us
+    kid.look_at(stop, C.to_lens(kid, stop + 6, (cam["pos"][0], cam["pos"][1], kid.eye_point(stop).z),
+                                cam["pos"], 30.0), ease=6)
+    # the zombie: black in the dark west aisle (no torch west of the stair foot) until he steps into the stair
+    # foot torch's rim light on "zombie", then one step more toward the child; still 1.5+ blocks away at the cut
     z = C.actor("zombie", "bx22")
-    a, b = ZOMBIE_FROM, C.P("zombie_out")
-    fz = f0 - ZOMBIE_PRE
-    z.place(fz, a, TC.yaw_to(a, b))
-    z.aggro(fz, ease=0)
-    z.walk(fz, [a, b])
+    a, b, c = ZOMBIE_FROM, C.P("zombie_out"), ZOMBIE_TO
+    zw = C.at(s, "zombie") + 2 - int(round(math.dist(a, b) / 2.33 * TC.FPS))
+    z.place(f0, a, TC.yaw_to(a, b))
+    z.aggro(f0, ease=0)
+    z.look_at(f0, kid, ease=0)
+    end = z.walk(zw, [a, b])
+    z.walk(end + 6, [b, c], speed=ZOMBIE_CREEP)
     turn = C.at(s, "zombie")
-    kid.look_at(turn - 2, C.cheat(kid, turn, z.eye_point(turn), cam["pos"], max_off=65.0), ease=8)
+    kid.look_at(turn, C.cheat(kid, turn + 8, z.eye_point(turn + 8), cam["pos"], max_off=65.0), ease=8)
     st.use(s, kid, z)
     C.cam(s, "set:b22", focus=kid.head)
     st.hero(s, "child", kid)
@@ -197,8 +213,10 @@ def bx22_found(st, s, C, nar):
     C.lights(s, "box")
 
 
-ZOMBIE_FROM = (0.4, -11.1, float(TC.F))      # bx22: the zombie starts in the dark west aisle ...
-ZOMBIE_PRE = 10                              # ... this many frames before the shot
+CHILD_SPEED = 1.6                            # bx22: the child walks the last steps (Character WALK_SPEED)
+ZOMBIE_FROM = (-0.4, -11.1, float(TC.F))     # bx22: the zombie stands in the black of the west aisle ...
+ZOMBIE_TO = (3.25, -10.85, float(TC.F))      # ... steps out to ta_zombie_out on "zombie", then on to here (2.0
+ZOMBIE_CREEP = 0.75                          #     blocks from the child) at this speed: the cut comes first
 
 
 def bx23_kill(st, s, C, nar):
@@ -228,28 +246,51 @@ def bx23_kill(st, s, C, nar):
       zombie.
     """
     f0, f1 = s.frame_start, s.frame_end
+    cam = C.camera_spec("set:b23")
     steve = C.actor("steve", "bx23")
     z = C.actor("zombie", "bx23")
-    C.put(steve, f0, "ta_kill_steve")
+    ze = KILL_ZOMBIE
+    C.put(steve, f0, "ta_kill_steve", toward=ze)
     steve.hold("iron_sword")
-    C.put(z, f0, "ta_kill_zombie")
-    z.aggro(f0, ease=0)
-    blow = C.at(s, "needs")
-    steve.attack(blow)
-    undead.die(z, blow, camera=s, attacker=steve)
-    poof = blow + undead.DEATH_FRAMES
+    steve.look_at(f0, z, ease=0)
+    # the zombie (a twin: zombie_bx22 is in the shot before) is still stepping in on frame 1, along the aisle from
+    # the west; at his mark he turns to Steve (north): side-on to the lens, both in profile
+    zs = ZOMBIE_IN
+    z.place(f0 - ZOMBIE_PRE, zs, TC.yaw_to(zs, ze))
+    z.aggro(f0 - ZOMBIE_PRE, ease=0)
+    there = z.walk(f0 - ZOMBIE_PRE, [zs, ze])
+    z.face(there, C.P("ta_kill_steve"), ease=4)
+    # THE LAST BLOW on "only": the swing, red, the knock-back (clamped to the room before the aisle's south wall:
+    # unclamped it ended inside the deepslate, and the flesh with it), tipping over; the poof 24 frames later, on
+    # "zombie"; the rotten flesh spinning where he fell
+    blow = C.at(s, "only")
+    steve.attack(blow - 1)
+    poof = undead.die(z, blow, camera=s, attacker=steve, max_back=MAX_BACK)
     flesh = C.item("rotten_flesh", "bx")
-    if poof < f1 - 2:
-        feet = z.pos_at(poof)
-        flesh.drop(poof, (feet.x, feet.y, float(TC.F)), rest=True)
-        flesh.animate(poof, f1 + 1)
-        st.use(s, flesh)
-    sp = steve.pos_at(f0)
-    steve.look_at(min(f1 - 6, poof + 2), (sp.x - 0.3, sp.y - 0.9, sp.z + 0.1), ease=10)
+    feet = z.pos_at(poof - 1)
+    flesh.drop(poof, (feet.x, feet.y, float(TC.F)), rest=True)
+    flesh.animate(poof, f1 + 1)
+    st.use(s, flesh)
+    # then he turns to what stands behind him at the stair foot and looks DOWN at it (below the frame; never
+    # shown): the look cheated toward the lens (from the zombie's side his face is 116 degrees off the lens)
+    low = (C.P("ug_stair_foot")[0], C.P("ug_stair_foot")[1], float(TC.F) + 0.35)
+    look = C.cheat(steve, poof, low, cam["pos"], max_off=LOOK_OFF)
+    steve.face(poof + 1, (look[0], look[1], steve.pos_at(poof).z), ease=12)
+    steve.look_at(poof + 1, look, ease=12)
     st.use(s, steve, z)
     C.cam(s, "set:b23", focus=steve.head)
     st.hero(s, "steve", steve)
+    st.hero(s, "zombie", z)
     C.lights(s, "box")
+
+
+ZOMBIE_IN = (2.6, -11.5, float(TC.F))         # bx23: the zombie steps in along the aisle from here ...
+KILL_ZOMBIE = (4.95, -11.55, float(TC.F))     # ... to here, south of Steve (ta_kill_steve), and turns to him: he
+#                                               faces north, so he tips over to his LEFT = west, along the aisle
+#                                               (from ta_kill_zombie, facing north-east, he tipped into the north wall)
+ZOMBIE_PRE = 10                              # ... starting this many frames before the shot
+MAX_BACK = 0.12        # bx23: the knock-back's room before the aisle's south wall (y -12; the zombie 0.3 wide)
+LOOK_OFF = 72.0        # bx23: Steve's look down at the stair foot, cheated to this far from the lens
 
 
 def bx24_kept(st, s, C, nar):
@@ -307,25 +348,46 @@ def bx24_kept(st, s, C, nar):
     """
     f0, f1 = s.frame_start, s.frame_end
     A = C.A
+    C.time_jump(f0)                     # back to the present: nothing of the flashback's poof lives on
+    cam = TC.CAMS["box"]
     zv = C.actor("zchild", "bx24")
     C.put(zv, f0, "ta_box_baby")
-    cam = TC.CAMS["box"]
-    zv.look_at(f0, U.cheat(C.P("box_look"), TC.up(A["ug_box"], 0.6), cam["pos"], 0.5), ease=0)
+    head = TC.up(A["ug_box"], 0.6)
+    zv.look_at(f0, U.cheat(C.P("box_look"), head, cam["pos"], 0.5), ease=0)       # the mirror of sq02's look
     dad = C.actor("dad", "bx")
     C.put(dad, f0, "ug_cell_dad")
     dad.look_at(f0, TC.up(A["ug_aisle_dad"], TC.LOOK_FRONT_DZ), ease=0)
     st.use(s, zv, dad)
-    r = C.wall_open(f0 + HOLD, who=s.name, relight=(st, s))
-    opened, open_end = (r["open"], r["open_end"]) if r else (f0 + HOLD + 3, f0 + HOLD + 6)
-    run = open_end + 6
-    zv.look_at(run - 3, TC.up(A["ug_cell_dad"], 1.5), ease=3)
-    zv.walk(run, [A["ug_box"], (14.6, -14.9, float(TC.F))])
-    C.cam_hold(s, "box", run, frame_end=run + 16, focus=zv.head)
-    C.rack(s, dad, run + 4, frames=12)
+    # the hold (a full second and more), then the wall pulls aside ON "one": the lever flips off screen 3 frames
+    # before (the hidden torch's 2 ticks) and the warm light falls across his face
+    r = C.wall_open(C.at(s, "one") - FLIP_LEAD, who=s.name, relight=(st, s))
+    opened, open_end = (r["open"], r["open_end"]) if r else (C.at(s, "one"), C.at(s, "one") + 3)
+    # his look lifts into the light, and the lit face is HELD toward the lens (the story's picture; the first
+    # version turned him away 5 frames after the light came: the story check)
+    door_mid = (14.55, -14.6, float(TC.F) + 0.9)
+    zv.look_at(open_end + 1, C.cheat(zv, open_end + 9, door_mid, cam["pos"], max_off=LIFT_OFF), ease=8)
+    turn = f1 - END_BLACK_FRAMES - TURN_BEFORE_END
+    zv.look_at(turn, C.cheat(zv, turn + 8, TC.up(A["ug_cell_dad"], 1.2), cam["pos"], max_off=TURN_OFF), ease=8)
+    # his first steps: out through the doorway toward dad (the game's baby speed), a short pan after him;
+    # the black (END_BLACK) comes while he is still in the picture
+    run = turn + 8
+    there = zv.walk(run, [A["ug_box"], RUN_TO], speed=FIRST_STEPS)
+    zv.look_at(there, C.cheat(zv, there + 4, TC.up(A["ug_cell_dad"], 1.2), cam["pos"], max_off=TURN_OFF), ease=4)
+    C.cam_hold(s, "box", run - 1, frame_end=f1 - END_BLACK_FRAMES, focus=zv.head, target1=PAN_TO,
+               pos1=cam["pos"])           # the short pan goes with his first steps and keeps him in the picture
     st.hero(s, "baby", zv)
     C.lights(s, "box", boost="dad24")
     C.glow(s, "slot_strip")
     C.glow(s, "doorway_glow", start=opened)
 
 
-HOLD = 26              # bx24: the wall is flipped open this many frames into the shot (a full second of hold)
+FLIP_LEAD = 3          # bx24: the lever (off screen) flips this many frames before "one": the wall moves on the word
+LIFT_OFF = 45.0        # bx24: his look lifts toward the opening, the nose at most this far from the lens
+TURN_OFF = 70.0        # bx24: his head turns toward dad (the doorway), cheated to this far from the lens (78 = the
+#                        blank-box limit of The Hello)
+TURN_BEFORE_END = 18   # bx24: the turn starts this many frames before the black; the run 8 frames after it
+END_BLACK_FRAMES = 6   # = films/twoapples.py END_BLACK (the last 6 frames are black)
+RUN_TO = (14.6, -14.85, float(TC.F))         # bx24: his first steps, into the doorway ...
+FIRST_STEPS = 2.6      # ... at half the game's baby speed (5.24: the first ticks of a start are slower; at full speed
+#                        he crossed the frame in 3 frames, faster than any pan)
+PAN_TO = (14.6, -14.95, float(TC.F) + 0.55)   # bx24: the short pan's end: him in the doorway, not dad (see MEASURED)

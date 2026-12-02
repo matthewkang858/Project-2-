@@ -33,6 +33,8 @@ TAGS: zdad_cu, dad_cu, farmer_cu, fletcher_cu, cleric_cu (C.cells(s, "cu"): plac
   steve_cu13 ... steve_cu18 (one Steve per shot: each holds another item). A new twin: any further "cu..." tag.
 SHARED: none of the cameras (each is its shot's own; the stubs use the set's b13-b19).
 """
+import math
+
 from engine import players, undead
 from engine import underground as U
 from films import twoapples_common as TC
@@ -70,11 +72,14 @@ def cu13_potion(st, s, C, nar):
     zdad = cells["dad"]
     steve = C.actor("steve", "cu13")
     C.put(steve, f0, "ug_counter_steve", toward="ug_cell_dad")
-    steve.hold("golden_apple", hand="left")
     st.use(s, steve)
-    hit = undead.throw_potion(steve, zdad, max(f0 + 1, C.at(s, "throws") - THROW_LEAD), camera=s)
+    throw = max(f0 + 1, C.at(s, "throws") - THROW_LEAD)
+    hit = undead.throw_potion(steve, zdad, throw, camera=s)          # his right (main) hand swings
     C.memo["cu_hit"] = int(hit)
-    steve.raise_arm(C.at(s, "golden") - 4, angle=55.0, ease=8, side="l")
+    # the golden apple comes into the SAME hand (the hotbar switch, instant): the game throws and feeds with the
+    # main hand; with an apple in the main hand a right-click would eat it, not throw an off-hand potion
+    steve.hold("golden_apple", hand="right", frame=throw + APPLE_SWITCH)
+    steve.raise_arm(C.at(s, "golden") - 4, angle=55.0, ease=8, side="r")
     C.cam(s, "set:b13", focus=zdad.head)
     st.hero(s, "zombie dad", zdad)
     st.hero(s, "steve", steve)
@@ -84,6 +89,7 @@ def cu13_potion(st, s, C, nar):
 
 
 THROW_LEAD = 3         # cu13: the throw starts this many frames before "throws"
+APPLE_SWITCH = 8       # cu13: the apple is in his (right) hand this many frames after the throw starts
 
 
 def cu14_apple(st, s, C, nar):
@@ -115,20 +121,42 @@ def cu14_apple(st, s, C, nar):
     f0, f1 = s.frame_start, s.frame_end
     cells = C.cells(s, "cu", dad_role="zdad")
     steve = C.actor("steve", "cu14")
-    C.put(steve, f0, "ug_aisle_dad")
-    steve.hold("golden_apple")
+    C.put(steve, f0, "ug_counter_steve", toward="ug_cell_dad")     # where he stood in cu13: no jump across the cut
+    apple_ob = steve.hold("golden_apple")                          # the right hand, as in cu13
     steve.raise_arm(f0, angle=55.0, ease=0)
     st.use(s, steve)
     apple = tuple(steve.item_point("right", f0 + 6))
-    cam = C.camera_spec("set:b14")
-    pos1 = tuple(p + APPLE_PUSH * (a - p) for p, a in zip(cam["pos"], apple))
-    C.cam(s, "set:b14", target=apple, pos1=pos1, target1=apple, focus=apple)
-    st.hero(s, "apple", *(o for o in (steve.arm_r,) if o is not None))
+    aim = (apple[0], apple[1], apple[2] + APPLE_AIM_DZ)      # aimed a little over it: the green face comes down
+    pos = TC.up(_b14_beside(C, steve, f0, "right"), APPLE_CAM_DZ)
+    pos1 = tuple(p + APPLE_PUSH * (a - p) for p, a in zip(pos, apple))
+    C.cam(s, None, pos=pos, target=aim, pos1=pos1, target1=aim, focus=apple,
+          lens=C.camera_spec("set:b14")["lens"], fstop=C.camera_spec("set:b14")["fstop"])
+    st.hero(s, "apple", apple_ob)                  # the apple itself (the first stub named his arm: off the frame)
     st.hero(s, "zombie dad", cells["dad"])
     C.lights(s, "hall")
 
 
+def _b14_beside(C, steve, frame, hand):
+    """The set's b14 camera (framed beside Steve's RIGHT hand with him at ug_aisle_dad) carried to where Steve
+    stands on `frame`, turned with him, and mirrored to his LEFT hand for hand="left"."""
+    spec = C.camera_spec("set:b14")
+    ref, ref_yaw = C.A["ug_aisle_dad"], C.yaw("ug_aisle_dad", 0.0) or 0.0
+    off = [spec["pos"][i] - ref[i] for i in range(3)]
+
+    def axes(y):                                   # forward and right of a character at yaw y (yaw 0 faces -Y)
+        return (math.sin(y), -math.cos(y)), (-math.cos(y), -math.sin(y))
+    (fx, fy), (rx, ry) = axes(ref_yaw)
+    a_f, a_r = off[0] * fx + off[1] * fy, off[0] * rx + off[1] * ry
+    if hand == "left":
+        a_r = -a_r
+    p, y = steve.pos_at(frame), steve.yaw_at(frame)
+    (fx, fy), (rx, ry) = axes(y)
+    return (p.x + a_f * fx + a_r * rx, p.y + a_f * fy + a_r * ry, p.z + off[2])
+
+
 APPLE_PUSH = 0.08      # cu14: the camera moves this share of the way to the apple over the shot
+APPLE_AIM_DZ = 0.05    # cu14: the aim this much over the apple (the apple sinks a little, zombie dad comes into y 14+)
+APPLE_CAM_DZ = -0.08   # cu14: the camera this much lower than the set's b14 (zombie dad lower in the frame)
 
 
 def cu15_two(st, s, C, nar):
@@ -200,6 +228,7 @@ def cu16_shakes(st, s, C, nar):
     steve = C.actor("steve", "cu16")
     C.put(steve, f0 - JUMP_PRE, "ug_jump_spot")
     U.jump_loop(steve, f0 - JUMP_PRE, f1)
+    C.under_ceiling(steve, f0 - JUMP_PRE, f1 + 1)      # the head stays under the aisle's ceiling (it poked 0.17 in)
     st.use(s, steve)
     C.cam(s, "set:b16", focus=steve.head)
     st.hero(s, "zombie dad", zdad)
