@@ -202,7 +202,7 @@ NARRATION = {
         # sentence no measurable rise for it (F0 over "eyes" within 1 Hz of the "." take): every take accents
         # "eyes" 1.5-2.6 semitones over "blue" and ends in the voice's creak
         {"text": "Wait.", "id": "b22", "pause": 0.9, "speed": 0.9},
-        {"text": "I thought the player had blue eyes?", "id": "b23", "speed": 0.9, "lift": 3.5},
+        {"text": "I thought the player had blue eyes?", "id": "b23", "speed": 0.9},
     ],
 }
 
