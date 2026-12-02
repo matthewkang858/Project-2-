@@ -24,6 +24,14 @@ place (pillar_brute) and its ingots; the flash cuts' boots / puff / extra drop m
 FLASH_OFFSETS); ENGINE SIDE DOORS and the runner's hand are in the contract, and build() checks for unregistered
 dropped items. Each sequence file's docstring says what changed in it and why.
 
+THE RE-VOICE (Dec 2): the client's narrator (am_adam played x1.35, films/sixseconds.py THE CLIENT'S NARRATOR): the film
+is 1233 frames (51.38 s, was 1578) and EVERY CUT MOVED. The sequence files still hold their shots as shot on the 1578
+frames: their absolute frame constants and their offsets tuned to the old words are listed, with the new word
+frames, in the lead's re-voice notes (scratchpad sixseconds_revoice_plan.json; tools/sixseconds_revoice_retime.py
+prints every shot old -> new). Changed here: CAMS["ingot_row"] 30 mm with a handheld of 0.010 (the row director's
+requests); THE BOOT FRAMING's frames below; the PLACES comments of "strike" and "pillar_top" (unused by their
+sequences now).
+
 A sequence file exposes ONE FUNCTION PER SHOT, named like the shot:  def pt09_axe(st, s, C, nar)
     st   engine.nether.Stage (films.lookdev.Stage: st.use / st.hero / st.lights / st.key; st.v = the Bastion)
     s    the engine.shots.Shot (s.frame_start .. s.frame_end inclusive; s.lens / move / follow / focus / handheld)
@@ -114,7 +122,8 @@ films/sixseconds.py docstring for the stills)
   CAMS["boot"], CAMS["bridge_boot"]   THE BOOT FRAMING: pt05 (home) and br11 (bridge) are one framing on two sets:
                       the boots land where BOOT_FRAME says in both (measured on renders of the stub film; see
                       there): the same box to 1 % of the frame; the boots come to rest a beat BEFORE "boots" is
-                      said and hold still to the cut (pt05 300-321, br11 about 716-740)          pit, bridge
+                      said and hold still to the cut (re-voiced: pt05 about 223-236, "boots" 228; br11 by about 530,
+                      "boots" 535, to 550; the am_michael film: pt05 300-321, br11 716-740)          pit, bridge
   CAMS["flash_bridge"], ["flash_treasure"], ["flash_home"]: one offset from the brute in all three (fl16_*), with
                       the set's six_flash_puff / _boots / _extra_<set> (films/sixseconds_set.py FLASH_OFFSETS)
   PLACES["gold_1".."gold_3"]  the three piglins at the gold in the gate frame and the corridor: gt03, gt17, gt18,
@@ -191,7 +200,9 @@ PLACES = {
     # ---- the trap (pit)
     "boot_mark": "home_boot_mark",         # (3.65, 6.75): the skid stops here (pt05), facing south; he digs here
     "rim_w": "home_rim_w",                 # (3.6, 7.0) facing east into the pit: pt06-pt09, pt20
-    "strike": "home_strike",               # (2.35, 7.0) facing east: the brute hits the runner at rim_w (pt09, pt10)
+    "strike": "home_strike",               # (2.35, 7.0) facing east: NOT used (pt09 strikes from the north rim, its
+    #                                        own STRIKE_N (4.05, 8.32): from here the knock-back threw the runner east
+    #                                        over the open pit; films/sixseconds_pit.py THE STRIKE)
     "pit_lure": "six_pit_lure",            # (5.4, 7.3, -2): the lure ingot on the pit floor (pt06; NOT home_pit_1:
     #                                        that point is inside the kept last block)
     "pearl_rest": "six_pearl_rest",        # (3.85, 6.55): the pearl lands beside the boots (pt07) and lies there (pt08)
@@ -203,7 +214,9 @@ PLACES = {
     "pillar_brute": "six_pillar_brute",    # (401.0, 18.25) facing north: the brute at the pillar in br13, br14, br15
     #                                        (0.5 east of the foot: from bridge_top the pillar's top block cut his face
     #                                        at the foot); his ignored ingots six_bridge_ingot_1..3 lie on his east side
-    "pillar_top": "bridge_pillar_top",     # (400.5, 19.5, 3) the runner crouched on the pillar (br13, br15)
+    "pillar_top": "bridge_pillar_top",     # (400.5, 19.5, 3) the pillar top's middle: NOT used (the runner crouches
+    #                                        on its north-east corner: films/sixseconds_bridge.py EDGE13 (br13) and
+    #                                        EDGE (br15))
     # ---- the flash cuts (flash): the brute's place in each world; the puff, the boots, the extra drop beside him
     "flash_bridge": "bridge_flash", "flash_treasure": "treasure_flash", "flash_home": "home_flash",
 }
@@ -227,7 +240,13 @@ CAMS = {
     # snout, swords in the right), the gold wall and its lantern behind; rw02 the brute's dark shoulder soft at the
     # right edge (brute_turned), rw21 the brute between them at brute_gold, head down (his ingot is hidden behind
     # brother 1 from here: rw22 shows it).
-    "ingot_row": dict(pos=(5.0, 17.0, 1.65), target=(7.5, 10.4, 1.45), lens=36.0, fstop=2.2),
+    # THE RE-VOICE PASS (Dec 2), the row director's two requests after the row review (both minors only the lead can
+    # fix): 30 mm (was 36: brother 1's ingot, where the focus lands on "one ingot", was cut by the left edge, x -4..11
+    # %; at 30 mm x 5-17 %, brother 1's head x 13.5-42.8 %, brother 2's 61-84 %, the brute's 44-63 %: the director's
+    # tools.sixseconds_row_probe boxes on the fixed scene) and a handheld of 0.010 (0.004 left rw02 / rw21 at 0.2-0.3
+    # grey levels a frame after the focus pulls: The Hello's measure of a frozen picture; its shared two-shot uses
+    # 0.010; no more, so that the stare still reads as stillness)
+    "ingot_row": dict(pos=(5.0, 17.0, 1.65), target=(7.5, 10.4, 1.45), lens=30.0, fstop=2.2, handheld=0.010),
     # THE PIT CAMERA (beats 6, 20): engine/nether.py's 'pit', 28 mm f/4, high from the south-west over the pit: the
     # runner at rim_w, the pit with the piglins, the gold wall above.
     "pit": dict(pos=(2.1, 3.4, 5.4), target=(5.4, 7.5, -1.2), lens=28.0, fstop=4.0),

@@ -1,11 +1,11 @@
-"""Six Seconds: 65.75 narrated seconds (1578 frames), 23 sentences, 26 shots, two skies. Told by a piglin brute.
+"""Six Seconds: 51.38 narrated seconds (1233 frames), 23 sentences, 26 shots, two skies. Told by a piglin brute.
 
     "In this bastion, I'm the only one who doesn't like gold. ... So today I'm staring at an ingot. Six seconds.
      Nothing."     (stories/piglin.json: the story, the picture of every beat, the risks and their fallbacks)
 
-This file is the lead director's: the narration (the clock of the film), the skies, the shot plan and build().
-The pictures are made by five sequence files, one location (or one device) each, one function per shot (the
-contract, the set, the places, the shared cameras, the cast and the helpers: films/sixseconds_common.py):
+This file is the lead director's: the narration (the clock of the film), the music, the skies, the shot plan and
+build(). The pictures are made by five sequence files, one location (or one device) each, one function per shot
+(the contract, the set, the places, the shared cameras, the cast and the helpers: films/sixseconds_common.py):
 
     films/sixseconds_gate.py    gt01 gt03 gt04 gt17 gt18 gt19     the guard landing, THE GATE FRAME, the corridor
     films/sixseconds_row.py     rw02 rw05 rw21 rw22 rw23          the gold wall: the ingot row, the brothers' look at
@@ -16,59 +16,110 @@ contract, the set, the places, the shared cameras, the cast and the helpers: fil
 
     $TTS tools/narrate.py sixseconds --check             # the voice is spoken and committed: narration/sixseconds.*
     $BPY -m tools.sixseconds_timeline [--check|--json]   # the shot plan with frames and words; caption proof
-    $BPY -m tools.sixseconds_shots render --shots pt09_axe --frame 580 --zones    # stills of single shots (one
+    $BPY -m tools.sixseconds_revoice_retime              # every shot's frames and words: am_michael film -> now
+    $BPY -m tools.music_mix film sixseconds              # the voice and its MUSIC mixed and measured (no frames)
+    $BPY -m tools.sixseconds_shots render --shots pt09_axe --frame 434 --zones    # stills of single shots (one
                                                          #   build per sky; 540x960, 16 samples by default)
     $BPY -m tools.sixseconds_shots tiles --sky wastes; ... --sky soul; ... sheet   # one tile per shot
-    $BPY -m tools.sixseconds_geo --sky wastes rw22_six:1420 [--pts ...] [--boots runner_pt] [--track NAME:A-B]
+    $BPY -m tools.sixseconds_geo --sky wastes rw22_six:1067 [--pts ...] [--boots runner_pt] [--track NAME:A-B]
                                                          # heads, faces, angles, what hides them (no render)
-    $BPY -m tools.sixseconds_palette --sky wastes 1420   # engine.nether.check_still on a 540x960 16-sample frame
+    $BPY -m tools.sixseconds_palette --sky wastes 1067   # engine.nether.check_still on a 540x960 16-sample frame
     $BPY -m render sixseconds --still 12.0 --zones       # one frame through render.py
     $BPY -m render sixseconds --frames pt09_axe --res 270x480 --samples 7 --threads 2    # one shot as a preview
                                                          #   (each sequence its own sample count: _common)
     $BPY -m render sixseconds --frames all --max-seconds 240    # FINAL frames: this film's final quality is
                                                          #   540x960 at 16 samples (set in build(); never --res)
 
-THE VOICE IS COMMITTED (am_michael, speed 1.0; the last three lines at 0.9, as The Hello's ending). Changing a word,
-a pause, the voice or a speed below makes narration/sixseconds.json stale (build stops) and, once spoken again,
-moves every cut after it: do not, unless the orchestrator says so. Spoken four times by the lead: 66.79 s with
-the first pauses; then the pauses shortened (the story's holds kept: "Mostly gravel", the hold after "didn't come",
-"Six seconds", "Nothing") and the ending slowed, 65.25 s; then the pause after "Six seconds." tuned so that
-THE SIX-SECOND STARE is exact: rw21 + rw22 = 144 frames from the first frame of "So today I'm staring at an ingot"
-to the cut into "Nothing" (the story's timing device; asserted in timeline()), 65.46 s; then (the lead's review
-pass, on the story check) the pause after "the whole world ended." opened from 0.2 to 0.5 s: with 0.2 the voice ran
-"ended. New world" together across the reset. The voice is synthesised sentence by sentence (deterministic), so no
-word changed: every word after "ended" moved 7 frames (16 of them 8), every cut after it 7, and the stare is still
-144. 65.75 s = 1578 frames, inside the 58-66 s asked; no word of the script was cut. Pronunciation checked
-(--phonemes): nothing respelled (bastion, ingot, ender, zero, gravel, version are said right).
+THE VOICE IS COMMITTED. Changing a word, a pause, the voice or a speed below makes narration/sixseconds.json stale
+(build stops) and, once spoken again, moves every cut after it: do not, unless the orchestrator says so. Spoken five
+times by the leads: four with am_michael at 1.0 (the last three lines at 0.9, as The Hello's ending), from 66.79 s
+to the 65.75 s = 1578 frames that every sequence was shot and reviewed on (the pauses shortened with the story's
+holds kept; the pause after "Six seconds." tuned for the 144-frame stare; the pause after "ended" opened from 0.2 to
+0.5 s on the story check); then (Dec 2, the client's changes) in THE CLIENT'S NARRATOR below: 51.38 s = 1233 frames.
+
+THE CLIENT'S NARRATOR (Dec 2): am_adam with "tape_speed": 1.35 (Kokoro's am_adam played 1.35 x faster with the
+pitch rising: the reels' ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Every
+word as before (stories/piglin.json word for word, 164); the last three lines still at Kokoro speed 0.9. Speech
+32.5 s at 5.05 words a second (49.2 s at 3.35 before); with the pauses 51.38 s. The client was told the films now
+run about 50 s: narrate.py's "LENGTH: 51.4 s is 8.6 s SHORT of one minute" is expected. No line is a question: no
+"lift". Listened first as a copy with the old pauses (out/test/narrate_sixseconds_am_adam_t1.35.wav: 49.29 s, a
+stare of 124 frames). EVERY CUT MOVED: the directors re-time from the lead's re-voice notes (scratchpad
+sixseconds_revoice_plan.json; tools/sixseconds_revoice_retime.py prints every shot old -> new with its words).
+  THE PAUSES: as before but five, each for a picture (their comments in NARRATION; chosen on the listening copy with
+tools/sixseconds_revoice_retime.py --pause / --fit before speaking): b04 0.35 -> 0.64 s (+7 frames: the boot shot
+starts in it, the run in through the gateway keeps its 33 frames), b08 0.9 -> 1.15 s (+6 frames: the brute's charge
+starts in it, the beat on the gravel keeps its 19 frames), b12 0.4 -> 0.391 s (9 ms, not heard: the phase of
+"on a pillar" against the frame grid, so every caption keeps two frames), b19 0.5 -> 1.21 s (+17 frames: the
+empty gateway held after the runner has gone), b22 2.645 -> 3.506 s (THE SIX-SECOND STARE stays 144 frames: the
+faster voice says its two lines 0.9 s sooner). The pauses that open time are whole frames, so every later sentence
+keeps its phase against the frame grid.
+  HEARD (tools/narrate.py --hear narration/sixseconds.wav; the recogniser, nothing of the json used): 164 words
+located, 161 exact. Three heard otherwise, each checked: "ender" as "into" (the phonemes are the game word's,
+/ˈɛndɚ pˈɜːlz/; the narrator's self-test found this recogniser misses "ender" in either voice), "hid" as "hit" ("hid
+on": the American flap; /hˈɪd/, 148 ms against "hit"'s 111 ms in "I hit him": the voiced d's longer vowel is
+there), "bastion" as "bastions" (the s of "same" after the comma). Respellings tried as scratch films
+(tools/sixseconds_revoice_words.py: Ender, ehnder, end-er, hidd, hih-d): only "end-er" is heard as "ender", and it
+is said /ˈɛndˈɜː/, twice as long, END-ER: not the game word. None kept. Heard starts against the json: median 0.4
+frames, 155 of 164 within two frames, worst -4.5 ("and" inside speech: the recogniser's early start). Delivered-
+audio onsets: 27 words after a silence, all within one frame (median 1.6 ms). 48 kHz, -19.0 LUFS mono, -2.4 dBTP.
+  CAPTIONS: at 5 words a second, short words follow each other ("has a bastion", "on a pillar", "at the gate"):
+engine.narration's captions() left three captions on screen for one frame. caption_plan() below (The Twenty
+Minutes' and The Crammys', where the same narrator needed it) keeps the narrator's rules (never late, at most one
+frame early, never across a cut) and carries the early start one caption further back: none is left under two
+frames (6 captions start one frame earlier, 6 end one frame sooner); tools/sixseconds_timeline --check proves the
+count is the minimum by trying every placement.
+  THE MUSIC: MUSIC below (its comment): the client's track from 3.898 s, the loop's turnaround in the hold after
+"he didn't come" and the loop starting over on "older"; it drains in the stare and "Nothing." plays dry.
 
 GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below):
 a broken file or shot prints "[sixseconds] !!! ..." and gets a stand-in; SIXSECONDS_STRICT=1 makes errors fatal.
 
-THE EDIT (the story's devices, designed into the plan below)
-  * THE RESET: on "ended" (pt10, 655) the picture SNAPS to black and stays black to the cut into br11, 13 frames
-    (655-667, 0.54 s), with the caption "ended" held on the black (RESETS). Then the voice rests (0.5 s after
-    "ended") and br11's empty bridge comes up out of black on 668, IN THE SILENCE, 9 frames before "New" (677):
-    br11 starts 7 frames before its sentence's own cut, so the new world is seen before it is named. The flash cuts
-    of beat 16 are snaps too (SNAPS: 2 black frames at the start of fl16_treasure and fl16_home): each world that
-    ends goes to black.
-  * BEAT 5 IS TWO SHOTS, cut on "so" (322): pt05_boots (the boot framing: "He wore golden boots,") and rw05_family
-    (the brothers turn from the gold to the boots, from the boots' height: "so my brothers thought he was family").
-    The story's rack focus inside the boot framing has no picture: from that lens the runner's torso and arms cover
-    the piglins' heads wherever they stand (the technical check; measured).
-  * THE FLASH CUTS: fl16_bridge starts 10 frames BEFORE "I" (8 before the sentence's own cut, in the silence after
-    "can't": the first world is seen before it is named), fl16_treasure on "full", fl16_home on "worlds": 22 / 19 /
-    33 frames (0.92 / 0.79 / 1.38 s; the snaps leave 17 and 31 frames of picture), the last one longer because it
-    is home and it settles into "I started waiting at the gate". These three are the only shots under 1.2 s: the
-    story's device ("three flash cuts of about a second each"). No shot is longer than 5 s (the longest, gt19, 4.58 s).
-  * THE SIX-SECOND STARE: rw21 (58 frames) + rw22 (86) = 144 frames exactly (1358-1501); "Six seconds." is spoken in
-    the first second of rw22, then 2.5 s of silence; the cut into rw23 (1502) lands 2 frames before "Nothing".
-  * THE END: "Nothing." is held 2.0 s, then a PLAIN cut to black for the last 8 frames (1571-1578, END_BLACK; no
+THE SHOT LENGTHS (the faster voice): every shot is 1.33 to 4.17 s (pt05_boots 1.33 s, the shortest; rw22_six 4.17
+s, the longest: the stare's silence; gt19_older 3.71 s), with am_michael 1.54 to 4.58 s, except the three flash
+cuts of beat 16, bound to the words of one sentence ("I ended a full stack of worlds."; no pause can lengthen the
+middle one): 0.75 / 0.54 / 1.17 s (18 / 13 / 28 frames; the snaps leave 11 and 26 frames of picture; they were
+0.92 / 0.79 / 1.38 s). Under about 1.3 s a shot carries ONE action, not two (the flash cuts: one look; pt05 the run
+and skid that stops, gt04 the run past the lens, pt09 the charge into the one blow, br15 the crouch spam with the
+head snaps). Two cuts moved for it (SHOTS): with every cut at its sentence's start pt05_boots was 1.04 s (a sprint,
+a skid and a hold under "He wore golden boots,") and pt09_axe 1.17 s (the charge and the blow): pt05 now starts 7
+frames before its sentence's cut and pt09 6 frames before, each in a silence opened by as much (b04, b08 above).
+
+THE EDIT (the story's devices, designed into the plan below; frames of the re-voiced film, 1233)
+  * THE RESET: on "ended" (pt10, 485) the picture SNAPS to black and stays black to the cut into br11, 10 frames
+    (485-494, 0.42 s; 13 before), with the caption "ended" held on the black (RESETS). Then the voice rests (0.5 s
+    after "ended") and br11's empty bridge comes up out of black on 495, IN THE SILENCE, 9 frames before "New"
+    (504): br11 starts 7 frames before its sentence's own cut, so the new world is seen before it is named. The
+    flash cuts of beat 16 are snaps too (SNAPS: 2 black frames at the start of fl16_treasure and fl16_home): each
+    world that ends goes to black.
+  * BEAT 5 IS TWO SHOTS, cut on "so" (237): pt05_boots (the boot framing: the legs sprint in from 205, in the
+    silence after "ran in", 9 frames before "He wore golden boots,") and rw05_family (the brothers turn from the
+    gold to the boots, from the boots' height: "so my brothers thought he was family"). The story's rack focus
+    inside the boot framing has no picture: from that lens the runner's torso and arms cover the piglins' heads
+    wherever they stand (the technical check; measured).
+  * THE STRIKE: pt09_axe starts on 412, 8 frames before "I hit him with my axe." (420; "axe" 434): the brute is
+    already charging in the silence after "Mostly gravel."; the cut into pt10 (446) lands while the runner is in
+    the air.
+  * THE FLASH CUTS: fl16_bridge starts 10 frames BEFORE "I" (746; 8 before the sentence's own cut, in the silence
+    after "can't": the first world is seen before it is named), fl16_treasure on "full" (754), fl16_home on "worlds"
+    (767), the last one longer because it is home and it settles into "I started waiting at the gate". These three
+    are the only shots under 1.2 s: the story's device ("three flash cuts of about a second each"; at this voice a
+    sentence's worth). No shot is longer than 5 s.
+  * THE MATCH CUT AND THE OLDER WORLD: gt18 holds 23 frames after "come" (848) to the match cut (879); the music's
+    turnaround lands on 876. gt19 (89 frames) holds the empty gateway after the runner has gone, in the 1.21 s after
+    "me" (937).
+  * THE SIX-SECOND STARE: rw21 (44 frames) + rw22 (100) = 144 frames exactly (1019-1162); "Six seconds." is spoken
+    in the first 19 frames of rw22, then 3.4 s of silence (the music draining from 1101); the cut into rw23 (1163)
+    lands 2 frames before "Nothing".
+  * THE END: "Nothing." is held 2.0 s, then a PLAIN cut to black for the last 8 frames (1226-1233, END_BLACK; no
     caption on it: not the snap that meant a reset, this world does not end); the Reel then loops to frame 1.
   * RE-USED FRAMES (films/sixseconds_common.py CAMS): the gate frame gt03 / gt18 / gt19 (the 18 -> 19 cut is the
     pixel match cut: only the brute is gone, and the runner is a small figure in the corridor on its first frame:
     gt19's docstring; the story's fourth use, beat 23, is replaced by the story's own fallback, the reverse angle:
     the gate frame cannot give a face turning to the gateway behind him); the boot framing pt05 / br11
     (BOOT_FRAME); the ingot row rw02 / rw21; the pit camera pt06 / pt20.
+
+THE FRAME NUMBERS BELOW, in the sections of the earlier passes, are the am_michael film's (1578 frames);
+tools/sixseconds_revoice_retime.py maps them.
 
 THE LEAD'S PASS AFTER THE MACHINE RESTART (Nov 26; the earlier lead was cut off mid-job, its work checked here):
   kept: the narration (--check: current; --phonemes: nothing to respell), the plan, the two skies, the five sequences
@@ -120,7 +171,8 @@ THE SKIES (two; each costs one more build, about 2 s, per render command that ha
             Its cost, measured (tools.sixseconds_palette --sky soul): the teal fill lifts the blackstone, so the
             brute's separation drops: br12 x 1.52 (1.74 under nether_wastes), fl16_bridge x 1.56, br15 x 3.25 (its
             new camera): all pass the 1.5 rule, br12 and fl16_bridge at the limit (their docstrings say what to do).
-            Sky segments of the film: 1-667 wastes, 668-1020 soul, 1021-1578 wastes.
+            Sky segments of the film: 1-494 wastes, 495-753 soul, 754-1233 wastes (the am_michael film: 1-667,
+            668-1020, 1021-1578).
 """
 import importlib
 import os
@@ -200,7 +252,7 @@ NARRATION = {
         {"text": "He turned into smoke, and the whole world ended.", "id": "b10", "pause": 0.5},
         {"text": "New world, different bastion, same boots.", "id": "b11", "pause": 0.45},
         # 0.4 - 9 ms (not heard): "on a pillar" puts two short words in 2.7 frames; at this sentence's phase against
-        # the frame grid every caption keeps two frames, with 11 ms either side to spare (--fit)
+        # the frame grid every caption keeps two frames, with 11 ms or more either side to spare (--fit)
         {"text": "Every world has a bastion, and every bastion has me.", "id": "b12", "pause": 0.391},
         {"text": "He hid on a pillar and threw gold at me.", "id": "b13", "pause": 0.35},
         {"text": "I looked at it for zero seconds.", "id": "b14", "pause": 0.45},
@@ -209,8 +261,8 @@ NARRATION = {
         {"text": "I started waiting at the gate.", "id": "b17", "pause": 0.45},
         {"text": "One day, he didn't come.", "id": "b18", "pause": 1.1},               # hold a full second: the turn
         # 0.5 + 17 frames: the runner's way from far down the corridor through the brute's spot and out of the frame
-        # takes about 70 frames at sprint-jump speed; the story then holds on the EMPTY gateway and landing (20
-        # frames of it after he is gone; with 0.5 the cut came 2 frames after his exit)
+        # takes about 70 frames at sprint-jump speed; the story then holds on the EMPTY gateway and landing (18
+        # frames of it after he is gone, as gt19 runs now; with 0.5 the cut came 2 frames after his exit)
         {"text": "He found an older version of the world, from before they added me.", "id": "b19", "pause": 1.208333},
         {"text": "In that bastion, everyone likes gold.", "id": "b20", "pause": 0.6},
         # the ending a tenth slower (The Hello's last lines too); the pause after "Six seconds." makes rw21 + rw22
@@ -222,6 +274,19 @@ NARRATION = {
         {"text": "Nothing.", "id": "b23", "speed": 0.9},
     ],
 }
+
+# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 3.898 s
+# into the track (beat 6 of its grid, less the 0.03 s fade-in; tools/music_track.py suggest sixseconds): the loop's
+# turnaround (the riser and the loudest sub hit) lands at 36.5 s, frame 876, in the 1.1 s hold after "One day, he
+# didn't come." (the story's turn: the brute alone in the gateway, the music up 3.8 dB there), two frames before the
+# match cut into the older world, and the loop starts over on "older" (37.1 s): the older version of the world
+# begins on the music's own start. The first turnaround falls on "gravel" (16.0 s, dipped under the voice). It
+# drains in the stare: up 1.3 dB after "Six seconds." and gone over 2.5 s by the cut into "Nothing." (48.4 s), so
+# the second half of the six seconds goes quiet and "Nothing." and the last image play dry. The Reel's loop brings
+# it back on frame 1. Measured (tools/music_mix.py film sixseconds, exact stems): voice over music in speech 15.5 LU
+# median (12.7 the worst tenth), 1-4 kHz >= 13.5 dB; the music -31.2 LUFS under speech, up 3.4 dB in the pauses on
+# average; the programme -16.00 LUFS, -2.02 dBTP.
+MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 3.898, "end": "b23", "fade_out": 2.5}
 
 # The skies (engine.nether.Stage: preset "nether" + the biome whose fog the game shows; keys nether.SKY_KEYS).
 # render.py builds the film once per sky that has work. Two entries, each for a reason (module docstring):
