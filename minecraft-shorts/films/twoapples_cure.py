@@ -137,10 +137,15 @@ def cu14_apple(st, s, C, nar):
     THE TECHNICAL CHECK (plan review): the hero was his ARM (off the frame: tools/twoapples_palette failed every run),
       the apple's bottom in the caption band, the green face a sliver. FIXED: the hero is the apple itself (the object
       Player.hold returns = C.held(steve)); Steve stays at ug_counter_steve (cu13's place) and the set's b14 camera is
-      carried there (_b14_beside), a little lower (APPLE_CAM_DZ) and aimed a little over the apple (APPLE_AIM_DZ).
-    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2): the apple x 50 / y 55 on frame 1, "one" (650) and the
-      end (hero; above the caption band); zombie dad x 69 / y 21 (hero, inside the safe area). Not rendered or
-      palette-checked after the fix: tools/twoapples_palette 650 is the director's first check.
+      carried there (_b14_beside), APPLE_BACK times further from the apple, APPLE_CAM_DZ lower (a lower lens brings the
+      far face down toward the near apple) and aimed APPLE_AIM_DZ over it.
+    MEASURED ON THE NEW FRAMES (tools/twoapples_palette 650 = "one", final quality, Dec 2; out/test/twoapples_revoice/
+      cu14_650_pal_a / _b / _c.png): with the set's distance (pal_a) the apple filled x 16-88 / y 33-78 % and only the
+      top of the face showed (both heroes FAIL); now (pal_c) the apple x 34-76 / y 37-67 %, sharp and the brightest
+      thing in the frame, Steve's sleeve and hand in the soft foreground at the left, the green face with the book hat
+      soft behind it in the upper half (its eyes about y 22 %): the apple PASSES (90 % inside the safe area), zombie
+      dad FAILS (48 % inside: his hat in the top icon zone; a background, soft by design: the director may take him
+      out of st.hero or aim a hair lower, which sinks the apple into the caption band). Steve's shirt hue ok.
     STUB NOW: the apple in his raised right hand, a slow push toward it (APPLE_PUSH) so frame 1 moves. Heroes: the
       apple, zombie dad.
     """
@@ -154,6 +159,7 @@ def cu14_apple(st, s, C, nar):
     apple = tuple(steve.item_point("right", f0 + 6))
     aim = (apple[0], apple[1], apple[2] + APPLE_AIM_DZ)      # aimed a little over it: the green face comes down
     pos = TC.up(_b14_beside(C, steve, f0, "right"), APPLE_CAM_DZ)
+    pos = tuple(a + APPLE_BACK * (p - a) for p, a in zip(pos, apple))      # further back: the apple smaller
     pos1 = tuple(p + APPLE_PUSH * (a - p) for p, a in zip(pos, apple))
     C.cam(s, None, pos=pos, target=aim, pos1=pos1, target1=aim, focus=apple,
           lens=C.camera_spec("set:b14")["lens"], fstop=C.camera_spec("set:b14")["fstop"])
@@ -181,8 +187,10 @@ def _b14_beside(C, steve, frame, hand):
 
 
 APPLE_PUSH = 0.08      # cu14: the camera moves this share of the way to the apple over the shot
-APPLE_AIM_DZ = 0.05    # cu14: the aim this much over the apple (the apple sinks a little, zombie dad comes into y 14+)
-APPLE_CAM_DZ = -0.08   # cu14: the camera this much lower than the set's b14 (zombie dad lower in the frame)
+APPLE_AIM_DZ = 0.03    # cu14: the aim this much over the apple (the apple sinks a little, zombie dad comes into y 14+)
+APPLE_BACK = 1.45      # cu14: the camera this many times the b14 distance from the apple (at 1.0 the apple filled x
+#                        16-88 / y 33-78 % and the green face was cut at the top: tools/twoapples_palette 650 failed)
+APPLE_CAM_DZ = -0.25   # cu14: the camera this much lower than the set's b14 (zombie dad lower in the frame)
 
 
 def cu15_two(st, s, C, nar):

@@ -1,4 +1,4 @@
-"""Leg Day: 65.50 narrated seconds (1572 frames), 24 sentences, 23 shots, two skies. Told by the town's one redstoner.
+"""Leg Day: 48.75 narrated seconds (1170 frames), 24 sentences, 23 shots, two skies. Told by the town's one redstoner.
 
     "In this town, everyone wants to get ripped. ... They call it leg day. I call it reloading."
                  (stories/redstoner.json: the story, the picture of every beat, the risks and their fallbacks;
@@ -24,7 +24,10 @@ films/legday_common.py; the set itself: films/legday_set.py):
 
     $TTS tools/narrate.py legday --check                 # the voice is spoken and committed: narration/legday.*
     $BPY -m tools.legday_timeline [--check|--json]       # the shot plan with frames and words; caption proof
-    $BPY -m tools.legday_shots render --shots rd19_drop --frame 1215 --zones     # stills of single shots (one
+    $BPY -m tools.legday_revoice [--map F ...|--events]  # every shot old (am_michael, 1572) -> new, with its words;
+                                                         #   an old frame's moment now; the clocks on the new frames
+    $BPY -m tools.music_mix film legday                  # the narration with its MUSIC, mixed and measured (no frames)
+    $BPY -m tools.legday_shots render --shots rd19_drop --frame 880 --zones      # stills of single shots (one
                                                          #   build per sky; 540x960, 16 samples by default)
     $BPY -m tools.legday_shots tiles --sky gold; ... --sky dusk; ... sheet       # one tile per shot
     $BPY -m tools.legday_geo --sky gold sq08_arms:470    # heads, face pixels, angle to the lens, what blocks them
@@ -36,10 +39,30 @@ films/legday_common.py; the set itself: films/legday_set.py):
     $BPY -m render legday --frames all --max-seconds 240 # FINAL frames: this film's final quality is 540x960 at
                                                          #   16 samples (set in build(); never pass --res/--samples)
 
-THE VOICE IS COMMITTED (am_michael, speed 1.0; "That left a banner and a bottle." and the last line "I call it
-reloading." at 0.9). Changing a word, a pause, the voice or a speed below makes narration/legday.json stale (build
-stops) and, once spoken again, moves every cut after it: do not, unless the orchestrator says so.
-Spoken four times by the lead: 65.83 s with the first pauses; then the pauses shaped (the two "They call it leg
+THE VOICE IS COMMITTED (since Dec 2: the client's narrator, am_adam with "tape_speed": 1.35; "That left a banner and
+a bottle." and the last line "I call it reloading." at Kokoro speed 0.9). Changing a word, a pause, the voice or a
+speed below makes narration/legday.json stale (build stops) and, once spoken again, moves every cut after it: do
+not, unless the orchestrator says so.
+THE CLIENT'S NARRATOR (Dec 2, the re-voice): Kokoro's am_adam played 1.35 x faster with the pitch rising (the reels'
+ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). The client was told the films run
+about 50 s: every word is kept (165), the speech runs 34.3 s at 4.81 words a second (51.7 s at 3.2 with am_michael),
+and the film is 48.75 s = 1170 frames (65.50 s = 1572 before). Listened to first as a copy with the old pauses (out/
+test/narrate_legday_am_adam_t1.35.*, 48.04 s); THREE PAUSES CHANGED, each for a picture: b19 0.8 -> 1.5 s (THE DROP:
+an 18-block fall is 41 frames and a mob's death poof comes 24 frames after the kill, clocks the voice does not
+shorten; released on "pulled" (legday_common RELEASE, was "back") the anvils land ON "road" (877) and rd19 holds the
+poofs and the drops to 916; with 0.8 the shot would have ended 22 frames after the landing, before the poofs);
+b11 0.35 -> 0.34 and b22 0.365 -> 0.385 (sub-frame phases: the two "They call it leg day." start 0.60 and 0.62 of a
+frame into their frames, so cl12 and cl23 are 37 frames each with their words on the same shot frames, +2 +5 +10
++11 +16; at 0.35 b12's "leg" sat exactly on a frame boundary). No line is a question: no "lift". Heard back
+(tools/narrate.py --hear narration/legday.wav, out/test/narrate_heard_legday.json): all 165 words as written,
+"redstoner" as "red stoner" (the narrator's built-in respelling "red-stoner", as before) and "twelve" written "12" in
+three places; heard starts against the json: median 0.5 frames, 156 of 165 within two frames, worst -4.2 ("ran",
+the recogniser's early start inside speech, as in the narrator's self-test). Onset check on the delivered audio: 29
+words after a silence, all within one frame. narrate.py's "LENGTH: 48.8 s is 11.2 s SHORT of one minute" is
+expected for this voice. CAPTIONS: one caption is on for a single frame, "a" (169) of "and a cow" (168, 169, 170:
+three words a frame apart); tools.legday_timeline proves no placement under the narrator's rules avoids it.
+WITH am_michael (Nov 26, the film the five directors shot): spoken four times by the lead: 65.83 s with the first
+pauses; then the pauses shaped (the two "They call it leg
 day." shots made the same length, 45 frames each: the second is an exact repeat of the first; the story's turns
 kept longer: before "But I'm a redstoner", after "He said that's cheating", "Nobody asked why", the drop, and before
 dusk), 65.29 s; then, after the story review, (1) "That left a banner and a bottle." slowed to 0.9: measured in
@@ -57,15 +80,24 @@ voice model's timing (narrate.py CHECK); the model's timing is the one used (the
 GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below):
 a broken file or shot prints "[legday] !!! ..." and gets a stand-in; LEGDAY_STRICT=1 makes every error fatal.
 
-THE SHOT LENGTHS: every shot is 1.6 to 4.5 s except sq02_reps (5.50 s): beats 2 AND 3 are ONE take, as the story
-asks ("The same take carries on and drifts back"): the stone bursts on "drops", nothing drops, the empty grass is
-held, Steve steps to the next stone, the pull-back shows the row and the pickaxe. A cut at "It drops nothing" would
-sit four frames before the burst and hide the one thing the line is about.
+THE SHOT LENGTHS (the client's narrator): every shot is 1.29 to 3.96 s (sq07_bench 1.29 s and tp18_lever 1.33 s
+the shortest, rd19_drop 3.96 s the longest; with am_michael 1.6 to 4.5 s). sq02_reps (3.88 s) carries beats 2 AND 3
+in ONE take, as the story asks ("The same take carries on and drifts back"): the stone bursts on "drops", nothing
+drops, the empty grass is held, Steve steps to the next stone, the pull-back shows the row and the pickaxe; a cut at
+"It drops nothing" (89) would sit four frames before the burst (93) and hide the one thing the line is about.
+UNDER ABOUT 1.3 s A SHOT CARRIES ONE ACTION, NOT TWO: sq07 the planted torch and the circuit it lights (one cause, one chain: dust,
+repeater, lamp, piston on "redstoner"), tp18 the flip and the dust going dark in the same tick; their head turns
+are a beat after, not a second action. Shots of 1.4 to 1.6 s carry one action and its hold (pn06 the turn away and
+the walk out, rd15 the captain's look, rd16 the charge stopped dead by the arrows, cl12 / cl23 the legs, sq10 the
+head turned away). No cut moved to another word and no shot was merged in the re-voice: every action the story asks
+of a shot still fits it (the sequence notes in the lead's re-voice report give each shot's new word frames and
+every keyed frame that must move).
 THE DIP: the cut from rd21 (gold, the road after the drop) to cl22 (dusk, the climb again) dips to black (DIPS):
 the day passes ("before dark"), and the twelve pistons push their planks out again INSIDE the two black frames
 (REARM: the trap is reloaded where nobody sees it, which is the story's point).
-THE END: the last image holds 1.75 s after "reloading" (the story: "hold one second after the last word, then
-cut to black"; the brief: about two), then the last 6 frames are black (END_BLACK); the Reel loops to frame 1.
+THE END: the last image holds 1.75 s after "reloading" (its sound ends on 1122, black from 1165; the story: "hold
+one second after the last word, then cut to black"; the brief: about two), then the last 6 frames are black
+(END_BLACK); the Reel loops to frame 1.
 """
 import importlib
 import os
@@ -114,11 +146,15 @@ def _import(seq):
 STAND_IN = {"square": "square_wide", "pens": "pens_wide", "climb": "climb", "top": "top_row", "road": "road_shelf"}
 
 # The narration: stories/redstoner.json word for word, one entry per sentence (165 words). Pauses are after the
-# sentence, voice to voice; default 0.35 s. Spoken length 51.7 s; with these pauses the film is 65.50 s = 1572 frames.
+# sentence, voice to voice, in FILM seconds (the tape speed never shortens them); default 0.35 s.
+# THE CLIENT'S NARRATOR (Dec 2): am_adam played 1.35 x faster with the pitch rising (tape_speed: the reels' ElevenLabs
+# "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Speech 34.3 s at 4.81 words/s; with these
+# pauses the film is 48.75 s = 1170 frames (it was 65.50 s = 1572 with am_michael at 1.0). Speeds as before (b20 and
+# b24 at Kokoro 0.9, before the tape). No line is a question: no "lift".
 NARRATION = {
-    "voice": "am_michael", "speed": 1.0,
-    "tail": 2.0,                                    # the last image holds 1.75 s after the last word, then the last
-    #                                                 6 frames are black (END_BLACK: the story's cut to black)
+    "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
+    "tail": 2.0,                                    # the last image holds about 1.75 s after the last word, then the
+    #                                                 last 6 frames are black (END_BLACK: the story's cut to black)
     "lines": [
         {"text": "In this town, everyone wants to get ripped.", "id": "b01"},
         {"text": "Steve mines stone with his fists.", "id": "b02"},
@@ -130,26 +166,48 @@ NARRATION = {
         {"text": "My arms are three pixels wide, and theirs are four.", "id": "b08", "pause": 0.45},
         {"text": "Steve asked how much my piston lifts, and I said twelve blocks.", "id": "b09"},
         {"text": "He said that's cheating.", "id": "b10", "pause": 0.6},            # to the wall
-        {"text": "Every day they carry twelve anvils up the wall.", "id": "b11"},
-        {"text": "They call it leg day.", "id": "b12", "pause": 0.7},               # = b23: the same 45 frames
+        # 0.34 (the default 0.35 less 10 ms): b12 on the sub-frame phase 0.60 of a frame, where its five words fall
+        # on the same shot frames as b23's (see b22); at 0.35 its "leg" sat exactly ON a frame boundary (phase 0.84)
+        {"text": "Every day they carry twelve anvils up the wall.", "id": "b11", "pause": 0.34},
+        {"text": "They call it leg day.", "id": "b12", "pause": 0.7},               # = b23: the same 37 frames
         {"text": "Under each anvil, I put a sticky piston.", "id": "b13"},
         {"text": "Nobody asked why.", "id": "b14", "pause": 0.8},                   # the story turns: the patrol
         {"text": "Then the pillagers came.", "id": "b15", "pause": 0.45},
         {"text": "Everyone ran out to punch them.", "id": "b16"},
         {"text": "Pillagers have crossbows, so everyone hid behind the cows.", "id": "b17", "pause": 0.5},
         {"text": "I flipped one lever.", "id": "b18", "pause": 0.45},
-        {"text": "Twelve pistons pulled back, and twelve anvils fell on the road.", "id": "b19", "pause": 0.8},
+        # 1.5 s (was 0.8, the re-voice): THE DROP keeps the game's clocks, which the faster voice does not shorten:
+        # an 18-block fall takes 41 frames (legday_common LAND_AFTER) and a mob's death poof comes 24 frames after
+        # the kill. Released on "pulled", the anvils land ON "road"; with 0.8 the shot ended 22 frames after the
+        # landing, before the poofs and the drops (they would have bloomed in rd20's push)
+        {"text": "Twelve pistons pulled back, and twelve anvils fell on the road.", "id": "b19", "pause": 1.5},
         # slowed after review: by syllables the fastest line (5.4/s at 1.0), on the smallest picture (the bottle)
         {"text": "That left a banner and a bottle.", "id": "b20", "pause": 0.5, "speed": 0.9},
         {"text": "Steve still says redstone is cheating.", "id": "b21", "pause": 0.7},   # the day passes (dip)
-        {"text": "But they carried all twelve back up before dark.", "id": "b22", "pause": 0.365},   # b23 on b12's
-        #                                                 sub-frame phase: its words on the same shot frames as b12's
+        # 0.385: b23 on b12's sub-frame phase (0.62 against 0.60 of a frame, both mid-window): its words fall on the
+        # same shot frames as b12's (+2 +5 +10 +11 +16), and cl23 is cl12's length
+        {"text": "But they carried all twelve back up before dark.", "id": "b22", "pause": 0.385},
         {"text": "They call it leg day.", "id": "b23", "pause": 0.7},               # = b12; before the last line
-        # the last line a tenth slower: the storyteller slows down for the ending (at 1.0 it went by in 1.11 s,
-        # 3.6 words a second, faster than the film's 3.2)
+        # the last line a tenth slower: the storyteller slows down for the ending (Kokoro speed, before the tape)
         {"text": "I call it reloading.", "id": "b24", "speed": 0.9},
     ],
 }
+
+# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 2.619 s
+# into the track (beat 4, a downbeat, less the 0.03 s fade-in: the film opens on a bar; tools/music_track.py suggest
+# legday ranks it first): the loop's turnaround (its loudest sub-bass hit and the riser) lands twice on the story:
+# at 17.28 s (frame 415), ducked under "...and I SAID twelve blocks", as the column rises on the lever (sq09: "said"
+# 414), and at 37.74 s (frame 906) in the 1.5 s silence after "...fell on the road." (the music up 5 dB there, the
+# film's one full rise): after the anvils land (877) and the poofs (about 898-903), with the next loop starting under
+# "That left a banner and a bottle.". THE END: the music drains over 0.8 s from "...leg DAY." (b23) and is silent
+# on the cut before "I call it reloading." (b24's cut, 1099 = 45.75 s): the punchline, the trap reloaded by their
+# workout, and the 2 s hold on the re-armed row play dry, as The Hello's twist does; the Reel's loop brings the music
+# back on frame 1. Measured (tools.music_mix film legday; audio-only out/test/music_film_legday.m4a, not committed):
+# voice over music in speech 15.7 LU (400 ms windows, p10 13.0), 14.3 (3 s, p10 13.1), through a phone 15.4 / 13.9;
+# 1-4 kHz bands >= 14.3 dB; music -31.3 LUFS under speech, up +2.5 dB in pauses (max +6.8); programme -16.00 LUFS,
+# -2.02 dBTP. Without the end (out/test/music_film_legday_noend.m4a) the numbers are the same (15.6 / 14.2): the
+# end is the story's choice, not the level's. Nobody has listened to it by ear.
+MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 2.619, "end": "b24", "fade_out": 0.8}
 
 # The skies (films.lookdev.Stage: arguments of look.set_time / look.setup_compositor). render.py builds the film
 # once per sky that has work. az = where the sun stands, degrees counter-clockwise from east (90 = north).
@@ -185,7 +243,7 @@ SKIES = {
 # take (see the module docstring).
 SHOTS = [
     ("sq01_squats", 1, "square", "gold", "b01"),
-    ("sq02_reps", 2, "square", "gold", "b02"),              # beats 2 AND 3: one take, 5.5 s
+    ("sq02_reps", 2, "square", "gold", "b02"),              # beats 2 AND 3: one take, 3.88 s
     ("pn04_farms", 4, "pens", "gold", "b04"),
     ("pn05_milk", 5, "pens", "gold", "b05"),
     ("pn06_told", 6, "pens", "gold", "b06"),
@@ -210,11 +268,11 @@ SHOTS = [
 ]
 BEATS = {"sq02_reps": (2, 3)}                  # a shot that carries more than one beat (default: its own beat)
 SKY_CHANGE = {}                                # no sky changes inside a shot
-DIPS = {"cl22_dusk": dict(out=3, hold=1, back=3)}    # the day passes: black on the cut and one frame more (1373,
-#                                                      1374), fading out from 1370, back by 1377 ("But" is on 1375:
+DIPS = {"cl22_dusk": dict(out=3, hold=1, back=3)}    # the day passes: black on the cut and one frame more (1011,
+#                                                      1012), fading out from 1008, back by 1016 ("But" is on 1013:
 #                                                      its caption is drawn over the dip at full strength)
-END_BLACK = 6      # the story's "then cut to black": the last 6 frames (0.25 s) are black (an encoder dip with no
-#                    way back), after a hold of 1.75 s on the narrator at the lever; the Reel then loops to frame 1
+END_BLACK = 6      # the story's "then cut to black": the last 6 frames (0.25 s, 1165-1170) are black (an encoder dip
+#                    with no way back), after a hold of 1.75 s on the narrator at the lever; the Reel then loops
 
 # THE ANVILS ON THE SHELF, shot by shot (the lead's: build() applies it to every shot, stand-ins included; a
 # sequence director does not st.use anvils himself). films/legday_common.py SHELF names the states: which set
@@ -235,9 +293,9 @@ SHELF = {
     "cl22_dusk": "dusk_eight", "cl23_legday": "dusk_eight", "tp24_reloading": "dusk_eleven",
 }
 # THE RE-ARM (the lead's, keyed by build() just before cl22_dusk's function): the twelve sticky pistons push their
-# planks out again starting half a frame before cl22's first frame (the move takes 2.4 frames: [1372.5, 1374.9],
-# entirely inside the dip's two black frames 1373-1374; frame 1372, at a third of the picture, still shows them in),
-# the lever is on and the dust lit again from 1373. See legday_common.LegDay.rearm.
+# planks out again starting half a frame before cl22's first frame (the move takes 2.4 frames: [1010.5, 1012.9],
+# entirely inside the dip's two black frames 1011-1012; frame 1010, at a third of the picture, still shows them in),
+# the lever is on and the dust lit again from 1011. See legday_common.LegDay.rearm.
 REARM = "cl22_dusk"
 
 

@@ -15,6 +15,12 @@ FRAMES: every frame number below is the RE-VOICED film's (Dec 2: the client's na
   film had 1544 and these shots at 145-210, 998-1046, 1047-1100). Nothing in the code holds a frame number: the
   shots read their words (C.at), the sky change (C.T) and their own first / last frames, and both pushes are speeds
   or paths, so the re-voice moved every action with its word. Re-timed and re-measured in the re-voice pass.
+THE FINAL PASS (Dec 2, the lead after the whole-film preview's reviews; the last change before the final render):
+  in03 wakes Steve on "ended". The game's tick that skips the night also wakes every sleeping player (ServerLevel
+  -> wakeUpAllPlayers -> LivingEntity.stopSleeping): he stands beside his bed in that same tick, turned to it; a
+  player can never lie in a bed by day. From 125 the red bed is EMPTY and he stands at the right edge of the frame
+  (WAKE_SPOT, in03_bed's docstring): the night skip as every player knows it, and the empty bed that in16 opens on.
+  Only in03's 25 gold frames changed (125-149); in16 / in17 and in03's night frames kept their fingerprints.
 THE BED CAMERA of beats 3 and 16 (BED_CAM, ONE constant used by both shots, with the same linear push speed, so
   in16 is exactly the first 40 frames of in03's camera path): inside the room, high at the west end of the bed wing
   and a little toward Steve's side, 21 mm, looking east down both beds to the pillows. The red bed with Steve in
@@ -45,7 +51,11 @@ THE SKIES: "night" (since the lead's pass the moon in the north-east behind the 
   80.1 -> 107.3 (x1.34). The room gets brighter at the snap and the wall keeps its cobblestone (mean 142.6-143.2 on
   125-149: the sunlit cobblestone of the gold shots is 133-144). At 1300 W (the delivered film, old frames 181 /
   195, other boxes) it was whole frame x1.77, walls x1.56 and the wall cream-white (mean 181, 8.2 % over 235).
-  palette_check in03@118 (night), in03@137 and @149 (gold), in16@751 pass every check they make (numbers in the
+  With Steve up from 125 (the final pass; out/test/hello_rv_fix_in03_bed_125 / 137 / 149.png) every box is the
+  same to 1 grey level (wall 142.5-143.1, pane 146.5-147.5, floor 103.5-104.0, child's bed 164.6-165.1, frame
+  106.7-107.3) but the red bed's side, 41.6-45.6 (his iron legs are off the bed).
+  palette_check in03@118 (night), in03@125 / @137 / @149 (gold), in16@751 pass every colour check they make; in03's
+  gold frames fail the "steve in safe area" check BY DESIGN (he stands at the right edge, x 91-99 %; numbers in the
   shots' MEASURED).
 LIGHT: house_a's torches and its room fill are one group ("house_a"): raise them only together (LIGHTS
   "night_room"); lit cobblestone and villager skin are at the palette limit in there (CONTRACT.md). Film-local
@@ -75,6 +85,17 @@ BED_CAM = dict(pos=(15.5, -11.95, 3.75), target=(19.6, -10.65, 2.15), lens=21.0,
 BED_PUSH = 0.0035
 BED_SEED = 31
 CHILD_TURN = math.radians(35.0)     # the child's head turned toward Steve's pillow (about the body's long axis)
+# in03, from "ended": where the night skip stands Steve up, and what he faces. The game's own rule
+# (AbstractBedBlock.findStandUpPosition, LivingEntity.stopSleeping): the first free cell beside the bed's HEAD block,
+# on the side clockwise of the bed's facing (the red bed faces east, pillow east: SOUTH, cell (19, -13)) unless the
+# sleeper's yaw pointed that way (then NORTH, the gap between the beds, cell (19, -11)); he stands on its centre and
+# is turned to face the head block. South is the side of a player who got into bed from the room (facing east), and
+# the film took the night stand out of that cell (hello_common NIGHT_STAND_OUT), so it is free. The north cell holds
+# the wall torch between the pillows: standing there (tried, out/test/hello_rv_fixB_in03_bed_125.png) his head
+# covers the torch, his back is to the lens, and he fills the middle of the frame between the two beds.
+# South, the frame keeps its composition: the red bed empty in the middle, he at the right edge in profile.
+WAKE_SPOT = (19.5, -12.5, 1.0)      # the centre of cell (19, -13), on house_a's floor (z 1.0)
+WAKE_FACE = (19.5, -11.5)           # the centre of the red bed's head block: he faces north, across to the child
 
 # beat 17 (the story's fallback, from outside): low behind his right shoulder, below his eyes, looking up: the
 # starry sky over the roof, his head beside the lit pane, a slow push in. A PATH (0.54 block, start and end framings
@@ -115,11 +136,14 @@ def in03_bed(st, s, C, nar):
     STORY: Inside the house, locked off from beside the foot of the nearer bed, looking across both beds to the
     side wall, whose two-pane window sits just behind the far bed. Steve lies in the red bed in the foreground, the
     baby villager in the far bed with its head turned toward him and the lens. The window is moonlit blue with
-    stars. On the word ended the window and the light in the room snap to golden morning inside the same frame.
-    Neither of them has moved. About 3 seconds.
+    stars. On the word ended the window and the light in the room snap to golden morning inside the same frame,
+    and in that same frame Steve is up, standing beside his bed at the edge of the frame, as the game wakes every
+    sleeping player on the tick that skips the night: his bed is empty, as it will be in beat 16. The child has not
+    moved. About 2.0 seconds. (Until the final pass: "Neither of them has moved.")
     Cast: Steve, baby villager (narrator). Effects: red hero bed in the foreground and the white bed beyond, Steve
-    and the child in the lying pose, one camera rendered under the night sky and the golden sky, hard cut between
-    them on a word boundary, wall torch scaled down so the window carries the change.
+    and the child in the lying pose, Steve standing beside his bed from the word ended, one camera rendered under
+    the night sky and the golden sky, hard cut between them on a word boundary, wall torch scaled down so the
+    window carries the change.
 
     WHAT IT NOW DOES (BED_CAM, module docstring): from the west end of the bed wing, high, looking east down both
     beds: Steve in iron (chestplate, leggings, boots, no helmet, empty hands) asleep on the red bed at the right,
@@ -134,8 +158,13 @@ def in03_bed(st, s, C, nar):
       "ended" 125     the SAME frame in gold (the film's st.sky_change): blue sky and white clouds in the pane, the
                       torches down to 0.35 (C.lights "gold_room", at=125, same near / radius) and C.morning on
                       (600 W): the whole room brighter (whole frame x1.34, pane x1.61, floor x1.43, wall x1.22, the
-                      child's bed x1.28; the torch-lit red bed's side x0.83). Nobody moves: the push and the
-                      handheld go on through the change; 25 gold frames, 16 of them after the word.
+                      child's bed x1.28). In the SAME frame Steve is up (C.put on the change, a hard cut like the
+                      game's one tick): the red bed empty and made in the middle of the frame, he standing on its
+                      south side beside the pillow (WAKE_SPOT, the game's stand-up cell), turned to the bed and so
+                      to the child, in profile at the right edge (head x 91-99 %), dead still to the cut. The child
+                      stays down, its head turned to his empty pillow (the game wakes a baby villager at day time
+                      10, half a second later; it lies 12 frames longer here: the narrator watches). The push and
+                      the handheld go on through the change; 25 gold frames, 16 of them after the word.
     WHY IRON: the brief has him in iron in beats 1 to 5 and a player sleeps in his armor; with this camera his face
       reads on the pillow (64 px, eyes y 55 %), and the plain teal shirt stays the watcher's sign (beats 7 onward).
       The sword is taken out of his hand for the night (Player.hold(None)).
@@ -143,10 +172,18 @@ def in03_bed(st, s, C, nar):
       night light ("night_room", near house_a_center, radius 14) is in16's. HC.RED_BED / HC.CHILD_BED.
       Cast: C.actor("steve_iron", "in"), C.actor("child", "in"). Player.sleep = Character.lie_down.
     NEIGHBOURS: before, dn02_fight (the door at night); after, dg04_hello (the doorstep in golden morning: he is up
-      and crouches at the child). Hard cuts.
+      and crouches at the child; in03 now ends with him up beside his bed). Hard cuts. in16_empty opens on this
+      camera with the red bed empty: in03's last 25 frames show the same empty bed with him beside it.
+    WHY HE STANDS UP (the final pass, a reviewer's finding confirmed in the game's code): the tick that skips the
+      night calls ServerLevel.wakeUpAllPlayers; LivingEntity.stopSleeping puts the sleeper on
+      AbstractBedBlock.findStandUpPosition and turns him to the bed; Player.tick also gets a sleeper out of bed as
+      soon as the bed's rule no longer lets him sleep (BedRule.canSleep: by day). Steve asleep in the gold room for
+      a second (the preview, 125-149) is something a player never sees.
     RISK (story): the hard change from night to gold inside one frame can read as a glitch: the camera keeps moving
-      through it and nobody moves, so only the light changes; the "four-frame dissolve" is not available (one sky
-      per frame).
+      through it; the "four-frame dissolve" is not available (one sky per frame). With the bed emptying in the
+      same frame it reads as the game's night skip (light and sleeper change on one tick), which is what it is.
+      He is outside the Reels safe area once up (x 91-99 %, the icon column): the beat is carried by the empty bed
+      and the light in the middle of the frame; his profile at the edge only says he is up, not gone.
     MEASURED (re-voice pass): hello_geo at 101: child's head x 19-34 %, y 50-58 %, face 29 px; Steve's head x 62-75
       %, y 52-61 %, face 64 px; at 149: 17-36 % / 63-76 %, 30 / 66 px. palette_check in03@118 (night): stone G/R
       0.97, planks s 0.48, heroes steve x 63-74 % and child x 22-34 %, 100 % inside the safe area; in03@137 (gold):
@@ -162,13 +199,27 @@ def in03_bed(st, s, C, nar):
       "ended"), hello_in_rv_in03_bed_137_zones.png, hello_pal_in03_bed_149_zones.png (the last frame).
       Motion (270x480 / 7 preview): frame-to-frame 0.55-0.56 grey levels on 101-104, the head turn on top
       105-117, 30.99 on the snap 124 -> 125, 0.86 a frame in gold to 149 (no stop before dg04).
+    MEASURED (the final pass, Steve up from 125; the numbers above for 101-124 are unchanged, those frames kept
+      their fingerprints): hello_geo at 125: Steve's head x 90-108 %, y 42-52 % (eyes x 98 %, y 47 %), 82 px,
+      off 82 (profile, turned to the bed), clear; the child x 18-36 %, 30 px, as before; the pane (20, -11, 4..5)
+      x 62-63 %, y 7-24 %: nothing in front of it. At 149: Steve x 91-110 %, 84 px. palette_check in03@125 / @137 /
+      @149: stone G/R 0.94, planks s 0.56, robe hue 16 (137, 149), child x 20-34 %, 100 % inside the safe area;
+      "steve in safe area" FAILS by design (x 91-99 %, y 42-50 %, 0 % inside). The room's boxes at 125 / 137 / 149
+      within 1 grey level of the frames before (module docstring); the red bed's side 41.6-45.6 (was 52.7).
+      Stills (540x960 / 16): out/test/hello_rv_fix_in03_bed_125.png, _137.png, _149.png (each with _zones.png;
+      hello_pal_in03_bed_125 / 137 / 149.png are the palette renders, now of this version); the rejected north
+      cell: out/test/hello_rv_fixB_in03_bed_125.png. Motion (the whole-film preview 360x640 / 8, re-rendered
+      125-149): 0.54-0.62 grey levels a frame on 102-124, 33.8 on the snap 124 -> 125, 0.78-0.87 a frame in gold
+      to 149 (no stop before dg04; 56.4 on the cut 149 | 150).
     """
     f0, f1 = s.frame_start, s.frame_end
     steve = C.actor("steve_iron", "in")
     steve.hold(None)                                      # asleep with an empty hand (no sword in bed)
     kid = C.actor("child", "in")
     (red, red_yaw), (mine, my_yaw) = _beds(C)
+    change = C.T[s.name].change
     steve.sleep(f0, red, red_yaw)
+    C.put(steve, change, WAKE_SPOT, toward=WAKE_FACE)    # the tick that ends the night wakes him: up beside his bed
     kid.lie_down(f0, mine, my_yaw)
     a = C.at(s, "slept")
     _turn_head(kid, a - 2, a + 10, CHILD_TURN)            # on "slept" the child turns its head to him
@@ -178,7 +229,6 @@ def in03_bed(st, s, C, nar):
     st.hero(s, "child", kid)
     room = dict(near=C.A["house_a_center"], radius=14.0)
     C.lights(s, "night_room", **room)
-    change = C.T[s.name].change
     C.lights(s, "gold_room", at=change, **room)          # the torches nearly out from "ended" ...
     C.morning(s, change)                                  # ... and the morning light in through the north window
 
@@ -190,7 +240,7 @@ def in16_empty(st, s, C, nar):
 
     STORY: Night inside the house, the exact camera of beat 3. The red bed in the foreground is empty. Beyond it the
     baby villager lies in its own bed with its head turned toward the empty one. The window behind stays moonlit
-    blue. Locked off, nothing moves. About 2.2 seconds.
+    blue. Locked off, nothing moves. About 1.7 seconds.
     Cast: baby villager (narrator). Effects: red hero bed, empty; same camera as beat 3, night only; moonlit window
     that does not change.
 
@@ -199,7 +249,8 @@ def in16_empty(st, s, C, nar):
     the same night light. The red bed at the right is EMPTY and made; the child lies in its bed at the left with its
     head already turned 35 degrees to the empty pillow (and so to the lens) from the first frame, held to the last:
     in03's pose after "slept", without him. The pane above the torch shows the purple night sky with stars for the
-    whole shot. Moving on frame 742: the push and the handheld. Nothing is timed but the shared push.
+    whole shot. Moving on frame 742: the push and the handheld. Nothing is timed but the shared push. (Since the
+    final pass in03 ends on this bed empty in the morning, with him standing beside it: here it is empty at night.)
     SHARED: BED_CAM, the night light of in03 ("night_room", near house_a_center, radius 14), CHILD_TURN.
       Cast: C.actor("child", "in") (placed again on 742: lie_down is a cut).
     MEASURED (re-voice pass): hello_geo at 742: the child's head x 18-36 %, y 49-59 %, face 29 px, camera exactly
@@ -228,7 +279,7 @@ def in17_window(st, s, C, nar):
 
     STORY: The same room, the other end. The baby villager stands on the chair beside the table under the west
     window, the one window that faces the plaza, its big nose in profile close to the pane. Through the glass, small
-    on the moonlit plaza, he stands facing the house. Very slow push toward the window. About 2.5 seconds.
+    on the moonlit plaza, he stands facing the house. Very slow push toward the window. About 1.9 seconds.
     Cast: baby villager (narrator), the watcher (through the window, a dark shape eight blocks out). Effects: child
     standing on the oak stairs chair, single glass pane, moonlit plaza outside, slow push in.
     RISK (story) AND ITS FALLBACK, WHICH THIS SHOT USES: "the plaza is seen through a single glass pane past the

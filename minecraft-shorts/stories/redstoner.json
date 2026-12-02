@@ -5,11 +5,11 @@
  "logline": "In a town of gym-mad players who carry twelve anvils up a wall every day, the one thin-armed redstoner quietly puts a sticky piston under each anvil. When a pillager patrol shrugs off their fists, one lever drops the whole rack on the road, and the town, still calling redstone cheating, proudly hauls the weights back up without knowing their workout is how his trap reloads.",
  "narration": "In this town, everyone wants to get ripped. Steve mines stone with his fists. It drops nothing, and he counts that as one rep. There's a chicken farm, and a cow farm for protein shakes. Milk doesn't even fill you up. I haven't told them. But I'm a redstoner. My arms are three pixels wide, and theirs are four. Steve asked how much my piston lifts, and I said twelve blocks. He said that's cheating. Every day they carry twelve anvils up the wall. They call it leg day. Under each anvil, I put a sticky piston. Nobody asked why. Then the pillagers came. Everyone ran out to punch them. Pillagers have crossbows, so everyone hid behind the cows. I flipped one lever. Twelve pistons pulled back, and twelve anvils fell on the road. That left a banner and a bottle. Steve still says redstone is cheating. But they carried all twelve back up before dark. They call it leg day. I call it reloading.",
  "word_count": 165,
- "why_this_version": "Base: the editor's Leg Day, kept whole in structure, order and voice. Twenty-three of its twenty-four sentences are unchanged, including the user's opening and the closing pair, which already do what the brief asks (the town's workout turns out to be the trap's reload). One sentence changed: Only the banner was left became That left a banner and a bottle, because a patrol captain in current Java also drops an ominous bottle and the old line echoed Poppy's ending. Everything else I changed is in the pictures, where a player would have caught the film out: the arm comparison restaged frontally (a slim arm is only narrower from the front), dropped items moved out of pick-up reach, the milk gag turned into the real empty-tap-full loop, a power source for the bench circuit, an honest order for placing the last sticky piston, dust that goes dark in one tick, planks that pull in one block instead of vanishing, cobblestone under the shelf so the anvils land as blocks, and a shelf high enough to finish a captain with a banner on its head. Kept from the editor's notes: Draft 3's sprint-jump laps as the hook fallback, the dusk repeat of the leg day shot. Considered and rejected: a bro drinking the ominous bottle like a protein shake (funny, but it would give Bad Omen and start a raid, a thread this film cannot close, and there are no words to spare); plain pistons with the anvils standing on the bare arms (also true, but a plank shelf reads faster and sticky piston is the word players love); making the narrator Alex for the famous slim arms (the user wrote his, and the project's assets already hold the slim Efe skin). Running time by the beat sheet is about 63 seconds.",
+ "why_this_version": "Base: the editor's Leg Day, kept whole in structure, order and voice. Twenty-three of its twenty-four sentences are unchanged, including the user's opening and the closing pair, which already do what the brief asks (the town's workout turns out to be the trap's reload). One sentence changed: Only the banner was left became That left a banner and a bottle, because a patrol captain in current Java also drops an ominous bottle and the old line echoed Poppy's ending. Everything else I changed is in the pictures, where a player would have caught the film out: the arm comparison restaged frontally (a slim arm is only narrower from the front), dropped items moved out of pick-up reach, the milk gag turned into the real empty-tap-full loop, a power source for the bench circuit, an honest order for placing the last sticky piston, dust that goes dark in one tick, planks that pull in one block instead of vanishing, cobblestone under the shelf so the anvils land as blocks, and a shelf high enough to finish a captain with a banner on its head. Kept from the editor's notes: Draft 3's sprint-jump laps as the hook fallback, the dusk repeat of the leg day shot. Considered and rejected: a bro drinking the ominous bottle like a protein shake (funny, but it would give Bad Omen and start a raid, a thread this film cannot close, and there are no words to spare); plain pistons with the anvils standing on the bare arms (also true, but a plank shelf reads faster and sticky piston is the word players love); making the narrator Alex for the famous slim arms (the user wrote his, and the project's assets already hold the slim Efe skin). Running time by the beat sheet is about 63 seconds. RE-VOICED (Dec 2) in the client's narrator, am_adam played 1.35 x faster with the pitch rising: the same 165 words run 48.75 s (34.3 s of speech at 4.8 words a second); the client was told the films run about 50 s. Three pauses changed, each for a picture (films/legday.py THE CLIENT'S NARRATOR).",
  "beats": [
   {
    "line": "In this town, everyone wants to get ripped.",
-   "picture": "HOOK, about 2.8 s. Ground-level wide lens at the foot of the well, sun from the side. Steve, Zuri and Ari stand in a staggered row facing the lens, an anvil in each one's hand, and do squats in unison: the player sneak pose, down, up, down, exactly like players spamming crouch. Kai sprint-jumps a lap around the well behind them. Far back at the edge of the square, soft, the narrator stands perfectly still with a glowing redstone torch, the only one not moving. Steve's face upper middle of frame, anvils above the caption band.",
+   "picture": "HOOK, about 2.8 s (the re-voiced film: 2.04 s). Ground-level wide lens at the foot of the well, sun from the side. Steve, Zuri and Ari stand in a staggered row facing the lens, an anvil in each one's hand, and do squats in unison: the player sneak pose, down, up, down, exactly like players spamming crouch. Kai sprint-jumps a lap around the well behind them. Far back at the edge of the square, soft, the narrator stands perfectly still with a glowing redstone torch, the only one not moving. Steve's face upper middle of frame, anvils above the caption band.",
    "location": "Village square by the well, golden hour",
    "cast": [
     "Steve",
@@ -27,7 +27,7 @@
   },
   {
    "line": "Steve mines stone with his fists.",
-   "picture": "About 2.2 s. Close shot, long lens, looking along a row of stone blocks that stands on the grass at the edge of the square. Steve stands beside the nearest block in profile, nothing in his hand, and punches it: arm swinging, the crack overlay creeping across the block, crumbs flying. Start with the cracks already half way.",
+   "picture": "About 2.2 s (the re-voiced film: 1.62 s). Close shot, long lens, looking along a row of stone blocks that stands on the grass at the edge of the square. Steve stands beside the nearest block in profile, nothing in his hand, and punches it: arm swinging, the crack overlay creeping across the block, crumbs flying. Start with the cracks already half way.",
    "location": "Village square by the well, golden hour",
    "cast": [
     "Steve"
@@ -40,7 +40,7 @@
   },
   {
    "line": "It drops nothing, and he counts that as one rep.",
-   "picture": "About 3.3 s. The same take carries on and drifts back. The block bursts into crumbs and nothing drops: bare grass, hold on the empty spot for half a second. Steve steps one block sideways and starts punching the next. The pull-back shows about eight stone blocks waiting in a line, his whole set, and an iron pickaxe turning slowly as a dropped item three blocks behind his back, in his plane of focus, never touched. Three blocks keeps it out of pick-up reach, or he would collect it.",
+   "picture": "About 3.3 s (the re-voiced film: 2.25 s). The same take carries on and drifts back. The block bursts into crumbs and nothing drops: bare grass, hold on the empty spot for half a second. Steve steps one block sideways and starts punching the next. The pull-back shows about eight stone blocks waiting in a line, his whole set, and an iron pickaxe turning slowly as a dropped item three blocks behind his back, in his plane of focus, never touched. Three blocks keeps it out of pick-up reach, or he would collect it.",
    "location": "Village square by the well, golden hour",
    "cast": [
     "Steve"
@@ -54,7 +54,7 @@
   },
   {
    "line": "There's a chicken farm, and a cow farm for protein shakes.",
-   "picture": "About 3.6 s. One slow low sideways track along the fences. First the chicken pen: Kai stands among four chickens and lifts a cooked chicken to his face while the live chickens turn their heads up to watch him. The move carries on to the cow pen: Zuri stands beside a cow and tips a milk bucket up to her face. Both players in profile cheated toward the lens.",
+   "picture": "About 3.6 s (the re-voiced film: 2.67 s). One slow low sideways track along the fences. First the chicken pen: Kai stands among four chickens and lifts a cooked chicken to his face while the live chickens turn their heads up to watch him. The move carries on to the cow pen: Zuri stands beside a cow and tips a milk bucket up to her face. Both players in profile cheated toward the lens.",
    "location": "Chicken and cow pens at the village edge, golden hour",
    "cast": [
     "Kai",
@@ -72,7 +72,7 @@
   },
   {
    "line": "Milk doesn't even fill you up.",
-   "picture": "About 2.4 s. Portrait of Zuri and one cow, both cheated toward the lens. She lowers the bucket from her face and it is empty. She taps the cow with it once, one arm swing, and the bucket is full of milk again and goes straight back up to her face. One bucket, one cow, no end. The cow turns its head and looks into the lens. Nothing lies on the ground.",
+   "picture": "About 2.4 s (the re-voiced film: 1.58 s). Portrait of Zuri and one cow, both cheated toward the lens. She lowers the bucket from her face and it is empty. She taps the cow with it once, one arm swing, and the bucket is full of milk again and goes straight back up to her face. One bucket, one cow, no end. The cow turns its head and looks into the lens. Nothing lies on the ground.",
    "location": "Chicken and cow pens at the village edge, golden hour",
    "cast": [
     "Zuri",
@@ -87,7 +87,7 @@
   },
   {
    "line": "I haven't told them.",
-   "picture": "About 2.0 s. Over the narrator's shoulder at the fence, his thin arm and the glow of the redstone torch in the foreground. In the middle distance Zuri milks the cow and drinks again, the same loop. The narrator watches for a beat, then turns his head away toward the village and walks out of frame. The cow keeps looking at the lens.",
+   "picture": "About 2.0 s (the re-voiced film: 1.38 s). Over the narrator's shoulder at the fence, his thin arm and the glow of the redstone torch in the foreground. In the middle distance Zuri milks the cow and drinks again, the same loop. The narrator watches for a beat, then turns his head away toward the village and walks out of frame. The cow keeps looking at the lens.",
    "location": "Chicken and cow pens at the village edge, golden hour",
    "cast": [
     "Narrator (Efe, slim-arm model)",
@@ -103,7 +103,7 @@
   },
   {
    "line": "But I'm a redstoner.",
-   "picture": "About 2.0 s. A corner of the square with a small open-air redstone bench. Close and warm: the narrator plants his redstone torch at the head of a short line of redstone dust. The dust lights up red, runs through a repeater, a redstone lamp switches on and lights his face, and a piston beside the lamp pushes out once. The planted torch is the power source, so the circuit is honest.",
+   "picture": "About 2.0 s (the re-voiced film: 1.29 s). A corner of the square with a small open-air redstone bench. Close and warm: the narrator plants his redstone torch at the head of a short line of redstone dust. The dust lights up red, runs through a repeater, a redstone lamp switches on and lights his face, and a piston beside the lamp pushes out once. The planted torch is the power source, so the circuit is honest.",
    "location": "Village square by the well, golden hour",
    "cast": [
     "Narrator (Efe, slim-arm model)"
@@ -119,7 +119,7 @@
   },
   {
    "line": "My arms are three pixels wide, and theirs are four.",
-   "picture": "About 3.3 s. Frontal two-shot against the plain glow of the lit redstone lamp, both players facing the lens. The narrator stands still with his arms hanging, the redstone torch in his far hand. Steve steps in shoulder to shoulder, so the narrator's near arm and Steve's near arm hang side by side in the middle of the frame, same height, each at least an eighth of the frame wide: three pixels next to four. Steve's head tilts down to the thin arm, the narrator's head turns to Steve's arm. Never side-on: from the side both arms are four pixels deep and look the same.",
+   "picture": "About 3.3 s (the re-voiced film: 2.50 s). Frontal two-shot against the plain glow of the lit redstone lamp, both players facing the lens. The narrator stands still with his arms hanging, the redstone torch in his far hand. Steve steps in shoulder to shoulder, so the narrator's near arm and Steve's near arm hang side by side in the middle of the frame, same height, each at least an eighth of the frame wide: three pixels next to four. Steve's head tilts down to the thin arm, the narrator's head turns to Steve's arm. Never side-on: from the side both arms are four pixels deep and look the same.",
    "location": "Village square by the well, golden hour",
    "cast": [
     "Narrator (Efe, slim-arm model)",
@@ -133,7 +133,7 @@
   },
   {
    "line": "Steve asked how much my piston lifts, and I said twelve blocks.",
-   "picture": "About 3.9 s. Tall composition made for the phone frame, low wide lens: one piston facing upward under a column of twelve iron blocks that stands higher than the houses. Steve stands at its foot looking down at the piston. The narrator flips a lever beside it, the whole column rises one block, and Steve tips his head back to follow it up as the camera tilts with it.",
+   "picture": "About 3.9 s (the re-voiced film: 2.92 s). Tall composition made for the phone frame, low wide lens: one piston facing upward under a column of twelve iron blocks that stands higher than the houses. Steve stands at its foot looking down at the piston. The narrator flips a lever beside it, the whole column rises one block, and Steve tips his head back to follow it up as the camera tilts with it.",
    "location": "Village square by the well, golden hour",
    "cast": [
     "Steve",
@@ -147,7 +147,7 @@
   },
   {
    "line": "He said that's cheating.",
-   "picture": "About 2.0 s. Steve turns his back on the column and walks away toward the well, his head held in profile toward the lens to the last frame. The narrator stays at the lever, small, his head turning to watch him go. The column of twelve stays up against the sky behind them.",
+   "picture": "About 2.0 s (the re-voiced film: 1.46 s). Steve turns his back on the column and walks away toward the well, his head held in profile toward the lens to the last frame. The narrator stays at the lever, small, his head turning to watch him go. The column of twelve stays up against the sky behind them.",
    "location": "Village square by the well, golden hour",
    "cast": [
     "Steve",
@@ -160,7 +160,7 @@
   },
   {
    "line": "Every day they carry twelve anvils up the wall.",
-   "picture": "About 3.0 s. Low angle from the road: a tall stone wall beside the road into the village with a long stair up its end. Steve, Kai, Zuri and Ari climb the stairs in a staggered line, each holding an anvil. Along the top, eight anvils already stand on a shelf of oak planks that hangs out over the road, receding against the gold sky.",
+   "picture": "About 3.0 s (the re-voiced film: 2.04 s). Low angle from the road: a tall stone wall beside the road into the village with a long stair up its end. Steve, Kai, Zuri and Ari climb the stairs in a staggered line, each holding an anvil. Along the top, eight anvils already stand on a shelf of oak planks that hangs out over the road, receding against the gold sky.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "Steve",
@@ -177,7 +177,7 @@
   },
   {
    "line": "They call it leg day.",
-   "picture": "About 2.0 s. Ground-level close shot on the stairs: Steve's legs pump up the steps past the lens with an anvil in his hand, Kai's legs right behind him. This exact set-up comes back at dusk for the second They call it leg day.",
+   "picture": "About 2.0 s (the re-voiced film: 1.54 s). Ground-level close shot on the stairs: Steve's legs pump up the steps past the lens with an anvil in his hand, Kai's legs right behind him. This exact set-up comes back at dusk for the second They call it leg day.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "Steve",
@@ -191,7 +191,7 @@
   },
   {
    "line": "Under each anvil, I put a sticky piston.",
-   "picture": "About 3.0 s. Camera just outside the top of the wall, looking back along the row: sticky pistons in the top course, each with its arm out over the drop, one oak plank on the end of each arm and an anvil standing on each plank, eleven in all. In the last gap the narrator sets the twelfth sticky piston, slime-green face showing for an instant. The dust behind it is already lit, so its arm shoots out at once, bare, and he sets one oak plank on the end. Behind the pistons a lit line of redstone dust runs to one lever, bright at the lever and duller toward the far end.",
+   "picture": "About 3.0 s (the re-voiced film: 1.92 s). Camera just outside the top of the wall, looking back along the row: sticky pistons in the top course, each with its arm out over the drop, one oak plank on the end of each arm and an anvil standing on each plank, eleven in all. In the last gap the narrator sets the twelfth sticky piston, slime-green face showing for an instant. The dust behind it is already lit, so its arm shoots out at once, bare, and he sets one oak plank on the end. Behind the pistons a lit line of redstone dust runs to one lever, bright at the lever and duller toward the far end.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "Narrator (Efe, slim-arm model)"
@@ -208,7 +208,7 @@
   },
   {
    "line": "Nobody asked why.",
-   "picture": "About 2.0 s. Ground-level on the wall top beside the lever, the glowing dust line leading away from the lens. Steve's feet step right over the lit dust, past the lever and the piston backs. He sets his anvil down on the last bare plank and walks on, never once looking down. Soft in the background the narrator stands and watches him go.",
+   "picture": "About 2.0 s (the re-voiced film: 1.67 s). Ground-level on the wall top beside the lever, the glowing dust line leading away from the lens. Steve's feet step right over the lit dust, past the lever and the piston backs. He sets his anvil down on the last bare plank and walks on, never once looking down. Soft in the background the narrator stands and watches him go.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "Steve",
@@ -223,7 +223,7 @@
   },
   {
    "line": "Then the pillagers came.",
-   "picture": "About 2.0 s. Ground-level long lens from the road, looking out to the meadow and a lone oak on a clean horizon: five pillagers walk up the road toward the lens in single file, crossbows held, the captain in front with the ominous banner standing over its head.",
+   "picture": "About 2.0 s (the re-voiced film: 1.42 s). Ground-level long lens from the road, looking out to the meadow and a lone oak on a clean horizon: five pillagers walk up the road toward the lens in single file, crossbows held, the captain in front with the ominous banner standing over its head.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "five pillagers, one of them the patrol captain"
@@ -236,7 +236,7 @@
   },
   {
    "line": "Everyone ran out to punch them.",
-   "picture": "About 2.2 s. Low tracking shot from the verge: Steve sprints down the road at the lens with a bare fist raised, Kai and Zuri staggered behind him, the wall running along one side. On the last beat three arrows thud into the ground in front of them and all three stop dead.",
+   "picture": "About 2.2 s (the re-voiced film: 1.54 s). Low tracking shot from the verge: Steve sprints down the road at the lens with a bare fist raised, Kai and Zuri staggered behind him, the wall running along one side. On the last beat three arrows thud into the ground in front of them and all three stop dead.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "Steve",
@@ -251,7 +251,7 @@
   },
   {
    "line": "Pillagers have crossbows, so everyone hid behind the cows.",
-   "picture": "About 3.0 s. Low shot through the cow pen fence: Steve, Kai, Zuri and Ari packed behind three cows in the sneak pose, only their heads showing over the cows' backs and all turned toward the road. One arrow is stuck in the fence post and a second thuds in beside it. The nearest cow looks at the lens, unbothered.",
+   "picture": "About 3.0 s (the re-voiced film: 3.04 s). Low shot through the cow pen fence: Steve, Kai, Zuri and Ari packed behind three cows in the sneak pose, only their heads showing over the cows' backs and all turned toward the road. One arrow is stuck in the fence post and a second thuds in beside it. The nearest cow looks at the lens, unbothered.",
    "location": "Chicken and cow pens at the village edge, golden hour",
    "cast": [
     "Steve",
@@ -268,7 +268,7 @@
   },
   {
    "line": "I flipped one lever.",
-   "picture": "About 2.0 s. Close on the lever on the wall top: the narrator's thin arm reaches in and flips it. The whole glowing line of redstone dust goes dark in the same instant, as it does in the game. Soft and far below, on the open road just short of the shelf, the captain's banner moves toward it.",
+   "picture": "About 2.0 s (the re-voiced film: 1.33 s). Close on the lever on the wall top: the narrator's thin arm reaches in and flips it. The whole glowing line of redstone dust goes dark in the same instant, as it does in the game. Soft and far below, on the open road just short of the shelf, the captain's banner moves toward it.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "Narrator (Efe, slim-arm model)",
@@ -282,7 +282,7 @@
   },
   {
    "line": "Twelve pistons pulled back, and twelve anvils fell on the road.",
-   "picture": "About 3.8 s, the money shot. Locked low wide angle from the road, looking along the foot of the wall and up, the five pillagers marching in a clean file on the cobblestone strip directly under the shelf. All twelve sticky pistons snap back at once and pull their planks one block in against the wall. Twelve anvils hang on air for two frames, then drop in a receding line. The captain tips its head up. On impact each pillager flashes red and tips over, and the road fills with white puffs of smoke.",
+   "picture": "About 3.8 s (the re-voiced film: 3.96 s), the money shot. Locked low wide angle from the road, looking along the foot of the wall and up, the five pillagers marching in a clean file on the cobblestone strip directly under the shelf. All twelve sticky pistons snap back at once and pull their planks one block in against the wall. Twelve anvils hang on air for two frames, then drop in a receding line. The captain tips its head up. On impact each pillager flashes red and tips over, and the road fills with white puffs of smoke.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "five pillagers, one of them the patrol captain"
@@ -298,7 +298,7 @@
   },
   {
    "line": "That left a banner and a bottle.",
-   "picture": "About 2.5 s. The smoke thins over a silent road: twelve anvils stand in a line on the cobblestones, most of them chipped, and between two of them the ominous banner and one ominous bottle turn slowly side by side as dropped items. No crossbows, no other drops. Slow push in until the pair fills the middle of the frame.",
+   "picture": "About 2.5 s (the re-voiced film: 1.75 s). The smoke thins over a silent road: twelve anvils stand in a line on the cobblestones, most of them chipped, and between two of them the ominous banner and one ominous bottle turn slowly side by side as dropped items. No crossbows, no other drops. Slow push in until the pair fills the middle of the frame.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [],
    "props_and_effects": [
@@ -310,7 +310,7 @@
   },
   {
    "line": "Steve still says redstone is cheating.",
-   "picture": "About 2.2 s. Tall frame from the road: Steve walks out and stops among the anvils in the foreground, two blocks short of the banner and bottle so he does not collect them. High above him on the wall top, small against the sky, the narrator stands by the lever with his redstone torch. Steve looks up at him and holds it for a beat, then turns his head away, to the anvils and then to the stairs.",
+   "picture": "About 2.2 s (the re-voiced film: 2.17 s). Tall frame from the road: Steve walks out and stops among the anvils in the foreground, two blocks short of the banner and bottle so he does not collect them. High above him on the wall top, small against the sky, the narrator stands by the lever with his redstone torch. Steve looks up at him and holds it for a beat, then turns his head away, to the anvils and then to the stairs.",
    "location": "Anvil wall on the road into the village, golden hour",
    "cast": [
     "Steve",
@@ -325,7 +325,7 @@
   },
   {
    "line": "But they carried all twelve back up before dark.",
-   "picture": "About 3.0 s. The low angle of the first wall shot, now at dusk, orange into purple, lanterns glowing along the wall: the four climb the stairs in a staggered line, an anvil in every hand. On top the narrator waits by the lever, the dust line lit again, the sticky pistons pushed out with their planks and eight anvils already back in place. Never show the anvils being picked up off the road.",
+   "picture": "About 3.0 s (the re-voiced film: 2.12 s). The low angle of the first wall shot, now at dusk, orange into purple, lanterns glowing along the wall: the four climb the stairs in a staggered line, an anvil in every hand. On top the narrator waits by the lever, the dust line lit again, the sticky pistons pushed out with their planks and eight anvils already back in place. Never show the anvils being picked up off the road.",
    "location": "Anvil wall on the road into the village, dusk",
    "cast": [
     "Steve",
@@ -345,7 +345,7 @@
   },
   {
    "line": "They call it leg day.",
-   "picture": "About 2.0 s. Exactly the set-up of the first They call it leg day, same lens, height and step count, now in lantern light: the same legs pump up the same steps past the lens, Steve's first and Kai's right behind, an anvil in each hand.",
+   "picture": "About 2.0 s (the re-voiced film: 1.54 s). Exactly the set-up of the first They call it leg day, same lens, height and step count, now in lantern light: the same legs pump up the same steps past the lens, Steve's first and Kai's right behind, an anvil in each hand.",
    "location": "Anvil wall on the road into the village, dusk",
    "cast": [
     "Steve",
@@ -359,7 +359,7 @@
   },
   {
    "line": "I call it reloading.",
-   "picture": "About 3.0 s. Wall top at last light, looking along the row: Steve sets the twelfth anvil on the last plank and walks off without a glance. The narrator stays beside the lever, the redstone torch lighting his face, his free arm lifting to the lever and stopping there, looking out over the armed row of twelve anvils and the empty road below. Hold one second after the last word, then cut to black.",
+   "picture": "About 3.0 s (the re-voiced film: 3.00 s). Wall top at last light, looking along the row: Steve sets the twelfth anvil on the last plank and walks off without a glance. The narrator stays beside the lever, the redstone torch lighting his face, his free arm lifting to the lever and stopping there, looking out over the armed row of twelve anvils and the empty road below. Hold one second after the last word, then cut to black.",
    "location": "Anvil wall on the road into the village, dusk",
    "cast": [
     "Narrator (Efe, slim-arm model)",
@@ -417,7 +417,7 @@
   "Walking up stairs with a held anvil is a new move, and a step shorter than seven frames hops. Use a slow climb and the close leg shot. Fallback: a ground-level side view in which the climbers cross the frame behind the stair's edge, seen from the waist up.",
   "A wall 18 blocks high throws a long shadow at golden hour and is hard to hold in one frame with the road. Build it so its road face looks at the sun and shoot the wall shots tall and low. Fallback: lower it to 15, or to 9 if the framing demands it; nobody counts blocks in a three-second shot.",
   "At dusk the narrator's face is only as bright as his practical. The redstone torch is a weak light in the game: key his face with a boosted lantern beside the lever and let the torch be the red accent.",
-  "165 words is the ceiling and the sheet runs about 63 seconds. If the recorded voice is slower than 3.3 words a second, trim in this order: drop even from the milk line, then But from the carried line. Do not cut Nobody asked why or either leg day line.",
+  "165 words is the ceiling and the sheet runs about 63 seconds. If the recorded voice is slower than 3.3 words a second, trim in this order: drop even from the milk line, then But from the carried line. Do not cut Nobody asked why or either leg day line. RE-VOICED (Dec 2): in the client's narrator (am_adam x1.35) the sheet runs 48.75 s, every word kept (about 50 s was agreed with the client); no trim is needed. The faster voice does not shorten the game's clocks: the drop's 41-frame fall and the death poofs got a longer pause after it (1.5 s), the milk loop's 38-frame drink, stone by hand's 180 frames and the climb's step every 8 frames stay as they are, and the shots around them are re-timed.",
   "Long caption words (Pillagers, crossbows, redstoner, reloading, cheating) need the reduced letter size the pipeline already uses for Everyone. Check that reloading with its full stop fits inside the caption width and hold it a full second."
  ],
  "problems_fixed_by_checker": [

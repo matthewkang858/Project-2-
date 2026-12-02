@@ -1,4 +1,4 @@
-"""The Crammys: 65.08 narrated seconds (1562 frames), 24 sentences, 23 shots, two skies. Told by Steve, the one player
+"""The Crammys: 49.83 narrated seconds (1196 frames), 24 sentences, 23 shots, two skies. Told by Steve, the one player
 in a musical town with nothing to perform.
 
     "In this town, everyone is musical except me. ... Kai said it sounded just like me coming home. I won Best
@@ -23,44 +23,68 @@ itself: films/crammys_set.py):
 
     $TTS tools/narrate.py crammys --check                # the voice is spoken and committed: narration/crammys.*
     $BPY -m tools.crammys_timeline [--check|--json]      # the shot plan with frames and words; caption proof
-    $BPY -m tools.crammys_shots render --shots md13_shot --frame 600 --zones     # stills of single shots (one
+    $BPY -m tools.crammys_revoice_retime                 # every shot's frames and words: planned film -> now
+    $BPY -m tools.music_mix film crammys                 # the voice with its MUSIC, measured (audio only)
+    $BPY -m tools.crammys_shots render --shots md13_shot --frame 650 --zones     # stills of single shots (one
                                                          #   build per sky; 540x960, 16 samples by default)
     $BPY -m tools.crammys_shots tiles --sky gold; ... --sky night; ... sheet     # one tile per shot
-    $BPY -m tools.crammys_geo --sky night md13_shot:600  # heads, face pixels, angle to the lens, what blocks them
-    $BPY -m tools.crammys_palette --sky night 600        # tools/palette_check on one frame at final quality
+    $BPY -m tools.crammys_geo --sky night md13_shot:650  # heads, face pixels, angle to the lens, what blocks them
+    $BPY -m tools.crammys_palette --sky night 650        # tools/palette_check on one frame at final quality
     $BPY -m render crammys --still 12.0 --zones          # one frame through render.py
     $BPY -m render crammys --frames md13_shot --res 270x480 --samples 7 --threads 2    # one shot as a preview
                                                          #   (each sequence its own sample count: _common)
     $BPY -m render crammys --frames all --max-seconds 240    # FINAL frames: this film's final quality is 540x960
                                                          #   at 16 samples (set in build(); never pass --res/--samples)
 
-THE VOICE IS COMMITTED (am_michael, speed 1.0 for every line; tail 2.2 s). Changing a word, a pause, the voice, the
-speed or "say" below makes narration/crammys.json stale (build stops) and, once spoken again, moves every cut after it:
-do not, unless the orchestrator says so. 163 words, no word of the story's text changed or cut (its cut priorities
-were not needed). Pronunciation checked with --phonemes: the voice read "Zuri" as /zjuri/ ("zyoo-rri"); it is
-respelled for the voice only ("say": "Zoo-ree" -> /zu:ri:/; the caption keeps "Zuri"); "Crammys" (/kraemiz/), "Kai"
-(/kai/), "Sunny", "eleven", "jukebox", "creeper", "skeleton" are said right as written. The pauses are
-shaped as a storyteller's (0.35 s default): longer after the opening line, the Sunny joke, the last gold line (the
-cut to night), each meadow line (each is a picture that needs time: the creeper's step, the walk into the middle),
-1.4 s after "Then it shot the creeper." (the fuse, the second arrow, the tip-over and the poof play in the silence),
-after "Nobody asked." (the deadpan), 1.15 s after "Nobody moved." (the story: hold a full second after the words),
-0.8 s before the last line, and 2.2 s of tail after the last line's timing (the voice ends on 1509; the picture
-holds 47 frames = 1.96 s after "Vocals", 1510-1556, then the 6 black frames 1557-1562). Spoken length 48.4 s; with the pauses 65.08 s = 1562 frames, inside the 58-66 s asked. Delivered audio: 30 of
-30 words after a silence within one frame of the clearly audible voice; 0 words estimated; -19.0 LUFS mono. Nobody
-has listened to it (no audio playback here). HOW IT WAS SPOKEN: tools/narrate.py's one pass did not fit the 300 s
-command limit on this shared machine (its 24 sentences took 280 s to synthesise before any word was timed), so
-tools/crammys_narrate.py runs tools/narrate.narrate() itself in resumable parts with a disk cache in front of the
-voice model and the recogniser (deterministic: the same result as one pass); `$TTS tools/narrate.py crammys --check`
-says "current".
+THE VOICE IS COMMITTED. Changing a word, a pause, the voice, the speed or "say" below makes narration/crammys.json
+stale (build stops) and, once spoken again, moves every cut after it: do not, unless the orchestrator says so. Spoken
+twice: am_michael at speed 1.0, 65.08 s (1562 frames: the film as planned and checked on Nov 26, its shot plan saved
+in out/test/crammys_revoice/timeline_1562.json); then (Dec 2, the client's changes) in the client's narrator, am_adam
+with "tape_speed": 1.35 (Kokoro's am_adam played 1.35 x faster with the pitch rising: the reels' ElevenLabs "Adam"
+sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED): 49.83 s (1196 frames). 163 words, every one as
+before, no word of the story's text changed or cut. Every pause as before (film seconds: the tape never shortens
+them) except three opened where the picture needs the time (NARRATION's comments): b14 0.6 -> 0.9 s (md13: the
+second arrow's flash, the look down and up before the cut), b15 1.4 -> 1.7 s (md15: the kill, the tip-over and the
+poof 11 frames before the cut), b18 0.8 -> 1.0 s (jb18: Steve can stop no sooner than "asked"; Sunny's look there
+and back, then a held beat). The speech runs 32.3 s at 5.04 words a second (48.4 s at 3.4 before); the timing is
+the voice model's, no word estimated; the delivered-audio onset check: 27 words after a silence, all within one
+frame (median 1 ms); -19.1 LUFS mono (-16.1 as the film's dual mono), true peak -2.4 dBTP, the limiter at most 1.7 dB
+(am_michael's needed up to 7 dB). EVERY CUT MOVED: the sequence directors re-time their shots from the lead's
+re-voice notes (scratchpad crammys_revoice_plan.json; tools/crammys_revoice_retime.py prints every shot old -> new
+with its words). The client knows the films now run about 50 s, not a minute: narrate.py's "LENGTH: ... SHORT of
+one minute" is expected for this voice. No line is a question: no "lift".
+  Pronunciation (--phonemes): "Zuri" is respelled for the voice only ("say": "Zoo-ree" -> /zu:ri:/; written, the
+voices read /zjuri/; the caption keeps "Zuri"); "Crammys" /kraemiz/, "Kai", "Sunny", "eleven", "jukebox", "creeper",
+"skeleton", "Vocals" as written. Heard (--hear on narration/crammys.wav, the recogniser, nothing of the json used):
+all 163 words located and heard as written, "Crammys" spelt "Kramis" (the same sound: the recogniser has no such
+word, as in every voice) and "eleven" written "11"; heard starts against the json: median 0.8 frames, 134 of 163
+within two frames; the largest are the recogniser's own: b15's "Then" put 1.0 s early inside the 1.7 s pause before
+it, and the three names at a sentence start (Zuri, Kai, Sunny) 2.5-3.6 frames late (the json's starts are the
+measured onsets of the sound: the onset check above). Nobody has listened to it by ear (no audio playback here).
+  CAPTIONS: at 5 words a second short words follow each other ("on a pumpkin", "of the year", "drops a music",
+"if a skeleton", "in the middle", "in the jukebox"): engine.narration's captions() left SIX captions on screen for
+one frame. caption_plan() below (films/twentyminutes.py's, where the same narrator first needed it) keeps the
+narrator's rules (never late, at most one frame early, never across a cut) and carries the early start one caption
+further back: none is left under two frames (12 captions start one frame earlier, 5 end one frame sooner);
+tools/crammys_timeline --check proves by trying every placement that the count is the fewest possible.
+  MUSIC (below): the client's track from 10.29 s; its turnarounds land on the Sunny joke's breath and on the kill
+in the meadow, the next loop on the poof; it drains over "...the broken one." and is gone on b21's cut (39.83 s):
+the last 10 s (disc eleven, "Nobody moved.", Kai, "Best Vocals") play dry. Measured (tools/music_mix film crammys):
+voice over music in speech 16.2 LU median (p10 13.4) in 400 ms windows, 14.4 (12.8) in 3 s, through a phone 16.1 /
+14.1; 1-4 kHz bands >= 14.1 dB; the music -31.6 LUFS under speech, up 2.2 dB in pauses (at most 5.8); programme
+-16.00 LUFS, -2.02 dBTP. Nobody has listened to the mix (out/test/music_film_crammys.m4a).
 
-THE SHOT LENGTHS: every shot is 1.67 to 3.88 s (md11_skeleton 1.67 s and md10_creeper / md16_disc 1.71 s are the
-shortest: "I found a skeleton." is the whole picture). md13_shot carries beats 13 AND 14 in one take (3.62 s), as
-the story asks ("The same shot, held without a cut"). No cut inside a sentence; every cut is two frames before the
-first word of its sentence (Sentence.cut).
+THE SHOT LENGTHS (the faster voice): every shot is 1.33 to 3.25 s (md11_skeleton 1.33 s, md10_creeper and
+md16_disc 1.38 s the shortest; fn24_vocals 3.25 s and md13_shot 3.21 s the longest; with am_michael 1.67 to 3.88 s).
+Under about 1.3 s a shot carries one action, not two: md11 (the skull to the lens and the bow up) is at that limit
+and does both as ONE gesture from "found"; md10 (the creeper's one step) and md16 (his feet step in and stop) carry
+one action each. md13_shot carries beats 13 AND 14 in one take (3.21 s), as the story asks ("The same shot, held
+without a cut"). No cut inside a sentence; every cut is two frames before the first word of its sentence
+(Sentence.cut). No shot was merged or moved: every beat keeps its shot.
 THE CUT TO NIGHT: gd06_line -> rd07_chased is a hard cut from gold to moonlit blue on "I just get chased home every
 night." (no dip: the story asks for a hard cut; the words "every night" cover it).
-THE END: the last image holds 47 frames = 1.96 s after "Vocals" ends (1510-1556; the story: 1.5 s), then the last 6
-frames are black (END_BLACK, 1557-1562); the Reel loops to frame 1.
+THE END: the voice ends on 1143 ("Vocals"); the last image holds 47 frames = 1.96 s after it (1144-1190; the story:
+1.5 s), then the last 6 frames are black (END_BLACK, 1191-1196); the Reel loops to frame 1.
 
 GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below):
 a broken file or shot prints "[crammys] !!! ..." and gets a stand-in; CRAMMYS_STRICT=1 makes every error fatal.
@@ -111,10 +135,16 @@ def _import(seq):
 # nobody in it; the torch level follows the shot's own sky ("gold" or "night": the same in every build)
 STAND_IN = {"gold": "gold_wide", "road": "gate", "meadow": "meadow_line", "jukebox": "jukebox", "finale": "stage_wide"}
 
+# The narration: stories/crammys.json word for word, one entry per sentence (163 words, 24 sentences). Pauses are
+# after the sentence, voice to voice, in FILM seconds (the tape speed never shortens them); default 0.35 s.
+# THE CLIENT'S NARRATOR (Dec 2): am_adam played 1.35 x faster with the pitch rising ("tape_speed": the reels'
+# ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Every word and every pause as
+# spoken by am_michael, except three opened where a picture needs the time (b14, b15, b18: their comments). No
+# line is a question: no "lift".
 NARRATION = {
-    "voice": "am_michael", "speed": 1.0,
-    "tail": 2.2,                                     # 1.96 s of picture after "Vocals" (1510-1556), then END_BLACK
-    "say": {"Zuri": "Zoo-ree"},                      # the voice read /zjuri/; the caption keeps "Zuri"
+    "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
+    "tail": 2.2,                                     # 1.9 s of picture after "Vocals", then END_BLACK (6 frames)
+    "say": {"Zuri": "Zoo-ree"},                      # the voices read /zjuri/; the caption keeps "Zuri"
     "lines": [
         {"text": "In this town, everyone is musical except me.", "id": "b01", "pause": 0.45},           # the premise
         {"text": "Zuri keeps her note block on wool, so she plays guitar.", "id": "b02"},
@@ -129,11 +159,18 @@ NARRATION = {
         {"text": "I found a skeleton.", "id": "b11", "pause": 0.5},
         {"text": "I stood in the middle.", "id": "b12", "pause": 0.8},     # he looks left, right
         {"text": "The skeleton shot me.", "id": "b13", "pause": 0.5},
-        {"text": "Then it shot me again.", "id": "b14", "pause": 0.6},
-        {"text": "Then it shot the creeper.", "id": "b15", "pause": 1.4},     # the second arrow, the tip-over, the poof
+        # 0.9 s (was 0.6): the second arrow lands on the second "shot"; its red flash (12 frames), the look down at
+        # the two arrows and the look up (8 + 8) must be done before the cut (md13: at 0.6 the look up ran 4 frames
+        # past it with the fast voice)
+        {"text": "Then it shot me again.", "id": "b14", "pause": 0.9},
+        # 1.7 s (was 1.4): the killing arrow 20 frames after "shot", the tip-over (the game's 24 frames) and the poof,
+        # 11 frames before the cut as planned (at 1.4 the poof fell 3 frames before it)
+        {"text": "Then it shot the creeper.", "id": "b15", "pause": 1.7},
         {"text": "A disc dropped.", "id": "b16", "pause": 0.7},
         {"text": "I ran to the stage with arrows still in me.", "id": "b17", "pause": 0.4},
-        {"text": "Nobody asked.", "id": "b18", "pause": 0.8},     # deadpan
+        # 1.0 s (was 0.8): the deadpan. He can stop no sooner than "asked" (the shortest walk), then Sunny's head
+        # goes to the arrows and back; at 0.8 it was back 2 frames before the cut, now a held beat of nobody caring
+        {"text": "Nobody asked.", "id": "b18", "pause": 1.0},
         {"text": "I put my disc in the jukebox.", "id": "b19"},
         {"text": "It was disc eleven, the broken one.", "id": "b20", "pause": 0.5},
         {"text": "It's just someone running away and breathing hard.", "id": "b21", "pause": 0.7},
@@ -142,6 +179,20 @@ NARRATION = {
         {"text": "I won Best Vocals.", "id": "b24"},
     ],
 }
+
+# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 10.29 s
+# into the track (beat 16, a downbeat: bar 5, the light phrase, on frame 1; `tools/music_track.py suggest crammys`
+# ranks it first): its first turnaround (the loudest sub hit and the riser) lands at 9.61 s, in the breath after
+# "...and we don't talk about it." (ducked: the pause is 0.59 s), a sub-bass rimshot on the Sunny joke, and the next
+# loop starts under "Tonight was the Crammys"; its second lands at 30.06 s in the 1.7 s silence after "Then it shot
+# the creeper." (the music up 2.2 dB there), 5 frames after the killing arrow (716), and the next loop starts at
+# 30.69 s (up 5 dB) on the tip-over, 3 frames before the poof (740); "A disc dropped." comes over it. It DRAINS over
+# "...the broken one." (fade 1.0 s, gone on b21's cut, frame 957 = 39.83 s): the party's music is gone as disc eleven
+# goes into the jukebox (the insert on "one", 941), and disc eleven's "song" is the silence under "It's just someone
+# running away and breathing hard." and "Nobody moved."; Kai's line and "I won Best Vocals." land dry, as The Hello's
+# ending does (the last 10 s). Measured: tools/music_mix film crammys (the film's docstring). The Reel's loop brings
+# the music back on frame 1.
+MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 10.29, "end": "b21", "fade_out": 1.0}
 
 # The skies (films.lookdev.Stage: arguments of look.set_time / look.setup_compositor). render.py builds the film
 # once per sky that has work. az = where the sun (at night the moon) stands, degrees counter-clockwise from east.
@@ -162,11 +213,13 @@ SKIES = {
     # (crammys_set docstring). COMPARED SIDE BY SIDE with gold at the one cut between them (gd06 -> rd07, the
     # story's risk "the hard cut from golden hour to night could look like a mistake": "the first night frame must be
     # clearly moonlit blue"): out/test/crammys_scout_cut_gd06_rd07.png, the last gold frame (508) against the first
-    # night frame (509) at 540x960 / 16 samples: mean luma 106 -> 59, the top band of sky rgb (174, 167, 177) -> (63,
+    # night frame (509) at 540x960 / 16 samples (frames of the film as planned with am_michael; now 358 | 359): mean
+    # luma 106 -> 59, the top band of sky rgb (174, 167, 177) -> (63,
     # 75, 144), stars, house_e's moonlit roof, Kai's lantern and the door torch the only warm lights: nobody can take
     # the night for a mistake. Measured on the stub: palette_check passes on md13_shot@921 (Steve's trousers min
     # channel 14 against the limit 12: the darkest face of the film so far, keep an eye on it) and rd17_run_back@1067
-    # (25). No second night entry was needed: the meadow and the stage read under the same moon.
+    # (25) (planned frames: now about 675 and 805). No second night entry was needed: the meadow and the stage read
+    # under the same moon.
     "night": dict(preset="night", az=0.0, el=21.0, bloom=1.3, grade="cool"),
 }
 
@@ -250,6 +303,69 @@ def caption_cuts(nar, rows):
     return sorted({r.frame_start for r in rows[1:]} | {s.cut for s in nar.sentences[1:]})
 
 
+def caption_plan(nar, cuts):
+    """[(caption, first index, end index)] (0-based frame indices, the end exclusive) of the film's captions: the
+    narrator's own rules (engine.narration RULES: a caption is never late, at most ONE frame early, never across a
+    cut), with its min_frames rule carried one caption further back (films/twentyminutes.py's, where the same fast
+    narrator first needed it). With the client's narrator two short words often follow each other ("of the year",
+    "drops a music", "in the middle", "in the jukebox"): engine.narration captions() starts a one-frame caption a
+    frame early only by taking a frame from the caption before it when that one keeps two, so "a" after a two-frame
+    "on" stayed one frame (six such captions in this film). Here the caption before may ALSO start one frame early
+    (each caption at most one frame, as the engine allows any moved-up caption), chosen by dynamic programming: the
+    fewest one-frame captions possible under those rules (tools.crammys_timeline --check proves the count is the
+    minimum by trying every placement), then the fewest captions moved up. Where the engine's own captions are
+    already the best, they are the same."""
+    fps = float(nar.fps)
+    natural = []
+    for c, t0, t1 in nar.captions(cuts=cuts, min_frames=1):          # the strict rule: every word on its own frame
+        natural.append((c, int(round(t0 * fps + 0.25)), int(round(t1 * fps + 0.25))))
+    cut0 = sorted(int(c) - 1 for c in cuts)                           # 0-based, as captions() has them
+    n = len(natural)
+    inf = (10 ** 9, 10 ** 9)
+
+    def allowed(i, d):
+        k0 = natural[i][1]
+        floor = max([0] + [c for c in cut0 if c <= k0])
+        return d == 0 or k0 - 1 >= floor
+
+    # best[i][d] = (one-frame captions, captions moved) among 0..i-1, caption i starting d frames early
+    best = [[inf, inf] for _ in range(n + 1)]
+    back = [[0, 0] for _ in range(n + 1)]
+    best[0] = [(0, 0), (0, 1) if allowed(0, 1) else inf]
+    for i in range(n):
+        for d in (0, 1):
+            if best[i][d] == inf:
+                continue
+            k0 = natural[i][1] - d
+            for d2 in ((0, 1) if i + 1 < n else (0,)):
+                if i + 1 < n and not allowed(i + 1, d2):
+                    continue
+                k1 = natural[i][2] if i + 1 == n else min(natural[i][2], natural[i + 1][1] - d2)
+                if k1 <= k0:
+                    continue
+                v = (best[i][d][0] + (k1 - k0 < 2), best[i][d][1] + d2)
+                if v < best[i + 1][d2]:
+                    best[i + 1][d2], back[i + 1][d2] = v, d
+    shift = [0] * n
+    d = 0 if best[n][0] <= best[n][1] else 1                          # (the virtual caption after the last: 0)
+    for i in range(n, 0, -1):
+        d = back[i][d]
+        shift[i - 1] = d
+    out = []
+    for i, (c, k0, k1) in enumerate(natural):
+        a = k0 - shift[i]
+        b = k1 if i + 1 == n else min(k1, natural[i + 1][1] - shift[i + 1])
+        out.append((c, a, b))
+    return out
+
+
+def captions(nar, cuts):
+    """build()'s "captions" [(word, t0, t1)] in seconds (engine.narration's format: t0 a quarter frame before its
+    frame) from caption_plan()."""
+    fps = float(nar.fps)
+    return [(c, round((a - 0.25) / fps, 5), round((b - 0.25) / fps, 5)) for c, a, b in caption_plan(nar, cuts)]
+
+
 def build(scene, sky=None):
     """Build the film with `sky` active (None: the first of SKIES):
     {"film", "captions", "narration", "stage", "context"}."""
@@ -317,6 +433,7 @@ def build(scene, sky=None):
     scene.render.resolution_x, scene.render.resolution_y = CC.FINAL_RES
     scene.cycles.samples = CC.FINAL_SAMPLES
 
-    # 7. the captions: one word at a time; a word never stays on past ANY cut (nor past a sentence's start)
-    caps = nar.captions(cuts=caption_cuts(nar, rows))
+    # 7. the captions: one word at a time; a word never stays on past ANY cut (nor past a sentence's start); the
+    #    narrator's rules with a short word's early start carried one caption further back (caption_plan)
+    caps = captions(nar, caption_cuts(nar, rows))
     return {"film": film, "captions": caps, "narration": nar, "stage": st, "context": C}

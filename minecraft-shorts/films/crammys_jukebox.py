@@ -26,7 +26,7 @@ CONTINUITY CHEATS (the story's own, kept; engine/music documents them): Sunny an
 (three_*) and in the half circle beyond the jukebox in jb19 (ring_*): cut on his walk; Alex steps aside to ring_alex
 in jb19 and stands at alex_beside in jb20, then at ring_alex again from fn22.
 TAGS TAKEN: steve_jb, alex_jb, zuri_jb, kai_jb, sunny_jb, noor_jb (placed on each shot's first frame).
-MEASURE BEFORE YOU RENDER: `$BPY -m tools.crammys_probe hands --who steve_jb --frames 1240,1249,1250` (what each hand
+MEASURE BEFORE YOU RENDER: `$BPY -m tools.crammys_probe hands --who steve_jb --frames 933,941,943` (what each hand
 holds and whether it renders), `... notes --span 540-1300` (the jukebox's note frames), `... memo` (jb18_stop).
 """
 import math
@@ -44,9 +44,11 @@ def _up(p, dz):
 
 
 def jb08_eject(st, s, C, nar):
-    """BEAT 8  "But a creeper drops a music disc if a skeleton kills it."   frames 565-654 (90 f, 3.75 s), sky night.
-    Words: But 567, a 569, creeper 571, drops 583, a 593, music 595, disc 604, if 615, a 618, skeleton 620, kills 632,
-    it 641. The voice ends on 644; the shot runs on 10 frames after it (0.42 s).
+    """BEAT 8  "But a creeper drops a music disc if a skeleton kills it."   frames 401-464 (64 f, 2.67 s), sky night.
+    Words: But 403, a 405, creeper 406, drops 413, a 419, music 420, disc 427, if 434, a 436, skeleton 437, kills 446,
+    it 452. The voice ends on 454; the shot runs on 10 frames after it (0.42 s). RE-VOICED (Dec 2, the client's
+    narrator): planned with am_michael as 565-654 (90 f, 3.75 s); every frame below is the re-voiced film's unless it
+    says "planned".
 
     STORY (beat 8): Night, lanterns lit, the party begun. Over Steve's shoulder at the foot of the stage: Alex pops a
     disc out of the jukebox and the disc item turns in the air above it in the lantern light. Steve's head follows the
@@ -57,7 +59,8 @@ def jb08_eject(st, s, C, nar):
 
     MUST BE SEEN, ON WHICH WORD
       frame 1          night, lanterns lit, the party begun: the jukebox playing (a note of the cat disc rising: the
-                       stub's play(f0 - 2) puts one on 563, alive 563-570; the next, 587, is cancelled by the eject),
+                       stub's play(f0 - 2) puts one on 399, alive 399-407; the next, 423, is cancelled by the eject
+                       on 411 = "drops" - 2),
                        high over Steve's shoulder at the foot of the stage, the jukebox's top (the slot) in view
       "creeper drops"  Alex pops the disc out (Jukebox.eject: the swing, the notes stop, the disc tossed up): the disc
                        item turning in the air above the jukebox in the lantern light
@@ -98,8 +101,10 @@ def jb08_eject(st, s, C, nar):
 
 
 def jb18_nobody_asked(st, s, C, nar):
-    """BEAT 18  "Nobody asked."   frames 1103-1148 (46 f, 1.92 s), sky night.
-    Words: Nobody 1105, asked 1118. The voice ends on 1131; the shot runs on 17 frames after it (0.71 s).
+    """BEAT 18  "Nobody asked."   frames 831-873 (43 f, 1.79 s), sky night.
+    Words: Nobody 833, asked 842. The voice ends on 852; the shot runs on 21 frames after it (0.88 s). RE-VOICED (Dec 2,
+    the client's narrator): planned with am_michael as 1103-1148 (46 f, 1.92 s); every frame below is the re-voiced
+    film's unless it says "planned".
 
     STORY (beat 18): From the front of the stage at head height, a medium three-shot. Steve walks on from the wing,
     already at stage height, and stops between Sunny and Noor, the arrows plain in the lantern light. Sunny's head turns
@@ -120,8 +125,11 @@ def jb18_nobody_asked(st, s, C, nar):
       in the lantern light, Noor 72 % (y 46 %). THE WALK (corrected after the technical check: the first stub walked
       3.0 blocks at 1.6 b/s in this 46-frame shot and never stopped): already walking on frame 1 on the path's last
       leg ((-4.7, -1.95) -> three_steve, toward the lens), the game's walk at speed, placed by C.walk_lead so that his
-      friction slide ends on 1115 ("Nobody" + 10; to the eye he stops about 1110; memo jb18_stop); Sunny's head to the
-      arrows on 1119 ("asked" 1118) and back on 1131; Noor never turns. The lead's still at 1120
+      friction slide ends on 843 ("Nobody" 833 + 10 = "asked" 842 + 1: the shortest walk from frame 1 ends no sooner
+      than f0 + 11; to the eye he stops about 838; memo jb18_stop); Sunny's head to the arrows on 847 and back on 859
+      (there by 865; the pause after "Nobody asked." is opened to 1.0 s so that 8 frames are held before the cut
+      874); Noor never turns. (Planned with am_michael: stop 1115, Sunny 1119 and 1131.) The lead's still at
+      planned 1120
       (out/test/crammys_scout_jb18_nobody_asked_1120_zones.png): Sunny 13 %, Steve 47 %, Noor 72 %, the two
       fletchings pointing left at Sunny (x 20-35 %, y 47-55 %) in front of his chest. The lead's scout with the ALIGNED arrows
       (out/test/crammys_scout_aligned_jb18_nobody_asked_1135_zones.png; geo: Sunny 22 %, Steve 47 %, Noor 72 %, faces
@@ -164,9 +172,10 @@ def jb18_nobody_asked(st, s, C, nar):
 
 
 def jb19_to_jukebox(st, s, C, nar):
-    """BEAT 19  "I put my disc in the jukebox."   frames 1149-1200 (52 f, 2.17 s), sky night.
-    Words: I 1151, put 1154, my 1157, disc 1162, in 1172, the 1175, jukebox 1177. The voice ends on 1195; the shot runs
-    on 5 frames after it (0.21 s).
+    """BEAT 19  "I put my disc in the jukebox."   frames 874-910 (37 f, 1.54 s), sky night.
+    Words: I 876, put 877, my 880, disc 883, in 890, the 892, jukebox 893. The voice ends on 905; the shot runs on 5
+    frames after it (0.21 s). RE-VOICED (Dec 2, the client's narrator): planned with am_michael as 1149-1200 (52 f, 2.17
+    s); every frame below is the re-voiced film's unless it says "planned".
 
     STORY (beat 19): From behind and a little above Steve, over his shoulder with the arrows in the foreground. He walks
     toward the jukebox at centre stage, the disc in his raised hand. Alex steps aside. Beyond the jukebox Zuri, Kai,
@@ -185,7 +194,8 @@ def jb19_to_jukebox(st, s, C, nar):
     MEASURED (crammys_set_b19_to_jukebox.png, music b19, 28 mm f/4 from (-6.9, -3.9, 4.0)): Kai 61, Zuri 50, Sunny 38,
       Noor 29 % (y 44-48 %) face us across the jukebox; Steve's back at the bottom right (x 85-100 %) and THE ARROWS
       HARDLY READ FROM BEHIND (the story's "arrows in the foreground"): a lower or more side-on start, or the lantern
-      rim on the fletching, is this shot's open problem. The lead's geo of this stub at 1190: STEVE'S HEAD AT y 52-64 %
+      rim on the fletching, is this shot's open problem. The lead's geo of this stub at planned 1190 (now about 901:
+      his walk 876-911 and Alex's on "put" 877-911 both end on the cut): STEVE'S HEAD AT y 52-64 %
       (the back of it, in the caption band) as he nears the jukebox; Alex 121 degrees off the lens as she walks aside;
       the four faces x 28-61 %, y 44-48 %, 47-61 px, 6-14 degrees off the lens.
     """
@@ -217,9 +227,10 @@ def jb19_to_jukebox(st, s, C, nar):
 
 
 def jb20_eleven(st, s, C, nar):
-    """BEAT 20  "It was disc eleven, the broken one."   frames 1201-1264 (64 f, 2.67 s), sky night.
-    Words: It 1203, was 1206, disc 1209, eleven 1217, the 1234, broken 1236, one 1248. The voice ends on 1255; the shot
-    runs on 9 frames after it (0.38 s).
+    """BEAT 20  "It was disc eleven, the broken one."   frames 911-956 (46 f, 1.92 s), sky night.
+    Words: It 913, was 915, disc 917, eleven 923, the 932, broken 933, one 941. The voice ends on 947; the shot runs on
+    9 frames after it (0.38 s). RE-VOICED (Dec 2, the client's narrator): planned with am_michael as 1201-1264 (64 f,
+    2.67 s); every frame below is the re-voiced film's unless it says "planned".
 
     STORY (beat 20): Close, from across the jukebox. Steve's arm points straight at the lens so the disc is face-on and
     sharp, a third of the frame: black, cracked, a piece missing. His face is soft behind it. Beside it Alex's hand
@@ -233,17 +244,18 @@ def jb20_eleven(st, s, C, nar):
                        Alex's hand holds out her whole green disc (cat) for contrast
       "broken" .. "one"   he lowers the broken one ...
       "one"            ... INTO THE JUKEBOX ON THIS WORD (THE INSERT: C.insert_frame(); Jukebox.insert(f, player=steve,
-                       disc="music_disc_11", camera=s, until=s.frame_end + 1)): the swing on 1248, the disc gone from
-                       his hand on 1250 (the probe: visible to 1249, hidden from 1250), THE FIRST NOTE born on 1250,
-                       rising until 1257, before the cut (1264)
+                       disc="music_disc_11", camera=s, until=s.frame_end + 1)): the swing on 941, the disc gone from
+                       his hand one tick later (planned: visible to 1249, hidden from 1250), THE FIRST NOTE born on
+                       942.2, rising until about 950, before the cut (957)
     C.HOLD AND THE INSERT: C.hold keys the hand's end when this function returns, so the insert's own hand change
-      (Player.hold(None, frame=1250)) stands. In the first skeleton C.hold keyed the end (1265) at once and the
+      (Player.hold(None, frame=insert + 2)) stands. In the first skeleton C.hold keyed the end at once and the
       players rig then ignored the insert: disc eleven stayed in his hand to the cut (the technical check).
     SHARED: THE INSERT (this shot alone; THE SONG after it is C.song's in fn21-fn24), THE DISC, THE CAT DISC (Alex),
       THE ARROWS. Places: steve_jukebox, alex_beside.
     NEIGHBOURS: before, jb19_to_jukebox; after, fn21_running (the jukebox sharp in the foreground, notes drifting up).
     MEASURED (crammys_set_b20_disc11.png, music b20, 40 mm f/2.4 from (-8.0, 2.1, 2.65)): disc 11 at x 20 %, y 44 % (a
-      third of the frame), the cat disc at 72, 45 %, Steve's face between them. The lead's scout of this stub
+      third of the frame), the cat disc at 72, 45 %, Steve's face between them. The lead's scout of this stub (planned
+      frames)
       (out/test/crammys_scout_jb20_eleven_1225_zones.png): disc 11 face-on at x 5-37 %, y 38-50 %, broken and black,
       the cat disc face-on at x 58-90 %, Steve's face between (eyes x 40 %, 160 px, 3 degrees off the lens); Alex's
       face is cut by the right edge (geo: x 74-108 %); the jukebox's slot big and soft in the lower third.

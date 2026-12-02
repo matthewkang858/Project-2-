@@ -667,8 +667,8 @@ def dg22_eyes(st, s, C, nar):
 # and roofline behind him, the child's head in the same corner), with a longer lens, 58 mm against 40 (his head box
 # 346 px against the two-shot's 243: x 1.4), and pushes in very slowly to `dist1`, LINEAR: at speed on its first
 # frame and still creeping at the black (ease_out had nearly stopped it by 1190: the last second changed 0.35 grey
-# levels a frame on the 270x480 preview, a frozen picture; linear with handheld 0.011 (was 0.008): 0.54-0.61 to the
-# end). Aimed `below` under and `east` east of eye_point. FOCUS ON THE EYES
+# levels a frame on the 270x480 preview, a frozen picture; linear with handheld 0.011 (was 0.008): 0.36-0.61 a frame,
+# 0.53-0.55 at the end). Aimed `below` under and `east` east of eye_point. FOCUS ON THE EYES
 # (_eyes_focus): at f/2.4 (Cycles f/0.67) from 3 blocks the depth of field is about 0.13 block, and the head's pivot
 # (the stub's focus) is 0.29 block behind the eye texels along the view (tools/hello_door_gold_revoice).
 # Why the shift (tools/hello_door_gold_revoice --cam23, renders out/test/hello_dgrv_*): exactly on the axis the soft
@@ -728,8 +728,8 @@ def dg23_closeup(st, s, C, nar):
       behind him, the child's head in the same corner: a punch-in, his head box x 1.4 the two-shot's. A very slow
       LINEAR push to 2.8 blocks over the shot (0.2 block in 55 frames: his head grows 346 -> 368 px by 1214, about
       half a pixel a frame, at speed on 1166 and still creeping at the black), handheld 0.011 (the hold is never a
-      frozen picture: 0.54-0.61 grey levels a frame on the preview to the last frame; with ease_out to 2.85 and 0.008
-      it fell to 0.35 in 1212-1214). FOCUS ON THE EYES: _eyes_focus, an empty on his
+      frozen picture: 0.36-0.61 grey levels a frame on the previews, 0.53-0.55 on the last frames; with ease_out to
+      2.85 and 0.008 it fell to 0.35 in 1212-1214). FOCUS ON THE EYES: _eyes_focus, an empty on his
       head at the eye row of the face (at f/2.4, Cycles f/0.67, the depth of field is about 0.13 block; the stub's
       focus, the head's pivot, is 0.29 block behind the eyes: the texels went soft). The doorstep fill
       (C.doorstep_fill: dg04 / dg22's light), C.lights "gold" near the door: the same light as dg22.
@@ -745,9 +745,13 @@ def dg23_closeup(st, s, C, nar):
       shoulders and arm at the left, the jeans below; the house front, its torch and the plaza behind, soft.
       palette_check dg23@1190: every check passes (hero watcher x 15-78 %, y 16-54 %, 100 % inside; skin s 0.45,
       shirt hue 175, trousers min channel 48). The oxeye daisy at (10.5, -1.5) projects to x 107-110 %: its soft disc
-      still grazes the right edge (x 95-100 %, y 33-43 %, dim) for about the first 25 frames, then is gone. Motion
-      (preview 270x480 / 9, out/test/hello_door_gold_revoice_motion.mp4): the cut 1165 -> 1166 reads as the same face
-      from closer; 0.54-0.61 grey levels a frame 1166-1214, 10.0 between 1166 and 1214.
+      grazed the right edge (x 95-100 %, y 33-43 %, dim) for about the first 25 frames; since the lead's integration
+      the daisies are hidden in this shot only (hello_common.DRESSING, C.hide_blocks): 0 near-white px there on the
+      whole-film preview's 1166. Motion (preview 270x480 / 9, out/test/hello_door_gold_revoice_motion.mp4): the cut
+      1165 -> 1166 reads as the same face from closer; 10.0 grey levels between 1166 and 1214. Frame to frame
+      (re-measured in the final pass on the current previews, 1167-1214): 0.37-0.61 (270x480 / 9, median 0.52) and
+      0.36-0.59 (the whole-film 360x640 / 8, median 0.50), never below 0.36: the hold creeps, it does not freeze.
+      (The 0.54-0.61 first given here was the range of the shot's later frames only.)
       CAMERAS TRIED (--cam23; renders out/test/hello_dgrv_side10_*, hello_dgrv_e10u10_*): the lead's stub (40 mm from
       2.1 -> 1.95 blocks, aimed 0.4 under and 0.1 east, focus on the head): head box to x 84.6 % and y 7 % by 1214, the
       daisy and a dandelion beside his eyes (x 84-88 %, y 28-40 %), the eyes soft; 58 mm from the two-shot's lens on

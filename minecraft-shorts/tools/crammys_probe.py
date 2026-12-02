@@ -2,16 +2,16 @@
 (world position, where its eyes / chest / knees land in the frame, and whether the lens sees them), what the hands
 hold and what is visible, and the house_e door. For timing a staging against the words before rendering a still.
 
-    $BPY -m tools.crammys_probe track rd07_chased 509-564:3 [--who steve_rd,zombie_rd,kai_rd]
+    $BPY -m tools.crammys_probe track rd07_chased 359-400:3 [--who steve_rd,zombie_rd,kai_rd]
                                       [--cam "x,y,z>tx,ty,tz>lens"] [--sky night]
         per frame: the shot's cast (or --who): world (x, y, z), eyes / chest / knees as x % / y % of the frame and
         'ok' (the lens sees the point) or the first object in the way; the house_e door's angle (0 = shut).
-    $BPY -m tools.crammys_probe hands [--sky night] [--who steve_jb,noor_gd] [--frames 1240,1250,1265]
+    $BPY -m tools.crammys_probe hands [--sky night] [--who steve_jb,noor_gd] [--frames 933,941,943]
         every held item of every player (or --who): its span, its variants' on/off steps and whether it renders on
         the frames given (hide_render evaluated; the player's own visibility included).
     $BPY -m tools.crammys_probe memo [--sky night]
         the event frames the shot functions left in C.memo (rd07's door, md12's stop, md13's hits, md15's kill ...)
-    $BPY -m tools.crammys_probe notes [--sky night] [--span 1201-1562]
+    $BPY -m tools.crammys_probe notes [--sky night] [--span 911-1196]
         the frames the jukebox's notes are born on (THE SONG and every play) and which shot each lands in.
 Nothing is written. Prefix with `nice -n 15 timeout 290`.
 """
@@ -182,7 +182,7 @@ def main(argv):
     ap.add_argument("--sky", default="night")
     ap.add_argument("--who")
     ap.add_argument("--cam")
-    ap.add_argument("--span", default="1201-1562")
+    ap.add_argument("--span", default="911-1196")         # jb20 to the end (the client's narrator)
     ap.add_argument("--frames", dest="hand_frames")
     args = ap.parse_args(argv)
     if args.cmd == "hands":

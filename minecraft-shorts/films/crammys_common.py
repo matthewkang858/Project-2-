@@ -682,7 +682,8 @@ class Crammys:
         song_note_frames(s.frame_start, end), in phase with the insert. end (default: the shot's end less a note's
         life, 6 ticks = 7.2 frames): no note is born that would still be in the air at the cut (a particle lives on
         across a cut facing the old camera; the technical review found fn22's last note, born on 1393, in fn23's
-        first 6 frames). So fn22 has notes on 1345 and 1369, not 1393. Returns the note frames."""
+        first 6 frames, with am_michael's frames). With the client's narrator fn22 (1016-1059) has one note, born on
+        1038.2 (tools.crammys_probe notes). Returns the note frames."""
         last = s.frame_end + 1 - music.NOTE_LIFETIME * music.TICK if end is None else float(end)
         frames = self.song_note_frames(s.frame_start, last)
         if not frames:

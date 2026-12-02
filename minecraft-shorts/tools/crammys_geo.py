@@ -1,11 +1,11 @@
 """The Crammys: measure a frame without rendering it: where every head lands in the picture, how big the face is,
 which way it faces the lens, and what (if anything) stands between the lens and it. One build of one sky.
 
-    $BPY -m tools.crammys_geo --sky night md13_shot:600 fn23_kai:1400
-    $BPY -m tools.crammys_geo --sky night "md13_shot:600:8.19,41.16,1.05>5.0,40.0,1.35>45"   # another camera (pos>target>lens)
-    $BPY -m tools.crammys_geo --sky night md12_middle:500 --spots "5.0,40.0;4.6,39.0"    # candidate standing places:
+    $BPY -m tools.crammys_geo --sky night md13_shot:650 fn23_kai:1080
+    $BPY -m tools.crammys_geo --sky night "md13_shot:650:8.19,41.16,1.05>5.0,40.0,1.35>45"   # another camera (pos>target>lens)
+    $BPY -m tools.crammys_geo --sky night md12_middle:600 --spots "5.0,40.0;4.6,39.0"    # candidate standing places:
                                                        # visibility of knees / chest / eyes of a figure standing there
-    $BPY -m tools.crammys_geo --sky night jb20_eleven:1100 --pts "-6.5,0.5,2.02"            # any 3D points (the slot)
+    $BPY -m tools.crammys_geo --sky night jb20_eleven:925 --pts "-6.5,0.5,2.02"            # any 3D points (the slot)
 Columns: x / y in % of the frame (y from the top, as the Reels zones), the head's box (top..bottom), the face width
 in pixels at 540x960 (a player's face is half a block wide (a creeper's and a skeleton's too: the same 8-pixel head)), `off` = degrees between the body's nose direction and the lens (0 = facing it, 90 = profile,
 180 = from behind), `blocked` = the first rendered object on the line from the lens to the eyes ("clear" = none;

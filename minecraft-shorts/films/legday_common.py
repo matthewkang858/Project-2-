@@ -87,22 +87,24 @@ object each for the whole film, so every key on them is placed ONCE, by the one 
                     f, ...)); C.wire.unpower(t) (the whole line dark in one frame). NOT the row (see rd19)
   rd19_drop         (road) the overlapping action of the edit: the row snaps back IN THIS SHOT (the lever was seen
                     in tp18; the row is not in tp18's frame and the lever is not in rd19's): f = C.release_frame()
-                    (FIXED: "back" 1169, RELEASE below); C.row.retract(f); drops = fixtures.release(C.anvils, f,
-                    world=C.v, chip=list(CHIPPED)); illagers.crush_patrol(...). The anvils land 41 frames after the
-                    release: C.land_frame() = 1210 ("fell" 1209)
+                    (FIXED: "pulled" 836 since the re-voice, RELEASE below); C.row.retract(f); drops =
+                    fixtures.release(C.anvils, f, world=C.v, chip=list(CHIPPED)); illagers.crush_patrol(...). The
+                    anvils land 41 frames after the release: C.land_frame() = 877 (ON "road" 875; "fell" 867 sees
+                    them falling); the poofs about 898-903, inside rd19 (to 916: b19's pause is 1.5 s for them)
   rd20 / rd21       (road) the day set lies on the road (the release's keys carry on); the banner and the bottle.
                     NOTE: fixtures.release writes the landed anvils into the World (cells (0, 46..57, 0)), which has
                     no time: after rd19's function has run, C.stand() / v.ground() on the strip x 0..1, y 46..57 gives
-                    z 1 (on an anvil) in EVERY shot, and a World-based check sees anvils there before 1210 too. On the
+                    z 1 (on an anvil) in EVERY shot, and a World-based check sees anvils there before 877 too. On the
                     strip give z explicitly (0.0: the cobblestone) and treat those cells as empty before the landing
-  REARM             (films/legday.py, before cl22_dusk) C.rearm(1373): the row extends at 1372.5 (inside the dip's
-                    black frames 1373-1374), the lever on and the dust lit from 1373
+  REARM             (films/legday.py, before cl22_dusk) C.rearm(1011): the row extends at 1010.5 (inside the dip's
+                    black frames 1011-1012), the lever on and the dust lit from 1011
   tp24_reloading    (top) Steve sets the twelfth anvil of the dusk set: C.appear(s, C.anvils_dusk[11], f_set); the
                     narrator's free arm lifts to the lever (no flip)
   The anvils on the shelf per shot are the lead's (films/legday.py SHELF, applied by build() through C.shelf).
   The square's parts (C.bench, C.column, C.stones) are the square director's alone (sq02, sq07-sq10). One pre-roll
-  is planned: sq02 clicks stone 1 on frame -50 (the game's 180 frames for stone by hand; the stone row is in no
-  frame before sq02); stone 2 is only begun in sq02, never broken (its cracks clear on 205, off-screen).
+  is planned: sq02 clicks stone 1 on frame "drops" - 180 (-87 since the re-voice: the game's 180 frames for stone
+  by hand; the stone row is in no frame before sq02; stage 7 of 10 on sq02's first frame 50); stone 2 is only begun
+  in sq02, never broken (its cracks clear on 143, off-screen).
 
 THE CHIPPED ANVILS (frozen: CHIPPED below). The day set chips as it lands in rd19: release(..., chip=list(CHIPPED))
   (the draw "game" with seed 3, frozen as indices: 10 of 12 chip; 3 and 4 stay whole). The dusk set is the SAME
@@ -110,30 +112,35 @@ THE CHIPPED ANVILS (frozen: CHIPPED below). The day set chips as it lands in rd1
   (planks 0, 1, 2 and the twelfth: all in CHIPPED) is chipped too: C.carry_anvil(p, dusk=True) (stage 1); in the
   morning (cl11, cl12, tp14, sq01) every anvil is whole: C.carry_anvil(p) (stage 0). tools.legday_state checks it.
 
-THE PATROL CLOCK (one timetable for every shot that shows the patrol: rd15, tp18, rd19). C.march_patrol(tag) marches
-  a twin of the patrol on the WHOLE road C.v.paths["patrol_road"] (0.5, 84 -> 40, with the meadow's hops) from ONE
-  frame, C.patrol_clock()["start"] (757), so that the captain's feet are at CAPTAIN_LAND_Y (49.6) when the
-  anvils land (C.land_frame(), 1210): the same pillagers at the same place on the same frame in every shot. Where
-  the captain is (feet y, from the clock, measured on the build): rd15 903 -> 72.9, 944 -> 70.2; tp18 1103 -> 57.6
-  (just short of the shelf's north end, plank 12 is y 57-58), "flipped" 1108 -> 57.4, its followers at 59.4,
-  61.4, 63.4, 65.4: past the wall's north end (y 60), on the open road); rd19 1142 -> 55.0, "back" 1169 -> 52.9,
-  landing 1210 -> 49.9. Time runs straight through the cuts tp18 -> rd19 (an overlapping action, never compressed):
-  the lever goes off on 1108 and the row answers on 1169 in the edit. Do not march a patrol any other way.
+THE PATROL CLOCK (one timetable for every shot that shows the patrol: rd15 and rd19; tp18 shows none since the top
+  director chose the lever big, so no patrol is marched there). C.march_patrol(tag) marches a twin of the patrol on
+  the WHOLE road C.v.paths["patrol_road"] (0.5, 84 -> 40, with the meadow's hops) from ONE frame,
+  C.patrol_clock()["start"] (424 since the re-voice; 757 with am_michael), so that the captain's feet are at
+  CAPTAIN_LAND_Y (49.6) when the anvils land (C.land_frame(), 877): the same pillagers at the same place on the same
+  frame in every shot. Where the captain is (feet y, from the clock, measured on the build, tools.legday_state):
+  rd15 646 -> 67.5, 679 -> 64.8 (with am_michael 72.9 -> 70.2: the patrol is 5 blocks nearer the wall in rd15 now,
+  because rd15 is 231 frames before the landing, not 307); "flipped" 794 -> 56.2 (just short of the shelf's north
+  end, plank 12 is y 57-58; its followers past the wall's north end, on the open road); rd19 822 -> 54.0, the release
+  ("pulled") 836 -> 52.9, landing 877 -> 49.9. Time runs straight through the cuts tp18 -> rd19 (an overlapping action,
+  never compressed): the lever goes off on 794 and the row answers on 836 in the edit. Do not march a patrol any
+  other way.
 
 SHARED (decided once, used by two shots or two sequences)
-  CAMS["climb"]   cl11_climb and cl22_dusk, EXACTLY (position, aim, lens, f-stop, move; NO handheld: engine.shots
-                  draws the drift from film time, so no seed repeats it 700 frames later): the second is the
-                  first at dusk (the story: "the low angle of the first wall shot, now at dusk")
-  CAMS["legs"]    cl12_legday and cl23_legday, EXACTLY: "same lens, height and step count" (the story); the step
-                  plan is one constant of films/legday_climb.py used by both. Both pairs are the climb sequence's
-                  alone: it copies them into its own CLIMB_CAM / LEGS_CAM and may change them, ONE constant per pair
-                  (tools.legday_state checks the repeats frame for frame, cameras included)
+  THE REPEATS     cl11_climb and cl22_dusk, EXACTLY (position, aim, lens, f-stop, move; NO handheld: engine.shots
+                  draws the drift from film time, so no seed repeats it 500 frames later): the second is the
+                  first at dusk (the story: "the low angle of the first wall shot, now at dusk"); cl12_legday and
+                  cl23_legday, EXACTLY: "same lens, height and step count" (the story). Both pairs are the climb
+                  sequence's alone: ONE camera constant per pair, its own CLIMB_CAM / LEGS_CAM (a crane and a side
+                  track since the climb director's shoot; CAMS["climb"] / ["legs"] below are now only the climb
+                  stand-in's and the lead's first scouting, not the shots' cameras), and one step plan per pair
+                  (tools.legday_state checks the repeats frame for frame, cameras included, over the shorter shot of
+                  the pair; and that cl23 has cl12's length and word frames: 37 frames, +2 +5 +10 +11 +16)
   PLACES "lever_narrator" (tp18, tp24: the narrator at the lever), "set_anvil_12th" (tp14, tp24: Steve setting the
                   twelfth anvil), "narrator_edge" (rd21: seen from the road, at the wall top's front edge by the
                   lever), "steve_among_anvils" (rd21), "banner_spot" / "bottle_spot" (rd19's drops: rd20, rd21:
                   the lead's, within the game's toss of the captain's feet; NOT the set's *_spot_target anchors)
   The skies (films/legday.py SKIES), the light recipes LIGHTS, the shelf states SHELF, THE PATROL CLOCK
-  (C.march_patrol), the release word RELEASE ("back"), CHIPPED (C.carry_anvil).
+  (C.march_patrol), the release word RELEASE ("pulled"), CHIPPED (C.carry_anvil).
   Every other camera is a constant of its sequence file, given whole to C.cam(s, None, **CAM) (the set builder's
   suggestion for each beat is C.cam(s, "set:b05"): a start, measured on stills, never final).
 
@@ -199,8 +206,12 @@ LAND_WINDOW = LS.march_window()       # (lowest, highest) y of the captain's fee
 #                                       landing frame for all five to be struck: (45.71, 50.29); the stub uses 49.6
 #                                       (the drops then land within the game's toss of his feet: PLACES)
 LAND_AFTER = 41                       # frames from fixtures.release(...) to the anvils' landing (fall of 18)
-RELEASE = ("rd19_drop", "back")       # the row snaps back and the anvils are released on this word (1169): they
-#                                       land on "fell" (1210). FIXED: the patrol clock of three sequences hangs on it
+RELEASE = ("rd19_drop", "pulled")     # the row snaps back and the anvils are released on this word: they land 41
+#                                       frames later. RE-VOICED (Dec 2, the client's narrator): "pulled" 836 -> they
+#                                       land on 877, ON "road" (876; "fell" 868 sees them falling). With am_michael it
+#                                       was "back" 1169 -> 1210 on "fell" 1209; at x1.35 "back" -> "fell" is 27 frames,
+#                                       not 40, and "back" would land them 6 frames into "road", the poofs after the
+#                                       cut. FIXED: the patrol clock of rd15 and rd19 hangs on it
 CAPTAIN_LAND_Y = 49.6                 # the captain's feet on the landing frame (the patrol clock aims at it; the
 #                                       walk's start from rest puts him at 49.86: inside LAND_WINDOW, the drops within
 #                                       the game's 1.35 toss)
@@ -219,6 +230,8 @@ def _set_cam(beat, **over):
 
 
 CAMS = {
+    # (THE CLIMB'S OWN CAMERAS ARE films/legday_climb.py CLIMB_CAM / LEGS_CAM since its shoot: "climb" below serves
+    # the climb's stand-in only, "legs" nothing; both kept as the record of the lead's first scouting.)
     # cl11_climb and cl22_dusk (EXACTLY the same; the second is the first at dusk): low on the road south-east of
     # the wall, 28 mm: the lit face, the stair with the four climbers and their anvils, the hanging face lanterns,
     # the shelf's planks against the sky (the anvils on them show only as a sliver from below: the set builder's
@@ -322,7 +335,7 @@ class LegDay:
     C.item(id, tag)          a dropped item (the iron pickaxe of sq02), registered like a cast member
     C.stuck_arrow(s, ...)    an arrow stuck in a block for shot s only
     C.march_patrol(tag)      a patrol twin marching on THE PATROL CLOCK (rd15, tp18, rd19); C.patrol_clock()
-    C.release_frame() / C.land_frame()   1169 / 1210: the row's retraction and the anvils' landing (rd19)
+    C.release_frame() / C.land_frame()   836 / 877: the row's retraction ("pulled") and the anvils' landing (rd19)
     C.carry_anvil(p, dusk=False)          an anvil in hand: whole in the morning, chipped at dusk (CHIPPED)
     C.shelf(s, state)        (the lead's, from build()) the anvils on the shelf in shot s
     C.appear(s, thing, f)    a registered thing (an anvil) that appears ON frame f inside shot s and stays
@@ -387,11 +400,11 @@ class LegDay:
 
     # ------------------------------------------------------------------ the patrol clock and the drop (the lead's)
     def release_frame(self):
-        """The frame the row snaps back and the day set is released in rd19 (RELEASE: "back", 1169)."""
+        """The frame the row snaps back and the day set is released in rd19 (RELEASE: "pulled", 836)."""
         return int(self.T[RELEASE[0]].at(RELEASE[1]))
 
     def land_frame(self):
-        """The frame the anvils land on the road (release + LAND_AFTER: 1210, "fell")."""
+        """The frame the anvils land on the road (release + LAND_AFTER: 877, on "road")."""
         return self.release_frame() + LAND_AFTER
 
     def patrol_clock(self):

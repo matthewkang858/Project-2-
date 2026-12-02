@@ -62,10 +62,26 @@ its "?": over "eyes" the "?" and "." takes are within 1 Hz; every take accents "
 accent on "eyes" is +2.3 st against +1.5 at 1.0), 0.9 s after "Wait." (shorter, the recogniser hears "Wait,": one
 phrase, not the client's two sentences).
 
+THE FINAL PASS (Dec 2, the lead after independent reviews of the whole-film preview; nobody reviews after it)
+  One finding (motion, minor): in03 kept Steve asleep in the red bed for the 25 gold frames after "ended". In the
+          game the tick that skips the night wakes every sleeping player (ServerLevel.wakeUpAllPlayers ->
+          LivingEntity.stopSleeping: he stands on AbstractBedBlock.findStandUpPosition, turned to the bed), so a
+          player never lies in a bed by day. Confirmed on the preview (101-149: his body on the bed unchanged) and
+          in the game's classes; fixed in films/hello_interior.py (WAKE_SPOT / WAKE_FACE, one C.put on the change):
+          from 125 the red bed is empty and he stands on its south side, the game's own stand-up cell, in profile at
+          the right edge (x 91-99 %, outside the safe area by design: the empty bed and the light carry the beat).
+          The pane is clear (x 62-63 %, y 7-24 %), the room's light unchanged (every box within 1 grey level). The
+          other game-true cell, the gap between the beds, was rendered and rejected (he covers the wall torch, his
+          back to the lens, in the middle of the frame). Only in03's 125-149 changed (re-rendered in the preview);
+          stories/herobrine.json beat 3 now says so. The child stays in bed to the cut (the game wakes a baby
+          villager at day time 10, 12 frames later; the narrator watches his empty pillow).
+  Docstrings only: dn18's 10.5-cadence numbers (hello_door_night), dg23's daisy and motion numbers
+          (hello_door_gold), the interior's STORY lengths: brought to the film as it is.
+
 THE LEAD'S INTEGRATION OF THE RE-VOICE (Dec 2, after the five sequences were re-timed, reviewed and fixed)
   Changed:  dn18's knocking: hello_door_night.DN18_EVERY 10.5 -> 21 (the lead's one-line fix there; its docstrings
-          and the DN18_LEAD comment still give the 10.5 numbers): blows on 828, 849 "knocked", 870 "sunrise" and,
-          over the cut, 891 (dn19, unchanged); the crack reset stays 866-867. Every 10.5 frames was about three
+          and the DN18_LEAD comment brought to 21 in the final pass): blows on 828, 849 "knocked", 870 "sunrise"
+          and, over the cut, 891 (dn19, unchanged); the crack reset stays 866-867. Every 10.5 frames was about three
           times the game's pace (BreakDoorGoal: a swing about every 1.3 s) and read as frantic punching; 21 is a
           game-true run. The holds between blows change 0.27-0.7 grey levels a frame (preview 270x480_6spp, dn18
           re-rendered; dn19's 889-915 went stale with the zombie's keys and were re-rendered: no pixel moved more

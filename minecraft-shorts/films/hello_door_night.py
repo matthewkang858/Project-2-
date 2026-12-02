@@ -28,8 +28,9 @@ THE KNOCKING: engine.breaking.bang_on_door(zombie, C.door, f0, f1, **KNOCK, worl
   sq01, in17) and starts one swing there; bang_on_door then goes on with place=False and first= the next swing.
   Only the zombie (hidden outside its shots) is keyed before a shot; the door is keyed from the shot's first
   frame on. Blows: the door jolts 0.25 rad for a frame (shudder 8) and drops 3 crumbs. Swings every 16 frames
-  (KNOCK) in dn02; since the re-voice every 10.5 in dn18 (DN18_EVERY: blows on "knocked" and "sunrise", 21 frames
-  apart) and every 14 in dn19 (DN19_EVERY), the swing of 886 carried over the dn18 | dn19 cut (keep_pose).
+  (KNOCK) in dn02; since the lead's integration every 21 in dn18 (DN18_EVERY: blows on "knocked" and "sunrise", 21
+  frames apart; it was 10.5 after the re-voice, three times the game's pace) and every 14 in dn19 (DN19_EVERY), the
+  swing of 886 carried over the dn18 | dn19 cut (keep_pose).
 THE FIGHT (dn02): Steve sprints in, turns to the zombie, one swing on "zombie"; undead.hurt gives the red flash
   and the legs' flail, _shove the travel (the game's knock-back under the eaves: no hop into them, off the step).
 THE RE-VOICE (Dec 2: the client's narrator, am_adam x 1.35; films/hello.py THE VOICE IS COMMITTED): the film is
@@ -66,8 +67,9 @@ DN18_EVERY = 21        # THE LEAD (integration, Dec 2): 21, blows 828 / 849 "kno
 #                        are 21 frames apart in the new voice: blows every 16 cannot land on both, every 10.5 lands
 #                        on both and keeps the shot's six blows over the line (it had six in 3.83 s, at 16)
 DN18_LEAD = 4          # beat 18: the pre-rolled swing starts 4 frames before the shot (823): its blow lands on 828,
-#                        then 839, 849 ("knocked" 849), 859 ("door" 860), 870 ("sunrise" 870), 881; the swing of
-#                        886 straddles the cut and lands in beat 19 on 891 ("He"; dn19 keeps the pose on its cut)
+#                        then (every 21) 849 ("knocked" 849) and 870 ("sunrise" 870); the swing of 886 straddles the
+#                        cut and lands in beat 19 on 891 ("He"; dn19 keeps the pose on its cut). (At 10.5, before the
+#                        lead's integration: 828, 839, 849, 859, 870, 881.)
 DN18_RESET = 1         # beat 18: the cracks reset this many frames after "until" (866-867: stage 9 from 862 on
 #                        "until" 865, stage 0 from 868, and the blow on "sunrise" 870 starts the new attempt: reset,
 #                        two frames, blow, as before the re-voice; a reset ON a blow reads as the blow mending the
@@ -293,11 +295,13 @@ def dn18_knock(st, s, C, nar):
     WHAT IT DOES NOW (re-timed for the new voice)
       821-826  pre-roll (_zombie_preroll, DN18_LEAD 4; zombie_dn is not in in17): the zombie placed on the step,
               arms raised, a swing started on 823: it is under way on 827 and lands on 828 (the door jolts).
-      827-888  bang_on_door(place=False, every DN18_EVERY 10.5, first 6.5): swings 834, 844, 854, 865, 876, 886;
-              blows (jolt 0.25 rad + 3 crumbs) 839 ("a"), 849 ("knocked"), 859 ("door" 860), 870 ("sunrise"), 881:
-              with the pre-roll's 828 six blows over the line, as before (six in 3.83 s at every 16; "knocked" and
-              "sunrise" are 21 frames apart now and blows every 16 could not land on both: the lead's note). The
-              swing of 886 is under way on the cut and lands in dn19 (891). Cracks (the phase computed from
+      827-888  bang_on_door(place=False, every DN18_EVERY 21, first 17): swings 844, 865, 886; blows (jolt 0.25
+              rad + 3 crumbs) 849 ("knocked") and 870 ("sunrise"): with the pre-roll's 828 three blows in the
+              shot, one every 0.875 s, the arms held up between them (the lead's integration: the re-voice's 10.5,
+              six blows, was three times the game's pace and read as frantic punching; "knocked" and "sunrise" are
+              21 frames apart, so 21 lands on both). The swing of 886 is under way on the cut and lands in dn19
+              (891). (Probe tools.hello_door_night_revoice, Dec 2 final pass: knocks [844, 865, 886], hits [849,
+              870], reset 866.) Cracks (the phase computed from
               DN18_RESET: the reset on "until" + 1): stage 1 on 827, climbing 2 / 3 / ... from 831 / 835 / ..., 9
               from 862 (on "until" 865), reset 866-867 (between the blows of 859 and 870), stage 0 from 868: the
               blow on "sunrise" (870) starts the next attempt on a clean door; stage 4 from 886 (at the cut). The
@@ -312,9 +316,11 @@ def dn18_knock(st, s, C, nar):
       fresh stage 0 on 868, the "sunrise" blow on it; preview 270x480_6spp 827-888 looked at frame by frame): the
       framing as before the re-voice (the zombie well inside, the right third empty); palette_check dn18@850:
       stone G/R 0.97, planks s 0.29, zombie x 37-55 %, y 32-40 %, 100 % inside the safe area; mean luma 82. With
-      blows every 10.5 frames the zombie holds its raised arms 3 frames between swings (it held 8-9 at 16); the
-      last frames 882-888 change by 0.38-1.2 grey levels a frame (preview); the cut 888|889 to dn19 by 22.8 (was
-      23.3). The wood crumbs are as small and faint as before (glow 0.2): the jolt and the arms carry each blow.
+      blows every 10.5 frames the zombie held its raised arms 3 frames between swings (it held 8-9 at 16); the
+      last frames 882-888 changed by 0.38-1.2 grey levels a frame (preview); the cut 888|889 to dn19 by 22.8 (was
+      23.3). At 21 (the lead's integration, preview 270x480_6spp re-rendered): the holds between blows change by
+      0.27 grey levels a frame or more (handheld and the arms), not a paused picture. The wood crumbs are as small
+      and faint as before (glow 0.2): the jolt and the arms carry each blow.
     """
     f0, f1 = s.frame_start, s.frame_end
     z = C.actor("zombie", "dn")

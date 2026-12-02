@@ -43,7 +43,7 @@
   },
   {
    "line": "When he slept, the night just ended.",
-   "picture": "Inside the house, locked off from beside the foot of the nearer bed, looking across both beds to the side wall, whose two-pane window sits just behind the far bed. Steve lies in the red bed in the foreground, the baby villager in the far bed with its head turned toward him and the lens. The window is moonlit blue with stars. On the word ended the window and the light in the room snap to golden morning inside the same frame. Neither of them has moved. About 2.0 seconds.",
+   "picture": "Inside the house, locked off from beside the foot of the nearer bed, looking across both beds to the side wall, whose two-pane window sits just behind the far bed. Steve lies in the red bed in the foreground, the baby villager in the far bed with its head turned toward him and the lens. The window is moonlit blue with stars. On the word ended the window and the light in the room snap to golden morning inside the same frame, and in that same frame Steve is up, standing beside his bed at the edge of the frame, as the game wakes every sleeping player on the tick that skips the night: his bed is empty, as it will be in beat 16. The child has not moved. About 2.0 seconds.",
    "location": "Inside the child's house (two beds, chair and table under the west window), night snapping to golden hour in the same frame",
    "cast": [
     "Steve",
@@ -52,6 +52,7 @@
    "props_and_effects": [
     "red hero bed in the foreground and the white bed beyond",
     "Steve and the child in the lying pose",
+    "Steve standing beside his bed from the word ended (the game's wake-up after the night skip)",
     "one camera rendered under the night sky and the golden sky",
     "hard cut between them on a word boundary",
     "wall torch scaled down so the window carries the change"

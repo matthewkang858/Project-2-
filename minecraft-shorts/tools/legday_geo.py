@@ -1,11 +1,11 @@
 """Leg Day: measure a frame without rendering it: where every head lands in the picture, how big the face is,
 which way it faces the lens, and what (if anything) stands between the lens and it. One build of one sky.
 
-    $BPY -m tools.legday_geo --sky gold sq08_arms:470 rd19_drop:1215
-    $BPY -m tools.legday_geo --sky gold "rd21_still:1330:4.2,45.6,0.3>1.16,49.94,3.12>16"   # another camera (pos>target>lens)
-    $BPY -m tools.legday_geo --sky gold rd21_still:1330 --spots "1.45,46.9;2.0,47.5"    # candidate standing places:
+    $BPY -m tools.legday_geo --sky gold sq08_arms:335 rd19_drop:880   # (frames of the re-voiced film, 1170)
+    $BPY -m tools.legday_geo --sky gold "rd21_still:975:4.2,45.6,0.3>1.16,49.94,3.12>16"   # another camera (pos>target>lens)
+    $BPY -m tools.legday_geo --sky gold rd21_still:975 --spots "1.45,46.9;2.0,47.5"    # candidate standing places:
                                                        # visibility of knees / chest / eyes of a figure standing there
-    $BPY -m tools.legday_geo --sky gold sq08_arms:470 --pts "-5.64,3.15,1.1;-5.40,3.15,1.1"  # any 3D points (the arms)
+    $BPY -m tools.legday_geo --sky gold sq08_arms:335 --pts "-5.64,3.15,1.1;-5.40,3.15,1.1"  # any 3D points (the arms)
 Columns: x / y in % of the frame (y from the top, as the Reels zones), the head's box (top..bottom), the face width
 in pixels at 540x960 (a player's or a pillager's face is half a block wide; a baby's would be half that: there is
 none in this film), `off` = degrees between the body's nose direction and the lens (0 = facing it, 90 = profile,

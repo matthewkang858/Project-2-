@@ -198,9 +198,10 @@ def gd02_zuri(st, s, C, nar):
 
 
 def gd03_kai(st, s, C, nar):
-    """BEAT 3  "Kai keeps his on gold, so he plays bells."   frames 179-246 (68 f, 2.83 s), sky gold.
-    Words: Kai 181, keeps 186, his 193, on 196, gold 201, so 214, he 218, plays 220, bells 228. The voice ends on 241;
-    the shot runs on 5 frames after it (0.21 s).
+    """BEAT 3  "Kai keeps his on gold, so he plays bells."   frames 127-175 (49 f, 2.04 s), sky gold.
+    Words: Kai 129, keeps 133, his 137, on 139, gold 143, so 151, he 153, plays 155, bells 161. The voice ends on 169;
+    the shot runs on 6 frames after it (0.25 s). RE-VOICED (Dec 2, the client's narrator): planned with am_michael as
+    179-246 (68 f, 2.83 s); every frame below is the re-voiced film's unless it says "planned".
 
     STORY (beat 3): The mirror of the last shot, from the other side: past Steve's soft shoulder in the foreground, a
     note block on a gold block with the low sun rimming the gold. Kai taps it, notes pop. Focus pulls from the gold
@@ -236,9 +237,11 @@ def gd03_kai(st, s, C, nar):
 
 
 def gd04_sunny(st, s, C, nar):
-    """BEAT 4  "Sunny keeps his on a pumpkin, and we don't talk about it."   frames 247-335 (89 f, 3.71 s), sky gold.
-    Words: Sunny 249, keeps 259, his 266, on 272, a 275, pumpkin 277, and 298, we 301, don't 303, talk 307, about 316,
-    it 323. The voice ends on 325; the shot runs on 10 frames after it (0.42 s).
+    """BEAT 4  "Sunny keeps his on a pumpkin, and we don't talk about it."   frames 176-238 (63 f, 2.62 s), sky gold.
+    Words: Sunny 178, keeps 184, his 189, on 192, a 194, pumpkin 195, and 208, we 210, don't 212, talk 215, about 220,
+    it 226. The voice ends on 228; the shot runs on 10 frames after it (0.42 s). RE-VOICED (Dec 2, the client's
+    narrator): planned with am_michael as 247-335 (89 f, 3.71 s); every frame below is the re-voiced film's unless it
+    says "planned".
 
     STORY (beat 4): Static wide of the stage. Sunny, alone at the far end, taps a note block that sits on a pumpkin: one
     single note rises. Zuri and Kai stop tapping, turn their heads to him together, hold a beat, then turn away again.
@@ -256,7 +259,8 @@ def gd04_sunny(st, s, C, nar):
     MEASURED (crammys_set_b04_sunny_zones.png, music b4, 28 mm static wide): Zuri 14 %, Kai 31 %, Sunny 72 % (y 45 %);
       Sunny's note 77, 48 %; Steve below the stage looking at the ground at about 75 %, beside the pedestal. A wide:
       the faces are small; the synchronised turn is what must read.
-      SHARED: THE TOTEM on the pedestal (C.totem: the stub calls it) is in this frame: geo at 300 puts it at x 62 %,
+      SHARED: THE TOTEM on the pedestal (C.totem: the stub calls it) is in this frame: geo at planned 300 puts it at
+      x 62 %,
       y 46 %, the pedestal's gold block top at x 62 %, y 49 %, beside Steve's head (eyes x 77 %, y 53 %, 57 px):
       the same golden-totem-beside-Steve's-head tangent as gd01 (the technical check: "totem at about 61 %, 45 %
       beside his head"). Solve it with Steve's spot or the camera; the pedestal and the totem stay.
@@ -286,9 +290,10 @@ def gd04_sunny(st, s, C, nar):
 
 
 def gd05_trophy(st, s, C, nar):
-    """BEAT 5  "Tonight was the Crammys, our biggest party of the year."   frames 336-424 (89 f, 3.71 s), sky gold.
-    Words: Tonight 338, was 347, the 352, Crammys 354, our 376, biggest 380, party 391, of 403, the 406, year 407. The
-    voice ends on 417; the shot runs on 7 frames after it (0.29 s).
+    """BEAT 5  "Tonight was the Crammys, our biggest party of the year."   frames 239-299 (61 f, 2.54 s), sky gold.
+    Words: Tonight 241, was 247, the 251, Crammys 252, our 266, biggest 268, party 275, of 283, the 285, year 286. The
+    voice ends on 292; the shot runs on 7 frames after it (0.29 s). RE-VOICED (Dec 2, the client's narrator): planned
+    with am_michael as 336-424 (89 f, 3.71 s); every frame below is the re-voiced film's unless it says "planned".
 
     STORY (beat 5): Start close on the trophy: a totem of undying turning slowly as a dropped item above a gold block on
     a fence-post pedestal at the front of the stage. The camera rises and pulls back to the whole bandstand: coloured
@@ -308,7 +313,10 @@ def gd05_trophy(st, s, C, nar):
       whole bandstand, the placed lantern at 18 %, Alex at 27 %, the totem at 65, 50 %. The lead's scout of this stub
       (out/test/crammys_scout_gd05_trophy_340_zones.png): the totem face-on and sharp, x 44-72 %, y 44-61 % (its feet
       touch the caption band's top), the gold block below it filling the lower third; in the middle of the move (tile
-      380) it is small: hold the first second on it.
+      380, planned) it is small: hold the first second on it. With the client's narrator the shot is 61 frames
+      ("Crammys" 252 = f0 + 13, the lantern placed on 293 = 0.9 of the shot, 6 frames before the cut): set:b05's
+      ease_out move is 46 % faster a frame and 39 % done on "Crammys", so the totem no longer fills the frame on its
+      word: hold on it to "Crammys" (C.timing_hold_move, as gd02 / fn24), then rise and pull back.
     RISK (story): the totem is a flat item: here it is the dropped item, turning (seen face-on part of each turn):
       hold the first frames on it so it is known before Steve holds it in fn24.
     """
@@ -328,9 +336,10 @@ def gd05_trophy(st, s, C, nar):
 
 
 def gd06_line(st, s, C, nar):
-    """BEAT 6  "Everyone performs, and I never have anything."   frames 425-508 (84 f, 3.50 s), sky gold.
-    Words: Everyone 427, performs 438, and 462, I 464, never 468, have 474, anything 480. The voice ends on 494; the
-    shot runs on 14 frames after it (0.58 s).
+    """BEAT 6  "Everyone performs, and I never have anything."   frames 300-358 (59 f, 2.46 s), sky gold.
+    Words: Everyone 302, performs 308, and 321, I 324, never 326, have 331, anything 335. The voice ends on 344; the
+    shot runs on 14 frames after it (0.58 s). RE-VOICED (Dec 2, the client's narrator): planned with am_michael as
+    425-508 (84 f, 3.50 s); every frame below is the re-voiced film's unless it says "planned".
 
     STORY (beat 6): The camera travels along a line of players beside the stage, a little above hand height. Each holds
     their act straight out toward the lens so flat items show their faces: Zuri a note block, Noor a goat horn, Alex a
@@ -344,8 +353,9 @@ def gd06_line(st, s, C, nar):
       "never have anything"  the dolly stops on Steve at the end of the line, his EMPTY hand held out low, his head
                              down at it (the head alone pitches at most 35 degrees: the hand is held out to be seen)
     SHARED: THE CAT DISC (Alex holds music_disc_cat). THE TOTEM on the pedestal (C.totem: the pedestal is in this
-      frame early in the dolly: geo, the totem at x 75 %, y 27 % on 438 and 35 %, 25 % on 451, out of the frame by
-      470; the first stub left it out and the big soft gold block stood empty behind Alex's cat disc, one shot after
+      frame early in the dolly: geo, the totem at x 75 %, y 27 % on planned 438 and 35 %, 25 % on 451, out of the
+      frame by 470 (the dolly is 59 frames now, 84 planned: about 308, 317, 330); the first stub left it out and the
+      big soft gold block stood empty behind Alex's cat disc, one shot after
       gd05 opened on the totem turning there: the technical check). Places: line_1 .. line_5 (line_5 = Steve).
     NEIGHBOURS: before, gd05_trophy; after, rd07_chased: THE HARD CUT TO NIGHT. The last frames here are the last gold
       frames of the film (the lead compared them side by side with rd07's first: films/crammys.py SKIES).

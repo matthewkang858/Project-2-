@@ -34,7 +34,9 @@ CS = CC.CS
 FN24_CAM = dict(pos=(-10.1, -0.45, 2.75), target=(-5.6, -0.3, 2.45), pos1=(-19.5, 0.3, 4.6), target1=(-5.5, 1.4, 2.3),
                 lens=32.0, fstop=2.8)
 FN24_TOTEM_AIM = (0.0, 1.5, -0.6)          # the arm's aim from the lens: north (his right: the frame's left), lower
-FN24_SETTLE = 1538                         # the pull back has settled (the last 1.5 s held after "Vocals")
+FN24_SETTLE_BEFORE = 24                    # the pull back has settled this many frames before the shot's last
+#                                            frame: 18 frames of picture held still, then END_BLACK's 6 (planned
+#                                            with am_michael as the absolute frame 1538 of 1562; now 1172 of 1196)
 
 
 def _six(C, s, look=None):
@@ -56,9 +58,10 @@ def _six(C, s, look=None):
 
 
 def fn21_running(st, s, C, nar):
-    """BEAT 21  "It's just someone running away and breathing hard."   frames 1265-1343 (79 f, 3.29 s), sky night.
-    Words: It's 1267, just 1270, someone 1275, running 1285, away 1292, and 1304, breathing 1307, hard 1317. The voice
-    ends on 1329; the shot runs on 14 frames after it (0.58 s).
+    """BEAT 21  "It's just someone running away and breathing hard."   frames 957-1015 (59 f, 2.46 s), sky night.
+    Words: It's 959, just 961, someone 964, running 970, away 975, and 984, breathing 987, hard 993. The voice ends on
+    1001; the shot runs on 14 frames after it (0.58 s). RE-VOICED (Dec 2, the client's narrator): planned with
+    am_michael as 1265-1343 (79 f, 3.29 s); every frame below is the re-voiced film's unless it says "planned".
 
     STORY (beat 21): The jukebox sharp in the foreground, notes drifting up from it. Slow push past it to Steve standing
     stiff beside it with the two arrows in him. His head turns slowly from the jukebox to the others.
@@ -68,11 +71,13 @@ def fn21_running(st, s, C, nar):
     MUST BE SEEN, ON WHICH WORD
       frame 1          the jukebox sharp in the foreground (its slot from above), THE PUSH ALREADY MOVING (C.cam's
                        ease_out: the movement on frame 1). No note is in the air on frame 1: the insert's first note
-                       (born 1250) is gone by 1257 and the film ends every particle at the change of sequence; THE
-                       SONG's first note here rises on 1274 (then 1298, 1322: tools.crammys_probe notes). (Corrected
-                       after the technical check: the first docstring promised a note on frame 1.)
+                       (born 942.2) is gone by 951 and the film ends every particle at the change of sequence; THE
+                       SONG's first note here rises on 966.2 (then 990.2: tools.crammys_probe notes; planned: 1274,
+                       1298, 1322). (Corrected after the technical check: the first docstring promised a note on
+                       frame 1.)
       "running away"   the slow push past it to Steve standing stiff beside it, the two arrows in him
-      "breathing hard" his head turns slowly from the jukebox to the others
+      "breathing hard" his head turns slowly from the jukebox to the others (the stub: "breathing" - 8 = 979, over 20
+                       frames to 999; "hard" 993, the voice to 1001, the cut 1016)
     SHARED: THE SONG (C.song), THE ARROWS. Places: steve_jukebox, ring_kai (his look).
     NEIGHBOURS: before, jb20_eleven (the insert, the first note); after, fn22_nobody_moved (the frontal wide).
     MEASURED (crammys_set_b21_jukebox.png, music b21, 32 mm f/2.4 push): the jukebox slot in front at x 50 %, y 53 % and
@@ -96,8 +101,10 @@ def fn21_running(st, s, C, nar):
 
 
 def fn22_nobody_moved(st, s, C, nar):
-    """BEAT 22  "Nobody moved."   frames 1344-1394 (51 f, 2.12 s), sky night.
-    Words: Nobody 1346, moved 1358. The voice ends on 1369; the shot runs on 25 frames after it (1.04 s).
+    """BEAT 22  "Nobody moved."   frames 1016-1059 (44 f, 1.83 s), sky night.
+    Words: Nobody 1018, moved 1026. The voice ends on 1035; the shot runs on 24 frames after it (1.00 s). RE-VOICED (Dec
+    2, the client's narrator): planned with am_michael as 1344-1394 (51 f, 2.12 s); every frame below is the re-voiced
+    film's unless it says "planned".
 
     STORY (beat 22): The film's one locked-off frontal wide of the whole stage. Six players stand completely still, all
     facing the jukebox. The only movement is the notes rising and the lantern glow. Hold a full second after the words.
@@ -106,17 +113,19 @@ def fn22_nobody_moved(st, s, C, nar):
 
     MUST BE SEEN, ON WHICH WORD
       frame 1 .. end   THE FILM'S ONE LOCKED-OFF FRONTAL WIDE of the whole stage: six players completely still, all
-                       facing the jukebox; the only movement the notes rising (C.song: notes on 1346 and 1370; the one
-                       on 1394 is left out, since a note born in the last 7 frames of a shot would float on into fn23
-                       facing this camera (the technical check); C.song does that for every shot) and the lantern
-                       glow; the moon over the bandstand. Hold about a second after "moved" (the shot runs on 1.0 s
-                       after the voice).
+                       facing the jukebox; the only movement the notes rising (C.song: ONE note with the client's
+                       narrator, born on 1038.2, rising 1039-1046 just after the voice ends on 1035; the song's phase
+                       is the insert's, every 24 frames: 1014.2 is fn21's last 2 frames (not born: C.song leaves out a
+                       note born in a shot's last 7 frames, which would float into the next shot facing this camera)
+                       and 1062.2 is fn23's; planned: 1346 and 1370) and the lantern glow; the moon over the bandstand.
+                       Hold about a second after "moved" (the shot runs on 1.0 s after the voice).
     SHARED: THE SONG, THE ARROWS, THE NIGHT STAGE LAYOUT, THE TOTEM on the pedestal.
     NEIGHBOURS: before, fn21_running; after, fn23_kai (along the row of faces).
     MEASURED (crammys_set_b22_nobody_moved.png, music b22, 24 mm f/5.6 from (-20.5, -0.3, 3.6)): the six faces at
       x 24-63 %, y 48 % (small: about 4.5 % of the frame wide each: a wide), both lantern posts at 29 % / 84 %, the
       moon at 62, 16 %. "Locked-off" here = no move; the stub keeps a handheld of 0.002 (nothing is ever dead still).
-      The lead's geo of this stub at 1370: faces 20-23 px, x 24-63 %, y 48 %; Noor 71 and Sunny 67 degrees off the
+      The lead's geo of this stub at planned 1370: faces 20-23 px, x 24-63 %, y 48 %; Noor 71 and Sunny 67 degrees off
+      the
       lens (they look at the jukebox: profiles), Steve and Kai 42.
     """
     f0, f1 = s.frame_start, s.frame_end
@@ -130,9 +139,10 @@ def fn22_nobody_moved(st, s, C, nar):
 
 
 def fn23_kai(st, s, C, nar):
-    """BEAT 23  "Kai said it sounded just like me coming home."   frames 1395-1473 (79 f, 3.29 s), sky night.
-    Words: Kai 1397, said 1405, it 1410, sounded 1413, just 1424, like 1432, me 1436, coming 1439, home 1447. The voice
-    ends on 1457; the shot runs on 16 frames after it (0.67 s).
+    """BEAT 23  "Kai said it sounded just like me coming home."   frames 1060-1118 (59 f, 2.46 s), sky night.
+    Words: Kai 1062, said 1067, it 1071, sounded 1072, just 1079, like 1084, me 1087, coming 1089, home 1095. The voice
+    ends on 1102; the shot runs on 16 frames after it (0.67 s). RE-VOICED (Dec 2, the client's narrator): planned with
+    am_michael as 1395-1473 (79 f, 3.29 s); every frame below is the re-voiced film's unless it says "planned".
 
     STORY (beat 23): From beside the jukebox, looking along the row of faces. Kai takes one slow step forward and his
     head turns from the jukebox to Steve. Then Zuri's, Sunny's, Noor's and Alex's heads turn to Steve too, one after
@@ -145,11 +155,16 @@ def fn23_kai(st, s, C, nar):
                        head turns from the jukebox to Steve: he is the one who speaks (no mouth, no chat)
       "sounded" .. "like"   then Zuri's, Sunny's, Noor's and Alex's heads turn to Steve, one after another
       "coming home"    Steve looks at the jukebox, then at them
+      WITH THE CLIENT'S NARRATOR the stub's clock no longer follows these words: Kai steps 1064-1083 and looks on
+      1066 (to 1076); the four turn on max(f0 + 22, "sounded" - 2) = 1082, 1089, 1096, 1103 (to 1110: over "like me
+      coming home" and after the voice, which ends on 1102), and Steve looks on "coming" - 4 = 1085, BEFORE three of
+      them. Re-time: Kai alone for about half a second ("Kai" 1062 .. "sounded" 1072), the four about 5 frames apart
+      from "sounded" (1072-1094), Steve after the last of them ("home" 1095), held to the cut 1119.
     SHARED: THE SONG, THE ARROWS, THE NIGHT STAGE LAYOUT, THE TOTEM (the pedestal big in the foreground).
     NEIGHBOURS: before, fn22_nobody_moved; after, fn24_vocals (Steve with the totem).
     MEASURED (crammys_set_b23_kai*.png, music b23, 24 mm f/3.2 from (-10.6, -3.4, 3.5)): Noor 12, Sunny 24, Zuri 36,
       Kai 48 then 53 after his step, Alex 62, Steve 76 % (y 44-47 %); the five turned 17-40 degrees from the lens
-      once they look at him; the pedestal big in the foreground. The lead's geo of this stub at 1460: the five x
+      once they look at him; the pedestal big in the foreground. The lead's geo of this stub at planned 1460: the five x
       11-62 %, y 44-45 %, faces 41-44 px, 21-39 degrees off the lens; Steve the back of his head (123 degrees) at 77 %.
     RISK (story): "only works if the viewer remembers the chase ... and knows Kai saw it": Kai's head turns ALONE for
       half a second before the others (the story's fallback, built into the stub's timing).
@@ -173,9 +188,11 @@ def fn23_kai(st, s, C, nar):
 
 
 def fn24_vocals(st, s, C, nar):
-    """BEAT 24  "I won Best Vocals."   frames 1474-1562 (89 f, 3.71 s), sky night.
-    Words: I 1476, won 1480, Best 1486, Vocals 1494. The voice ends on 1509; the shot runs on 53 frames after it: 47
-    frames of picture (1510-1556 = 1.96 s), then the 6 black frames 1557-1562 (END_BLACK).
+    """BEAT 24  "I won Best Vocals."   frames 1119-1196 (78 f, 3.25 s), sky night.
+    Words: I 1121, won 1123, Best 1127, Vocals 1132. The voice ends on 1143; the shot runs on 53 frames after it: 47
+    frames of picture (1144-1190 = 1.96 s), then the 6 black frames 1191-1196 (END_BLACK). RE-VOICED (Dec 2, the
+    client's narrator): planned with am_michael as 1474-1562 (89 f, 3.71 s); every frame below is the re-voiced film's
+    unless it says "planned".
 
     STORY (beat 24): Medium on Steve centre stage, facing the lens, his arm straight out so the totem of undying faces
     the camera, the two arrows still sticking out of him. The gold pedestal in the bottom of the frame is empty. Slow
@@ -191,18 +208,20 @@ def fn24_vocals(st, s, C, nar):
                        camera BESIDE (not over) his face (C.hold + C.present aimed FN24_TOTEM_AIM off the lens), the two
                        arrows still in him, the EMPTY gold pedestal big in the bottom of the frame (no C.totem here);
                        the camera HOLDS (a 3 % creep) through "I won Best"
-      "Best" (1486) .. 1538   the slow pull back FROM REST (C.timing_hold_move: 'smooth' from 1484 to FN24_SETTLE =
-                       1538) reveals the five others crouching up and down fast (C.clap from "Best", staggered 2
-                       frames each; the players' applause), notes (1490, 1514, 1538) and lantern bloom
-      1538 .. 1556     settled: Steve standing perfectly still among the five (1.5 s after "Vocals" ends on 1509 and
-                       the voice; the picture runs 47 frames = 1.96 s after "Vocals", then 1557-1562 black: END_BLACK)
+      "Best" (1127) .. 1172   the slow pull back FROM REST (C.timing_hold_move: 'smooth' from 1125 to the settle,
+                       f1 - FN24_SETTLE_BEFORE = 1172; planned 1484 -> 1538) reveals the five others crouching up and
+                       down fast (C.clap from "Best", staggered 2 frames each; the players' applause), notes (1134.2,
+                       1158.2, 1182.2) and lantern bloom
+      1172 .. 1190     settled: Steve standing perfectly still among the five ("Vocals" ends with the voice on 1143;
+                       the picture runs 47 frames = 1.96 s after it, then 1191-1196 black: END_BLACK)
     SHARED: THE TOTEM (in his hand: the pedestal empty), THE SONG, THE ARROWS, THE NIGHT STAGE LAYOUT.
     NEIGHBOURS: before, fn23_kai; after, none (the Reel loops to gd01).
     THE CAMERA (FN24_CAM): ONE 32 mm lens for the medium and the wide (the engine has no zoom): from (-10.1, -0.45,
       2.75), 4.5 blocks from Steve, back and up to (-19.5, 0.3, 4.6), aimed at (-5.5, 1.4, 2.3) at the end. The set
       builder's b24 (40 mm, ending aimed at y 1.8) left the six heads at x 11-80 %, Steve on the Reels icon column;
       at 40 mm no aim fits all six inside the safe area (geo at 1550).
-    MEASURED (tools.crammys_probe track fn24_vocals; out/test/crammys_scout_fn24_vocals_1480 / _1494_zones.png):
+    MEASURED (planned film, am_michael's frames: the medium is now 1119-1125, "Vocals" 1132, settled 1172;
+      tools.crammys_probe track fn24_vocals; out/test/crammys_scout_fn24_vocals_1480 / _1494_zones.png):
       1474  Steve's eyes x 50 %, y 47 %; THE TOTEM x 27-43 %, y 43-54 % (17 % of the frame wide), face-on, beside his
             face (his right hand: the frame's left); both fletchings beside it; the pedestal's gold block filling the
             bottom third; Alex's shoulder at the left edge
@@ -226,16 +245,17 @@ def fn24_vocals(st, s, C, nar):
     # (the lead's scout, crammys_scout_fn24_vocals_1480_zones.png)
     C.present(steve, s, tuple(c + d for c, d in zip(cam["pos"], FN24_TOTEM_AIM)))
     best = C.at(s, "Best")
+    settle = f1 - FN24_SETTLE_BEFORE
     for i, n in enumerate(("zuri", "kai", "sunny", "noor", "alex")):
         six[n].look_at(f0, steve, ease=0)
-        C.clap(six[n], best + 2 * i, count=max(1, (FN24_SETTLE - best) // 4))
+        C.clap(six[n], best + 2 * i, count=max(1, (settle - best) // 4))
     C.song(s)
     st.use(s, *six.values())
     st.hero(s, "totem", totem)
     # the camera holds the medium on Steve and the totem through "I won Best" (a slow creep), pulls back from rest
-    # on "Best" ('smooth', a written exception to C.cam's ease_out for this one shot) and has settled by
-    # FN24_SETTLE: the last 1.5 s are Steve standing still among the five clapping
+    # on "Best" ('smooth', a written exception to C.cam's ease_out for this one shot) and has settled FN24_SETTLE_BEFORE
+    # frames before the last: the last 18 frames of picture are Steve standing still among the five clapping
     C.cam(s, None, focus=totem, handheld=0.004,
-          timing=C.timing_hold_move(best - 2, FN24_SETTLE, f0=f0, creep=0.03), **cam)
+          timing=C.timing_hold_move(best - 2, settle, f0=f0, creep=0.03), **cam)
     s.focus(steve.head, at_s=s.film.seconds(C.at(s, "Vocals")))
     C.lights(s, "night")

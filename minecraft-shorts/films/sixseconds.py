@@ -170,38 +170,55 @@ FLASH_STAND_IN = {"fl16_bridge": ("flash_bridge", "bridge"), "fl16_treasure": ("
                   "fl16_home": ("flash_home", "home")}
 
 # The narration: stories/piglin.json word for word, one entry per sentence (164 words). Pauses are after the
-# sentence, voice to voice (default 0.35 s). Spoken: 49.2 s; with these pauses the film is 65.75 s = 1578 frames.
+# sentence, voice to voice, in FILM seconds (the tape speed never shortens them; default 0.35 s).
+# THE CLIENT'S NARRATOR (Dec 2): am_adam played 1.35 x faster with the pitch rising (tape_speed: the reels' ElevenLabs
+# "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Speech 32.5 s at 5.05 words/s; with these
+# pauses the film is 51.42 s = 1234 frames (it was 65.75 s = 1578 with am_michael at 1.0). No line is a question:
+# no "lift". Every word and every pause as before but five, each for a picture (THE CLIENT'S NARRATOR above); the
+# changed ones are whole frames (x / 24 s) where they open time, so every later sentence keeps its phase against the
+# frame grid, on which the one-frame captions depend (tools/sixseconds_revoice_retime.py --fit).
 NARRATION = {
-    "voice": "am_michael", "speed": 1.0,
+    "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
     "tail": 2.35,                                   # "Nothing." held 2.0 s, then the last 8 frames black (END_BLACK)
     "lines": [
         {"text": "In this bastion, I'm the only one who doesn't like gold.", "id": "b01", "pause": 0.45},
         {"text": "My brothers will stare at one ingot for six seconds.", "id": "b02", "pause": 0.4},
         {"text": "Somebody has to guard the place.", "id": "b03", "pause": 0.65},      # the gate frame is learned
-        {"text": "One day, a player ran in.", "id": "b04", "pause": 0.35},
+        # 0.35 + 7 frames: the run in through the gateway keeps its 33 frames and the boot shot starts in this
+        # silence (pt05_boots 7 frames before its sentence's cut): the legs sprint in and skid before "He wore"
+        {"text": "One day, a player ran in.", "id": "b04", "pause": 0.641667},
         {"text": "He wore golden boots, so my brothers thought he was family.", "id": "b05", "pause": 0.6},
         {"text": "He dug a hole, and they fell in.", "id": "b06", "pause": 0.65},      # the third piglin lands
         {"text": "He threw gold, and they threw back ender pearls.", "id": "b07", "pause": 0.35},
-        {"text": "Mostly gravel.", "id": "b08", "pause": 0.9},                         # a full beat on the pile
+        # 0.9 + 6 frames: the full beat on the pile is kept (19 frames after "gravel") and the brute's charge starts
+        # in this silence (pt09_axe 6 frames before its sentence's cut: the shot is 1.42 s, not 1.17)
+        {"text": "Mostly gravel.", "id": "b08", "pause": 1.15},
         {"text": "I hit him with my axe.", "id": "b09", "pause": 0.25},                # cut on the knock-back
-        # "ended": the snap to black ON the word, 13 black frames with the caption held; the empty bridge comes up out
-        # of black in the silence, 9 frames before "New" (br11 starts 7 frames before its sentence's cut): the 0.5 s
+        # "ended": the snap to black ON the word, the caption held on the black; the empty bridge comes up out of
+        # black in the silence, 9 frames before "New" (br11 starts 7 frames before its sentence's cut): the 0.5 s
         # is the storyteller's beat after the end of a world (the story check: 0.2 s ran "ended. New world" together)
         {"text": "He turned into smoke, and the whole world ended.", "id": "b10", "pause": 0.5},
         {"text": "New world, different bastion, same boots.", "id": "b11", "pause": 0.45},
-        {"text": "Every world has a bastion, and every bastion has me.", "id": "b12", "pause": 0.4},
+        # 0.4 - 9 ms (not heard): "on a pillar" puts two short words in 2.7 frames; at this sentence's phase against
+        # the frame grid every caption keeps two frames, with 11 ms either side to spare (--fit)
+        {"text": "Every world has a bastion, and every bastion has me.", "id": "b12", "pause": 0.391},
         {"text": "He hid on a pillar and threw gold at me.", "id": "b13", "pause": 0.35},
         {"text": "I looked at it for zero seconds.", "id": "b14", "pause": 0.45},
         {"text": "I can wait, and he can't.", "id": "b15", "pause": 0.8},              # the first flash before "I"
         {"text": "I ended a full stack of worlds.", "id": "b16", "pause": 0.9},        # the home flash settles
         {"text": "I started waiting at the gate.", "id": "b17", "pause": 0.45},
         {"text": "One day, he didn't come.", "id": "b18", "pause": 1.1},               # hold a full second: the turn
-        {"text": "He found an older version of the world, from before they added me.", "id": "b19", "pause": 0.5},
+        # 0.5 + 17 frames: the runner's way from far down the corridor through the brute's spot and out of the frame
+        # takes about 70 frames at sprint-jump speed; the story then holds on the EMPTY gateway and landing (20
+        # frames of it after he is gone; with 0.5 the cut came 2 frames after his exit)
+        {"text": "He found an older version of the world, from before they added me.", "id": "b19", "pause": 1.208333},
         {"text": "In that bastion, everyone likes gold.", "id": "b20", "pause": 0.6},
         # the ending a tenth slower (The Hello's last lines too); the pause after "Six seconds." makes rw21 + rw22
-        # exactly 144 frames (tuned on the spoken voice: 2.47 s gave 140, 2.645 gives 144)
+        # exactly 144 frames (THE SIX-SECOND STARE: 3.485-3.526 s give 144 on the spoken voice; 3.506 is the middle.
+        # With am_michael it was 2.645: the faster voice says "So today ... Six seconds." in 0.9 s less, and the
+        # silence of the stare grows by as much)
         {"text": "So today I'm staring at an ingot.", "id": "b21", "pause": 0.4, "speed": 0.9},
-        {"text": "Six seconds.", "id": "b22", "pause": 2.645, "speed": 0.9},
+        {"text": "Six seconds.", "id": "b22", "pause": 3.506, "speed": 0.9},
         {"text": "Nothing.", "id": "b23", "speed": 0.9},
     ],
 }
@@ -222,12 +239,13 @@ SHOTS = [
     ("rw02_ingots", 2, "row", "wastes", "b02"),
     ("gt03_guard", 3, "gate", "wastes", "b03"),           # THE GATE FRAME (1st)
     ("gt04_runin", 4, "gate", "wastes", "b04"),
-    ("pt05_boots", 5, "pit", "wastes", "b05"),            # THE BOOT FRAMING (1st): "He wore golden boots,"
+    ("pt05_boots", 5, "pit", "wastes", ("b05", -7)),      # THE BOOT FRAMING (1st): the legs sprint in, in the silence
+    #                                                       after "ran in", 9 f before "He wore golden boots,"
     ("rw05_family", 5, "row", "wastes", ("b05", "so")),   # the brothers turn from the gold to the boots: "so my ..."
     ("pt06_dig", 6, "pit", "wastes", "b06"),              # THE PIT CAMERA (1st); the pit is dug from here ...
     ("pt07_pearl", 7, "pit", "wastes", "b07"),
     ("pt08_gravel", 8, "pit", "wastes", "b08"),
-    ("pt09_axe", 9, "pit", "wastes", "b09"),
+    ("pt09_axe", 9, "pit", "wastes", ("b09", -6)),        # the brute's charge starts in the silence after "gravel"
     ("pt10_smoke", 10, "pit", "wastes", "b10"),           # ... to here; RESET: black from "ended" to the cut
     ("br11_boots", 11, "bridge", "soul", ("b11", -7)),    # THE BOOT FRAMING (2nd), out of black, 9 f before "New"
     ("br12_blocks", 12, "bridge", "soul", "b12"),
@@ -295,6 +313,75 @@ def timeline(nar):
     stare = by["rw21_stare"].frames + by["rw22_six"].frames
     assert stare == SC.STARE_FRAMES, "the six-second stare is %d frames, not %d" % (stare, SC.STARE_FRAMES)
     return rows
+
+
+def caption_cuts(rows):
+    """The frames on which a spoken word's caption clears: every cut of the plan (a word never stays on past a cut;
+    "ended" stays on the reset's black, which is inside pt10)."""
+    return [r.frame_start for r in rows[1:]]
+
+
+def caption_plan(nar, cuts):
+    """[(caption, first index, end index)] (0-based frame indices, the end exclusive) of the film's captions: the
+    narrator's own rules (engine.narration RULES: a caption is never late, at most ONE frame early, never across a
+    cut), with its min_frames rule carried one caption further back (films/twentyminutes.py's, where the same fast
+    narrator first needed it; The Crammys took it too). With the client's narrator two short words often follow
+    each other ("on a pillar", "has a bastion", "and he can't", "at the gate"): engine.narration captions() starts a
+    one-frame caption a frame early only by taking a frame from the caption before it when that one keeps two, so
+    "a" after a two-frame "on" stayed one frame. Here the caption before may ALSO start one frame early (each caption
+    at most one frame, as the engine allows any moved-up caption), chosen by dynamic programming: the fewest
+    one-frame captions possible under those rules (tools.sixseconds_timeline --check proves the count is the minimum
+    by trying every placement), then the fewest captions moved up. Where the engine's own captions are already the
+    best, they are the same."""
+    fps = float(nar.fps)
+    natural = []
+    for c, t0, t1 in nar.captions(cuts=cuts, min_frames=1):          # the strict rule: every word on its own frame
+        natural.append((c, int(round(t0 * fps + 0.25)), int(round(t1 * fps + 0.25))))
+    cut0 = sorted(int(c) - 1 for c in cuts)                           # 0-based, as captions() has them
+    n = len(natural)
+    inf = (10 ** 9, 10 ** 9)
+
+    def allowed(i, d):
+        k0 = natural[i][1]
+        floor = max([0] + [c for c in cut0 if c <= k0])
+        return d == 0 or k0 - 1 >= floor
+
+    # best[i][d] = (one-frame captions, captions moved) among 0..i-1, caption i starting d frames early
+    best = [[inf, inf] for _ in range(n + 1)]
+    back = [[0, 0] for _ in range(n + 1)]
+    best[0] = [(0, 0), (0, 1) if allowed(0, 1) else inf]
+    for i in range(n):
+        for d in (0, 1):
+            if best[i][d] == inf:
+                continue
+            k0 = natural[i][1] - d
+            for d2 in ((0, 1) if i + 1 < n else (0,)):
+                if i + 1 < n and not allowed(i + 1, d2):
+                    continue
+                k1 = natural[i][2] if i + 1 == n else min(natural[i][2], natural[i + 1][1] - d2)
+                if k1 <= k0:
+                    continue
+                v = (best[i][d][0] + (k1 - k0 < 2), best[i][d][1] + d2)
+                if v < best[i + 1][d2]:
+                    best[i + 1][d2], back[i + 1][d2] = v, d
+    shift = [0] * n
+    d = 0 if best[n][0] <= best[n][1] else 1                          # (the virtual caption after the last: 0)
+    for i in range(n, 0, -1):
+        d = back[i][d]
+        shift[i - 1] = d
+    out = []
+    for i, (c, k0, k1) in enumerate(natural):
+        a = k0 - shift[i]
+        b = k1 if i + 1 == n else min(k1, natural[i + 1][1] - shift[i + 1])
+        out.append((c, a, b))
+    return out
+
+
+def captions(nar, cuts):
+    """build()'s "captions" [(word, t0, t1)] in seconds (engine.narration's format: t0 a quarter frame before its
+    frame) from caption_plan()."""
+    fps = float(nar.fps)
+    return [(c, round((a - 0.25) / fps, 5), round((b - 0.25) / fps, 5)) for c, a, b in caption_plan(nar, cuts)]
 
 
 def build(scene, sky=None):
@@ -369,6 +456,7 @@ def build(scene, sky=None):
     scene.cycles.samples = SC.FINAL_SAMPLES
 
     # 7. the captions: one word at a time; a word never stays on past ANY cut (the flash cuts included); "ended"
-    #    stays on the black of the reset (it holds until the cut into br11)
-    caps = nar.captions(cuts=[r.frame_start for r in rows[1:]])
+    #    stays on the black of the reset (it holds until the cut into br11); the narrator's rules with a short word's
+    #    early start carried one caption further back (caption_plan: the client's fast narrator)
+    caps = captions(nar, caption_cuts(rows))
     return {"film": film, "captions": caps, "narration": nar, "stage": st, "context": C}
