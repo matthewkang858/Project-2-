@@ -305,8 +305,8 @@ def pn04_farms(st, s, C, nar):
     cow_b.place(f0, (COW_B[0], COW_B[1], 0.0), LC.yaw_to(COW_B[:2], COW_B[2:]))
     lift = C.at(s, "chicken") - 4                 # 145: the cooked chicken at his mouth on "chicken" 149
     down = C.at(s, "farm") + 8                    # 164: lowered (he stops eating: the game lets go), mid-pan
-    # Kai: looking down at his hens on the cut, then the chicken up to his mouth through "chicken farm", then back
-    # down to the hens as the camera pans away
+    # Kai: looking at a hen on the cut (cheated to the lens), then the chicken up to his mouth through "chicken farm",
+    # then back down to the hens as the camera pans away
     kai.hold("cooked_chicken")
     hen = HENS_04[3]                              # his first look: at the east hen, cheated to the lens (his face,
     kai.look_at(f0, C.to_lens(kai, f0, (hen[0], hen[1], 0.6), _path_at(PN04_PATH, f0), degrees=30), ease=0)
@@ -320,7 +320,7 @@ def pn04_farms(st, s, C, nar):
         h.look_at(f0, ((x + KAI_04[0]) / 2.0, (y + KAI_04[1]) / 2.0, 0.0), ease=0)
         h.look_at(lift - 1 + 2 * i, kai, ease=5)
         h.track(lift + 5 + 2 * i, f1, kai, step=4, ease=4)
-    # Zuri with her milk bucket beside the cow, the drink on "protein shakes" on the game's clock (265-303)
+    # Zuri with her milk bucket beside the cow, the drink on "protein shakes" on the game's clock (177-215)
     drink = _drink_ends(C) - DRINK                # 177: at her mouth from 181, through "for protein shakes"
     zuri.hold("milk_bucket")
     zuri.look_at(f0, cow, ease=0)                 # (out of the frame until the pan)
