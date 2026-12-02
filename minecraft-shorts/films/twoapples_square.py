@@ -11,7 +11,8 @@ THE PLACE (films/twoapples_set.py "THE SQUARE", engine/underground.py "mouth"): 
   aisle, with the steps' heights), ug_push (to the lip); ta_round_well / ta_round_well_on (sq20).
 THE SKY: "dusk" (films/twoapples.py SKIES): the sun just under the western houses; looking west (sq01, sq20) the well
   stands against the orange-pink horizon and the indigo top with the first stars.
-LIGHT: C.lights(s, "square") (the village's lamps at the look-dev dusk level, the stairwell's torches at 1); sq02
+LIGHT: C.lights(s, "square") (the village's lamps at the look-dev dusk level, the stairwell's torches at 1; sq01 adds
+  C.fill "sq_mouth_deep", a light inside the stairwell: the hole glows from frame 1); sq02
   C.lights(s, "lip") + C.glow(s, "mouth_glow") (the warm glow from below is his key); sq03 C.lights(s, "push").
 TAGS: child_sq (sq02, sq03: placed on each shot's first frame, never pre-rolled), steve_sq01, steve_sq03, dad_sq
   (sq03: pre-rolled, in no shot before), kid_sq20a, kid_sq20b, grownup_sq20 (sq20: pre-rolled, in no shot before).
@@ -73,6 +74,24 @@ def sq01_base(st, s, C, nar):
       (eyes x 108 there), on "player" (23) eyes x 72 / y 30, 55 degrees off the lens (three-quarter; profile is ~65),
       83 px; on "underground" (34) eyes x 40 / y 45, his head sinking; on "base" (44) under the grass (the eyes behind
       the grass, the top of his head at the caption band); gone by 52. Still: out/test/twoapples_0.02.png (_zones).
+    THE RE-VOICE CHECK (Dec 2, MAJOR): that still did NOT show a glowing hole: the well's cobblestone filled the upper
+      half of the safe area, the mouth was a thin grey stair edge at y 56-62 % on the caption band's top edge, no glow
+      (the stairwell's torches at the look-dev dusk level do not read from here; sq01 had no glow light). FIXED, by
+      scouting (out/test/twoapples_revoice/ta3_sq01*_scout_row.png, 270x480, frame 1): (1) a torch-coloured light
+      INSIDE the stairwell under the rim, SQ01_DEEP (5.5, -1.0, -0.6) at SQ01_DEEP_WATTS 600 (C.fill "sq_mouth_deep",
+      this shot only): it lights the hole's far inner wall (the dirt under the grass, then stone) and the top steps
+      warm, and the hole's walls keep it off the well (GLOWS "mouth_glow", sq02's light over the hole, washed the
+      well's face white at 1000 W and did nothing visible at 240 W); (2) SQ01_AIM0 lowered from z 0.55 to 0.05, so the
+      lit mouth sits in the middle of the safe area. A higher frame-1 camera (1.15-1.35) shows more of the steps but
+      leaves the child's eye height the story asks for; it was not taken. The well still fills the frame's middle
+      behind the mouth: from this side (the sunset behind it, Steve in profile at the lip on "player") the line to the
+      mouth runs into the well. MEASURED (tools/twoapples_geo, Dec 2): the mouth (5, -1, 0.2) x 23 / y 49 on frame 1
+      (the lit far wall x 15 / y 54), 26 / 48 on "player", 49 / 44 on "base", 55 / 43 at the end; Steve's eyes x 72 /
+      y 22 on "player" (head top y 15: inside the safe area), 40 / 40 on "underground", under the grass on "base".
+      THE STILL (frame 1: out/test/twoapples_revoice/ta3_final_sq01_base_1_zones.png, 540x960, 16 samples): the cut
+      in the grass reads lit from inside, above the caption band: the dirt under the grass rim glowing orange (x 5-50
+      / y 47-57 %) and the top stone steps lit white beside it (x 50-80 / y 46-55); the dusk sky and the lamp post
+      above; the well's cobblestone still fills y 22-45 behind the mouth (not taken out: see above).
     STUB NOW: as above. Hero: Steve.
     """
     f0 = s.frame_start
@@ -96,11 +115,15 @@ def sq01_base(st, s, C, nar):
                lens=cam["lens"], fstop=cam["fstop"], focus=SQ01_FOCUS, handheld=0.004)
     st.hero(s, "steve", steve)
     C.lights(s, "square")
+    C.fill("sq_mouth_deep", SQ01_DEEP, SQ01_DEEP_WATTS, [s], color=U.POINT_COLOR, kind="torch")   # the hole glows
 
 
 LIP_LEAD = 4           # sq01: Steve reaches the lip this many frames before "player" (in profile there on the word)
-SQ01_AIM0 = (5.03, -0.09, 0.55)  # sq01: the aim to "player" (the mouth at x ~22 / y ~57 on frame 1, the lip at x ~80)
+SQ01_AIM0 = (5.03, -0.09, 0.05)  # sq01: the aim to "player" (the lit mouth at x ~23 / y ~49 on frame 1, the lip at
+#                                  x ~80; the re-voice check: at z 0.55 the mouth was a grey edge on the band's top)
 SQ01_U_PLAYER, SQ01_U_BASE = 0.12, 0.85   # sq01: the share of the push and pan done on "player" and on "base"
+SQ01_DEEP = (5.5, -1.0, -0.6)    # sq01: a torch-coloured light INSIDE the stairwell, under the rim (the re-voice check:
+SQ01_DEEP_WATTS = 600.0          # no glow on frame 1); the hole's walls shield the well from it
 SQ01_FOCUS = (5.0, 0.6, 0.9)     # sq01: the focus (the lip at head height: Steve there on "player", the hole soft-sharp)
 
 

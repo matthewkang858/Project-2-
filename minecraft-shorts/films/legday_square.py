@@ -2,40 +2,52 @@
 sq02_reps, sq07_bench, sq08_arms, sq09_lifts, sq10_cheating), sky "gold". One function per shot; the contract is in
 films/legday_common.py (tags "sq...", C.actor / C.narrator, C.cam, C.lights, st.use / st.hero).
 
-STATUS: SHOT by the square director (from the lead's stubs). Each shot's docstring keeps the beat, its words, what
-must be seen on which word, the neighbours and the risks, and now ends its NOW (what the shot does) with a MEASURED
-line (tools.legday_square_probe / legday_geo numbers, pixels on the stills, tools.legday_palette).
+STATUS: SHOT by the square director (from the lead's stubs), then RE-TIMED for the re-voiced film (Dec 2: the
+client's narrator, am_adam x1.35; 1170 frames, was 1572; every cut moved, the square's shots 0.65-0.83 of their old
+length). Each shot's docstring keeps the beat, its words, what must be seen on which word, the neighbours and the
+risks, and ends its NOW (what the shot does) with a MEASURED line (tools.legday_square_probe / legday_geo numbers,
+pixels on the stills, tools.legday_palette). ALL FRAME NUMBERS BELOW ARE THE RE-VOICED FILM'S (the old ones:
+`$BPY -m tools.legday_revoice --map F` gives the same moment now).
+RE-VOICE (what the new timing broke and what was changed): the camera keys of sq02 / sq08 / sq09 were the old film's
+absolute frames (sq08 and sq09 dead still on the new frames, sq02 never pulled back): they now hang on the words
+(_key_frames: (word, offset, fraction)); sq08's pre-roll 21 -> 24 frames (its own assert: square before "arms");
+sq07's plant on "redstoner" - 4 (the repeater's 2.4 frames put the lamp ON "redstoner"; "a" - 2 lit it a frame late)
+and its look to the lens done 9 frames before the cut; sq02's step on "and" - 2 and the pickaxe broadside on "one
+rep"; sq01's push shortened to its old speed and Kai's lap pre-rolled 11 frames (out at the left by the cut); sq08's
+push ends 0.9 block in (both faces inside the safe area now); sq09's tilt after the flip, by "blocks".
 
-THE SEQUENCE NOW (stills out/test/legday_sq_<shot>_<frame>[_zones].png, 540x960, 16 samples; motion
-out/test/legday_square_motion.mp4):
+THE SEQUENCE NOW (stills out/test/legday_sqrv_<shot>_<frame>[_zones].png, 540x960, 16 samples; motion
+out/test/legday_square_revoice_motion.mp4; the old film's: legday_sq_* / legday_square_motion.mp4):
   sq01  a wedge at the foot of the well, 18 mm at chest height from the south: Steve big in front with his anvil,
         Zuri and Ari squatting behind him on either side, all three in unison (crouch every 12 frames), faces to the
         lens; the two bell lanterns stand clear beside their heads (the fixed line the crouch drops against); Kai
-        sprint-jumps a lap round the well behind them (in at the right on frame 1, out at the left by 64); the
-        narrator stands still at the square's east edge beyond the well (x 88 %), his torch glowing; a slow push in
+        sprint-jumps a lap round the well behind them (right of Ari on frame 1, out at the left by the cut 49); the
+        narrator stands still at the square's east edge beyond the well (x 89 %), his torch glowing; a slow push in
   sq02  ONE take: close from the south-east on Steve's lit three-quarter face and fist and the cracked stone; the
-        burst on "drops" (crumbs, nothing dropped), the bare grass, Steve looks down at it; on "he counts" one block
-        north, square to stone 2 and punching it; the camera pulls back to the south (re-timed: slow, then the
-        pull 152-184): Steve in profile at the row, the iron pickaxe turning on the path three blocks behind his back
+        burst on "drops" 93 (crumbs, nothing dropped), the bare grass, Steve looks down at it; on "and he counts"
+        one block north, square to stone 2 and punching it from "one" 127; the camera pulls back to the south (93-
+        125): Steve at the row, the iron pickaxe turning on the path three blocks behind his back on "one rep"
   sq07  from the north-east, down onto the bench: the narrator (face 3/4, lit) looks up the dust to the torch spot,
-        his swing goes off the frame's right edge (the spot is beyond it); the red line lights from there on "a" 400,
-        the repeater and the lamp beside him on "redstoner" 402; his head turns to the lamp, then to us
-  sq08  frontal two-shot, a push in re-timed to arrive by "three": both faces while Steve steps in and squares up
-        (431-447; the torch's glow at the left edge), then the two near arms side by side over the lamp's glow,
-        three texels against four, each more than an eighth of the frame; Steve's head tilts to the thin arm on
-        "three", the narrator's turns to the wide one on "four"
+        his swing on "I'm" 282 goes off the frame's right edge (the spot is beyond it); the red line lights from
+        there on 283, the repeater and the lamp beside him on "redstoner" 286; his head turns to the lamp, then to us
+  sq08  frontal two-shot, a push in timed on the words: both faces on the cut (Steve squares up by 310, pre-rolled),
+        then the two near arms side by side over the lamp's glow from "arms" 314, three texels against four, each
+        more than an eighth of the frame, both faces inside the safe area; Steve's head tilts to the thin arm on
+        "three" 321, the narrator's turns to the wide one on "four" 353
   sq09  from the east-south-east, low: Steve at the column's south-west foot looking at the piston (a glance at
         the narrator on "asked"), the column, the pier with the lever beside it, the narrator behind the lever
-        facing us; on "said" he flips it, the column rises one block, Steve's head tips back and the camera tilts up
-        (re-timed: held to 589, up 589-616) to the top against the sky on "blocks"
+        facing us; on "said" 414 he flips it, the column rises one block, Steve's head tips back and the camera tilts
+        up (415-435) to the top against the sky on "blocks" 424
   sq10  low beside the well: Steve walks at the lens, the column up against the sky behind him, the narrator small
-        at the lever following him with his head; on "cheating" Steve turns his head 60 degrees away, nose up,
-        held to the end
+        at the lever following him with his head; on "cheating" 452 Steve turns his head 60 degrees away, nose up,
+        held to the end 473
 NEW PLACES (this file's constants; the set's anchors are unchanged): SQUATS (the wedge), NARRATOR_FAR (4.6, 2.6),
   BENCH_NARRATOR (-7.25, 6.25), COLUMN_STEVE (-5.0, 8.6), LEVER_NARRATOR (-3.5, 11.6), KAI_LAP; each says why.
-CAMERA TIMING: _ease(s, KEYS) registers a monotone curve of (frame, fraction of the move) in engine.shots.EASES at run
-  time under "legday_<shot>" and C.cam bakes the move with it (Film.finalize re-bakes every camera, so keys edited
-  after C.cam would be lost). Used by sq02, sq08, sq09.
+CAMERA TIMING: _ease(s, C, KEYS) registers a monotone curve through (frame, fraction of the move) in
+  engine.shots.EASES at run time under "legday_<shot>" and C.cam bakes the move with it (Film.finalize re-bakes every
+  camera, so keys edited after C.cam would be lost). KEYS are (word, offset, fraction) ("start" / "end" = the shot's
+  first frame / one past its last), resolved by _key_frames on the shot's own words: a re-voice moves them with the
+  words. Used by sq02, sq08, sq09.
 TOOL: $BPY -m tools.legday_square_probe SHOT:F ... [--sweep SHOT:A-B:STEP] [--obs NAME] [--pts=...]: heads, bodies,
   objects and points in the frame without rendering; for sq08 the arms gate (each arm's projected width).
 
@@ -66,9 +78,9 @@ THE PLACE (films/legday_set.py, its docstring "THE SQUARE"; anchors C.A[...], fa
 THE SKY: "gold" (films/legday.py SKIES): the sun due EAST at 27 degrees: faces turned east or south are lit; a
   camera looking north or south has it 90 degrees off its axis. The anvil wall's south end is a grey slab beyond the
   houses in every northward view from the square (b02, b10): it is the set, keep it soft.
-TAGS (twins): steve_sq (sq01, with the anvil), steve_sq2 (sq02: pre-rolled, mining from frame -50),
-  steve_sq3 (sq08 pre-rolled 21 frames (410), sq09, sq10: empty-handed; a held item stays on its instance),
-  zuri_sq, ari_sq, kai_sq (sq01), efe_sq (the narrator with his torch: sq01, sq07, sq08, sq09, sq10), pickaxe
+TAGS (twins): steve_sq (sq01, with the anvil), steve_sq2 (sq02: pre-rolled, mining from frame -87),
+  steve_sq3 (sq08 pre-rolled 24 frames (285), sq09, sq10: empty-handed; a held item stays on its instance),
+  zuri_sq, ari_sq, kai_sq (sq01; Kai pre-rolled 11 frames), efe_sq (the narrator with his torch: sq01, sq07, sq08, sq09, sq10), pickaxe
   iron_pickaxe_sq. A new twin: sq3, sq4 ...
 LIGHT: C.lights(s, "gold", near=<point>, radius=10..14) (daylight; the bench lamp is a kit light, untouched by it).
 PREVIEW samples for render.py previews: 5 (legday_common.PREVIEW_SAMPLES).
@@ -81,37 +93,43 @@ from films import legday_common as LC
 # ---------------------------------------------------------------------------------------------------------------
 # this sequence's own cameras (C.cam(s, None, **CAM)); a move's timing per shot: _ease (KEYS)
 # ---------------------------------------------------------------------------------------------------------------
-SQ01_CAM = dict(pos=(-0.42, -10.45, 0.95), target=(-0.55, -6.6, 0.42), pos1=(-0.47, -9.85, 0.93),
-                target1=(-0.55, -6.6, 0.42), lens=18.0, fstop=2.8)
+SQ01_CAM = dict(pos=(-0.43, -10.3, 0.945), target=(-0.55, -6.6, 0.42), pos1=(-0.47, -9.85, 0.93),
+                target1=(-0.55, -6.6, 0.42), lens=18.0, fstop=2.8)    # re-voiced: the push starts 0.15 nearer (0.45
+#                               block over 49 frames: the old 0.6-over-72 speed on frame 1, the same end)
 SQUATS = {"steve": (-0.55, -7.5), "zuri": (-1.72, -5.85), "ari": (0.6, -5.8)}   # a wedge: Steve forward
 NARRATOR_FAR = (4.6, 2.6)     # sq01: at the square's east edge beyond the well: the one spot of the far square the
 #                               trio does not cover from SQ01_CAM (narrator_far (-6.0, 3.2) is behind Zuri's anvil)
 SQ02_CAM = dict(pos=(6.45, -19.0, 1.25), target=(4.85, -15.45, 0.85), pos1=(3.45, -20.5, 1.8),
                 target1=(3.1, -14.2, 0.7), lens=22.0, fstop=2.8)
-SQ02_KEYS = [(73, 0.0), (128, 0.08), (145, 0.2), (188, 0.92), (205, 1.0)]
+SQ02_KEYS = [("start", 0, 0.0), ("fists", 5, 0.05), ("drops", 0, 0.13), ("one", 0, 0.86), ("end", 0, 1.0)]
 BENCH_NARRATOR = (-7.25, 6.25)  # sq07: bench_narrator (-7.3, 6.6) 0.35 south: nearer the lamp (2.5 blocks), so lamp
 #                                 and face share the frame from the north-east; the torch spot is 2.9 away (in reach)
-SQ07_CAM = dict(pos=(-3.05, 8.35, 1.7), target=(-6.4, 5.6, 0.45), pos1=(-3.35, 8.1, 1.62),
+SQ07_CAM = dict(pos=(-3.12, 8.29, 1.68), target=(-6.4, 5.6, 0.45), pos1=(-3.35, 8.1, 1.62),
                 target1=(-6.4, 5.6, 0.45), lens=18.0, fstop=2.4)
-SQ08_CAM = dict(pos=(-5.5, -1.66, 1.12), target=(-5.5, 3.15, 1.12), pos1=(-5.52, -0.33, 0.92),
-                target1=(-5.52, 3.15, 0.92), lens=50.0, fstop=2.8)
-SQ08_KEYS = [(431, 0.0), (437, 0.25), (447, 0.80), (455, 0.93), (520, 1.0)]
+SQ08_CAM = dict(pos=(-5.5, -1.66, 1.12), target=(-5.5, 3.15, 1.12), pos1=(-5.485, -0.76, 0.955),
+                target1=(-5.485, 3.15, 0.955), lens=50.0, fstop=2.8)   # re-voiced: the push ends 0.9 block in (was
+#                               1.35): the slim arm still over the eighth, both faces inside the safe area; 0.015 east
+#                               and 0.03 lower than the old line (the faces off the icon column, the hands above 62 %)
+SQ08_KEYS = [("start", 0, 0.08), ("arms", 1, 0.45), ("three", 1, 0.85), ("pixels", 5, 0.97), ("end", 0, 1.0)]
 SQ09_CAM = dict(pos=(0.6, 7.2, 0.5), target=(-3.6, 9.7, 1.1), pos1=(0.45, 7.05, 0.45),
                 target1=(-3.55, 9.6, 11.5), lens=18.0, fstop=4.0)
 COLUMN_STEVE = (-5.0, 8.6)    # sq09: at the column's SOUTH-WEST foot (column_steve (-5.25, 9.45) is behind the column
 #                               from any camera that sees the lever beside it), facing the piston
 LEVER_NARRATOR = (-3.5, 11.6)  # sq09 / sq10: on the north side of the lever's pier, facing south onto the handle (1.1
 #                               in front of him: the plain swing meets a floor lever on a pier), his face to SQ09_CAM
-SQ09_KEYS = [(520, 0.0), (589, 0.05), (598, 0.28), (616, 0.96), (627, 1.0)]
+SQ09_KEYS = [("start", 0, 0.0), ("said", 1, 0.06), ("said", 5, 0.14), ("twelve", 5, 0.30), ("blocks", 3, 0.52),
+             ("blocks", 7, 0.78), ("blocks", 11, 0.95), ("end", 0, 1.0)]
 SQ10_CAM = dict(pos=(-0.8, 3.4, 0.6), target=(-3.7, 7.8, 2.3), pos1=(-0.98, 3.68, 0.6),
                 target1=(-3.75, 7.85, 2.3), lens=16.0, fstop=4.0)
 KAI_LAP = [(3.38, -1.3), (3.45, 0.6), (3.25, 2.95), (1.4, 3.95), (-2.6, 3.95), (-4.5, 1.6), (-4.55, -3.0),
            (-4.5, -6.0)]              # sq01: Kai's sprint-jump lap round the well, clear of its corners (legday_state)
+KAI_PRE = 11                  # sq01: Kai's lap starts this many frames before frame 1 (he is in no shot before: a
+#                               pre-roll is allowed), so that he is out at the left before the 49-frame shot ends
 MINE_BREAK = "drops"          # the first stone bursts on this word (sq02): "It DROPS nothing"
 MINE_FRAMES = breaking.break_frames("stone")   # click -> break of stone by hand: THE GAME'S 180 frames (7.5 s; the
 #                               review: the first stub compressed it to 114, and punching stone being slow is the joke
-#                               of the beat). The click is on frame -50 (a pre-roll before the film: the stone row is
-#                               in no earlier frame); on frame 73 the cracks are at stage 6 of 10
+#                               of the beat). The click is on frame "drops" - 180 = -87 (a pre-roll before the film:
+#                               the stone row is in no earlier frame); on frame 50 the cracks are at stage 7 of 10
 
 
 def _curve(keys):
@@ -146,13 +164,28 @@ def _curve(keys):
     return e
 
 
-def _ease(s, keys):
-    """A camera move of shot s timed by keys [(film frame, fraction of the move), ...] (a monotone cubic through
-    them: one shot can drift, then move, then settle) instead of one of engine.shots' four eases. The curve is
-    registered in engine.shots.EASES under the shot's own name (at run time: no engine file changes), so the move
-    is baked with it by C.cam and again by Film.finalize. Returns that name: C.cam(s, None, ease=_ease(s, KEYS))."""
+def _key_frames(s, C, keys):
+    """keys [(mark, offset, fraction of the move), ...] -> [(film frame, fraction), ...]: mark "start" = the shot's
+    first frame, "end" = one past its last (frame_end + 1: the bake's last key), any other = the frame a word of the
+    shot appears on (C.at(s, word)). RE-VOICED: the keys hang on the words, not on absolute frames (the old film's
+    absolute keys left sq08 and sq09 dead still on the new frames)."""
+    out = []
+    for mark, off, v in keys:
+        f = s.frame_start if mark == "start" else s.frame_end + 1 if mark == "end" else C.at(s, mark)
+        out.append((f + off, v))
+    for (fa, _a), (fb, _b) in zip(out, out[1:]):
+        assert fb > fa, "%s: camera keys out of order %s" % (s.name, out)
+    return out
+
+
+def _ease(s, C, keys):
+    """A camera move of shot s timed by keys [(mark, offset, fraction of the move), ...] (_key_frames; a monotone
+    cubic through them: one shot can drift, then move, then settle) instead of one of engine.shots' four eases. The
+    curve is registered in engine.shots.EASES under the shot's own name (at run time: no engine file changes), so
+    the move is baked with it by C.cam and again by Film.finalize. Returns that name:
+    C.cam(s, None, ease=_ease(s, C, KEYS))."""
     from engine import shots as SH
-    e = _curve(keys)
+    e = _curve(_key_frames(s, C, keys))
     span = float(max(1, s.frame_end + 1 - s.frame_start))
     name = "legday_" + s.name
     SH.EASES[name] = lambda u, e=e, f0=s.frame_start, span=span: e(f0 + u * span)
@@ -188,9 +221,9 @@ def _begin_mining(player, block, f0, f_end):
 
 
 def sq01_squats(st, s, C, nar):
-    """BEAT 1  "In this town, everyone wants to get ripped."   frames 1-72 (72 f, 3.00 s), sky gold.
-    Words: In 8, this 10, town 16, everyone 32, wants 42, to 49, get 51, ripped 57. The film's first frame: the
-    HOOK (the Reel's thumbnail is near here).
+    """BEAT 1  "In this town, everyone wants to get ripped."   frames 1-49 (49 f, 2.04 s), sky gold. (Re-voiced; the
+    old film's 1-72.) Words: In 8, this 9, town 13, everyone 21, wants 28, to 32, get 33, ripped 37. The film's first
+    frame: the HOOK (the Reel's thumbnail is near here).
 
     STORY: HOOK, about 2.8 s. Ground-level wide lens at the foot of the well, sun from the side. Steve, Zuri and Ari
     stand in a staggered row facing the lens, an anvil in each one's hand, and do squats in unison: the player sneak
@@ -203,9 +236,10 @@ def sq01_squats(st, s, C, nar):
     MUST BE SEEN, ON WHICH WORD
       frame 1         already moving: the squat cycle under way (down on frame 1 or 2), Kai mid-hop, the camera on
                       its way (ease_out)
-      "everyone" 32   all three squatters' faces readable (y 14-60 %, x 8-82 %), the anvils in their hands above the
+      "everyone" 21   all three squatters' faces readable (y 14-60 %, x 8-82 %), the anvils in their hands above the
                       caption band (y < 62 %)
-      "ripped" 57     the squat in unison still going; the narrator soft and still at the back with the torch's glow
+      "ripped" 37     the squat in unison still going (down on 38); the narrator soft and still at the back with the
+                      torch's glow
       the whole shot  the narrator NOT moving (he is placed, nothing else: no idle)
     SHARED: none. Anchors squat_steve / squat_zuri / squat_ari (facing south), narrator_far.
     NEIGHBOURS: the film's first shot; after, sq02_reps (Steve at the stone row: a new place, the same Steve).
@@ -221,21 +255,24 @@ def sq01_squats(st, s, C, nar):
       THE LEAD'S SCOUT of the stub: out/test/legday_scout_sq01_squats_36[_zones].png (the same: faces y 38-42 %,
       the anvils at y 48 %, the lower 45 % empty path).
     NOW: SQ01_CAM, 18 mm f/2.8 at chest height (z 0.95) from 3 blocks south of Steve, tilted a little down, a slow
-      push (0.6 block, ease_out: at speed on frame 1). THE WEDGE (SQUATS): Steve forward in the middle (-0.55, -7.5),
-      Zuri (-1.72, -5.85) and Ari (0.6, -5.8) behind him on either side, all three facing south, whole anvils, heads
-      on the lens; squats in unison from frame 2 (down 6 frames, up 6: 2, 14, 26, 38, 50, 62 down). Kai sprint-jumps
-      KAI_LAP from frame 1 at speed (round the well: in at the right edge, across behind them, out at the left by
-      about 64). The narrator at NARRATOR_FAR, placed only (no idle: the only one not moving), his torch glowing.
+      push (0.45 block over the 49 frames, ease_out: at speed on frame 1; RE-VOICED: it was 0.6 over 72, the start
+      now 0.15 nearer: the same speed on frame 1, the same end). THE WEDGE (SQUATS): Steve forward in the middle
+      (-0.55, -7.5), Zuri (-1.72, -5.85) and Ari (0.6, -5.8) behind him on either side, all three facing south, whole
+      anvils, heads on the lens; squats in unison from frame 2 (down 6 frames, up 6: down 2, 14, 26, 38; up 44, then
+      standing to the cut). Kai sprint-jumps KAI_LAP at speed, pre-rolled KAI_PRE = 11 frames (RE-VOICED: from frame
+      1 the 49-frame shot cut him off behind Zuri's head): right of Ari on frame 1, across behind the three, out at
+      the left edge by the cut. The narrator at NARRATOR_FAR, placed only (no idle: the only one not moving), his
+      torch glowing.
       Heroes: the three squatters. WHY: three players side by side in a 9:16 frame stay a small band with half the
       frame empty path (the stub); the wedge lets Steve fill the frame from y 26 to 65 % and puts the path under the
       caption. The lanterns of the bell sat behind Zuri's and Ari's heads in every frontal low view; from here they
       stand beside them (x 9-13 % and 66 %, y 31 %), the fixed line their heads drop against.
-    MEASURED (legday_square_probe / palette, out/test/legday_sq_sq01_squats_32_zones.png): "everyone" 32 (standing):
-      Steve's eyes x 49 %, y 30 %, face 109 px; Zuri x 25 %, Ari x 76 %, y 35 %, faces 64 px; crouched (62) Steve's
-      eyes y 37 %; his anvil y 42-51 % standing, 50-62 % crouched (Zuri's and Ari's 45-56 %): above the caption band;
-      the feet in the band, the bottom 30 % grass. Kai x 91 % on frame 1, behind Steve at 32, out at the left from about 62. The narrator x 88 %,
-      y 43 %, face 22 px, clear all shot (legday_geo spots). palette_check sq01@32: all ok, hero x 20-81 %, y 23-37 %,
-      100 % inside. legday_state: nobody inside a block (Kai's first lap clipped the well's corner: rerouted).
+    MEASURED (RE-VOICED; legday_square_probe --sweep, out/test/legday_sqrv_sq01_squats_21_zones.png / _1_zones.png):
+      "everyone" 21 (standing): Steve's eyes x 49 %, y 29 %; Zuri x 25 %, Ari x 76 %, y 35 %; crouched (16, 28)
+      Steve's eyes y 37-38 %; the anvils above the caption band (the old measures: anvil y 42-51 % standing, 50-62 %
+      crouched); the feet in the band, the bottom 30 % grass. Kai: SQ01_KAI. The narrator x 89 %, y 40 %, clear all
+      shot. SQ01_PALETTE. (The old film's: legday_sq_sq01_squats_32_zones.png, Steve's face 109 px, Zuri's and
+      Ari's 64, the narrator's 22.)
     """
     f0, f1 = s.frame_start, s.frame_end
     lens_at = SQ01_CAM["pos"]
@@ -247,7 +284,7 @@ def sq01_squats(st, s, C, nar):
         trio.append(p)
     kai = C.actor("kai", "sq")
     lap = [C.stand(q) for q in KAI_LAP]
-    kai.place(f0, lap[0], LC.yaw_to(lap[0], lap[1]))
+    kai.place(f0 - KAI_PRE, lap[0], LC.yaw_to(lap[0], lap[1]))     # pre-rolled (he is in no shot before)
     efe = C.narrator("sq")
     C.put(efe, f0, NARRATOR_FAR, toward=SQUATS["steve"])     # the only one not moving: placed, nothing else
     for p in trio:
@@ -255,7 +292,7 @@ def sq01_squats(st, s, C, nar):
         for f in range(f0 + 1, f1 - 6, 12):             # squats in unison (crouch spam): down 6 frames, up 6
             p.sneak(f, True)
             p.sneak(f + 6, False)
-    kai.sprint_jump(f0, lap, ramp=(False, False))      # already hopping at speed on frame 1
+    kai.sprint_jump(f0 - KAI_PRE, lap, ramp=(False, False))      # hopping at speed, KAI_PRE frames into his lap
     st.use(s, *trio, kai, efe)
     C.cam(s, None, focus=trio[0].head, **SQ01_CAM)
     st.hero(s, "squatters", *trio)
@@ -264,10 +301,10 @@ def sq01_squats(st, s, C, nar):
 
 def sq02_reps(st, s, C, nar):
     """BEATS 2 AND 3, ONE TAKE  "Steve mines stone with his fists. It drops nothing, and he counts that as one rep."
-    frames 73-204 (132 f, 5.50 s: the film's one shot over 5 s, by the story's own "same take"), sky gold.
-    Words: Steve 75, mines 83, stone 93, with 101, his 103, fists 107 | It 128, drops 130, nothing 140, and 157,
-    he 160, counts 162, that 172, as 177, one 181, rep 187. (The caption "fists" clears on 126, the second
-    sentence's own cut: no picture cut there.)
+    frames 50-142 (93 f, 3.88 s: one take, by the story's own "same take"; re-voiced, the old film's 73-204), sky
+    gold. Words: Steve 52, mines 58, stone 64, with 70, his 72, fists 75 | It 91, drops 93, nothing 100, and 109,
+    he 111, counts 113, that 118, as 122, one 125, rep 129. (The second sentence starts on 91: no picture cut
+    there.)
 
     STORY, beat 2: About 2.2 s. Close shot, long lens, looking along a row of stone blocks that stands on the grass at
     the edge of the square. Steve stands beside the nearest block in profile, nothing in his hand, and punches it:
@@ -283,16 +320,16 @@ def sq02_reps(st, s, C, nar):
     a turning dropped item three blocks from Steve, repeated punch-mining arm swing.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 73        Steve already punching (a twin pre-rolled: steve_sq2 clicks on frame -50, the game's 180
-                      frames before the burst), the cracks past half way (stage 6 of 10)
-      "fists" 107     his bare fist and the cracks, in profile, lit (he faces east: the sun)
-      "drops" 130     the stone BURSTS (breaking.mine: the break frame); crumbs; NOTHING drops (stone by hand drops
+      frame 50        Steve already punching (a twin pre-rolled: steve_sq2 clicks on frame "drops" - 180 = -87, the
+                      game's 180 frames before the burst), the cracks past half way (stage 7 of 10)
+      "fists" 75      his bare fist and the cracks, in profile, lit (he faces east: the sun)
+      "drops" 93      the stone BURSTS (breaking.mine: the break frame); crumbs; NOTHING drops (stone by hand drops
                       nothing: breaking.drops('stone', 'hand') is None)
-      "nothing" 140 .. ~152    the empty, bare grass where it stood, held (half a second)
-      "he counts" 160 Steve steps one block north (mine_2) and starts punching stone 2 (no step under 7 frames): it
-                      is only BEGUN (stage 1 by 204: the game's clock); it never breaks (_begin_mining: its cracks
-                      clear on 205, off-screen, where he lets go). The first stub broke it on 284, inside pn04
-      "one rep" 181-196   the pull-back has revealed the row (about eight stones: seven left) and the iron pickaxe
+      "nothing" 100 .. 107    the empty, bare grass where it stood, held (the story's half second: 93-107)
+      "and he counts" 109-113   Steve steps one block north (mine_2) and starts punching stone 2 (no step under 7
+                      frames): it is only BEGUN (cracked by 142: the game's clock); it never breaks (_begin_mining: its
+                      cracks clear on 143, off-screen, where he lets go). The first stub broke it inside pn04
+      "one rep" 125-129   the pull-back has revealed the row (about eight stones: seven left) and the iron pickaxe
                       turning on the grass three blocks behind his back, in focus with him, never touched
     SHARED: none. Anchors mine_1, mine_2 (facing east), pickaxe_target (1.25, -14.5).
     NEIGHBOURS: before, sq01_squats (the same Steve squatting at the well); after, pn04_farms (the pens: a new place).
@@ -305,22 +342,25 @@ def sq02_reps(st, s, C, nar):
       the cracked stone, the row receding to its right, the column and the wall's south end behind; b03 stone 1 gone
       (bare grass), Steve at stone 2, the pickaxe 3 blocks behind him on the path, the row a low line ("not 8
       separate blocks").
-    NOW: SQ02_CAM 22 mm f/2.8, timed by SQ02_KEYS (_ease): close from the south-east (6.45, -19.0, 1.25), drifting
-      slowly to "drops" (8 % of the move by 128), 20 % by 145, the pull-back 145-188 (to 92 %, about 1.3 blocks a
-      second; 152-184 at first: 1.7, a pull more than a drift) and settling at (3.45, -20.5, 1.8) looking north:
-      Steve in profile beside stone 2, the row receding north, the pickaxe on the path at the left. steve_sq2 mines stone 1 from frame -50 (the game's 180 frames: stage 6 on 73,
-      the burst on "drops" 130, no drop), looks down at the spot (136-142), walks one block north at 2.6 blocks/s
-      from 153 (14 frames), turns square to stone 2 (5 frames) with his head, and begins it 6 frames later (the
-      fx swing run writes the head ABSOLUTE from the pose at its first request: the look must be finished before)
-      to 204 (never broken). The iron pickaxe turns at pickaxe_target all shot (2.97 from mine_2). Heroes: Steve,
-      the pickaxe (in the frame from about 180).
-    MEASURED: 73-128 Steve's three-quarter face lit (59 degrees off the lens), eyes x 33-35 %, y 37 %, face 118-130
-      px; the stone's top edge y 48 %, its front face to 66 % (the cracks mostly above the caption band). 131
-      (out/test/legday_sq_sq02_reps_131_zones.png): the burst, crumbs where the stone stood. 190
-      (legday_sq_sq02_reps_190_zones.png): Steve's eyes x 70 %, y 41 % (head x 65-80 %), profile (97 degrees);
-      the pickaxe x 14-21 %, y 51-55 %, 35-42 px, at his depth (22 mm: sharp). palette_check sq02@190: all ok, hero
-      steve x 66-77 %, y 39-43 %, 100 % inside. legday_state: stone 1 stage 6 on 73, broken on 130; stone 2 stage 1
-      on 204, cleared on 205.
+    NOW: SQ02_CAM 22 mm f/2.8, timed by SQ02_KEYS (_ease, on the words): close from the south-east (6.45, -19.0,
+      1.25), drifting slowly through "fists" (5 % by 80), 13 % on "drops" 93, the pull-back from the burst to "one"
+      125 (86 %; peak 2.2 blocks a second at 109, about 1.7 on average) and settling to the cut at (3.45, -20.5, 1.8)
+      looking north: Steve at stone 2, the row receding north, the pickaxe on the path at the left. RE-VOICED: the
+      old keys were absolute frames (73..205): on the new frames the camera never pulled back; the pull now has 32
+      frames, not 43 (the old peak 1.6 blocks a second: a quicker pull, the film's quicker pace). steve_sq2 mines
+      stone 1 from frame -87 (the game's 180 frames: stage 7 on 50, the burst on "drops" 93, no drop), looks down at
+      the spot (96-101, held), walks one block north at 2.6 blocks/s from "and" - 2 = 107 (14 frames), turns square
+      to stone 2 (5 frames) with his head, and begins it 6 frames later, 127 (between "one" and "rep"; the fx swing
+      run writes the head ABSOLUTE from the pose at its first request: the look must be finished before), to 142
+      (never broken). The iron pickaxe turns at pickaxe_target all shot (2.97 from mine_2), its spin's phase chosen
+      (pick.face: random in the game) so it is broadside to the lens on "one rep" (with the old phase it was
+      edge-on there, 8 px). Heroes: Steve, the pickaxe (in the frame from about 115).
+    MEASURED (RE-VOICED; legday_square_probe, out/test/legday_sqrv_sq02_reps_93 / _101 / _127_zones.png): 93
+      ("drops") Steve's three-quarter face lit (64 degrees off the lens), eyes x 38 %, y 38 %, face 116 px, his fist
+      in the crumbs of the burst; 100-101 he looks down, the crumbs falling on the bare grass, stone 2 behind the
+      spot; 125-129 ("one rep") Steve's eyes x 67-68 %, y 41 %, face 71-83 px, turning square to stone 2 (his back
+      three-quarters to the lens), the pickaxe x 11-15 %, y 52-56 %; 142 Steve in profile (97 degrees), eyes x 70 %,
+      y 41 %. SQ02_MEASURED
     """
     f0, f1 = s.frame_start, s.frame_end
     steve = C.actor("steve", "sq2")
@@ -333,9 +373,9 @@ def sq02_reps(st, s, C, nar):
     C.memo["sq_mine1"] = r
     # nothing dropped: he looks down at the empty spot for a beat, then steps one block north to stone 2
     spot = (5.5, -15.5, 0.0)
-    steve.look_at(burst + 6, spot, ease=6)
+    steve.look_at(burst + 3, spot, ease=5)                # (down by 98, held to the step)
     b = C.P("mine_2")
-    step = burst + 23
+    step = C.at(s, "and") - 2                            # just before "and he counts": the grass held 14 frames
     arrive = steve.walk(step, [a, b], speed=2.6)       # one block north at an easy pace (14 frames)
     steve.look_at(step + 2, _stone(C, 1).center, ease=8)
     steve.turn(arrive, C.yaw("mine_2"), ease=5)           # square to stone 2 again (the walk turned him north)
@@ -343,17 +383,18 @@ def sq02_reps(st, s, C, nar):
     _begin_mining(steve, _stone(C, 1), arrive + 6, f1)       # the head absolute from the pose at the first one)
     pick = C.item("iron_pickaxe", "sq")
     pick.place(f0, C.P("pickaxe_target"))
-    pick.animate(f0, f1 + 1)
+    pick.face(C.at(s, "one") + 2, SQ02_CAM["pos1"])     # its spin's phase (random in the game): broadside to the
+    pick.animate(f0, f1 + 1)                             # lens on "one rep" (edge-on there by chance otherwise)
     st.use(s, steve, pick)
-    C.cam(s, None, focus=steve.head, ease=_ease(s, SQ02_KEYS), **SQ02_CAM)
+    C.cam(s, None, focus=steve.head, ease=_ease(s, C, SQ02_KEYS), **SQ02_CAM)
     st.hero(s, "steve", steve)
-    st.hero(s, "pickaxe", *pick.copies)                  # in the frame from about 180 (the pull-back's end)
+    st.hero(s, "pickaxe", *pick.copies)                  # in the frame from about 115 (the pull-back's end)
     C.lights(s, "gold", near=(4.0, -14.0, 1.0), radius=10.0)
 
 
 def sq07_bench(st, s, C, nar):
-    """BEAT 7  "But I'm a redstoner."   frames 390-430 (41 f, 1.71 s), sky gold.
-    Words: But 392, I'm 394, a 400, redstoner 402. The pause before it (0.6 s) is the story's turn.
+    """BEAT 7  "But I'm a redstoner."   frames 278-308 (31 f, 1.29 s: SHORT, one action; re-voiced, the old film's
+    390-430), sky gold. Words: But 280, I'm 282, a 285, redstoner 286. The pause before it is the story's turn.
 
     STORY: About 2.0 s. A corner of the square with a small open-air redstone bench. Close and warm: the narrator
     plants his redstone torch at the head of a short line of redstone dust. The dust lights up red, runs through a
@@ -363,11 +404,12 @@ def sq07_bench(st, s, C, nar):
     lighting up, repeater switching on, redstone lamp switching on, piston extending, block placing.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 390       the narrator already in the frame and moving (head, arm), the bench dark
-      "I'm" 394 .. "a" 400     his arm swing plants the torch at the head of the dust (C.bench["torch"].plant(f,
+      frame 278       the narrator already in the frame and moving (head, arm), the bench dark
+      "I'm" 282 .. "a" 285     his arm swing plants the torch at the head of the dust (C.bench["torch"].plant(f,
                       player=efe): the swing ON f, the torch there on f + 1)
-      "redstoner" 402 the dust lit red, the repeater on (2 ticks), the lamp ON lighting his face, the piston out once
-      the whole shot  NOTHING in the last 3 frames that a cut would lose (the lamp is on well before 428)
+      "redstoner" 286 the dust lit red, the repeater on (2 ticks), the lamp ON lighting his face, the piston out once
+      the whole shot  NOTHING in the last 3 frames that a cut would lose (the lamp is on from 286, his head still
+                      from 300)
     SHARED: none (the bench, bench_narrator); the lamp lit here stays lit for sq08 (do not key it again there).
     NEIGHBOURS: before, pn06_told (he walked away from the cow pen); after, sq08_arms (in front of the same lamp,
       lit, with Steve).
@@ -375,19 +417,21 @@ def sq07_bench(st, s, C, nar):
       left, repeater and dust on the bench floor, the narrator facing the lens in front of house_c's door, the
       planted torch on the right; front-lit (the sun behind the lens); palette passes. THE LEAD: he is small (the
       story says "close and warm"): come closer.
-    NOW: SQ07_CAM 18 mm f/2.4 from the north-east (-3.05, 8.35, 1.7), looking down south-west, a slow push. The
-      narrator at BENCH_NARRATOR facing east; on the cut he looks down along the dust and up it to the torch spot
-      (moving from frame 391); the plant swing on "a" - 2 = 398 (the torch stands on 399, the dust lit on 399, the
-      repeater 2 ticks later, the lamp and the piston on 401.4: all on "redstoner" 402); his head turns to the lamp
-      from 401 (its light on his face), then to the lens from 415 (by 423). Nothing new after 423. Hero: the
-      narrator. WHY THIS SIDE: the circuit is 5 blocks long and he stands beside its middle, so no camera close
+    NOW: SQ07_CAM 18 mm f/2.4 from the north-east (-3.12, 8.29, 1.68), looking down south-west, a slow push (0.3
+      block; RE-VOICED: it starts 0.1 nearer, so the 31 frames keep the old 41's speed). The narrator at
+      BENCH_NARRATOR facing east; on the cut he looks down along the dust and up it to the torch spot (279-283);
+      the plant swing on "redstoner" - 4 = 282 ("I'm"; the torch stands on 283, the dust lit on 283, the repeater 2
+      ticks (2.4 frames) later, the lamp and the piston on 285.4, drawn from 286: ON "redstoner" 286; the code
+      asserts it). RE-VOICED: the lead's "a" - 2 = 283 would light the lamp on 287, a frame after the word. His head
+      turns to the lamp from 285 (its light on his face, by 291), then to the lens from 293 (ease 6, by 299; was
+      ease 8 from t + 16, which now ended ON the cut). Still from 300 to the cut 308. Hero: the narrator. WHY THIS SIDE: the circuit is 5 blocks long and he stands beside its middle, so no camera close
       enough for "close and warm" holds the torch spot, the lamp and his face at once; from the north-east the lamp
       glows beside his face (both at face height), the lit repeater and the red line lead to him, and his swing goes
       off the frame's right edge where the line comes from. The piston pushes east, off the frame's left edge.
-    MEASURED (legday_sq_sq07_bench_400_zones.png, _405_zones.png): his eyes x 67 %, y 36 %, face 68-83 px; the lamp
-      x 11-15 % (its glowing face x 0-30 %, y 30-45 %); the repeater y 57 %; the dust y 61-68 % (its middle under the
-      caption from 402; it lights on 399 under the one-letter "a"). palette_check sq07@405: all ok, hero narrator
-      x 65-78 %, y 33-39 %, 100 % inside.
+    MEASURED (RE-VOICED; legday_square_probe, out/test/legday_sqrv_sq07_bench_286_zones.png / _301_zones.png): on
+      "redstoner" 286 the lamp lit (its glowing face x 0-34 %, y 30-44 %), the repeater's torches lit (y 51-55 %),
+      the red line lit from the right edge across the caption band (y 58-72 %); his eyes x 72 %, y 37 %, face 86 px.
+      SQ07_MEASURED (The old film's: legday_sq_sq07_bench_400 / _405_zones.png.)
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.narrator("sq")
@@ -395,12 +439,13 @@ def sq07_bench(st, s, C, nar):
     B = C.bench
     spot = (-5.5, 8.45, 0.15)                            # the torch's spot at the head of the dust
     efe.look_at(f0, (-5.6, 7.6, 0.3), ease=0)            # on the cut he looks down along the dust ...
-    efe.look_at(f0 + 1, spot, ease=5)                    # ... and up it to the spot (moving on frame 1)
-    plant = C.at(s, "a") - 2                             # the swing; the torch stands on the next frame
-    t = B["torch"].plant(plant, player=efe)
-    redstone.signal(t, B["wire"], B["repeater"], (B["lamp"], B["piston"]))
+    efe.look_at(f0 + 1, spot, ease=4)                    # ... and up it to the spot (moving on frame 1)
+    plant = C.at(s, "redstoner") - 4                     # the swing on "I'm"; the torch stands on the next frame, the
+    t = B["torch"].plant(plant, player=efe)              # repeater's 2 ticks (2.4 frames) later the lamp and the
+    lit = redstone.signal(t, B["wire"], B["repeater"], (B["lamp"], B["piston"]))     # piston: ON "redstoner"
+    assert redstone.frame_of(lit) <= C.at(s, "redstoner"), "sq07: the lamp lights after 'redstoner'"
     efe.look_at(int(t) + 2, B["lamp"].center, ease=6)    # to the lamp as it lights: its light on his face
-    efe.look_at(int(t) + 16, SQ07_CAM["pos1"], ease=8)   # then to us: "I'm a redstoner"
+    efe.look_at(int(t) + 10, SQ07_CAM["pos1"], ease=6)   # then to us: "I'm a redstoner" (still from f1 - 8)
     st.use(s, efe)
     C.cam(s, None, focus=efe.head, **SQ07_CAM)
     st.hero(s, "narrator", efe)
@@ -408,8 +453,9 @@ def sq07_bench(st, s, C, nar):
 
 
 def sq08_arms(st, s, C, nar):
-    """BEAT 8  "My arms are three pixels wide, and theirs are four."   frames 431-519 (89 f, 3.71 s), sky gold.
-    Words: My 433, arms 438, are 447, three 450, pixels 458, wide 468, and 487, theirs 489, are 497, four 500.
+    """BEAT 8  "My arms are three pixels wide, and theirs are four."   frames 309-368 (60 f, 2.50 s; re-voiced, the
+    old film's 431-519), sky gold. Words: My 311, arms 314, are 319, three 321, pixels 325, wide 332, and 345,
+    theirs 347, are 351, four 353.
 
     STORY: About 3.3 s. Frontal two-shot against the plain glow of the lit redstone lamp, both players facing the
     lens. The narrator stands still with his arms hanging, the redstone torch in his far hand. Steve steps in
@@ -421,14 +467,14 @@ def sq08_arms(st, s, C, nar):
     a plain backdrop, slim and wide arms hanging side by side, seen from the front.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 431       Steve already stepping in (a pre-roll of steve_sq3, the empty-handed twin, is allowed: he is
+      frame 309       Steve already stepping in (a pre-roll of steve_sq3, the empty-handed twin, is allowed: he is
                       not in sq07; steve_sq holds sq01's anvil), the lamp lit
-      by "arms" 438   BOTH BODIES SQUARE TO THE LENS (yaw within 20 degrees: tools.legday_state checks it): a player's
+      by "arms" 314   BOTH BODIES SQUARE TO THE LENS (yaw within 20 degrees: tools.legday_state checks it): a player's
                       body turns along his walk, so a sideways step-in ends side-on unless he turns to the front
-      "arms" 438 .. "four" 500   the two NEAR arms side by side in the middle of the frame, frontal, same height, each
+      "arms" 314 .. "four" 353   the two NEAR arms side by side in the middle of the frame, frontal, same height, each
                       at least an eighth of the frame wide (68 px at 540): THREE pixels next to FOUR; check the still
                       at 360x640 (the story's risk)
-      "three" 450     Steve's head tilts down to the thin arm; "four" 500 the narrator's head turns to Steve's arm
+      "three" 321     Steve's head tilts down to the thin arm; "four" 353 the narrator's head turns to Steve's arm
       the torch       in the narrator's FAR hand (his right: he stands west of Steve facing south)
     SHARED: none (arms_narrator, arms_steve, the lamp lit in sq07).
     NEIGHBOURS: before, sq07_bench; after, sq09_lifts (the column).
@@ -452,22 +498,26 @@ def sq08_arms(st, s, C, nar):
       --pts="-5.62,3.15,1.1;-5.40,3.15,1.1"): the narrator's eyes x 19 %, Steve's x 84 % (OUTSIDE the safe area
       82 %), faces 183 px; the slim near arm at x 43.5 %, the wide one at x 58.3 %, both at y 51 % (the hands reach
       into the caption band): come in so both heads are inside, or crop to the arms (the story's fallback).
-    NOW: SQ08_CAM 50 mm f/2.8, a push timed by SQ08_KEYS (_ease): from 4.8 blocks (both faces, frame 2 blocks
-      wide at their depth) to 3.5 (1.42 wide) by about 450, then a creep to the end; the tight frame centred on the
-      gap between the near arms, low enough that the hands end above the caption band. efe_sq at arms_narrator with
-      his torch (right hand); steve_sq3 pre-rolled from 410 (not in sq07): 0.8 east, a step in at 1.4 blocks/s,
-      arriving 430, turned square to the lens by 435. Heads: both on the lens; Steve's tilts to the thin arm on
-      "three" (45 degrees round, 25 down), back to the lens from "and"; the narrator's turns to the wide arm on
-      "four". Hero: the two near arms (efe arm_l, steve arm_r). THE FACES: both heads together are 1.46 blocks wide
-      and the arm rule needs a frame at most 1.5 wide: in the tight part they sit at the frame's edges (eyes x 17 %
-      and 84 %, above the icon column); the push gives them whole at the start. THE TORCH: its glow is at the left
-      edge in the wide part (431-447); in the tight part the hand is off frame (priority: the arms).
-    MEASURED (legday_square_probe --sweep; pixels of out/test/legday_sq_sq08_arms_470.png, rows at y 52-56 %):
-      bodies 6-8 degrees off the lens from 439 to 519 (legday_state: within 20 from "arms" to "four"); the slim
-      forearm 69-71 px, the wide 92-100 px at 540 (12.8 % and 17-18.5 % of the frame; at 360x640 46 and 61-67 px:
-      both over the eighth, 45 px), ratio 1.33-1.41, a dark gap of 13 px between them; the arms x 33-70 %, y 34-61 %.
-      The slim arm reaches the eighth from 439 and holds it to 519. At 360x640 (scratch crop) both faces and the
-      three-against-four read. palette_check sq08@470: all ok, hero arms x 34-70 %, y 33-61 %, 95 % inside.
+    NOW: SQ08_CAM 50 mm f/2.8, a push timed by SQ08_KEYS (_ease, on the words): from 4.8 blocks (both faces, frame
+      2 blocks wide at their depth) to 3.9 (about 1.6 wide), 45 % of it on "arms" + 1 = 315, 85 % on "three" + 1 =
+      322, 97 % by "pixels" + 5 = 330, then a creep to the end (peak 1.4 blocks a second); the tight frame centred on
+      the gap between the near arms, low enough that the hands end above the caption band. RE-VOICED: (1) the old
+      keys were absolute frames (431..520): on the new frames the camera was dead still; (2) the push now ENDS 0.9
+      block in (it was 1.35: eyes x 17 / 85 %, Steve's beyond the safe area's 82 %) and 0.015 east, 0.03 lower: the
+      arm rule holds with a margin (the slim arm 73-77 px at 540, the eighth is 68) and both faces are inside the
+      safe area (eyes x 19-20 / 78-80 %). efe_sq at arms_narrator with his torch (right hand); steve_sq3 pre-rolled
+      24 frames, from 285 (not in sq07; RE-VOICED: 21 squared him ON "arms", his own assert): 0.8 east, a step in at
+      1.4 blocks/s, arriving 305, turned square to the lens by 310 (5.9 degrees off on 312). Heads: both on the lens;
+      Steve's tilts to the thin arm on "three" - 2 = 319 (45 degrees round, 25 down, by 327), back to the lens from
+      "and" - 6 = 339; the narrator's turns to the wide arm on "four" - 4 = 349 (by 357). Hero: the two near arms
+      (efe arm_l, steve arm_r). THE TORCH: in the narrator's far hand at the left edge; its glow at the frame's left
+      edge on the cut, the hand off frame in the tight part (priority: the arms).
+    MEASURED (RE-VOICED; legday_square_probe --sweep 309-368 and single frames, mesh boxes of the arms with their
+      outer layer): bodies 6-8 degrees off the lens from 312 to the end (legday_state: within 20 from "arms" to
+      "four"); 321 ("three"): slim 73 px, wide 93 px at 540 (at 360: 48.7 / 62.2; the eighth is 45), ratio 1.28,
+      the arms x 33-65 %, y 37-62 %, eyes x 20 / 78 %, y 31 %; 350: slim 76 px, wide 98 px (51 / 65 at 360), eyes
+      x 19 / 80 %, y 29 %, the hands' bottom y 61.7 %. SQ08_MEASURED (The old film's: pixels of
+      legday_sq_sq08_arms_470.png, slim 69-71 against wide 92-100 px, ratio 1.33-1.41 on pixels, eyes x 17 / 84 %.)
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.narrator("sq")
@@ -477,9 +527,9 @@ def sq08_arms(st, s, C, nar):
     a = (b[0] + 0.8, b[1] + 0.2, b[2])
     front = C.yaw("arms_steve")                          # south: the lens
     lens_at = SQ08_CAM["pos1"]
-    steve.place(f0 - 21, a, LC.yaw_to(a, b))
-    steve.look_at(f0 - 21, (b[0] - 1.0, b[1] - 1.5, 1.5), ease=0)
-    arrive = steve.walk(f0 - 21, [a, b], speed=1.4)
+    steve.place(f0 - 24, a, LC.yaw_to(a, b))
+    steve.look_at(f0 - 24, (b[0] - 1.0, b[1] - 1.5, 1.5), ease=0)
+    arrive = steve.walk(f0 - 24, [a, b], speed=1.4)
     square = steve.turn(arrive, front, ease=5)           # square to the lens before "arms"
     assert square < C.at(s, "arms"), "sq08: Steve must be square to the lens before 'arms' (%d)" % square
     efe.look_at(f0, lens_at, ease=0)
@@ -488,15 +538,15 @@ def sq08_arms(st, s, C, nar):
     steve.look_at(C.at(s, "and") - 6, lens_at, ease=8)                  # degrees round, 25 down, not more)
     efe.look_at(C.at(s, "four") - 4, (-5.25, 2.2, 1.0), ease=8)        # at the wide arm
     st.use(s, efe, steve)
-    C.cam(s, None, focus=(-5.5, 3.15, 1.1), ease=_ease(s, SQ08_KEYS), **SQ08_CAM)
+    C.cam(s, None, focus=(-5.5, 3.15, 1.1), ease=_ease(s, C, SQ08_KEYS), **SQ08_CAM)
     st.hero(s, "arms", efe.parts["arm_l"], steve.parts["arm_r"])     # the two near arms: three pixels and four
     C.lights(s, "gold", near=(-3.5, 4.0, 1.0), radius=8.0)
 
 
 def sq09_lifts(st, s, C, nar):
-    """BEAT 9  "Steve asked how much my piston lifts, and I said twelve blocks."   frames 520-626 (107 f, 4.46 s),
-    sky gold. Words: Steve 522, asked 532, how 540, much 546, my 552, piston 557, lifts 567, and 585, I 588, said 591,
-    twelve 598, blocks 607.
+    """BEAT 9  "Steve asked how much my piston lifts, and I said twelve blocks."   frames 369-438 (70 f, 2.92 s;
+    re-voiced, the old film's 520-626), sky gold. Words: Steve 371, asked 377, how 382, much 385, my 389, piston 393,
+    lifts 399, and 410, I 412, said 414, twelve 418, blocks 424.
 
     STORY: About 3.9 s. Tall composition made for the phone frame, low wide lens: one piston facing upward under a
     column of twelve iron blocks that stands higher than the houses. Steve stands at its foot looking down at the
@@ -506,31 +556,35 @@ def sq09_lifts(st, s, C, nar):
     up one block, lever switching.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 520       Steve at the column's foot looking down at the piston, the camera already moving
-      "piston" 557 .. "lifts" 567    the piston and the column's foot clear (what "my piston" is)
-      "said" 591 / "twelve" 598     the narrator flips the lever (redstone.flip_by(efe, C.column["lever"], f)): the
+      frame 369       Steve at the column's foot looking down at the piston, the camera already moving
+      "piston" 393 .. "lifts" 399    the piston and the column's foot clear (what "my piston" is)
+      "said" 414 / "twelve" 418     the narrator flips the lever (redstone.flip_by(efe, C.column["lever"], f)): the
                       whole column rises one block (C.column["piston"].power(t): 2 ticks); Steve's head tips back
-                      to follow it up; the camera tilts up the column ("twelve blocks" 598-620: the top against the
+                      to follow it up; the camera tilts up the column ("twelve blocks" 418-438: the top against the
                       sky)
     SHARED: none (column_steve, column_narrator; the column stays up for sq10).
     NEIGHBOURS: before, sq08_arms; after, sq10_cheating (the column up behind them).
     MEASURED (the set builder, out/test/legday_set_b09_column_a / _b[_zones].png): 18 mm from the low south-east,
       tilting (target -> target1): _a Steve at the foot (face 48 %), piston, the narrator at the pier; _b the
       column's top against the sky. The lever's own Lever.stand() is INSIDE its pier: stand at column_narrator.
-    NOW: SQ09_CAM 18 mm f/4 low from the east-south-east (0.6, 7.2, 0.5), timed by SQ09_KEYS (_ease): a slow drift
-      to 589 (5 %), the tilt up the column 589-616, settled by 627 on the top against the sky. Steve at COLUMN_STEVE
-      (the south-west foot) facing the piston; the narrator at LEVER_NARRATOR behind the lever's pier facing south
-      onto it (his face to the lens). Steve looks at the piston on the cut, turns to the narrator from 522 (by "asked"
-      531), back to the piston on "my" (550); the narrator watches Steve, flips the lever on "said" 591 (flip_by: his head to the handle over
-      6 frames, the swing on 591, the lever on the next frame); the column rises one block in 2 ticks; Steve's head
-      tips back after it (ease 12), the narrator looks back at Steve. Heroes: Steve, the narrator. WHY THIS SIDE:
+    NOW: SQ09_CAM 18 mm f/4 low from the east-south-east (0.6, 7.2, 0.5), timed by SQ09_KEYS (_ease, on the
+      words): a slow drift to "said" + 1 = 415 (6 %: the flip in the low frame), the tilt up the column from the
+      lever's change, through "twelve" (30 % by 423) and "blocks" (52 % by 427), 95 % by "blocks" + 11 = 435,
+      settled on the top against the sky by the cut (peak 92 degrees a second at 421; the old film's 79). RE-VOICED:
+      the old keys were absolute frames (520..627): on the new frames the camera was dead still and the column's top
+      never came in; the tilt has 20 frames now, not 27. Steve at COLUMN_STEVE (the south-west foot) facing the
+      piston; the narrator at LEVER_NARRATOR behind the lever's pier facing south onto it (his face to the lens).
+      Steve looks at the piston on the cut, turns to the narrator from 371 (by 380, "asked" 377), back to the piston
+      on "my" - 2 = 387 (by "piston" 393); the narrator watches Steve, flips the lever on "said" 414 (flip_by: his
+      head to the handle over 6 frames, the swing on 414, the lever on the next frame); the column rises one block in
+      2 ticks; Steve's head tips back after it (from 416, ease 8: was 12, so the tip shows before the tilt leaves
+      him), the narrator looks back at Steve. Heroes: Steve, the narrator. WHY THIS SIDE:
       from the stub's south-east camera the lever is behind the column; from here it stands beside it, and Steve
       had to move round to the column's south-west foot to stay in view.
-    MEASURED (legday_sq_sq09_lifts_557_zones.png, _610_zones.png): "piston" 557: the piston at y 52-60 % (above
-      the caption band), Steve's eyes x 24 %, y 47 %, face 70 px, 45 degrees off the lens; the narrator's eyes x 75 %,
-      y 47.5 %, 53 px; the lever's handle x 62 %, y 49 % (clear). 607-626: the column's top at y 38 % against the sky,
-      the people below the frame. palette_check sq09@557: all ok, heroes steve x 20-30 %, narrator x 72-80 %, both
-      100 % inside.
+    MEASURED (RE-VOICED; legday_square_probe, out/test/legday_sqrv_sq09_lifts_393 / _414 / _424_zones.png):
+      "piston" 393: the piston's top at y 52 % (above the caption band), Steve's eyes x 24 %, y 48 %, face 70 px, 45
+      degrees off the lens; the narrator's eyes x 76 %, y 48 %, 53 px; the lever's handle x 62 %, y 49 % (clear).
+      SQ09_MEASURED (The old film's: legday_sq_sq09_lifts_557 / _610_zones.png.)
     """
     f0, f1 = s.frame_start, s.frame_end
     piston = (-3.5, 9.5, 0.7)
@@ -544,18 +598,18 @@ def sq09_lifts(st, s, C, nar):
     steve.look_at(C.at(s, "my") - 2, piston, ease=6)                    # ... and looks at "my piston"
     t = redstone.flip_by(efe, C.column["lever"], C.at(s, "said"))
     C.column["piston"].power(t)
-    steve.look_at(int(t) + 1, (-3.5, 9.5, 9.0), ease=12)                # his head tips back with the column
+    steve.look_at(int(t) + 1, (-3.5, 9.5, 9.0), ease=8)                 # his head tips back with the column
     efe.look_at(int(t) + 3, steve, ease=8)
     st.use(s, steve, efe)
-    C.cam(s, None, focus=steve.head, ease=_ease(s, SQ09_KEYS), **SQ09_CAM)
+    C.cam(s, None, focus=steve.head, ease=_ease(s, C, SQ09_KEYS), **SQ09_CAM)
     st.hero(s, "steve", steve)
     st.hero(s, "narrator", efe)
     C.lights(s, "gold", near=(-4.0, 9.0, 1.0), radius=10.0)
 
 
 def sq10_cheating(st, s, C, nar):
-    """BEAT 10  "He said that's cheating."   frames 627-668 (42 f, 1.75 s), sky gold.
-    Words: He 629, said 632, that's 637, cheating 644. The pause after it (0.6 s) leads to the wall.
+    """BEAT 10  "He said that's cheating."   frames 439-473 (35 f, 1.46 s; re-voiced, the old film's 627-668), sky
+    gold. Words: He 441, said 443, that's 447, cheating 452. The pause after it leads to the wall.
 
     STORY: About 2.0 s. Steve turns his back on the column and walks away toward the well, his head held in profile
     toward the lens to the last frame. The narrator stays at the lever, small, his head turning to watch him go. The
@@ -563,9 +617,9 @@ def sq10_cheating(st, s, C, nar):
     Cast: Steve, Narrator (Efe, slim-arm model). Effects: column of twelve iron blocks on the extended piston, lever.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 627       Steve already turning / walking (place on f0 and walk at speed from it, or a twin pre-rolled)
-      "cheating" 644  Steve's head in profile toward the lens (the attitude), the column up against the sky behind
-      to frame 668    his head held in profile to the last frame; the narrator small at the lever, his head turning
+      frame 439       Steve already turning / walking (place on f0 and walk at speed from it, or a twin pre-rolled)
+      "cheating" 452  Steve's head in profile toward the lens (the attitude), the column up against the sky behind
+      to frame 473    his head held in profile to the last frame; the narrator small at the lever, his head turning
                       to follow him
     SHARED: none (column_walk_end; the column up since sq09).
     NEIGHBOURS: before, sq09_lifts; after, cl11_climb (the wall: a new place). The same head turn comes back in
@@ -574,15 +628,16 @@ def sq10_cheating(st, s, C, nar):
       walking at the lens (frontal: the head-in-profile turn is the director's), the whole column against the sky,
       the narrator small at the lever; the wall's south end behind.
     NOW: SQ10_CAM 16 mm f/4 low beside the well's north side (-0.8, 3.4, 0.6), looking north-north-west up at the
-      column, a drift. Steve walks at speed from frame 627 from (-4.6, 8.0) to column_walk_end, at the lens; his head
-      a little to his left and down on the cut; on "cheating" - 3 (641) it turns 60 degrees to his left (into the
-      sun) and 16 up, over 6 frames, held to 668 (the CONTRACT: a strict profile shows a blank side: at 70 degrees
-      the first try showed hair only). The narrator at LEVER_NARRATOR (as in sq09) tracking Steve with his head.
+      column, a drift (0.33 block over 35 frames: about the old speed). Steve walks at speed from frame 439 from
+      (-4.6, 8.0) to column_walk_end, at the lens (3.2 blocks: he stops about 458); his head a little to his left and
+      down on the cut; on "cheating" - 3 (449) it turns 60 degrees to his left (into the sun) and 16 up, over 6
+      frames, held to the cut 473 (18 frames; the CONTRACT: a strict profile shows a blank side: at 70 degrees the
+      first try showed hair only). RE-VOICED: nothing in the code was absolute; it fits the 35 frames as it is. The narrator at LEVER_NARRATOR (as in sq09) tracking Steve with his head.
       Hero: Steve. (The b10 camera had a block of the well a block from the lens, a third of the frame.)
-    MEASURED (legday_sq_sq10_cheating_654_zones.png): Steve's eyes x 33 %, y 48 %, face 117 px, head 48 degrees off
-      the lens from 647 (his face at an angle, nose up); the column whole against the sky (top y 4 %); the narrator's
-      eyes x 73 %, y 59 %, 33 px (inside the safe area, just). palette_check sq10@654: all ok, hero steve x 22-41 %,
-      y 42-51 %, 100 % inside.
+    MEASURED (RE-VOICED; legday_square_probe, out/test/legday_sqrv_sq10_cheating_455_zones.png): on "cheating" 452
+      Steve's eyes x 37 %, y 52 %, face 78 px, his head turning (28 degrees off the lens there); the column whole
+      against the sky (top y 4 %); the narrator's eyes x 72 %, y 59 %, 34 px. SQ10_MEASURED (The old film's:
+      legday_sq_sq10_cheating_654_zones.png.)
     """
     f0, f1 = s.frame_start, s.frame_end
     steve = C.actor("steve", "sq3")

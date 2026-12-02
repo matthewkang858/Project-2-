@@ -54,7 +54,8 @@ def tu07_hall(st, s, C, nar):
     dad's cell, sealed stone box behind dad's cell, dad's head pitched up to its stop.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 1         the camera already sliding (ease_out: at speed), over the farmer's pocket: the straw hat
+      frame 1         the camera already sliding (at speed), at the fletcher's pocket (his feathered cap leaving at
+                      frame right; the farmer's pocket is behind the ride's start since the re-voice check)
       "trading hall"  the hats in their pockets, the job blocks
       "dad"           the red book hat coming into the frame
       "last tiny room" dad tips his head back and looks up at us; the box's smooth stone lid behind his cell; the lever
@@ -81,6 +82,20 @@ def tu07_hall(st, s, C, nar):
       away: the fast voice gives it 23 frames to "dad" where am_michael gave 35); on "room" dad in the book hat looks up
       into the lens over the lectern, the bars above: reads. DIRECTOR: if the smear on "trading hall" is too much in
       motion, start the ride east of the farmer (fewer hats, slower) or let dad's hat enter after "dad".
+    THE RE-VOICE CHECK (Dec 2, minor; confirmed: 4.7-5.1 blocks/s on 289-300, a slide of 35-42 px per frame at 540 px
+      wide, 72 % of a 6.2-block ride in the 23 frames to "dad"): the ride is SHORTER and STEADY. It starts at the
+      fletcher (TU07_RIDE pos x 9.0, aim x 10.45: the same aim offset as before, so the camera hardly turns) and
+      the keys hold one speed from frame 1 to "last" (TU07_AT_DAD 0.57, TU07_AT_LAST 0.82), then settle by "room".
+      MEASURED (tools/check_twoapples_revoice_motion --shot tu07_hall): the camera 2.0-2.45 blocks/s (peak 2.45),
+      turn 0.11 degrees/frame, the slide at the focus distance 18.2 px/frame on frame 1, PEAK 19.8 (was 35-42); the
+      fletcher's face x 85 / y 43 on frame 1, out by 292; the cleric's x 33 / y 47 on "trading", 53 / 46 on "hall";
+      dad enters at the left edge on 308, x 8 / y 50 on "dad", 35 / 48 on "last", 58 / 47 on "room" (looking up into
+      the lens as before). The farmer is no longer in the shot: "trading hall" is the fletcher's cap leaving, the
+      cleric's pocket and job block, then dad's. THE STILL on "hall" (300: out/test/twoapples_revoice/
+      ta3_final_tu07_hall_300_zones.png, 540x960, 16 samples): the cleric's face sharp and centred (x 40-64 / y
+      35-52 %), the bars over him, his brewing stand soft below; the bars and the pier at the edges are still a little
+      blurred by the ride (on the old ride's still at this frame only his face read: bars, counter and the right
+      half were blur).
     STUB NOW: the ride (TU07_RIDE, keys on "dad" / "last" / "room": TU07_AT_DAD, TU07_AT_LAST); dad's head front,
       then up at the lens's end position from "last" - DAD_LOOK_LEAD. Hero: dad.
     """
@@ -99,13 +114,16 @@ def tu07_hall(st, s, C, nar):
 
 # tu07: THE COUNTER RIDE AT A CHILD'S EYE HEIGHT (the story's fallback, the lead's choice: the look down read as a
 # cutaway model in every look at it). East along the aisle 0.75 above the floor, looking up through the windows at
-# the faces over their job blocks; from east of the solid pier at x 6 (the set builder's note) to dad's window.
-TU07_RIDE = dict(pos=(6.85, -10.55, TC.F + 0.75), target=(8.3, -13.6, TC.F + 1.45),
+# the faces over their job blocks; from the fletcher's window (x 9.0: the re-voice check halved the ride, which
+# smeared at the fast voice) to dad's window.
+TU07_RIDE = dict(pos=(9.0, -10.55, TC.F + 0.75), target=(10.45, -13.6, TC.F + 1.45),
                  pos1=(13.05, -10.6, TC.F + 0.78), target1=(14.65, -13.4, TC.F + 1.5), lens=24.0, fstop=2.8)
-TU07_AT_DAD = 0.72     # tu07: the share of the ride done on "dad" (dad's window coming in) ...
-TU07_AT_LAST = 0.88    # ... and on "last"; 0.985 three frames before "room", 1.0 on the last frame (C.cam_keys). With
-#                        am_michael these were fixed offsets (35 / 50 / 68 / 87 frames into an 88-frame shot); now
-#                        the keys sit on the words, so the same ride takes 23 frames to "dad" instead of 35 (faster)
+TU07_AT_DAD = 0.57     # tu07: the share of the ride done on "dad" (dad's window coming in) ...
+TU07_AT_LAST = 0.82    # ... and on "last"; 0.985 three frames before "room", 1.0 on the last frame (C.cam_keys). With
+#                        am_michael these were fixed offsets (35 / 50 / 68 / 87 frames into an 88-frame shot); the
+#                        keys sit on the words. THE RE-VOICE CHECK (the smear): the ride now starts at the fletcher
+#                        (x 9.0; it was 6.85, at the farmer: 6.2 blocks, 72 % of them in the 23 frames to "dad", 4.7-5.1
+#                        blocks/s) and runs at one steady speed to "last" (these shares), then settles
 DAD_LOOK_LEAD = 4      # tu07: dad's head turns down to the lens this many frames before "last"
 
 

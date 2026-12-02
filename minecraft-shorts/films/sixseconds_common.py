@@ -107,7 +107,17 @@ THE WORLD'S RULES (the story's continuity; C.pit and C.pillar enforce the first 
     golden axe; he stands 0.7 block or more from any brother in every shot (the story's risk: he must read as a
     different kind at a glance).
   * A piglin admires with the ingot in its LEFT hand, golden sword in the right (Piglin.admire; C.admire holds it
-    for a whole shot). Head limits: 75 degrees of yaw, 40 of pitch (the step ingot of 21-23 needs 21).
+    for a whole shot and ends it ON the next shot's first frame, so the next shot may admire again from its first
+    frame). Head limits: 75 degrees of yaw, 40 of pitch (the step ingot of 21-23 needs 21). Head TURN speed: the
+    game's LookControl turns a mob's head at most Mob.getHeadRotSpeed() = 10 degrees a tick (8.3 a frame; the body
+    follows within 75); a faster turn is a cheat to be written into the shot's docstring.
+  * EQUAL ITEMS MERGE: two item entities of the same item (gravel, ingots) whose boxes come within 0.75 of each
+    other in x AND in y (ItemEntity.mergeWithNeighbours: its box inflated by 0.5 in x and z) become one entity
+    (checked every 2 ticks while it moves into another block, else every 40: within 2 s of lying still). Stacks of
+    one item lying for a shot are 0.8 or more apart in x or in y (or the merge is shown); a different item (the
+    pearl among the gravel) may lie anywhere.
+  * HELD ITEMS ARE NOT COLLIDED: only an entity's box (a piglin's 0.6) keeps off blocks; its sword or axe passes
+    into a block next to it, as in the game (the sword tip of gold_1, see SHARED).
   * The death of the runner is a white puff (C.puff), never a body: pt10 and the three flash cuts.
   * Particles never live across a change of place: build() ends them at every change of sequence (C.time_jump).
 
@@ -128,12 +138,25 @@ films/sixseconds.py docstring for the stills)
                       the set's six_flash_puff / _boots / _extra_<set> (films/sixseconds_set.py FLASH_OFFSETS)
   PLACES["gold_1".."gold_3"]  the three piglins at the gold in the gate frame and the corridor: gt03, gt17, gt18,
                       gt19, pt05 (soft, backs to the boots) and rw05 (they turn from there to the boots);
-                      IDENTICAL on both sides of gt18 -> gt19, and of pt05 -> rw05
+                      IDENTICAL on both sides of gt18 -> gt19, and of pt05 -> rw05. They stay where they are (the
+                      lead, re-voice): the gate director's request to move gold_1 (its head under the Reels icon
+                      column of the gate frame: a soft background piglin) and the row fix's request (gold_1's
+                      golden sword tip 0.25-0.29 block inside the gold step, tools.sixseconds_row_probe step: 164-196
+                      of 992 vertices in gt03 / gt17 / gt18 / gt19, pt05, rw05) are declined: in the game a held item
+                      is not collided with blocks (only the 0.6 box is), so a piglin at a step shows its sword in it,
+                      and the place sets six shots and two match cuts. A director who sees the tip read as a fault
+                      in his frame reports it with a still
   PLACES["brother_1"], ["brother_2"], ["brute_gold"], ["step_ingot"]: the gold row of beats 2 and 21-23     row
+                      (the row's in-file BROTHER2_TURN and BRUTE_STARE, its fix pass: confirmed by the lead in the
+                      re-voice; only the row uses these places, the same override in every shot)
   PLACES["boot_mark"]  where the runner stops in pt05 and still stands in rw05 (runner_pt -> runner_rw: the same
                       spot and yaw on both sides of the cut) and digs in pt06                     pit, row
   PLACES["pillar_brute"], ["six_bridge_ingot_1".."3"]: the brute at the pillar and the ingots he ignores, the same
                       in br13, br14 and br15 (films/sixseconds_set.py PILLAR_BRUTE_SHIFT, PILLAR_INGOTS)   bridge
+                      (the re-voice: only the bridge uses the three ingot spots; its director MAY move them in his
+                      own file, as the row's BRUTE_STARE, to keep them 0.8 or more apart in x or in y (THE WORLD'S
+                      RULES: the game merges equal items within 0.75 in both; his fix-pass request), measured on
+                      br13-br15; the lead then moves PILLAR_INGOTS to match. pillar_brute itself stays)
   PLACES["landing"], ["gateway"]: the brute on guard (gt03, gt04) and in the gateway (gt17, gt18)            gate
   PLACES["boot_mark"], ["rim_w"], ["strike"]: the runner's skid, his place at the rim, the brute's     pit
   The skies (films/sixseconds.py SKIES), the light recipes LIGHTS, the lead's fill KEY_LANDING (gt01).
@@ -536,9 +559,12 @@ class Six:
     def admire(self, s, c, frame=None, item="gold_ingot"):
         """A piglin in the game's admire pose (ingot in the LEFT hand at the snout, head bowed to it, sword in the
         right) from `frame` (default: the shot's first frame) through the end of shot s (no idle / look_at during
-        it). Returns the frame the pose ends (after the shot)."""
+        it). Returns the frame the pose ends: the NEXT shot's first frame, the cut, where that shot's own place() /
+        admire (keyed later) wins. (It ended one frame later until the re-voice check: its end keys then fell on the
+        next shot's SECOND frame and collapsed a pose that shot keys from its first frame: pt09 -> pt10, the three
+        pit piglins dropped arm and ingot on pt10's 2nd frame.)"""
         f = s.frame_start if frame is None else int(frame)
-        ticks = (s.frame_end + 2 - f) / 1.2
+        ticks = (s.frame_end + 1 - f) / 1.2
         end = c.admire(f, item, ticks=max(ticks, 2.0))
         c.flop_ears(f, s.frame_end + 1)
         return end

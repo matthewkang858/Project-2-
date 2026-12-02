@@ -187,8 +187,9 @@ NARRATION = {
 # loop starts under "Tonight was the Crammys"; its second lands at 30.06 s in the 1.7 s silence after "Then it shot
 # the creeper." (the music up 2.2 dB there), 5 frames after the killing arrow (716), and the next loop starts at
 # 30.69 s (up 5 dB) on the tip-over, 3 frames before the poof (740); "A disc dropped." comes over it. It DRAINS over
-# "...the broken one." (fade 1.0 s, gone on b21's cut, frame 957 = 39.83 s): the party's music is gone as disc eleven
-# goes into the jukebox (the insert on "one", 941), and disc eleven's "song" is the silence under "It's just someone
+# "...the broken one." (fade 1.0 s, a raised cosine from 38.83 s, gone on b21's cut, frame 957 = 39.83 s): the party's
+# music drains away as disc eleven goes into the jukebox (the insert on "one", 941: 2.6 dB down, a third of the way
+# through the fade; gone 16 frames later, on the cut), and disc eleven's "song" is the silence under "It's just someone
 # running away and breathing hard." and "Nobody moved."; Kai's line and "I won Best Vocals." land dry, as The Hello's
 # ending does (the last 10 s). Measured: tools/music_mix film crammys (the film's docstring). The Reel's loop brings
 # the music back on frame 1.

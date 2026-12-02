@@ -235,7 +235,11 @@ the beat says, and looked at; the numbers are where the hero lands in the frame,
                 (facing north-east) to (2.14, -12.74), inside the deepslate at (2, -13) / (3, -13), and the rotten
                 flesh drops in the wall with him. Do not stage the kill this way: films/twoapples_box.py bx23 puts
                 the zombie at KILL_ZOMBIE (4.95, -11.55), south of Steve, facing north (he tips over west, along
-                the aisle), with max_back 0.12 (tools/twoapples_probe --bodies: nothing in a wall).
+                the aisle), with max_back 0.12 (tools/twoapples_probe --bodies: nothing in a wall). TRUE OF THE BUILD
+                since the re-voice check (Dec 2): his walk is tied to "only" (bx23's ON_MARK), so he faces north
+                from 1035 through the blow (1040: 91 degrees off the b23 lens, side-on) to the poof
+                (tools/check_twoapples_revoice_probe: yaw constant); before it, he was still walking toward the lens
+                on the blow and turned north inside his death.
     b24 box     under. NEW, THE MIRROR OF b02: pos (16.9, -14.6, F+0.85), target (14.5, -15.5, F+0.6), 50 mm f/2.0
                 (b02's lens, b02's distance 2.4, b02's eye height), pan to pos1 (16.9, -14.5, F+0.95) / target1
                 (14.35, -13.6, F+1.3) (dad's back and book hat beyond the doorway); see ug_box_side + ug_slot +

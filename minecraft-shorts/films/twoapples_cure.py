@@ -146,11 +146,14 @@ def cu14_apple(st, s, C, nar):
       soft behind it in the upper half (its eyes about y 22 %): the apple PASSES (90 % inside the safe area), zombie
       dad FAILS (48 % inside: his hat in the top icon zone; a background, soft by design: the director may take him
       out of st.hero or aim a hair lower, which sinks the apple into the caption band). Steve's shirt hue ok.
-    STUB NOW: the apple in his raised right hand, a slow push toward it (APPLE_PUSH) so frame 1 moves. Heroes: the
-      apple, zombie dad.
+    THE RE-VOICE CHECK (Dec 2, minor): zombie dad was still an st.hero, so tools/twoapples_palette failed this shot
+      on every run (48 % inside). FIXED: he is no longer a hero (a soft background by design: the apple is the
+      subject); the cells are still built (C.cells), so his green face stays soft behind the apple.
+    STUB NOW: the apple in his raised right hand, a slow push toward it (APPLE_PUSH) so frame 1 moves. Hero: the
+      apple (zombie dad soft behind it, not a hero).
     """
     f0, f1 = s.frame_start, s.frame_end
-    cells = C.cells(s, "cu", dad_role="zdad")
+    C.cells(s, "cu", dad_role="zdad")             # zombie dad: the soft green face behind the apple (not a hero)
     steve = C.actor("steve", "cu14")
     C.put(steve, f0, "ug_counter_steve", toward="ug_cell_dad")     # where he stood in cu13: no jump across the cut
     apple_ob = steve.hold("golden_apple")                          # the right hand, as in cu13
@@ -163,8 +166,9 @@ def cu14_apple(st, s, C, nar):
     pos1 = tuple(p + APPLE_PUSH * (a - p) for p, a in zip(pos, apple))
     C.cam(s, None, pos=pos, target=aim, pos1=pos1, target1=aim, focus=apple,
           lens=C.camera_spec("set:b14")["lens"], fstop=C.camera_spec("set:b14")["fstop"])
-    st.hero(s, "apple", apple_ob)                  # the apple itself (the first stub named his arm: off the frame)
-    st.hero(s, "zombie dad", cells["dad"])
+    st.hero(s, "apple", apple_ob)                  # the apple itself (the first stub named his arm: off the frame);
+    #                                                zombie dad is NOT a hero (the re-voice check: a soft background
+    #                                                by design, as a hero he failed tools/twoapples_palette every run)
     C.lights(s, "hall")
 
 
@@ -357,16 +361,27 @@ def cu18_saved(st, s, C, nar):
     MEASURED (the set's still out/test/twoapples_set_b18_follow.png, near the end): his face turned to profile at the
       stop (x 35 / y 47). Check his head against the 26-degrees-beyond-profile rule with tools/twoapples_geo: a head
       at its stop must still show the nose to this lens.
-    STUB NOW: the set's staging. Hero: dad.
+    THE RE-VOICE CHECK (Dec 2, minor): Steve walked from frame 1, so dad's head (following him) reached its stop
+      12 frames after "saved" (60 degrees on the word, 70 at about 830: a 6-frame hold). FIXED: Steve sets off
+      STEVE_TO_STOP = 32 frames before "saved" (786: a pre-roll; steve_cu18 is in no shot before). MEASURED
+      (tools/check_twoapples_revoice_probe --who dad_cu, head against body): 44.9 degrees on frame 1 (798: already
+      turning), 60.2 on "thinks", 66.6 on "player", 70.0 (the stop) on "saved" (818), held at 70.0 to the last frame
+      (836: 19 frames); geo: his nose 37 degrees off the lens on frame 1, 62 from "saved" to the cut (the nose reads,
+      under the 116 limit); Steve reaches ug_follow_end about 829, out of the frame (under the lens).
+    STUB NOW: the set's staging, Steve's walk on "saved" (above). Hero: dad.
     """
     f0, f1 = s.frame_start, s.frame_end
     A = C.A
     steve = C.actor("steve", "cu18")
     a, b = A["ug_follow_start"], A["ug_follow_end"]
-    steve.place(f0, a, TC.yaw_to(a, b))
+    # his walk is tied to "saved": dad's head (dad.track, step 2, ease 4) reaches its 70-degree stop STEVE_TO_STOP
+    # frames after Steve sets off, so he sets off that long before the word (a pre-roll at the fast voice:
+    # steve_cu18 is in no shot before; from frame 1 the head reached the stop 12 frames after "saved")
+    fw = C.at(s, "saved") - STEVE_TO_STOP
+    steve.place(fw, a, TC.yaw_to(a, b))
     steve.hold("enchanted_book", enchanted=True)
     C.stamp_glint(steve)
-    steve.walk(f0, [a, b], speed=players.WALK_SPEED)
+    steve.walk(fw, [a, b], speed=players.WALK_SPEED)
     st.use(s, steve)
     cells = C.cells(s, "cu", dad_at="ug_cell_dad_mid", look=lambda n: steve if n == "dad"
                     else TC.up(A["ug_aisle_%s" % n], TC.LOOK_FRONT_DZ))
@@ -376,6 +391,10 @@ def cu18_saved(st, s, C, nar):
     C.cam(s, "set:b18", focus=dad.head)
     st.hero(s, "dad", dad)
     C.lights(s, "hall")
+
+
+STEVE_TO_STOP = 32     # cu18: dad's head is at its stop this many frames after Steve sets off (measured: 31.8 degrees
+#                        16 frames in, 60.2 at 20, 67.4 at 27, 70 at about 32)
 
 
 def cu19_behind(st, s, C, nar):

@@ -65,7 +65,8 @@ action (a run, a blow, the held apple, the shake with the jumps, the legs passin
 action, not two: none is that short. No plan change was needed (one shot per beat, the cut 2 frames before each
 sentence's first word). Every shot is word-relative in the stubs (C.at), so the re-voice moved their actions with the
 words; tu07's ride keys and tu09's wall delay were re-tied to the words, ev04, ev06, sq01, sq03 restaged (the plan's
-reviews, below).
+reviews, below); the re-voice check found four stubs still on a shot-relative clock (bx21, bx22, bx23, cu18): they
+now hang on the words too (below).
 
 GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below): a
 broken file or shot prints "[twoapples] !!! ..." and gets a stand-in; TWOAPPLES_STRICT=1 makes every error fatal.
@@ -128,12 +129,30 @@ measured on the NEW frames with tools/twoapples_probe / _geo, and in the lead's 
            the story's fallback, keyed on the words: the hats out of the caption band, dad's hat in on "dad", his look
            up from "last"), tu09 (the pistons on "opens": a repeater chain from the words).
   minors   b23's pause (1.15 s, spoken), "On Hard" (heard with its comma: kept), sq01 (the glowing mouth low in the frame
-           from frame 1), ev04 (a jump top on "jumped"), ev06 (the face 89-106 degrees off the lens, was 133-161), bx22
-           (the child stops on "came down", the zombie out of the black on "zombie"), cu13 / cu14 (one hand, one place,
+           from frame 1: made true by the re-voice check, below), ev04 (a jump top on "jumped"), ev06 (the face 89-106
+           degrees off the lens, was 133-161), bx22 (the child stops on "came down"; the zombie walks out of the dark
+           aisle from frame 1: see the re-voice check, below), cu13 / cu14 (one hand, one place,
            the apple as the hero), cu16 (the head under the ceiling), the particles (cure: accepted, bx24: a time jump),
            the dad torch (the lens notes in the turn and cure files), tu12 (both heroes), the guard (a failed shot is
            nobody; a non-wall shot may not move the wall in its middle either: _enforce_wall below), C.wall_open's
            docstring (a repeater chain is legal), the set's b23 verdict (corrected: not a pass).
+
+THE RE-VOICE CHECK (6.5/10, Dec 2: the voice, the music, the timeline and the builds held; three stubs disagreed with
+the fix pass) AND THE LEAD'S ANSWERS, each in the shot's docstring with its numbers:
+  majors   bx23 (the zombie's approach was shot-relative: at the fast voice the blow landed while he still walked
+           toward the lens, and he turned inside his death; now on his mark 8 frames before "only", side-on (91
+           degrees off the lens) on the blow, his yaw constant to the poof), sq01 (frame 1 showed the well and a grey
+           edge, no glow: a light INSIDE the stairwell (C.fill "sq_mouth_deep") and the aim lowered: the lit mouth
+           at y 49 % on frame 1), bx22 (the child was behind the landing's wall on frame 1 while the zombie read
+           plainly: the child now comes down the last step on the stair's west half, in view from frame 1; the zombie
+           reaches his mark on "found", half a block deeper on frame 1; he is visible there by design: at a zombie's
+           speed nothing that reaches the light by "found" can stand in the black on frame 1).
+  minors   cu18 (Steve's walk tied to "saved": dad's head at its stop on the word), bx21 (Steve's walk tied to
+           "still": the boots cross on it), tu07 (the ride starts at the fletcher and runs at one speed: peak about
+           2.4 blocks/s, was 4.7-5.1), cu14 (zombie dad no longer a hero: the palette check passes), bx24 (the MUST SEE
+           rewritten without dad; the look re-cheated mid-step: under 78 degrees on every frame; dad_bx and "dad24"
+           kept, with the reason), ev06 (the torch is passed after "him", not on "find"), the set's b23 verdict (true
+           of the build now).
 """
 import importlib
 import os

@@ -225,7 +225,7 @@ FLASH_STAND_IN = {"fl16_bridge": ("flash_bridge", "bridge"), "fl16_treasure": ("
 # sentence, voice to voice, in FILM seconds (the tape speed never shortens them; default 0.35 s).
 # THE CLIENT'S NARRATOR (Dec 2): am_adam played 1.35 x faster with the pitch rising (tape_speed: the reels' ElevenLabs
 # "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Speech 32.5 s at 5.05 words/s; with these
-# pauses the film is 51.42 s = 1234 frames (it was 65.75 s = 1578 with am_michael at 1.0). No line is a question:
+# pauses the film is 51.38 s = 1233 frames (it was 65.75 s = 1578 with am_michael at 1.0). No line is a question:
 # no "lift". Every word and every pause as before but five, each for a picture (THE CLIENT'S NARRATOR above); the
 # changed ones are whole frames (x / 24 s) where they open time, so every later sentence keeps its phase against the
 # frame grid, on which the one-frame captions depend (tools/sixseconds_revoice_retime.py --fit).

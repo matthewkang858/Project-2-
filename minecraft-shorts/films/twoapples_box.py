@@ -39,9 +39,11 @@ RE-VOICED (Dec 2: the client's narrator, am_adam x1.35; films/twoapples.py): bx0
   as long, bx23 0.8 x (b23's pause kept at 1.15 s), bx24 0.88 x. The frames / words line of each docstring is the new
   one; every frame number in a MEASURED section that does not say "on the new frames" is am_michael's (1557 / 1568
   frames: bx24 was 1465-1557, then 1476-1568; tools/twoapples_revoice_retime prints old -> new). The stubs' time-
-  dependent code is word-relative (C.at) or relative to the shot's own frames (STEVE_PRE, STEVE_DELAY, ZOMBIE_PRE,
-  TURN_BEFORE_END): nothing absolute. THE MUSIC stops on bx24's cut (films/twoapples.py MUSIC: it drains over bx23's
-  last second): bx24 plays dry.
+  dependent code is word-relative (C.at: bx21's STILL_LEAD, bx22's walks to "down" and "found", bx23's ON_MARK before
+  "only", bx24's FLIP_LEAD) or relative to the shot's own frames (bx08's STEVE_PRE, bx24's TURN_BEFORE_END): nothing
+  absolute. THE RE-VOICE CHECK (Dec 2) found three that had stayed shot-relative and were wrong at the fast voice
+  (bx21's STEVE_DELAY, bx22's child and zombie on frame 1, bx23's ZOMBIE_PRE): all three now hang on the words.
+  THE MUSIC stops on bx24's cut (films/twoapples.py MUSIC: it drains over bx23's last second): bx24 plays dry.
 """
 import math
 
@@ -138,17 +140,23 @@ def bx21_small(st, s, C, nar):
     NEIGHBOURS: before, sq20_grow (the square at dusk); after, bx22_found (the flashback at the stair foot).
     MEASURED (the set's still out/test/twoapples_set_b21_slot.png): the black slot (x 51 / y 51), legs passing,
       trousers ok (15).
-    STUB NOW: the set's staging; Steve's walk begins on frame 1 + STEVE_DELAY (his crossing on "still"). Heroes: the
-      slot (its bars are the hero: Steve's legs as the moving thing).
+    THE RE-VOICE CHECK (Dec 2, minor): Steve's walk began STEVE_DELAY (2) frames after the shot's first, so at the
+      fast voice his boots crossed the slot on "small" (948; "still" is 944-948), not on "still". FIXED: the walk
+      starts STILL_LEAD = 6 frames before "still" (938, a pre-roll of 1 frame). MEASURED (tools/twoapples_probe --track
+      steve_bx21): y -15.83 on "still" (944), -15.66 (bx08's crossing of this lens's line) on 945, -15.14 on 948, the
+      slot clear of him from "small" (949, y -14.96).
+    STUB NOW: the set's staging; Steve's walk begins STILL_LEAD frames before "still" (his crossing on "still").
+      Heroes: the slot (its bars are the hero: Steve's legs as the moving thing).
     """
-    f0 = s.frame_start
-    steve = _steve_past(C, s, "bx21", f0 + STEVE_DELAY)
+    steve = _steve_past(C, s, "bx21", C.at(s, "still") - STILL_LEAD)
     C.cam(s, "slot", focus=U.SLOT_FACE, handheld=0.004)
     st.hero(s, "legs", *_legs(steve))
     C.lights(s, "box")
 
 
-STEVE_DELAY = 2        # bx21: Steve's walk begins this many frames after the shot's first
+STILL_LEAD = 6         # bx21: Steve's walk begins this many frames before "still" (a pre-roll at the fast voice:
+#                        steve_bx21 is in no shot before); his boots cross the slot about 7 frames into the walk
+#                        (bx08's crossing, y -15.66), i.e. 1 frame into "still" (it was shot-relative: on "small")
 
 
 def bx22_found(st, s, C, nar):
@@ -197,15 +205,42 @@ def bx22_found(st, s, C, nar):
       within the first frames (clear on 988); --bodies finds his body touching the bottom stair block on 973-977 (the
       walk's straight line between two step points cuts the step's corner). DIRECTOR: frame 1 of the story wants him
       at the stair foot: start his walk on the last step if the first frames must show him.
+    THE RE-VOICE CHECK (Dec 2, MAJOR; the still out/test/check_twoapples_revoice_stills/check_ta_bx22_found_973_zones
+      .png): frame 1 showed the zombie plainly (green face, teal shirt, rim-lit, x 10-20 / y 43-58 %) while the child
+      was a sliver behind the landing's wall: the flashback opened on the zombie and hid the narrator. FIXED:
+      * THE CHILD comes down the LAST STEP on the stair's west half (CHILD_STEP (4.4, -9.1) -> (4.6, -9.32) -> the
+        stair foot, at CHILD_SPEED, arriving on "down"; the walk starts on frame 1): the line from this lens to the
+        middle of the stair crosses the landing's east wall until y -9.35 (geo --pts on 973: x 4.3-4.5 is clear from
+        y -9.0, x 4.7-5.0 is not before -9.3).
+      * THE ZOMBIE walks up the aisle from ZOMBIE_FROM (-2.0, -11.1; before frame 1) and reaches ta_zombie_out ON
+        "found" (was "zombie" + 2), then creeps on: on frame 1 he is half a block deeper in the dark aisle (x -0.92,
+        was -0.4), smaller and dimmer, on "zombie" he is stepping through the foot torch's rim light (x 1.72), on
+        "found" at his mark. HE IS NOT BLACK ON FRAME 1, AND CANNOT BE: at the game's zombie speed (2.33 blocks/s) he
+        is within 3.3 blocks of his mark on frame 1 if he is to reach it by "found", and there the foot torch still
+        reaches him (the game's block light 14 - 8 blocks = 6 of 15); a zombie standing in the true dark (light 2 or
+        less: x -5 or beyond) would reach the light after the cut. The MUST SEE always asked for him "already
+        walking out of the dark" on frame 1: that is what the stub does; the narrator is now in front of him from
+        the first frame (the claim "out of the black on 'zombie'" in films/twoapples.py is corrected).
+      MEASURED (tools/twoapples_probe / _geo, Dec 2): the child's eyes x 73 / y 46 on frame 1 (973), CLEAR (0 degrees
+      off the lens: walking down toward us), head box x 67-80 % (inside the safe area); 72 / 49 on "I" (980), stopped
+      on "down" (988) at 72 / 54, turned to the zombie by "found" (1007: 63 degrees off), 65 at the cut; the zombie
+      x 15 / y 46 on frame 1 (36 px face, 9.8 blocks from the lens: the child 5.3), 20 / 43 on "zombie", 22 / 42 on
+      "found", 25 / 42 at the cut, 2.4 blocks from the child; --bodies: nothing inside a block from 975 (973-974:
+      the edge of his body box touches the bottom stair's full cube while his feet are above its lower half, the
+      stair's real shape). THE STILL on 973 (out/test/twoapples_revoice/ta3_final_bx22_found_973_zones.png, 540x960,
+      16 samples): the child's face reads at the right (x 67-80 / y 40-52, both eyes, lit), its right edge at the
+      landing wall's corner; the zombie a small green-and-teal figure deep in the aisle at the left (x 10-20 / y
+      43-58), dimmer than the child. The director may still want him darker on frame 1: a slower first second
+      (he stands, then walks) costs the arrival on "found".
     STUB NOW: as above. Heroes: the child, the zombie.
     """
     f0, f1 = s.frame_start, s.frame_end
     cam = C.camera_spec("set:b22")
-    # the child comes down the last two half steps of ug_down and stops at the stair foot on "down" (pre-rolled:
-    # child_bx is in no shot before; he is walking on frame 1)
+    # the child comes down the LAST STEP on the stair's west half (CHILD_STEP: from the middle of the stair the
+    # landing's east wall hid him until about 982, the re-voice check) and stops at the stair foot on "down", walking
+    # on frame 1 (child_bx is in no shot before: the walk may start a frame or two before it)
     kid = C.actor("child", "bx")
-    path = [p for p in C.paths["ug_down"] if -8.0 <= p[1] <= -7.5] + \
-        [p for p in C.paths["ug_down"] if -9.4 < p[1] < -8.0] + [C.P("ug_stair_foot")]
+    path = list(CHILD_STEP) + [C.P("ug_stair_foot")]
     stop = C.at(s, "down")
     length = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
     fk = stop - int(round(length / CHILD_SPEED * TC.FPS))
@@ -215,14 +250,16 @@ def bx22_found(st, s, C, nar):
     kid.turn(stop, 0.5 * TC.yaw_to(C.P("ug_stair_foot"), cam["pos"]), ease=6)   # he stops, half turned to us
     kid.look_at(stop, C.to_lens(kid, stop + 6, (cam["pos"][0], cam["pos"][1], kid.eye_point(stop).z),
                                 cam["pos"], 30.0), ease=6)
-    # the zombie: black in the dark west aisle (no torch west of the stair foot) until he steps into the stair
-    # foot torch's rim light on "zombie", then one step more toward the child; still 1.5+ blocks away at the cut
+    # the zombie: walking up the dark west aisle from before frame 1 (no torch west of the stair foot: small and dim
+    # deep in the frame's left, never black: at his speed nothing in reach of "found" is out of the foot torch's
+    # light), through the stair foot torch's rim light on "zombie", to ta_zombie_out ON "found", then one step more
+    # toward the child; still 1.5+ blocks away at the cut
     z = C.actor("zombie", "bx22")
     a, b, c = ZOMBIE_FROM, C.P("zombie_out"), ZOMBIE_TO
-    zw = C.at(s, "zombie") + 2 - int(round(math.dist(a, b) / 2.33 * TC.FPS))
-    z.place(f0, a, TC.yaw_to(a, b))
-    z.aggro(f0, ease=0)
-    z.look_at(f0, kid, ease=0)
+    zw = C.at(s, "found") - int(round(math.dist(a[:2], b[:2]) / undead.WALK_SPEED * TC.FPS))
+    z.place(zw, a, TC.yaw_to(a, b))
+    z.aggro(zw, ease=0)
+    z.look_at(zw, kid, ease=0)
     end = z.walk(zw, [a, b])
     z.walk(end + 6, [b, c], speed=ZOMBIE_CREEP)
     turn = C.at(s, "zombie")
@@ -234,10 +271,12 @@ def bx22_found(st, s, C, nar):
     C.lights(s, "box")
 
 
-CHILD_SPEED = 1.6                            # bx22: the child walks the last steps (Character WALK_SPEED)
-ZOMBIE_FROM = (-0.4, -11.1, float(TC.F))     # bx22: the zombie stands in the black of the west aisle ...
-ZOMBIE_TO = (3.25, -10.85, float(TC.F))      # ... steps out to ta_zombie_out on "zombie", then on to here (2.0
-ZOMBIE_CREEP = 0.75                          #     blocks from the child) at this speed: the cut comes first
+CHILD_SPEED = 1.6                            # bx22: the child walks the last step (Character WALK_SPEED) ...
+CHILD_STEP = ((4.4, -9.1, -9.35), (4.6, -9.32, -9.57))   # ... from here, the stair's west half (the eyes clear of
+#                                              the landing's east wall from frame 1), on to ug_stair_foot (5, -9.55)
+ZOMBIE_FROM = (-2.0, -11.1, float(TC.F))     # bx22: the zombie walks up the dark west aisle from here (before
+ZOMBIE_TO = (3.25, -10.85, float(TC.F))      # frame 1) to ta_zombie_out on "found", then on to here (2.3 blocks
+ZOMBIE_CREEP = 0.75                          # from the child at the cut) at this speed: the cut comes first
 
 
 def bx23_kill(st, s, C, nar):
@@ -279,6 +318,21 @@ def bx23_kill(st, s, C, nar):
       Steve 139 degrees off the lens (his back, facing the zombie) to the poof, 61 on 1070, 72 from 1077 held to the
       cut (12 frames). Heroes: Steve x 72 / y 42 throughout. Not rendered after the restage: the director's first
       stills are 1052, 1066 and 1080.
+    THE RE-VOICE CHECK (Dec 2, MAJOR): the approach was shot-relative (ZOMBIE_PRE 10: on his mark at f0 + 14, which
+      was "only" with am_michael), so at the fast voice the blow landed on 1040 while he was still walking toward the
+      lens (1.9 degrees off it, 0.39 short of his mark; the check's still out/test/check_twoapples_revoice_stills/
+      check_twoapples_revoice_c2_bx23_kill_1040_zones.png), and his turn to Steve ran INSIDE the death (yaw 88.8 ->
+      177.7 on 1044-1048 while tipping): a corpse spinning a quarter turn. FIXED: the walk is tied to "only" (on his
+      mark ON_MARK = 8 frames before it, turned to Steve over FACE_EASE = 4; the walk starts about 22 frames before
+      the shot). MEASURED (tools/check_twoapples_revoice_probe --who zombie_bx23 1026-1066, tools/twoapples_probe):
+      walking on frame 1 (x 4.85), on his mark 1031, turned by 1035, the yaw then CONSTANT (177.7) through the blow,
+      the knock-back and the tip to the poof on 1064; geo: 91 degrees off the lens on 1036 and on the blow (1040):
+      side-on, in profile, as the MUST SEE asks; he tips over to his left = west, along the aisle (the set's b23
+      verdict now holds); --bodies as before (nothing in a wall; the head box half under the floor 1054-1063 while he
+      lies on his side). THE STILL on the blow (1040: out/test/twoapples_revoice/ta3_final_bx23_kill_1040_zones.png,
+      540x960, 16 samples): the zombie in PROFILE at frame left (x 18-55 / y 25-70 %), red, arms out toward Steve,
+      blurred by the knock-back's first frame (+0.3 block up on 1041: the engine's knock-back); Steve at the right
+      (x 63-90 / y 31-70), the sword's arc between them. 1050 (the tip) not rendered yet.
     STUB NOW: as above. Heroes: Steve, the zombie.
     """
     f0, f1 = s.frame_start, s.frame_end
@@ -290,16 +344,21 @@ def bx23_kill(st, s, C, nar):
     steve.hold("iron_sword")
     steve.look_at(f0, z, ease=0)
     # the zombie (a twin: zombie_bx22 is in the shot before) is still stepping in on frame 1, along the aisle from
-    # the west; at his mark he turns to Steve (north): side-on to the lens, both in profile
+    # the west; at his mark he turns to Steve (north): side-on to the lens, both in profile. TIED TO THE WORD (the
+    # re-voice check): he is on his mark ON_MARK frames before "only" and turned to Steve FACE_EASE frames later, so
+    # the blow lands on a zombie standing side-on (a shot-relative pre-roll put the blow 4 frames before his arrival
+    # at the fast voice, and his turn to Steve then ran inside the death)
     zs = ZOMBIE_IN
-    z.place(f0 - ZOMBIE_PRE, zs, TC.yaw_to(zs, ze))
-    z.aggro(f0 - ZOMBIE_PRE, ease=0)
-    there = z.walk(f0 - ZOMBIE_PRE, [zs, ze])
-    z.face(there, C.P("ta_kill_steve"), ease=4)
+    blow = C.at(s, "only")
+    walk_frames = int(math.ceil(math.dist(zs[:2], ze[:2]) / undead.WALK_SPEED * TC.FPS))
+    zf = blow - ON_MARK - walk_frames                  # a pre-roll (zombie_bx23 is in no shot before)
+    z.place(zf, zs, TC.yaw_to(zs, ze))
+    z.aggro(zf, ease=0)
+    there = z.walk(zf, [zs, ze])
+    z.face(there, C.P("ta_kill_steve"), ease=FACE_EASE)
     # THE LAST BLOW on "only": the swing, red, the knock-back (clamped to the room before the aisle's south wall:
     # unclamped it ended inside the deepslate, and the flesh with it), tipping over; the poof 24 frames later, on
     # "zombie"; the rotten flesh spinning where he fell
-    blow = C.at(s, "only")
     steve.attack(blow - 1)
     poof = undead.die(z, blow, camera=s, attacker=steve, max_back=MAX_BACK)
     flesh = C.item("rotten_flesh", "bx")
@@ -324,7 +383,8 @@ ZOMBIE_IN = (2.6, -11.5, float(TC.F))         # bx23: the zombie steps in along 
 KILL_ZOMBIE = (4.95, -11.55, float(TC.F))     # ... to here, south of Steve (ta_kill_steve), and turns to him: he
 #                                               faces north, so he tips over to his LEFT = west, along the aisle
 #                                               (from ta_kill_zombie, facing north-east, he tipped into the north wall)
-ZOMBIE_PRE = 10                              # ... starting this many frames before the shot
+ON_MARK = 8            # bx23: ... arriving there this many frames before "only" (the walk starts before the shot:
+FACE_EASE = 4          #       about 22 frames at the fast voice), turned to Steve over this many frames after it
 MAX_BACK = 0.12        # bx23: the knock-back's room before the aisle's south wall (y -12; the zombie 0.3 wide)
 LOOK_OFF = 72.0        # bx23: Steve's look down at the stair foot, cheated to this far from the lens
 
@@ -351,8 +411,10 @@ def bx24_kept(st, s, C, nar):
                       strip; a full second of hold (the handheld's float is the only motion)
       "one"           the wall pulls aside (C.wall_open with relight: the doorway and the box come up lit), the warm
                       light falls across his face
-      after the line  his run (the first step), the short pan RIGHT (north) to dad's back and book hat beyond the
-                      doorway; dad facing front (his back to us)
+      after the line  his lit face held toward the lens (the look lifted into the light), then his head turns toward
+                      the doorway (cheated: at most TURN_OFF from the lens, every frame) and his first steps into the
+                      doorway, a short pan RIGHT with them that keeps him in the picture to the black. DAD IS NOT IN
+                      THE PICTURE (the story's own fallback, below: the pan to dad's back was dropped in the fix pass)
       the last 6 frames  black (films/twoapples.py END_BLACK: the encoder's "cut to black"); nothing important in the
                       3 frames before them
     THE WALL: THIS SHOT OPENS IT (films/twoapples.py WALL), from inside: the lever flips off screen.
@@ -396,6 +458,15 @@ def bx24_kept(st, s, C, nar):
       1165); the baby inside the frame on every frame measured (hero x 50 / y 55 on 1100, 1120, 1150; x 62 / y 53 on
       1164); --bodies: nothing in a block. dad_bx is out of the frame throughout (eyes x 234-330 %). Not rendered after
       the restage: the director's first stills are 1100, 1120, 1150 and 1164 (the light at 120 W / 180 W as scouted).
+    THE RE-VOICE CHECK (Dec 2, minor): (1) the MUST SEE above still described the dropped pan to dad: rewritten.
+      (2) His nose swung to 87 degrees off the lens on 1158 (his third step: the look of the turn was cheated from the
+      box's middle, and the walk carried him past it). FIXED: the cheat is re-aimed from where he is half-way through
+      the steps (zv.look_at(run + 1, C.cheat(.., mid ..))). MEASURED (tools/twoapples_probe --geo bx24_kept): 69
+      degrees off on 1154, 74 on 1156, 70 on 1158, 76 on 1160, 77 on 1162, 71 on 1164: under the 78-degree limit on
+      every frame; eyes x 50-73 / y 43-46, inside the frame to the black; --bodies: none. (3) dad_bx and the "dad24"
+      boost STAY: dad stands in his cell beyond the doorway (out of the frame, as in the world of cu19 and tu12: the
+      light that falls in through the opening passes his cell), and "dad24" is not his light but the warm light that
+      falls into the box when the wall opens (films/twoapples_common.py BOOSTS, scouted at p95 130 on the face).
     STUB NOW: as above. Hero: the baby zombie villager.
     """
     f0, f1 = s.frame_start, s.frame_end
@@ -424,6 +495,11 @@ def bx24_kept(st, s, C, nar):
     # the black (END_BLACK) comes while he is still in the picture
     run = turn + 8
     there = zv.walk(run, [A["ug_box"], RUN_TO], speed=FIRST_STEPS)
+    # the cheat re-aimed from where he is half-way through the steps (the look of turn + 8 aimed from the box's
+    # middle let the nose swing to 87 degrees off the lens on his third step: the re-voice check)
+    mid = (run + there) // 2
+    zv.look_at(run + 1, C.cheat(zv, mid, TC.up(A["ug_cell_dad"], 1.2), cam["pos"], max_off=TURN_OFF),
+               ease=max(2, mid - run - 1))
     zv.look_at(there, C.cheat(zv, there + 4, TC.up(A["ug_cell_dad"], 1.2), cam["pos"], max_off=TURN_OFF), ease=4)
     C.cam_hold(s, "box", run - 1, frame_end=f1 - END_BLACK_FRAMES, focus=zv.head, target1=PAN_TO,
                pos1=cam["pos"])           # the short pan goes with his first steps and keeps him in the picture

@@ -82,9 +82,10 @@ def jb08_eject(st, s, C, nar):
         C.put(p, f0, spot)
         p.look_at(f0, jt, ease=0)
     fe = C.at(s, "drops") - 2
-    # the cat disc playing: a note born on f0 - 2 (563) is rising on frame 1 (it lives 7.2 frames) and the next
-    # one (587) is cancelled by the eject (fe = 581): the first stub's play(f0 - 30) put its notes on 535 and 559,
-    # so frame 1 showed only the last frame or two of a dying note (the technical review)
+    # the cat disc playing: a note born on f0 - 2 (399 in the re-voiced film; 563 planned) is rising on frame 1 (it
+    # lives 7.2 frames) and the next one (423; 587 planned) is cancelled by the eject (fe = "drops" - 2 = 411; 581
+    # planned): the first stub's play(f0 - 30) put its notes on 535 and 559 (planned), so frame 1 showed only the
+    # last frame or two of a dying note (the technical review)
     C.bd.jukebox.play(f0 - 2, fe, disc="music_disc_cat", camera=s)
     item = C.bd.jukebox.eject(fe, player=a, disc="music_disc_cat", camera=s, until=f1 + 1, name="crammys_cat_jb")
     st.cast[item.name] = item

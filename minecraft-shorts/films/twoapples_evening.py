@@ -154,7 +154,8 @@ def ev06_stairs(st, s, C, nar):
       looks at. FIXED IN THE STUB (re-voice, Dec 2): he runs down the flight VEERING toward the west wall (VEER: x 5.6
       at y -1.5 to 4.6 by y -5, then straight), his body KEEPS that angle (Character.turn after the veer), and his
       head is held at its stop toward the west wall and its torches, looking up (LOOK_SIDE / _BACK / _UP: the torches
-      are over him, the lens high behind him). He passes the torch at y -6 on "find".
+      are over him, the lens high behind him). He passes the torch at y -6 about frame 277, just after "him" (274) (the
+      re-voice check's --track: y -5.02 on "find", 269; this line said "on 'find'": corrected).
     MEASURED ON THE NEW FRAMES (tools/twoapples_geo, Dec 2): 89 degrees off the lens on frame 1 (252: profile; eyes x
       44 / y 57, 39 px), 97 on "down" (262), 106 on 270, 103 on 278, 101 on 286 (16 px, on the landing): under the
       116 limit everywhere, 100 or less to "down". (Straight down the middle: 151-155 to "down", 119 at the end.)
@@ -176,7 +177,8 @@ def ev06_stairs(st, s, C, nar):
     f_str = next((f for f in range(fr, f1 + 1) if kid.pos_at(f).y <= VEER[2][0]), f1)
     kid.turn(f_str, kid.yaw_at(f_str - 2), ease=2)
     # his head turned to the west wall and its torches the whole way (a point beside him, a little back toward the
-    # lens: at the head's stop), so the side of his face and the nose read; he passes the torch at y -6 on "find"
+    # lens: at the head's stop), so the side of his face and the nose read; he passes the torch at y -6 about 277,
+    # just after "him"
     for f in range(fr, f1 + 2, 2):
         p = kid.pos_at(f)
         kid.look_at(f, (p.x - LOOK_SIDE, p.y + LOOK_BACK, p.z + LOOK_UP), ease=0 if f == fr else 2)

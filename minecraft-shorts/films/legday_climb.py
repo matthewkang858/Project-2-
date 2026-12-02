@@ -3,17 +3,17 @@
 cl22_dusk, cl23_legday. One function per shot; the contract is in films/legday_common.py (tags "cl...", C.actor,
 C.cam, C.lights, st.use / st.hero).
 
-STATUS: SHOT by the climb director (after the lead's stubs). The four shots are two set-ups, each made once and
-repeated at dusk frame for frame:
-  cl11 / cl22  CLIMB_CAM, a crane riding up with the four from the road south-east of them (24 mm, rising from 3 to
-               10 blocks and backing off east while it pans to the shelf), the four staggered 1.6 steps apart in a
-               diagonal across the frame (CLIMBERS), each looking up the stair (LOOK_AHEAD), each at his own point
-               of the leg cycle (the stride leads: no lockstep), an anvil in every right hand; by "wall" / "dark"
-               the shelf with its planks and anvils has come in at the upper right.
+STATUS: SHOT by the climb director (after the lead's stubs), RE-TIMED for the client's narrator (Dec 2; see THE
+RE-VOICE below). The four shots are two set-ups, each made once and repeated at dusk frame for frame:
+  cl11 / cl22  CLIMB_CAM, a crane riding up with the four from the road south-east of them (24 mm, rising and
+               backing off east while it pans to the shelf), the four staggered 1.6 steps apart in a diagonal across
+               the frame (CLIMBERS), each looking up the stair (LOOK_AHEAD), each at his own point of the leg cycle
+               (the stride leads: no lockstep), an anvil in every right hand; the shelf comes in at the upper right
+               from "anvils" and stands with its planks and anvils against the sky on "wall" / "dark".
   cl12 / cl23  LEGS_CAM, low on their right side 28 degrees behind square, tracking up the stair at 92 % of their
                pace (25 mm f/2.4): Kai's legs big in their stride at the left, Steve's legs a step above and ahead,
-               the anvils in their right hands on the camera's side, the treads sliding down past them; both at
-               full stride on "leg" and "day", Kai with his other leg forward (the stride leads of LEGGERS).
+               the anvils in their right hands on the camera's side, the treads sliding down past them; both in full
+               stride on "leg" and "day" (0.89-0.95 of full swing), Kai with his other leg forward (LEGGERS).
 Every shot of the sequence moves on frame 1 (the walks are at speed from the first frame, the cameras linear) and
 has no handheld (the repeats; see below). tools/legday_climb_check.py (this sequence's own: the repeats with every
 climber and the camera, legs, feet on the treads, nobody in a block or topping out) passes; tools/legday_climb_probe.py
@@ -42,8 +42,9 @@ puts eight of the day set (planks 3..10) on it in cl11 / cl12 and eight of the D
 anvils). The face lanterns hang at (-1, 31, 9) (-1, 37, 14) (-1, 49, 11) (-1, 55, 11) (group legday_wall).
 THE SKIES: cl11 / cl12 "gold" (the face lit by the sun in the east); cl22 / cl23 "dusk" (the sun down in the west,
   behind the wall: the face lit by its lanterns at 1.4, an indigo sky with the first stars). The cut INTO cl22 dips
-  to black (films/legday.py DIPS: black on 1373 and 1374, back by 1377); the lead re-arms the row inside the black
-  (the planks are OUT again from 1375: C.rearm). Nothing important on 1370-1376.
+  to black (films/legday.py DIPS: fading out over rd21's 1008-1010, black on 1011 and 1012, back by 1016); the lead
+  re-arms the row inside the black (the pistons push from 1010.5, the planks OUT again from 1013: C.rearm). Nothing
+  important on 1008-1015.
 THE PACE (after review): the story bounds the climb: "a step shorter than seven frames hops: use a slow climb". The
   first stub read "slow" as a quarter of a walk (0.84 blocks/s, a step every 29 frames, legs +-19 degrees: the legs
   of "leg day" barely moved). Now CLIMB_PACE = 3.0 blocks/s HORIZONTAL = a step every 8 frames (the story's
@@ -52,15 +53,35 @@ THE PACE (after review): the story bounds the climb: "a step shorter than seven 
   horizontal speed, which would give about +-50: the engine's is the bigger, more readable "pumping"). Keep every
   step at 7 frames or more, and keep the legs moving like a walk.
 THE REPEATS (after review): each walk is planned over a FIXED length (CLIMB_FRAMES / LEGS_FRAMES, not the shot's)
-  and at speed at both ends (ramp (False, False): nobody slows down for the cut), so cl22's first 70 frames are
-  cl11's frame for frame and cl23 is cl12. The narration was re-spoken so that the words of cl23 fall on the same
-  shot frames as cl12's (They +2, call +7, it +13, leg +16, day +22 in BOTH): key a word-synced action from cl12's
-  offsets (C.T["cl12_legday"].at("leg") - C.T["cl12_legday"].frame_start) and apply the same offset in cl23.
+  and at speed at both ends (ramp (False, False): nobody slows down for the cut), so cl22's first 49 frames are
+  cl11's frame for frame and cl23 is cl12 (tools/legday_climb_check and tools.legday_state compare the shorter shot
+  of each pair). The narration was re-spoken so that the words of cl23 fall on the same shot frames as cl12's (since
+  the re-voice: They +2, call +5, it +10, leg +11, day +16 in BOTH, 37 frames each): key a word-synced action from
+  cl12's offsets (C.T["cl12_legday"].at("leg") - C.T["cl12_legday"].frame_start) and apply the same offset in cl23.
+THE RE-VOICE (Dec 2: the client's narrator, am_adam at x1.35): every shot is shorter (cl11 70 -> 49 frames, cl12
+  45 -> 37, cl22 73 -> 51, cl23 45 -> 37) and its words closer together. THE TAKES ARE KEPT, NOT SPED UP: each pair's
+  camera move and walks are still planned over its approved take (CLIMB_FRAMES 76; LEGS_CAM_FRAMES 45, LEGS_FRAMES
+  48) at the approved rates (the crane 2.3 blocks a second up and 1.9 east, the climb a step every 8 frames: the
+  game's pace does not speed up with the voice), and each shot now ENTERS its take some frames in (CLIMB_TRIM 17,
+  LEGS_TRIM 4; _repeat_cam and _climbers). cl11 / cl22 are the take's frames +17 .. +65 / +67: "wall" and "dark"
+  (both +37) are the take's +54, the approved "wall" frame (the shelf with its anvils against the sky at the upper
+  right, the four in a diagonal at the left); "carry" .. "anvils" (+13 .. +25) are its +30 .. +42. The take's first
+  17 frames (the crane at its lowest, the stair's foot) are not in the film any more. The lead's alternative, the
+  whole crane at 1.46 x its speed (CLIMB_FRAMES 52), puts the camera of the approved "wall" frame on "wall" but the
+  climbers 2.1 steps lower than in it: Steve out of the frame at the left (x -13 .. -4 %) on "wall", the four 58 %
+  inside the safe area (tools/legday_climb_probe, Dec 2); with the four started 2.1 steps higher it is this framing at
+  1.46 x the crane's speed, with the four at the frame's right on the first frame (x 41-80 %). cl12 / cl23 are the
+  take's +4 .. +40 (its first frames, with Kai's back foot lowest in the frame, y 66-67 %, are out) with NEW STRIDE
+  LEADS: "leg" (+11) and "day" (+16) are 5 frames apart, less than half a stride cycle (6.67), so no lead puts both
+  exactly at full swing; Steve's walk starts 10 frames and Kai's 30 frames before the shot (LEGGERS' lead +
+  LEGS_TRIM): full swing on +10 ("it") and +16.7, so on "leg" 0.89 / 0.94 and on "day" 0.95 / 0.91 of full swing
+  (Steve / Kai; the old leads gave 0.71 on "leg"); Kai exactly three half cycles (20 frames) off Steve, his other
+  leg forward on the same frames.
 THE ANVILS IN HAND: whole in the morning (C.carry_anvil(p)), CHIPPED at dusk (C.carry_anvil(p, dusk=True)): the
   dusk anvils are the same ones that fell (legday_common THE CHIPPED ANVILS); the shelf's dusk set is chipped too.
 TAGS (twins): steve / kai / zuri / ari _cl (cl11), _cl2 (cl12), _cl3 (cl22), _cl4 (cl23): each holds an anvil
-  (C.carry_anvil), placed where its walk starts: on its shot's first frame or a few frames before it (the
-  stride lead of CLIMBERS / LEGGERS: a pre-roll, allowed, since no twin of this sequence is in any other shot).
+  (C.carry_anvil), placed where its walk starts: trim + lead frames before its shot's first frame (17-26 frames in
+  cl11 / cl22, 10 and 30 in cl12 / cl23: a pre-roll, allowed, since no twin of this sequence is in any other shot).
 LIGHT: C.lights(s, "gold" | "dusk", near=(-1.0, 40.0, 8.0), radius=26.0) (the stair's lanterns and the face's).
 PREVIEW samples for render.py previews: 7 (legday_common.PREVIEW_SAMPLES).
 """
@@ -76,12 +97,16 @@ from films import legday_set as LS
 # tools.legday_state checks that cl22 = cl11 and cl23 = cl12, cameras included, frame for frame).
 # CLIMB_CAM (cl11 = cl22): a CRANE that rides up with the four from the road, south-east of them, low at first (3
 #   blocks up, the stair's foot and the road edge in the frame's bottom corner), rising to 10 and backing off east
-#   to 12.5 as it pans from the climbers to the shelf (planned over CLIMB_FRAMES: by "wall" the shelf with its planks
-#   and anvils has come in at the right, against the sky; Steve, the last, stays inside the safe area). 24 mm.
+#   to 12.5 as it pans from the climbers to the shelf (planned over CLIMB_FRAMES; the shots enter it CLIMB_TRIM
+#   frames in, 4.4 blocks up, and cut at 87 % (cl11) / 89 % (cl22): by "wall" the shelf with its planks and anvils
+#   has come in at the right, against the sky; Steve, the last, stays inside the safe area). 24 mm.
 #   Looking north-west (the sun 135 degrees off the axis: the face lit, the risers in shade). The four keep their
 #   stagger across the frame (a diagonal from lower left to upper right) the whole shot: the lead's b11 looked
 #   along the stair and stacked them (1.3 steps apart, 23-29 % high).
-CLIMB_CAM = dict(pos=(6.5, 26.5, 2.8), target=(-0.5, 32.5, 6.2), pos1=(12.5, 31.5, 10.0), target1=(0.0, 46.0, 15.0),
+#   THE RE-VOICE: the take's first aim lowered from z 6.2 to 5.4 (the shots enter the take 17 frames in, where
+#   Steve's feet were in the top of the caption band, y 63-65 % on "Every" .. "they"): now y 60-62 % there; the
+#   tilt fades along the move ("wall" 0.8 % higher in the frame than the approved take, the end 0.4 %).
+CLIMB_CAM = dict(pos=(6.5, 26.5, 2.8), target=(-0.5, 32.5, 5.4), pos1=(12.5, 31.5, 10.0), target1=(0.0, 46.0, 15.0),
                  lens=24.0, fstop=4.0)
 CLIMB_FOCUS = "kai"           # the focus rides on this climber's head (the second of the four: the group's middle)
 # LEGS_CAM (cl12 = cl23): low on their right side, 28 degrees behind square (looking west-north-west, 5 degrees
@@ -93,33 +118,44 @@ CLIMB_FOCUS = "kai"           # the focus rides on this climber's head (the seco
 #   lower frame (legs hero 23 % inside).
 LEGS_CAM = dict(pos=(3.55, 30.10, 5.75), target=(-0.5, 32.25, 5.35), pos1=(3.55, 35.27, 10.93),
                 target1=(-0.5, 37.42, 10.52), lens=25.0, fstop=2.4)
-LEGS_CAM_FRAMES = 45
+LEGS_CAM_FRAMES = 45          # the legs take's length: the track runs at its approved rate; cl12 / cl23 enter it
+#                               LEGS_TRIM frames in and cut at 41 / 45 (91 %)
 LOOK_AHEAD = (6.0, 2.5)       # every climber looks up the stair: at a point 6 blocks ahead, 2.5 above his eyes
 #                               (about 23 degrees up), keyed once where his walk starts (no ease) and held
 # NO HANDHELD IN THE REPEATS: engine.shots draws the handheld drift from FILM time (frame / fps), so the same seed
 # gives another drift 700 frames later (measured: 5.6 mm and 8.7 mm apart). The moves carry the life (linear: at
-# speed on frame 1), planned per frame so a 70- and a 73-frame shot share their first 70 frames.
+# speed on frame 1), planned per frame so a 49- and a 51-frame shot share their first 49 frames.
 CLIMB_SEED = 31               # (kept for a director who adds a drift of his own that repeats; unused by the stub)
 LEGS_SEED = 47
 CLIMB_PACE = 3.0              # blocks / s HORIZONTAL up the stair: one step every 8 frames (the story: never under
 #                               7); walked along the slope-1 ramp at CLIMB_PACE * sqrt(2) (legs about +-68 degrees)
 CLIMBERS = (("steve", 3.0, 0), ("kai", 4.6, 9), ("zuri", 6.2, 3), ("ari", 7.8, 6))   # (role, step: y = 27 + step
-#                                                       on the shot's first frame, stride lead in frames): 1.6 steps
-#                                                       apart (2.3 blocks along the stair: four figures, never a
-#                                                       clump); Ari reaches step 17.3 (of 17.7) on CLIMB_FRAMES,
-#                                                       nobody tops out inside cl22's 73 frames. THE STRIDE LEAD: every
-#                                                       walk started on the shot's first frame starts at the same
-#                                                       point of the leg cycle (engine.players: legs at full swing),
-#                                                       so the four climbed IN LOCKSTEP, a drill team; each walk now
-#                                                       starts `lead` frames before the shot (a pre-roll: these twins
+#                                                       on the TAKE's first frame, stride lead in frames before it):
+#                                                       1.6 steps apart (2.3 blocks along the stair: four figures,
+#                                                       never a clump); on the shots' first frame (CLIMB_TRIM in) they
+#                                                       are on steps 5.1 / 6.7 / 8.3 / 9.9; Ari reaches step 17.3 (of
+#                                                       17.7) on CLIMB_FRAMES, 16.1 at cl22's end: nobody tops out.
+#                                                       THE STRIDE LEAD: every walk started on the same frame starts at
+#                                                       the same point of the leg cycle (engine.players: legs at full
+#                                                       swing), so the four climbed IN LOCKSTEP, a drill team; each walk
+#                                                       starts `lead` frames before the take (a pre-roll: these twins
 #                                                       are in no shot before), 0 / 9 / 3 / 6 of the 13.3-frame cycle
-CLIMB_FRAMES = 76             # the length every climb walk is planned for (>= cl22's 73): cl11 = cl22's first 70
-LEGGERS = (("steve", 5.6, 4), ("kai", 4.4, 11))     # cl12 / cl23: Steve, Kai 1.2 steps behind him. The stride
-#                                                leads put BOTH at full swing on "leg" (+16) and "day" (+22) (the
-#                                                cycle is 13.3 frames: full swing at lead + t = 0, 6.7, 13.3, 20,
-#                                                26.7: with no lead both words fell on closed legs, 16.7 and 23.3),
-#                                                Kai half a cycle off Steve (his other leg forward: not in step)
-LEGS_FRAMES = 48              # the length of the legs walk (>= 45)
+CLIMB_FRAMES = 76             # the climb take: the crane and every climb walk are planned over it (the approved take,
+#                               made for the 73-frame cl22 of the first voice)
+CLIMB_TRIM = 17               # THE RE-VOICE: cl11 / cl22 enter the take 17 frames in, so that "wall" / "dark" (+37)
+#                               are its approved "wall" frame (+54) at the approved speeds (see THE RE-VOICE)
+LEGGERS = (("steve", 5.6, 6), ("kai", 4.4, 26))     # cl12 / cl23: (role, step on the take's first frame, lead
+#                                                before the take): Steve, Kai 1.2 steps behind him (6.1 and 4.9 on
+#                                                the shots' first frame). The stride leads (+ LEGS_TRIM: 10 and 30
+#                                                frames before the shot): the cycle is 13.34 frames, full swing at
+#                                                every half cycle (6.67), so full swing on +10 ("it") and +16.7;
+#                                                "leg" (+11) 0.89 / 0.94, "day" (+16) 0.95 / 0.91 of it (Steve / Kai:
+#                                                tools/legday_climb_check); with the first voice's leads 4 / 11 "leg"
+#                                                was 0.71. Kai 20 frames (three half cycles) off Steve: his other leg
+#                                                forward on the same frames (not in step)
+LEGS_FRAMES = 48              # the length of the legs walk (>= LEGS_TRIM + 37 = 41)
+LEGS_TRIM = 4                 # THE RE-VOICE: cl12 / cl23 are the legs take's frames +4 .. +40 (its first frames had
+#                               Kai's back foot lowest, y 66-67 %)
 
 
 def _ramp_z(y):
@@ -145,25 +181,30 @@ def _on_treads(p, f0, f1):
                 kp.interpolation = "CONSTANT"
 
 
-def _climbers(C, s, tag, cast, frames, dusk):
-    """Players of `cast` [(role, step, lead)] on the stair at their steps on s's first frame, an anvil in hand
-    (chipped at dusk: C.carry_anvil), climbing at CLIMB_PACE (horizontal) over a walk planned for `frames` frames
-    after the first (a constant: the gold shot and its dusk repeat get the same walk), at speed on both ends, looking
-    up the stair (LOOK_AHEAD), their feet on the treads (_on_treads). Each walk starts `lead` frames BEFORE the shot,
-    that much lower on the stair (a pre-roll: these twins are in no other shot), so that each is at his own point of
-    the leg cycle on the first frame (see CLIMBERS). Returns them."""
+def _climbers(C, s, tag, cast, frames, trim, dusk):
+    """Players of `cast` [(role, step, lead)] climbing the stair with an anvil in hand (chipped at dusk:
+    C.carry_anvil) at CLIMB_PACE (horizontal), looking up the stair (LOOK_AHEAD), their feet on the treads
+    (_on_treads), at speed on both ends. THE TAKE: each walk is planned over `frames` frames from the take's first
+    frame, where he stands on `step` (a constant: the gold shot and its dusk repeat get the same walk), and starts
+    `lead` frames BEFORE it, that much lower on the stair, so that each is at his own point of the leg cycle (see
+    CLIMBERS / LEGGERS). The shot enters its take `trim` frames in (the re-voice: CLIMB_TRIM / LEGS_TRIM): on s's
+    first frame he is `trim` frames up the take, and his walk started trim + lead frames before it (a pre-roll:
+    these twins are in no other shot). Returns them."""
     f0, f1 = s.frame_start, s.frame_end
     top = LS.STAIR_Y0 + LS.STEPS - 0.3
+    if trim + (f1 - f0 + 1) > frames:
+        raise ValueError("%s: a %d-frame take entered %d frames in ends before the shot (%d frames)"
+                         % (s.name, frames, trim, f1 - f0 + 1))
     out = []
     for role, step, lead in cast:
         p = C.actor(role, tag)
-        y0 = LS.STAIR_Y0 + step                                 # where he is on the shot's first frame
+        y0 = LS.STAIR_Y0 + step                                 # where he is on the TAKE's first frame
         ys = y0 - CLIMB_PACE * lead / 24.0                      # where his walk starts, `lead` frames before it
         y1 = y0 + CLIMB_PACE * frames / 24.0
         if y1 > top:
             raise ValueError("%s_%s would top out (step %.1f): lower his start" % (role, tag, y1 - LS.STAIR_Y0))
         a, b = (-0.5, ys, _ramp_z(ys)), (-0.5, y1, _ramp_z(y1))
-        fs = f0 - int(lead)
+        fs = f0 - int(trim) - int(lead)
         p.place(fs, a, LC.yaw_to(a, b))
         C.carry_anvil(p, dusk=dusk)
         eye = LS.stair_z(ys) + p.eye_height
@@ -174,24 +215,28 @@ def _climbers(C, s, tag, cast, frames, dusk):
     return out
 
 
-def _repeat_cam(C, s, spec, frames, focus=None):
+def _repeat_cam(C, s, spec, frames, trim=0, focus=None):
     """A camera whose move runs at the same rate in a shot and its repeat: spec's move (pos -> pos1, target ->
-    target1) is planned over `frames` frames and cut to this shot's length (linear: the first N frames of two shots
-    of different lengths are the same camera). No handheld (see above)."""
+    target1) is the TAKE's, planned over `frames` frames; the shot enters it `trim` frames in and is cut to its own
+    length (linear: frame k of two shots of different lengths is the same camera, at the take's rate). No handheld
+    (see above)."""
     c = dict(spec)
-    k = (s.frame_end - s.frame_start + 1) / float(frames)
+    n = s.frame_end - s.frame_start + 1
+    k0, k1 = trim / float(frames), (trim + n) / float(frames)
     for a, b in (("pos", "pos1"), ("target", "target1")):
         if b in c:
-            c[b] = tuple(p + (q - p) * k for p, q in zip(c[a], c[b]))
+            p0, p1 = c[a], c[b]
+            c[a] = tuple(p + (q - p) * k0 for p, q in zip(p0, p1))
+            c[b] = tuple(p + (q - p) * k1 for p, q in zip(p0, p1))
     return C.cam(s, None, focus=focus, handheld=0, ease="linear", **c)
 
 
 def _climb(st, s, C, tag, sky):
     """cl11 and cl22: CLIMB_CAM, the four climbers, the lights of the sky."""
-    cl = _climbers(C, s, tag, CLIMBERS, CLIMB_FRAMES, dusk=(sky == "dusk"))
+    cl = _climbers(C, s, tag, CLIMBERS, CLIMB_FRAMES, CLIMB_TRIM, dusk=(sky == "dusk"))
     st.use(s, *cl)
     focus = [p for p, (role, _step, _lead) in zip(cl, CLIMBERS) if role == CLIMB_FOCUS][0]
-    _repeat_cam(C, s, CLIMB_CAM, CLIMB_FRAMES, focus=focus.head)
+    _repeat_cam(C, s, CLIMB_CAM, CLIMB_FRAMES, CLIMB_TRIM, focus=focus.head)
     st.hero(s, "climbers", *cl)
     C.lights(s, sky, near=(-1.0, 40.0, 8.0), radius=26.0)
     return cl
@@ -199,17 +244,18 @@ def _climb(st, s, C, tag, sky):
 
 def _legs(st, s, C, tag, sky):
     """cl12 and cl23: LEGS_CAM, Steve and Kai climbing past the lens."""
-    cl = _climbers(C, s, tag, LEGGERS, LEGS_FRAMES, dusk=(sky == "dusk"))
+    cl = _climbers(C, s, tag, LEGGERS, LEGS_FRAMES, LEGS_TRIM, dusk=(sky == "dusk"))
     st.use(s, *cl)
-    _repeat_cam(C, s, LEGS_CAM, LEGS_CAM_FRAMES, focus=cl[0].parts["leg_r"])
+    _repeat_cam(C, s, LEGS_CAM, LEGS_CAM_FRAMES, LEGS_TRIM, focus=cl[0].parts["leg_r"])
     st.hero(s, "legs", *[p.parts[k] for p in cl for k in ("leg_r", "leg_l")])    # the LEGS (a Character = its head)
     C.lights(s, sky, near=(-1.0, 33.0, 6.0), radius=16.0)
     return cl
 
 
 def cl11_climb(st, s, C, nar):
-    """BEAT 11  "Every day they carry twelve anvils up the wall."   frames 669-738 (70 f, 2.92 s), sky gold.
-    Words: Every 671, day 677, they 683, carry 686, twelve 695, anvils 705, up 717, the 720, wall 723.
+    """BEAT 11  "Every day they carry twelve anvils up the wall."   frames 474-522 (49 f, 2.04 s), sky gold.
+    Words: Every 476, day 481, they 485, carry 487, twelve 493, anvils 499, up 506, the 509, wall 511.
+    (With the first voice: 669-738, 70 frames, "wall" on 723 = +54; the take below is that shot's.)
 
     STORY: About 3.0 s. Low angle from the road: a tall stone wall beside the road into the village with a long stair
     up its end. Steve, Kai, Zuri and Ari climb the stairs in a staggered line, each holding an anvil. Along the top,
@@ -218,14 +264,14 @@ def cl11_climb(st, s, C, nar):
     stone wall with a long stair, walking up stairs.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 669       the four already climbing (walking at speed on it: their walks start 0-9 frames before), the
+      frame 474       the four already climbing (walking at speed on it: their walks start 17-26 frames before), the
                       camera moving
-      "carry" 686 .. "anvils" 705   the anvils in their hands (held items: they read from the side and below)
-      "wall" 723      the whole height of the wall, the stair, the shelf hanging out over the road against the sky
+      "carry" 487 .. "anvils" 499   the anvils in their hands (held items: they read from the side and below)
+      "wall" 511      the whole height of the wall, the stair, the shelf hanging out over the road against the sky
       the shelf       EIGHT anvils on it (the lead's SHELF "eight": planks 3..10; the 12th piston at the north end is
                       not there yet: the narrator sets it in tp13); 8 up + 4 carried = 12
-    SHARED: CLIMB_CAM (= cl22_dusk exactly; no handheld: _repeat_cam), CLIMBERS / CLIMB_PACE / CLIMB_FRAMES (=
-      cl22).
+    SHARED: CLIMB_CAM (= cl22_dusk exactly; no handheld: _repeat_cam), CLIMBERS / CLIMB_PACE / CLIMB_FRAMES /
+      CLIMB_TRIM (= cl22).
     NEIGHBOURS: before, sq10_cheating (the square); after, cl12_legday (on the stair, their legs).
     RISKS (story): "A wall 18 blocks high throws a long shadow at golden hour and is hard to hold in one frame with the
       road. Build it so its road face looks at the sun and shoot the wall shots tall and low." (done: the face looks
@@ -236,40 +282,46 @@ def cl11_climb(st, s, C, nar):
       the road south-east (b11, 28 mm): the face, the stair, four climbers, the face lanterns all read; THE SHELF'S
       ANVILS SHOW ONLY AS A SLIVER over the planks from below. From across the road (b11e, 18 mm): the anvils read,
       the climbers small at the left edge. The lead's scouting of the choice: see films/legday_common.py CAMS
-      "climb". THE LEAD'S SCOUT (the stubs, 540x960, 16 samples): out/test/legday_scout_cl11_climb_704.png and
-      legday_scout_cl22_dusk_1408.png (the same frame + 35 under both skies: they read as two times of day;
-      re-rendered after review: _1408);
-      a middle camera from (11.0, 28.0, 0.9), 24 mm (legday_scout_climbvar_cl11_climb_704_v0.png) made the climbers
-      smaller, still hid the anvils behind their planks and put meadow tufts in the lens: not adopted. In the stub
-      In the first stub Steve (step 3.75, walking at a quarter pace) was cut by the left edge on 704. If you need
-      another camera for this shot, it changes cl22 too: say so in your result (a shared camera).
+      "climb". THE LEAD'S SCOUT (the stubs, 540x960, 16 samples; the first voice's frame numbers):
+      out/test/legday_scout_cl11_climb_704.png and legday_scout_cl22_dusk_1408.png (the same frame + 35 under both
+      skies: they read as two times of day; re-rendered after review: _1408); a middle camera from (11.0, 28.0,
+      0.9), 24 mm (legday_scout_climbvar_cl11_climb_704_v0.png) made the climbers smaller, still hid the anvils
+      behind their planks and put meadow tufts in the lens: not adopted. In the first stub Steve (step 3.75, walking
+      at a quarter pace) was cut by the left edge on 704. If you need another camera for this shot, it changes cl22
+      too: say so in your result (a shared camera).
     THE PACE (the review): a step every 8 frames (CLIMB_PACE 3.0), not 29: see the module docstring.
-    NOW: CLIMB_CAM, a crane from the road south-east of the stair (24 mm f/4, from (6.5, 26.5, 2.8) rising and
-      backing off to (12.5, 31.5, 10) at a constant rate, its aim panning from the climbers to the shelf's south
-      end; focus riding on Kai's head). Steve, Kai, Zuri, Ari from steps 3.0 / 4.6 / 6.2 / 7.8 (1.6 apart: a
-      diagonal across the frame from lower left to upper right), a step every 8 frames from frame 1, each looking up
-      the stair (LOOK_AHEAD), each at his own point of the leg cycle (stride leads 0 / 9 / 3 / 6 frames: no
-      lockstep), a whole anvil in every right hand (the morning). The shelf comes in at the upper right from
-      "anvils" (705): eight anvils on their planks against the sky by "wall" (723). Hero: the climbers.
-      MEASURED (the climb director; tools/legday_climb_probe at 669 / 686 / 705 / 723 / 738; tools.legday_palette
-      723; renders out/test/legday_pal_cl11_climb_723[_zones].png (540x960, 16 samples), the motion
-      out/test/legday_climb_motion.mp4): the climbers 100 % inside the safe area on every frame probed (heads
-      x 15-70 % y 34-56 % on 669, x 10-48 % y 35-50 % on "wall"), faces (Steve / Kai) 42 / 34 px on 669, 35 / 29 on
-      "carry", 26 / 22 on "wall" (Zuri / Ari 20 / 18 there), nobody blocked; their anvils clear on every frame,
-      Steve's lowest at y 57-61 % on 669 (above the caption band); the shelf's first anvil enters at x 90 % on
-      "anvils" (705), x 78-92 % on "wall" (4-6 of 9 points of each anvil seen over its plank: dark blocks on the
-      planks against the sky), x 68-84 % at the end. palette_check 723: stone G/R 0.94, planks s 0.49, hero 'climbers'
-      x 12-47 %, y 36-50 %, 100 % inside: all pass. On the motion: the crane's rise and the four climbing read as
-      one move; the wall's foot with the grass on the first frames, the road and the meadow at the lower right at
-      the end. NOT DONE: the anvils on the shelf are never seen from above (tp13 does that).
+    NOW: CLIMB_CAM, a crane from the road south-east of the stair (24 mm f/4; the take rises and backs off from
+      (6.5, 26.5, 2.8) to (12.5, 31.5, 10) at a constant rate over CLIMB_FRAMES 76, its aim panning from the
+      climbers to the shelf's south end; focus riding on Kai's head). THE RE-VOICE: the shot is the take's frames
+      +17 .. +65 (CLIMB_TRIM), the crane from (7.84, 27.62, 4.41) to (11.63, 30.78, 8.96) at the approved rate (2.3
+      blocks a second up), so "wall" (511, +37) is the take's +54, its approved "wall" frame; the take's first aim
+      lowered 0.8 (Steve's feet out of the caption band on the first words). Steve, Kai, Zuri, Ari on steps 5.1 /
+      6.7 / 8.3 / 9.9 on 474 (1.6 apart: a diagonal across the frame from lower left to upper right), a step every
+      8 frames, each looking up the stair (LOOK_AHEAD), each at his own point of the leg cycle (stride leads 0 / 9 /
+      3 / 6 before the take: no lockstep), a whole anvil in every right hand (the morning). The shelf comes in at
+      the upper right from "anvils" (499): eight anvils on their planks against the sky by "wall" (511). Hero: the
+      climbers.
+      MEASURED (the climb director, Dec 2; tools/legday_climb_probe on every word frame; stills out/test/
+      legday_climbrv_cl11_climb_474 / _511[_zones].png, 540x960, 16 samples, each rendered in two bands
+      (tools/legday_climb_still --band: the machine was too loaded for a whole frame in one command; no seam seen at
+      the band edge); tools/legday_climb_palette 511; the motion out/test/legday_climb_revoice_motion.mp4): the
+      climbers 100 % inside the safe area on every frame probed (heads x 12-61 % y 31-51 % on 474, x 10-48 %
+      y 34-50 % on "wall"), faces (Steve / Kai) 35 / 29 px on 474, 31 / 26 on "carry", 26 / 22 on "wall" (Zuri /
+      Ari 20 / 18 there), nobody blocked; Steve's feet, the lowest thing of the four, y 60-62 % on "Every" .. "they"
+      (63-65 % before the aim was lowered), 55 % on "wall"; the anvils in hand at most y 58 %; the shelf's first
+      anvil at x 86 % on "anvils" (499), x 78-93 % on "wall" (4-6 of 9 points of each anvil seen over its plank:
+      dark blocks on the planks against the sky), x 71-86 % at the end. PALETTE_511. On the motion: MOTION_CL11.
+      NOT DONE: the anvils on the shelf are never seen from above (tp13 does that). The climbers stay small by
+      "wall" (faces 18-26 px), as approved for the first voice: the take's framing is kept.
     """
     _climb(st, s, C, "cl", "gold")
 
 
 def cl12_legday(st, s, C, nar):
-    """BEAT 12  "They call it leg day."   frames 739-783 (45 f, 1.88 s), sky gold.
-    Words: They 741, call 746, it 752, leg 755, day 761. The pause after it (0.7 s) makes this shot exactly as long as
-    cl23 (45 frames): the repeat is frame for frame.
+    """BEAT 12  "They call it leg day."   frames 523-559 (37 f, 1.54 s), sky gold.
+    Words: They 525, call 528, it 533, leg 534, day 539. The pause after it (0.34 s and b12's 0.7 s, the lead's
+    re-voice) makes this shot exactly as long as cl23 (37 frames) with its words on the same shot frames (+2 +5 +10
+    +11 +16): the repeat is frame for frame. (With the first voice: 739-783, 45 frames, +2 +7 +13 +16 +22.)
 
     STORY: About 2.0 s. Ground-level close shot on the stairs: Steve's legs pump up the steps past the lens with an
     anvil in his hand, Kai's legs right behind him. This exact set-up comes back at dusk for the second They call it
@@ -278,44 +330,47 @@ def cl12_legday(st, s, C, nar):
     frames.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 739       Steve's legs already climbing into the frame
-      "leg" 755 .. "day" 761   his legs pumping up the steps past the lens, the anvil in his hand; Kai's legs right
+      frame 523       Steve's legs already climbing into the frame
+      "leg" 534 .. "day" 539   his legs pumping up the steps past the lens, the anvil in his hand; Kai's legs right
                       behind him
       the steps       the game's half steps (stair_z): the feet land on the treads, never in the air or in the stone
-    SHARED: LEGS_CAM (= cl23 exactly; no handheld: _repeat_cam), LEGGERS / CLIMB_PACE / LEGS_FRAMES (= cl23). Key
-      any word-synced action by its offset in THIS shot and apply the same offset in cl23 (identical: +2 +7 +13 +16
-      +22).
+    SHARED: LEGS_CAM (= cl23 exactly; no handheld: _repeat_cam), LEGGERS / CLIMB_PACE / LEGS_FRAMES / LEGS_TRIM
+      (= cl23). Key any word-synced action by its offset in THIS shot and apply the same offset in cl23 (identical:
+      +2 +5 +10 +11 +16).
     NEIGHBOURS: before, cl11_climb; after, tp13_sticky (the wall top).
     MEASURED (the set builder, out/test/legday_set_b12_legs[_zones].png): beside the stair's open east edge at knee
       height, 24 mm: Steve's legs and anvil climbing past the lens; Kai below, out of frame at that instant (he must
       come in: start him nearer).
-    NOW: LEGS_CAM, low on their right side 28 degrees behind square (25 mm f/2.4 from (3.55, 30.1, 5.75), 4.6
-      blocks off, 5 degrees down), TRACKING up the stair at 92 % of their pace so they gain half a block on it;
-      focus on Steve's right leg. Steve from step 5.6, Kai 1.2 steps behind him (4.4), a step every 8 frames from
-      frame 1, legs swinging 66 degrees, each looking up the stair, a whole anvil in each right hand on the camera's
-      side. Kai's legs big in their stride at the left, Steve's legs a step above and ahead, the lit treads and
-      shaded tread fronts sliding down past them; on "leg" (755) .. "day" (761) both pairs mid-stride. Hero: the
-      legs (both pairs).
-      MEASURED (the climb director; tools/legday_climb_probe every 4th frame; tools.legday_palette 755; renders
-      out/test/legday_pal_cl12_legday_755[_zones].png (540x960, 16 samples), the motion
-      out/test/legday_climb_motion.mp4): the legs hero 85-100 % inside the safe area (93-100 % from "it" 752 on,
-      100 % on "leg"; on 739-747 Kai's back foot dips to y 63-66 %, the top of the caption band), both pairs of
-      legs and both anvils seen (never blocked by a step: the legs' points probed), Steve's anvil x 64-88 %
-      y 16-32 %, Kai's x 33-63 % y 37-56 %; head boxes about 80 px (Kai) and 72 px (Steve) wide, seen from behind
-      their right shoulders (the backs and sides of their heads: a legs shot). palette_check 755: stone G/R 0.95,
-      Steve's shirt hue 177, pants min 54, hero 'legs' x 12-76 %, y 26-57 %, 100 % inside: all pass. On "leg"
-      and "day" both are at full stride (the stride leads), Kai with his other leg forward;
-      tools/legday_climb_check: swing 67 degrees, a step every 8.1 frames, feet on the treads on every frame.
-      The first stub's numbers for comparison: x 1-55 %, y 12-98 %, 23 % inside.
+    NOW: LEGS_CAM, low on their right side 28 degrees behind square (25 mm f/2.4; the take from (3.55, 30.1, 5.75),
+      4.6 blocks off, 5 degrees down), TRACKING up the stair at 92 % of their pace so they gain on it; focus on
+      Steve's right leg. THE RE-VOICE: the shot is the take's frames +4 .. +40 (LEGS_TRIM; the track at its approved
+      rate over LEGS_CAM_FRAMES 45), Steve on step 6.1, Kai 1.2 steps behind him (4.9) on 523, a step every 8
+      frames, legs swinging 68 degrees, each looking up the stair, a whole anvil in each right hand on the camera's
+      side; NEW STRIDE LEADS (their walks start 10 / 30 frames before the shot): full swing on "it" (533, +10) and
+      +16.7, so on "leg" (534) Steve 0.89 / Kai 0.94 of full swing and on "day" (539) 0.95 / 0.91, Kai's other leg
+      forward on the same frames. Kai's legs big in their stride at the left, Steve's legs a step above and ahead,
+      the lit treads and shaded tread fronts sliding down past them. Hero: the legs (both pairs).
+      MEASURED (the climb director, Dec 2; tools/legday_climb_probe every frame; tools/legday_climb_check; stills
+      out/test/legday_climbrv_cl12_legday_534 / _539[_zones].png (540x960, 16 samples); tools/legday_climb_palette
+      534; the motion out/test/legday_climb_revoice_motion.mp4, every frame of this shot): the legs hero 87-100 %
+      inside the safe area (100 % on "leg" and "day"); Kai's back foot reaches the top of the caption band for a frame
+      at a time once a step (y 62-65 % on 523, 531-532, 536, 544; with no trim 66-67 % on the first two frames),
+      its toe at the frame's left (x 8-20 %), not under the centred caption; Steve's head in the top UI zone
+      (y 4-15 %: the back of his head, a legs shot). The anvils' centres in clear view on 70 of the 74 player-frames
+      (behind a tread edge on 4); each pair of legs seen on every frame, a foot behind a tread or the other player's
+      body at times (the probe's rays). PALETTE_534.
+      On the motion: MOTION_CL12. tools/legday_climb_check: swing 68 degrees, a step every 8.0 frames, feet on the
+      treads on every frame. The first stub's numbers for comparison: legs x 1-55 %, y 12-98 %, 23 % inside.
     """
     _legs(st, s, C, "cl2", "gold")
 
 
 def cl22_dusk(st, s, C, nar):
-    """BEAT 22  "But they carried all twelve back up before dark."   frames 1373-1445 (73 f, 3.04 s), sky DUSK.
-    Words: But 1375, they 1378, carried 1381, all 1392, twelve 1399, back 1410, up 1417, before 1421, dark 1429.
-    THE DIP: black on 1373 and 1374 (fading out over rd21's 1370-1372), back by 1377 (DIPS); the lead's C.rearm puts
-    the twelve planks out again inside the black (they are out from 1375) and the dust lit.
+    """BEAT 22  "But they carried all twelve back up before dark."   frames 1011-1061 (51 f, 2.12 s), sky DUSK.
+    Words: But 1013, they 1014, carried 1017, all 1024, twelve 1028, back 1036, up 1040, before 1043, dark 1048.
+    THE DIP: black on 1011 and 1012 (fading out over rd21's 1008-1010), back by 1016 (DIPS); the lead's C.rearm
+    pushes the twelve planks out again inside the black (from 1010.5; out from 1013) and lights the dust.
+    (With the first voice: 1373-1445, 73 frames, "dark" on 1429 = +56.)
 
     STORY: About 3.0 s. The low angle of the first wall shot, now at dusk, orange into purple, lanterns glowing along
     the wall: the four climb the stairs in a staggered line, an anvil in every hand. On top the narrator waits by the
@@ -325,13 +380,13 @@ def cl22_dusk(st, s, C, nar):
     blocks on the planks, sticky pistons extended with planks, lit redstone dust line, lanterns as light, dusk sky.
 
     MUST BE SEEN, ON WHICH WORD
-      1377 on         (the picture is back) THE SAME FRAME AS cl11 under the dusk sky, the face lanterns glowing
-      "carried" 1381 .. "twelve" 1399   the four climbing with anvils (CHIPPED: the same anvils that fell), as in cl11
-      "dark" 1429     the planks out with eight anvils of the DUSK set on them (SHELF "dusk_eight"; chipped as they
+      1016 on         (the picture is back) THE SAME FRAME AS cl11 under the dusk sky, the face lanterns glowing
+      "carried" 1017 .. "twelve" 1028   the four climbing with anvils (CHIPPED: the same anvils that fell), as in cl11
+      "dark" 1048     the planks out with eight anvils of the DUSK set on them (SHELF "dusk_eight"; chipped as they
                       landed: CHIPPED), the indigo sky
       the road        empty: the day set that fell is NOT shown (the lead's SHELF; never the anvils picked up)
-    SHARED: CLIMB_CAM exactly as cl11, CLIMBERS / CLIMB_PACE / CLIMB_FRAMES exactly as cl11
-      (the first 70 frames are cl11's, frame for frame; the review found the first stub 0.01 block and a tread pop
+    SHARED: CLIMB_CAM exactly as cl11, CLIMBERS / CLIMB_PACE / CLIMB_FRAMES / CLIMB_TRIM exactly as cl11
+      (the first 49 frames are cl11's, frame for frame; the review found the first stub 0.01 block and a tread pop
       one frame apart, because the walk was planned over the shot's own length: fixed).
     NEIGHBOURS: before, rd21_still (gold, the road after the drop: a dip to black between); after, cl23_legday.
     RISKS (story): "The second They call it leg day must be recognised as the same shot as the first ... Fallback if
@@ -341,47 +396,45 @@ def cl22_dusk(st, s, C, nar):
       edge, the lever at the wall top's north end): the story's "on top the narrator waits by the lever" is carried by
       tp24 (the lever at dusk); the shared camera stays. (He could stand at the wall top's front edge to be seen, but
       that is not "by the lever".)
-    NOW: _climb exactly as cl11 (CLIMB_CAM, CLIMBERS, LOOK_AHEAD; the first 70 frames are cl11's, the camera
-      included: tools/legday_climb_check) under the dusk lights (1.4): the face lanterns over the stair glowing, the
-      indigo sky with stars and pink clouds at the upper right, the anvils in hand CHIPPED; the shelf with eight
-      chipped dusk anvils comes in at the upper right from "back" .. "up" (1410-1417) and holds through "dark" (1429).
-      Hero: the climbers.
-      MEASURED (the climb director; tools.legday_palette --sky dusk 1429; renders
-      out/test/legday_pal_cl22_dusk_1429[_zones].png (540x960, 16 samples), the motion
-      out/test/legday_climb_motion.mp4): palette_check 1429 ("dark"): stone G/R 0.93, planks s 0.44, hero
-      'climbers' x 10-47 %, y 35-51 %, 100 % inside: all pass. The face lanterns over the stair glow and light the
-      climbers from above; indigo sky with stars and pink clouds at the upper right; the shelf with the dusk anvils
-      at the upper right from "back" on. tools/legday_climb_check: cl22's first 70 frames are cl11's, every
-      climber and the camera, largest difference 0.00001; cl22's last three frames (1443-1445) continue the move
-      (73 frames planned in CLIMB_FRAMES 76). The dip (1370-1376) is the encoder's: the preview frames show the
-      climb through it, nothing begins there.
+    NOW: _climb exactly as cl11 (CLIMB_CAM, CLIMBERS, LOOK_AHEAD, CLIMB_TRIM: the take's frames +17 .. +67; the
+      first 49 frames are cl11's, the camera included: tools/legday_climb_check) under the dusk lights (1.4): the
+      face lanterns over the stair glowing, the indigo sky with stars and pink clouds at the upper right, the anvils
+      in hand CHIPPED; the shelf with eight chipped dusk anvils comes in at the upper right from "back" (1036, +25 =
+      cl11's "anvils") and stands against the sky on "dark" (1048, +37 = cl11's "wall", the take's +54). Hero: the
+      climbers.
+      MEASURED (the climb director, Dec 2; stills out/test/legday_climbrv_cl22_dusk_1048[_zones].png (540x960, 16
+      samples, two bands joined); tools/legday_climb_palette --sky dusk 1048; the motion
+      out/test/legday_climb_revoice_motion.mp4): PALETTE_1048. tools/legday_climb_check: cl22's first 49 frames are
+      cl11's, every climber and the camera, largest difference 0.00001; its last two frames (1060-1061) continue the
+      move (the take's +66 / +67, inside CLIMB_FRAMES 76). The dip (1008-1015) is the encoder's: the four climb
+      through it at speed, nothing begins there. On the motion: MOTION_CL22.
     """
     _climb(st, s, C, "cl3", "dusk")
 
 
 def cl23_legday(st, s, C, nar):
-    """BEAT 23  "They call it leg day."   frames 1446-1490 (45 f, 1.88 s), sky DUSK.
-    Words: They 1448, call 1453, it 1459, leg 1462, day 1468. The pause after it (0.7 s) comes before the last line.
+    """BEAT 23  "They call it leg day."   frames 1062-1098 (37 f, 1.54 s), sky DUSK.
+    Words: They 1064, call 1067, it 1072, leg 1073, day 1078. The pause after it (0.7 s) comes before the last line.
+    (With the first voice: 1446-1490, 45 frames.)
 
     STORY: About 2.0 s. Exactly the set-up of the first They call it leg day, same lens, height and step count, now in
     lantern light: the same legs pump up the same steps past the lens, Steve's first and Kai's right behind, an anvil
     in each hand.
     Cast: Steve, Kai. Effects: two anvils as held items, stone stairs, lantern light.
 
-    MUST BE SEEN, ON WHICH WORD: as cl12, frame for frame (the same 45 frames, the same word frames relative to the
-      shot: They +2, call +7, it +13, leg +16, day +22, in both since the narration was re-spoken in review: the
-      first take had cl23's words one frame earlier from "call" on), in lantern light, the anvils chipped.
-    SHARED: LEGS_CAM exactly as cl12, LEGGERS / CLIMB_PACE / LEGS_FRAMES exactly as cl12.
+    MUST BE SEEN, ON WHICH WORD: as cl12, frame for frame (the same 37 frames, the same word frames relative to the
+      shot: They +2, call +5, it +10, leg +11, day +16, in both: the lead set b22's pause for it in the re-voice), in
+      lantern light, the anvils chipped.
+    SHARED: LEGS_CAM exactly as cl12, LEGGERS / CLIMB_PACE / LEGS_FRAMES / LEGS_TRIM exactly as cl12.
     NEIGHBOURS: before, cl22_dusk; after, tp24_reloading (the wall top at last light: the film's last shot).
     MEASURED (the set builder, out/test/legday_set_b23_legs[_zones].png): the same set-up in lantern light; palette
       passes.
-    NOW: _legs exactly as cl12 (LEGS_CAM, LEGGERS; all 45 frames are cl12's, the camera included:
-      tools/legday_climb_check) under the dusk lights (1.4), the anvils in hand CHIPPED. Hero: the legs.
-      MEASURED (the climb director; tools.legday_palette --sky dusk 1462; renders
-      out/test/legday_pal_cl23_legday_1462[_zones].png (540x960, 16 samples), the motion
-      out/test/legday_climb_motion.mp4): palette_check 1462 ("leg"): stone G/R 0.95, Steve's shirt hue 178, pants
-      min 36, hero 'legs' x 12-76 %, y 26-57 %, 100 % inside: all pass. The same poses as cl12 on the same frames
-      (tools/legday_climb_check: largest difference 0.00001, camera included), lit from above-left by the lantern
-      at (-1, 37, 14), the stone grey-blue; the anvils chipped (stage 1).
+    NOW: _legs exactly as cl12 (LEGS_CAM, LEGGERS, LEGS_TRIM; all 37 frames are cl12's, the camera included:
+      tools/legday_climb_check) under the dusk lights (1.4), the anvils in hand CHIPPED: on "leg" (1073) Steve 0.89 /
+      Kai 0.94 of full swing, on "day" (1078) 0.95 / 0.91. Hero: the legs.
+      MEASURED (the climb director, Dec 2; stills out/test/legday_climbrv_cl23_legday_1073[_zones].png (540x960, 16
+      samples, two bands joined); tools/legday_climb_palette --sky dusk 1073; the motion
+      out/test/legday_climb_revoice_motion.mp4): PALETTE_1073. The same poses as cl12 on the same frames
+      (tools/legday_climb_check: largest difference 0.00000, camera included). On the motion: MOTION_CL23.
     """
     _legs(st, s, C, "cl4", "dusk")

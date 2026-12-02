@@ -3,10 +3,12 @@ cl23, alone (the whole of legday_state needs more than the 300 s a command may t
 feet on the treads. One build (any sky: every shot is built in every build).
 
     $BPY -m tools.legday_climb_check [--sky gold]
-Checks: the repeats frame for frame, cameras included (cl22 = cl11 over 70 frames, cl23 = cl12 over 45: every
-climber, not only Steve and Kai); the legs (swing 50 degrees or more, a step every 7 frames or more); no climber
-inside a solid block (every frame); every climber's feet ON a tread (the root's world z = the game's half step under
-it, within 0.01) on every frame; nobody tops out. Exit 1 on a failure.
+Checks: the repeats frame for frame, cameras included, over the shorter shot of each pair (since the re-voice:
+cl22 = cl11 over 49 frames, cl23 = cl12 over 37: every climber, not only Steve and Kai); the legs (swing 50 degrees
+or more, a step every 7 frames or more); no climber inside a solid block (every frame); every climber's feet ON a
+tread (the root's world z = the game's half step under it, within 0.01) on every frame; nobody tops out; THE
+STRIDE ON THE WORDS of cl12 / cl23: each legger's leg swing on "leg" and "day" as a share of his full swing (at
+least 0.85; printed for every word of the shot). Exit 1 on a failure.
 """
 import math
 import os
@@ -17,7 +19,9 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 SHOTS = ("cl11_climb", "cl12_legday", "cl22_dusk", "cl23_legday")
-REPEATS = (("cl11_climb", "cl22_dusk", 70), ("cl12_legday", "cl23_legday", 45))
+REPEATS = (("cl11_climb", "cl22_dusk"), ("cl12_legday", "cl23_legday"))     # compared over the shorter shot
+STRIDE_WORDS = ("leg", "day")      # cl12 / cl23: both leggers at >= STRIDE_MIN of full swing on these words
+STRIDE_MIN = 0.85
 
 
 def main(argv):
@@ -86,7 +90,22 @@ def main(argv):
                   "-> %.2f of %d)" % (shot, n, max(sw), per_step, p0.y, p1.y, p0.y - LS.STAIR_Y0,
                                       p1.y - LS.STAIR_Y0, LS.STEPS))
             check(p1.y - LS.STAIR_Y0 < LS.STEPS - 0.25, "%s: %s does not top out" % (shot, n))
-    for a, b, n in REPEATS:
+    for shot in ("cl12_legday", "cl23_legday"):
+        r = T[shot]
+        for n in climbers(shot):
+            role = n.rsplit("_", 1)[0]
+            full = max(abs(row[role][1]) for row in rec[shot][6:])
+            parts = []
+            for w, wf in r.words:
+                share = abs(rec[shot][wf - r.frame_start][role][1]) / full
+                parts.append("%s %d %.2f" % (w.strip(".,"), wf - r.frame_start, share))
+                if w.strip(".,").lower() in STRIDE_WORDS:
+                    check(share >= STRIDE_MIN, "%s: %s's stride on '%s' (+%d) %.2f of full swing (%.0f degrees)"
+                          % (shot, n, w.strip(".,"), wf - r.frame_start, share,
+                             rec[shot][wf - r.frame_start][role][1]))
+            print("[climb_check] %s: %s's swing per word (+frame share): %s" % (shot, n, ", ".join(parts)))
+    for a, b in REPEATS:
+        n = min(len(rec[a]), len(rec[b]))
         dev = 0.0
         roles = [k for k in rec[a][0] if k not in ("cam", "lens")]
         check(sorted(roles) == sorted(k for k in rec[b][0] if k not in ("cam", "lens")),

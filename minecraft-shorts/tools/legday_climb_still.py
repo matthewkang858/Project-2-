@@ -6,6 +6,14 @@
 --set replaces module constants of films/legday_climb.py BEFORE the build (staging variants without editing the
 file); each --cam is a moving camera variant planned like _repeat_cam (linear, `planned frames` long), v0, v1, ...;
 without --cam the shot's own camera. Writes out/test/<name>_<shot>_<frame>[_v<i>].png (+ _zones.png).
+
+ON A LOADED MACHINE (a build of 100 s, a 540x960 16-sample frame longer than the 290 s a command may take): render
+the frame in horizontal BANDS, one command each, then join them (no build):
+    $BPY -m tools.legday_climb_still --sky gold --shot cl11_climb --frames 511 --band 1/2      (top half)
+    $BPY -m tools.legday_climb_still --sky gold --shot cl11_climb --frames 511 --band 2/2      (bottom half)
+    $BPY -m tools.legday_climb_still --join --shot cl11_climb --frames 511 --bands 2 [--zones] [--name ...]
+A band is a Cycles border render cropped to its rows (the same scene, samples and seed; the compositor's bloom
+sees only its own band, so a glow across a band edge can show a faint seam: look for it).
 """
 import argparse
 import ast
@@ -31,7 +39,12 @@ def main(argv):
     ap.add_argument("--name", default="legday_climb")
     ap.add_argument("--cam", action="append", default=[])
     ap.add_argument("--set", action="append", default=[])
+    ap.add_argument("--band", help="i/n: render only band i (1 = top) of n horizontal bands, cropped")
+    ap.add_argument("--join", action="store_true", help="join the bands of --frames (no build)")
+    ap.add_argument("--bands", type=int, default=2)
     args = ap.parse_args(argv)
+    if args.join:
+        return _join(args)
 
     from films import legday_climb as M
     for spec in args.set:
@@ -52,6 +65,16 @@ def main(argv):
         if not s.frame_start <= f <= s.frame_end:
             raise SystemExit("frame %d is not in %s (%d-%d)" % (f, args.shot, s.frame_start, s.frame_end))
     os.makedirs(os.path.join(ROOT, "out", "test"), exist_ok=True)
+    band = ""
+    if args.band:
+        bi, bn = (int(v) for v in args.band.split("/"))
+        r = ses.scene.render
+        rows = args.res[1]
+        top, bot = rows * (bi - 1) // bn, rows * bi // bn             # pixel rows from the top
+        r.use_border, r.use_crop_to_border = True, True
+        r.border_min_x, r.border_max_x = 0.0, 1.0
+        r.border_min_y, r.border_max_y = 1.0 - bot / float(rows), 1.0 - top / float(rows)
+        band = "_band%dof%d" % (bi, bn)
     variants = [None] + args.cam if not args.cam else args.cam
     for vi, spec in enumerate(variants):
         tag = ""
@@ -72,14 +95,36 @@ def main(argv):
                 s.move(pos, tgt)
             tag = "_v%d" % vi
         for f in frames:
-            path = os.path.join(ROOT, "out", "test", "%s_%s_%d%s.png" % (args.name, args.shot, f, tag))
+            path = os.path.join(ROOT, "out", "test", "%s_%s_%d%s%s.png" % (args.name, args.shot, f, tag, band))
             t = time.time()
             ses.render_frame(f, path)
             print("[climb_still] %s frame %d %s -> %s  %.1f s" % (args.shot, f, spec or "own camera", path,
                                                                 time.time() - t))
-            if args.zones:
+            if args.zones and not band:
                 with Image.open(path) as im:
                     post.draw_zones(im).save(path[:-4] + "_zones.png")
+    return 0
+
+
+def _join(args):
+    """Stack the bands of each frame (top to bottom) into the full still; zones on request."""
+    from PIL import Image
+
+    from engine import post
+    for f in [int(v) for v in args.frames.split(",")]:
+        base = os.path.join(ROOT, "out", "test", "%s_%s_%d" % (args.name, args.shot, f))
+        parts = [Image.open("%s_band%dof%d.png" % (base, i, args.bands)).convert("RGB")
+                 for i in range(1, args.bands + 1)]
+        w, h = parts[0].width, sum(p.height for p in parts)
+        im = Image.new("RGB", (w, h))
+        y = 0
+        for p in parts:
+            im.paste(p, (0, y))
+            y += p.height
+        im.save(base + ".png")
+        print("[climb_still] joined %d bands -> %s.png (%dx%d)" % (args.bands, base, w, h))
+        if args.zones:
+            post.draw_zones(im).save(base + "_zones.png")
     return 0
 
 

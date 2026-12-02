@@ -289,6 +289,9 @@ def gd04_sunny(st, s, C, nar):
     C.lights(s, "gold")
 
 
+GD05_SETTLE = 2                   # gd05: the pull back comes to rest this many frames before the last lantern is placed
+
+
 def gd05_trophy(st, s, C, nar):
     """BEAT 5  "Tonight was the Crammys, our biggest party of the year."   frames 239-299 (61 f, 2.54 s), sky gold.
     Words: Tonight 241, was 247, the 251, Crammys 252, our 266, biggest 268, party 275, of 283, the 285, year 286. The
@@ -301,12 +304,17 @@ def gd05_trophy(st, s, C, nar):
     Cast: Alex. Effects: totem of undying as a spinning dropped item, gold block on a fence-post pedestal, jukebox,
     lanterns on fence posts, lantern block being placed, rise and pull back.
 
-    MUST BE SEEN, ON WHICH WORD
-      frame 1 .. "Crammys"   the totem of undying turning above the gold block of the pedestal, filling the frame
-      "biggest party"        the camera has risen and pulled back: the whole bandstand (wool, the row of note
-                             blocks, the jukebox centre stage, lanterns on fence posts)
+    MUST BE SEEN, ON WHICH WORD (re-cued in the re-voice fix pass: "Crammys" 252 and "biggest" 268 are 16 frames
+    apart now, 26 planned, too few for set:b05's 12.4-block rise and pull back; "Crammys" keeps the totem, the reveal
+    lands on "party of the year")
+      frame 1 .. "Crammys"   the totem of undying turning above the gold block of the pedestal, filling the frame:
+                             the camera HELD on it (C.timing_hold_move) until "Crammys"
+      "Crammys" .. "party"   the rise and pull back from rest (smooth): the jukebox in from 255, the south lantern
+                             post from 275 ("party")
+      "party of the year"    the whole bandstand (wool, the row of note blocks, the jukebox centre stage, lanterns on
+                             fence posts): the north post in from 278, the camera at rest on 291 (GD05_SETTLE)
       about 0.9 of the shot  Alex PLACES THE LAST LANTERN on the north post (bd.last_lantern.place(f, player=alex):
-                             THIS SEQUENCE ALONE, exactly once; the post is inside the frame only late in the move)
+                             THIS SEQUENCE ALONE, exactly once) on 293, on a still frame, 6 frames before the cut
     SHARED: THE TOTEM (C.totem), THE LAST LANTERN. Places: alex_post, last_lantern_target.
     NEIGHBOURS: before, gd04_sunny; after, gd06_line (the dolly along the line of players).
     MEASURED (crammys_set_b05_trophy*.png, music b5): the totem 50, 43 % (x 22-80 %) on the first frame; at the end the
@@ -314,9 +322,16 @@ def gd05_trophy(st, s, C, nar):
       (out/test/crammys_scout_gd05_trophy_340_zones.png): the totem face-on and sharp, x 44-72 %, y 44-61 % (its feet
       touch the caption band's top), the gold block below it filling the lower third; in the middle of the move (tile
       380, planned) it is small: hold the first second on it. With the client's narrator the shot is 61 frames
-      ("Crammys" 252 = f0 + 13, the lantern placed on 293 = 0.9 of the shot, 6 frames before the cut): set:b05's
-      ease_out move is 46 % faster a frame and 39 % done on "Crammys", so the totem no longer fills the frame on its
-      word: hold on it to "Crammys" (C.timing_hold_move, as gd02 / fn24), then rise and pull back.
+      ("Crammys" 252 = f0 + 13, the lantern placed on 293 = 0.9 of the shot, 6 frames before the cut). set:b05's
+      ease_out left the camera at 9.6 b/s from frame 1: the totem 37 % of the frame high on 239, 13 % on 245 and 9 %
+      on "Crammys" (the re-voice check, confirmed). NOW (the re-voice fix pass; tools.check_crammys_revoice_probe
+      gold): held still 239-252, the totem 37-40 % high (x 22-73 %); from rest on 252: 28 % on 257, 14 % on 263, 8 %
+      on "biggest"; the camera's top speed 11.4 b/s on 272; the north post's top in at x 4 % on 278, 10 % on 281,
+      18 % at rest from 291; the lantern placed on 293 with the camera still. Still at final quality
+      (out/test/crammys_revoicefix_gd05_trophy_252_zones.png): the totem face-on and sharp, eyes at y 50 %, its head
+      and arms in the upper safe area, its LEGS AND FEET OVER THE CAPTION BAND (y 62-72 %) where "Tonight was the
+      Crammys" is captioned: open (the plan's check); lowering the first aim about 0.12 block (target z 2.38 -> about
+      2.26) should lift it about 10 % of the frame; measure with the probe, then a still.
     RISK (story): the totem is a flat item: here it is the dropped item, turning (seen face-on part of each turn):
       hold the first frames on it so it is known before Steve holds it in fn24.
     """
@@ -331,8 +346,17 @@ def gd05_trophy(st, s, C, nar):
     C.bd.last_lantern.place(fp, player=a)
     st.use(s, a)
     st.hero(s, "totem", t.sprite)
-    C.cam(s, "set:b05", focus=t.sprite, handheld=0.004)
+    # THE CLOCK (the re-voice fix pass): held on the totem from frame 1 to "Crammys" (the turning dropped item
+    # moves), then the rise and pull back from rest ('smooth') to rest GD05_SETTLE frames before the last lantern
+    # is placed: the reveal lands on "party of the year" and the lantern goes in on a still frame. set:b05's own
+    # ease_out left the totem at 37 % of the frame on frame 1 and 9 % on "Crammys" (9.6 b/s from the first frame)
+    hold, settle = C.at(s, "Crammys"), fp - GD05_SETTLE
+    C.cam(s, "set:b05", focus=t.sprite, handheld=0.004, timing=C.timing_hold_move(hold, settle, f0=f0))
+    C.memo["gd05_frames"] = dict(hold_to=hold, settle=settle, lantern=fp)
     C.lights(s, "gold")
+
+
+GD06_RACK_GAP = 6                 # gd06: an act's focus rack starts at least this many frames before Steve's
 
 
 def gd06_line(st, s, C, nar):
@@ -366,6 +390,13 @@ def gd06_line(st, s, C, nar):
       at full speed (motion blur); the stub now eases out to a stop on him (ease_out) and pulls focus to him by
       "never": re-rendered, his face sharp at x 35-66 %, y 29-51 %, his empty hand held out, his eyes down on it
       (crammys_scout_gd06_line_508_zones.png; the side-by-side file keeps the first, soft version). Compared side by side with rd07's first frame (out/test/crammys_scout_cut_gd06_rd07.png): see SKIES.
+      THE FOCUS RACKS (the re-voice fix pass): the re-voiced film keyed Steve's rack (clamped to "never" - 8 = 318)
+      BEFORE Sunny's (321, from the dolly) and the last key wins: the shot ended focused on Sunny's pumpkin (2.38 m;
+      Steve's eyes 2.98 m; the re-voice check). Now every act's rack starts GD06_RACK_GAP frames or more before
+      Steve's: Noor 301, Alex 309, Sunny 312, Steve 318 (C.memo gd06_racks). Measured (tools.check_crammys_revoice_probe
+      gold): the focus distance rises without a step back, 2.50 m on 318, 2.77 on 321, 3.40 on "never" (Steve's eyes
+      3.80: about 0.4 px of blur at 540x960), ON his eyes from 330 to the cut (2.98 m on 358); Sunny's pumpkin passes
+      soft in front.
     """
     f0, f1 = s.frame_start, s.frame_end
     cam = CC.CS.CAMERAS["b06"]
@@ -392,16 +423,24 @@ def gd06_line(st, s, C, nar):
     # the dolly at speed on frame 1 and STOPPING on Steve (ease_out): at "linear" it was still moving at full speed
     # on the last frame and the motion blur softened his face (lead's scout, crammys_scout_gd06_line_508.png)
     C.cam(s, "set:b06", focus=cast[0].item(frame=f0), ease="ease_out", handheld=0.004)
-    # rack the focus along the line, act by act, as the dolly passes each (8 frames before it is level with it)
+    # rack the focus along the line, act by act, as the dolly passes each (8 frames before it is level with it),
+    # and LAST to Steve: his face sharp by "never" (he looks at his hand). The keys stack in frame order and the
+    # last one wins: in the re-voiced film Sunny's level frame (329) came after Steve's clamped rack (318) and the
+    # shot ended focused on Sunny's pumpkin (2.38 m, Steve's eyes 2.98 m: the re-voice check). An act's rack now
+    # starts at least GD06_RACK_GAP frames before Steve's; one that would come later blends into his
     y0, y1 = cam["pos"][1], cam["pos1"][1]
-    for i, p in enumerate(cast + [steve]):
-        if i == 0:
-            continue
+
+    def level(i):
         yi = C.P("line_%d" % (i + 1))[1] + 1.0
         e = min(1.0, max(0.0, (yi - y0) / (y1 - y0)))            # the eased fraction where the dolly is level ...
         u = 1.0 - (1.0 - e) ** 0.5                                # ... and the time fraction (inverse of ease_out)
-        f = f0 + int(round(u * (f1 - f0)))
-        if p is steve:                                            # his face sharp by "never" (he looks at his hand)
-            f = min(f, C.at(s, "never"))
-        s.focus(p.head if p is steve else p.item(frame=f0), at_s=s.film.seconds(max(f0 + 1, f - 8)))
+        return f0 + int(round(u * (f1 - f0)))
+    f_steve = max(f0 + 1, min(level(len(cast)), C.at(s, "never")) - 8)
+    for i, p in enumerate(cast):
+        if i == 0:
+            continue
+        f = min(max(f0 + 1, level(i) - 8), f_steve - GD06_RACK_GAP)
+        s.focus(p.item(frame=f0), at_s=s.film.seconds(f))
+    s.focus(steve.head, at_s=s.film.seconds(f_steve))
+    C.memo["gd06_racks"] = [k[0] for k in s._focus_keys]
     C.lights(s, "gold")
