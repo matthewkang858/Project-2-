@@ -33,9 +33,11 @@ from films import twentyminutes_common as TC
 
 
 def gr16_mom(st, s, C, nar):
-    """BEAT 16  "Mom never looks at me, only at the zombie."   frames 955-1033 (79 f, 3.29 s), sky gold.
-    Words: Mom 957, never 965, looks 972, at 978, me 981, only 994, at 1002, the 1004, zombie 1007. The voice ends
-    on 1019 (the pause after the line is 0.70 s).
+    """BEAT 16  "Mom never looks at me, only at the zombie."   frames 722-779 (58 f, 2.42 s), sky gold.
+    Words: Mom 724, never 730, looks 734, at 739, me 740, only 748, at 754, the 755, zombie 756. The voice ends
+    on 765 (the pause after the line is 0.70 s).
+    (RE-VOICED Dec 2: was 955-1033, 79 f; the stub is static, nothing in it is timed. MEASURED re-done on the new
+    frames.)
     Before: gp15_fit; after: gr17_twenty.
 
     STORY: Two-shot at the red bed. The baby stands on the lens side of Mom, pressed against her, big head tilted up at
@@ -78,9 +80,10 @@ def gr16_mom(st, s, C, nar):
 
 
 def gr17_twenty(st, s, C, nar):
-    """BEAT 17  "Childhood here lasts twenty minutes."   frames 1034-1091 (58 f, 2.42 s), sky gold.
-    Words: Childhood 1036, here 1048, lasts 1054, twenty 1063, minutes 1071. The voice ends on 1082 (the pause after
+    """BEAT 17  "Childhood here lasts twenty minutes."   frames 780-821 (42 f, 1.75 s), sky gold.
+    Words: Childhood 782, here 790, lasts 794, twenty 800, minutes 805. The voice ends on 812 (the pause after
     the line is 0.50 s).
+    (RE-VOICED Dec 2: was 1034-1091, 58 f; locked, nothing in it is timed: the probe's boxes below are unchanged.)
     Before: gr16_mom; after: gr18_bounce.
 
     STORY: Locked-off side view against the front glass, the village and the well small and golden far below. Mom in
@@ -125,9 +128,11 @@ GROW_SEED = 17                         # the handheld of CAMS "grow" in gr17 AND
 
 
 def gr18_bounce(st, s, C, nar):
-    """BEAT 18  "I spent mine with her."   frames 1092-1142 (51 f, 2.12 s), sky gold.
-    Words: I 1094, spent 1097, mine 1105, with 1114, her 1119. The voice ends on 1124 (the pause after the line is
+    """BEAT 18  "I spent mine with her."   frames 822-863 (42 f, 1.75 s), sky gold.
+    Words: I 824, spent 826, mine 831, with 838, her 841. The voice ends on 845 (the pause after the line is
     0.90 s).
+    (RE-VOICED Dec 2: was 1092-1142, 51 f. The two bounces from f0 (about 25 frames) now end on "her" (841): the
+    stand beside her has the 0.9 s pause, about 18 frames, to the cut.)
     Before: gr17_twenty; after: gr19_ended.
 
     STORY: Closer. The baby bounces twice on Mom's red bed, as baby villagers do, then stands beside her and turns its
@@ -141,8 +146,8 @@ def gr18_bounce(st, s, C, nar):
     SHARED: none (the set's camera b18 = towers' bounce, 24 mm, the red bed from the east).
     NEIGHBOURS: before, gr17_twenty; after, gr19_ended (CAMS "grow" again).
     MEASURED (the set builder, still _bounce at f0 + 8): the baby mid-bounce facing the lens (71 / 43 %, motion-blurred:
-      it is in the air), Mom's hat at the left edge. The lead's probe: THE BABY'S HEAD BOX REACHES x 86-87 % (x 47-87 /
-      y 20-53 % over the shot): into the icon column; re-aim.
+      it is in the air), Mom's hat at the left edge. The lead's probe: THE BABY'S HEAD BOX REACHES x 86 % (x 46-86 /
+      y 30-53 % at 822 / 842 / 863 on the re-voiced frames): into the icon column; re-aim.
     NOW (stub = the set's stage_b18, from f0): camera "set:b18", focus on the baby; fm.bounce(baby, f0, "mom", jumps=2,
       yaw cheated toward the lens); Mom on bed_side on the zombie. (The stand beside her after the bounce is not
       staged.) Hero: the baby.
@@ -164,9 +169,12 @@ def gr18_bounce(st, s, C, nar):
 
 
 def gr19_ended(st, s, C, nar):
-    """BEAT 19  "I was still inside when it ended."   frames 1143-1209 (67 f, 2.79 s), sky gold.
-    Words: I 1145, was 1148, still 1150, inside 1157, when 1173, it 1175, ended 1178. The voice ends on 1188 (the
+    """BEAT 19  "I was still inside when it ended."   frames 864-916 (53 f, 2.21 s), sky gold.
+    Words: I 866, was 868, still 870, inside 874, when 885, it 886, ended 888. The voice ends on 895 (the
     pause after the line is 1.00 s).
+    (RE-VOICED Dec 2: was 1143-1209, 67 f: the swap now has 24 frames of the baby before it (was 35) and 29 after
+    (was 32). The music's loop turnaround falls in this hold, at 37.77 s = frame 907, in the second of silence
+    after "ended" (films/twentyminutes.py MUSIC), with the music up there: the turn of the story, not a picture cue.)
     Before: gr18_bounce; after: gp20_nofit.
 
     STORY: The locked framing again. The baby stands at Mom's folded arms. On the last word it snaps in a single frame to
@@ -187,9 +195,9 @@ def gr19_ended(st, s, C, nar):
       after, the snap timed to the word "ended". If it still does not read: a small white puff (not vanilla) is the
       story's last resort: say so, do not add it.
     MEASURED (the set builder, _ended_strip: the frame before and the frame of the swap): it reads as the same villager
-      grown, head level with Mom's, same pose. The lead's probe (as built): baby_gr visible to 1177, hidden from 1178;
-      narrator_gr hidden to 1177, visible from 1178 ("ended"); the narrator's head box x 48-76 / y 22-39 % at the cut,
-      Mom's 11-53 / 19-39; both heads on the zombie (0 degrees).
+      grown, head level with Mom's, same pose. The lead's probe (as built on the re-voiced frames): baby_gr visible to
+      887, hidden from 888; narrator_gr hidden to 887, visible from 888 ("ended"); the narrator's head box x 48-76 /
+      y 23-39 % at the cut, Mom's 12-53 / 19-39; both heads on the zombie (0 degrees).
     NOW (stub = the set's stage_b19 on the word): CAMS "grow" with GROW_SEED, focus on Mom; Mom on mom_glass on the
       zombie; the baby on baby_glass on the zombie; towers.grow_up on "ended" (look = the zombie). Heroes: Mom, the
       narrator.
@@ -212,9 +220,12 @@ def gr19_ended(st, s, C, nar):
 
 
 def gr21_count(st, s, C, nar):
-    """BEAT 21  "He counted us twice, then brought one more bed."   frames 1256-1337 (82 f, 3.42 s), sky gold.
-    Words: He 1258, counted 1260, us 1269, twice 1272, then 1292, brought 1298, one 1305, more 1311, bed 1316. The
-    voice ends on 1326 (the pause after the line is 0.60 s).
+    """BEAT 21  "He counted us twice, then brought one more bed."   frames 955-1013 (59 f, 2.46 s), sky gold.
+    Words: He 957, counted 958, us 965, twice 967, then 980, brought 983, one 988, more 991, bed 995. The
+    voice ends on 1002 (the pause after the line is 0.60 s).
+    (RE-VOICED Dec 2: was 1256-1337, 82 f. "counted" .. "twice" is now 9 frames (was 12) and the comma's silence 13
+    (was 20): the count is 12 frames along the row and 15 back. Frames in MEASURED and NOW are the new film's unless
+    marked "before".)
     Before: gp20_nofit; after: gp22_step.
 
     STORY: High over Steve's shoulder, the glass roof hidden to the camera, wide lens tilted down. Four villagers in a row
@@ -244,8 +255,9 @@ def gr21_count(st, s, C, nar):
       face (she read as looking at the player). FIXED in the stub: her body is turned to yaw 118 (C.reach_yaw: a
       55-degree head turn reaches the zombie); the probe and the story checker's tools/check_twentyminutes_story_mom21
       now measure 0 degrees on every frame. From this camera she is then a lost profile, hat to the lens (the still
-      out/test/twentyminutes_scout_gr21_count_1300_zones.png). The probe's head boxes: Mom x 29-46, the narrator 47-54,
-      the cleric 59-69, the librarian 70-81 %, all y 37-48 %; the second bed appears on 1304 (hidden 1256-1303).
+      out/test/twentyminutes_scout_gr21_count_1300_zones.png, before the re-voice). The probe's head boxes: Mom x
+      29-46, the narrator 47-55, the cleric 59-69, the librarian 70-81 %, all y 37-48 %; the second bed appears on
+      989 (hidden 955-988; "brought" 983, "bed" 995).
       Steve's head (his back) is at y 72-82 % (under the caption band). STEVE'S HAND IS EMPTY when the bed appears:
       a held bed cannot be drawn by the engine (engine/mcassets.item_object draws a flat item sprite; the game's
       red_bed item is a composite of two block models and has no textures/item sprite): not had; his hand is at the
@@ -253,7 +265,7 @@ def gr21_count(st, s, C, nar):
     NOW (stub = the set's stage_b21, on the words): camera "set:b21" (towers' high, roof hidden), focus on the narrator;
       the four on row_1..4; the librarian and the cleric look away, Mom on the zombie, the narrator up at Steve; Steve
       on top_step watches the librarian to "twice", Mom to "then", sneaks on "brought", swings 4 frames later, the bed
-      appears 2 frames after the swing (1304); Mom's body turned toward the zombie (reach_yaw). Heroes: the four.
+      appears 2 frames after the swing (989); Mom's body turned toward the zombie (reach_yaw). Heroes: the four.
     """
     f0 = s.frame_start
     steve = C.actor("steve", "gr")

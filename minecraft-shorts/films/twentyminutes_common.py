@@ -14,6 +14,9 @@
     films/twentyminutes_grow.py     gr16 gr17 gr18 gr19 gr21                 Mom and the baby: growing up, the count
 
     $BPY -m tools.twentyminutes_timeline [--check|--json]   the shot plan: frames, words (no scene); caption proof
+    $BPY -m tools.twentyminutes_revoice [--map F ...]       RE-VOICED (Dec 2, the client's narrator, 1180 frames): every
+                                                            shot's frames and words in the planned film (1542) -> now;
+                                                            --map: an old frame -> the same moment now (word-relative)
     $BPY -m tools.twentyminutes_shots render ...            stills of single shots (its docstring): THE scouting tool
     $BPY -m tools.twentyminutes_geo SHOT:F                  where every head lands in the frame, face size, facing,
                                                             what blocks it (a baby's face is measured at its own width)
@@ -133,7 +136,10 @@ THE LESSONS OF THE HELLO'S SHOOT (each cost a re-render there; they hold here)
 
 SCOUTED BY THE LEAD (stills with --zones in out/test/twentyminutes_scout_*.png; the stub's staging; heads measured with
 tools/twentyminutes_geo and tools/twentyminutes_probe: x / y % of the frame; each sequence file's docstrings carry the
-numbers of its own shots, MEASURED)
+numbers of its own shots, MEASURED). THE FRAME NUMBERS HERE (and in the CAMS comments below: "ce23_afraid:1440",
+"ce08_scared:480") ARE THE PLANNED FILM'S (am_michael, 1542 frames), before the re-voice of Dec 2:
+`$BPY -m tools.twentyminutes_revoice --map 1440 485` gives the same moments now (the re-voiced events: the golem 417 /
+461 / 521 gone / 1125, the ingots 555, the poppy 569-575, the bed 989, the swap 888).
   ce08_scared_485       (540x960, 16 samples) CAMS "window_08": Mom, the cleric and the librarian side by side, faces to
                         the lens, trembling; the zombie's arm a dark green blur at the left edge; tools/twentyminutes_palette
                         485 passes every rule (stone G/R 0.99, robe hue 16, skin s 0.44, hero Mom 100 % inside).

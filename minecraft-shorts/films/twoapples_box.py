@@ -35,6 +35,13 @@ TAGS: steve_bx08, steve_bx21, steve_bx23, zchild_bx (bx08: shade_face is set on 
 SHARED: CAMS["slot"] (bx08: CAMS["slot_locked"], focus on its "boot" point; bx21: CAMS["slot"] with the push, focus
   U.SLOT_FACE); CAMS["box"] (bx24, the mirror of sq02's CAMS["lip"]: keep lens, stop, distance, eye height and the
   screen direction of the look).
+RE-VOICED (Dec 2: the client's narrator, am_adam x1.35; films/twoapples.py): bx08, bx21 and bx22 are about 0.7-0.8 x
+  as long, bx23 0.8 x (b23's pause kept at 1.15 s), bx24 0.88 x. The frames / words line of each docstring is the new
+  one; every frame number in a MEASURED section that does not say "on the new frames" is am_michael's (1557 / 1568
+  frames: bx24 was 1465-1557, then 1476-1568; tools/twoapples_revoice_retime prints old -> new). The stubs' time-
+  dependent code is word-relative (C.at) or relative to the shot's own frames (STEVE_PRE, STEVE_DELAY, ZOMBIE_PRE,
+  TURN_BEFORE_END): nothing absolute. THE MUSIC stops on bx24's cut (films/twoapples.py MUSIC: it drains over bx23's
+  last second): bx24 plays dry.
 """
 import math
 
@@ -61,8 +68,8 @@ def _legs(steve):
 
 def bx08_slot(st, s, C, nar):
     """BEAT 8  "The player keeps one zombie down here."
-    frames 490-550 (61 f, 2.54 s), sky under, the wall shut. Words: The 492, player 493, keeps 502, one 509, zombie
-    516, down 526, here 534. The last word is spoken until 540; after it 10 frames to the cut.
+    frames 348-394 (47 f, 1.96 s), sky under, the wall shut. Words: The 350, player 351, keeps 357, one 363, zombie
+    367, down 375, here 379. The last word is spoken until 384; after it 10 frames to the cut.
 
     STORY: The back corner of the hall, camera on the floor, focus on Steve's boots as his legs walk past. Behind them,
     soft, the sealed stone box: its only opening is a slot of iron bars at floor level, one block high, black inside.
@@ -115,8 +122,8 @@ STEVE_PRE = 2          # bx08: Steve starts walking this many frames before the 
 
 def bx21_small(st, s, C, nar):
     """BEAT 21  "I'm still small."
-    frames 1278-1318 (41 f, 1.71 s), sky under, the wall shut. Words: I'm 1280, still 1284, small 1292. The last word
-    is spoken until 1304; after it 14 frames to the cut.
+    frames 939-972 (34 f, 1.42 s), sky under, the wall shut. Words: I'm 941, still 944, small 949. The last word is
+    spoken until 958; after it 14 frames to the cut.
 
     STORY: The back corner again, camera on the floor. The slot of iron bars at floor level, black inside, no hands this
     time. Steve's legs walk past: the whole slot ends at his waist. Slow push in on the bars.
@@ -146,9 +153,9 @@ STEVE_DELAY = 2        # bx21: Steve's walk begins this many frames after the sh
 
 def bx22_found(st, s, C, nar):
     """BEAT 22  "The night I came down, the zombie found me first."
-    frames 1319-1401 (83 f, 3.46 s), sky under, the wall shut. Words: The 1321, night 1323, I 1329, came 1333, down
-    1340, the 1357, zombie 1359, found 1370, me 1378, first 1381. The last word is spoken until 1393; after it 8
-    frames to the cut.
+    frames 973-1029 (57 f, 2.38 s), sky under, the wall shut. Words: The 975, night 976, I 980, came 983, down 988,
+    the 998, zombie 1000, found 1007, me 1011, first 1013. The last word is spoken until 1022; after it 7 frames to
+    the cut.
 
     STORY: Flashback at the foot of the stairs. The baby villager, still an ordinary villager, stops where the steps
     meet the hall, three-quarter front. In the dark aisle behind him a full-size zombie steps out, arms raised,
@@ -175,8 +182,22 @@ def bx22_found(st, s, C, nar):
       STANDS there for the rest of it (eyes x 22 / y 42 from 1340 to 1395: the story wants him stepping out toward the
       child, cut before contact: stretch his walk over the shot); the child's eyes x 72 / y 54 (37 px), looking into the
       lens on 1340, 65 degrees off it once turned to the zombie (1395).
-    STUB NOW: the zombie walks out from ZOMBIE_FROM to ta_zombie_out (pre-rolled), aggro; the child looks at the lens,
-      then turns his head to the zombie (C.cheat, max_off 65) on "zombie". Heroes: the child, the zombie.
+    THE STORY CHECK (plan review, am_michael frames): the zombie was in the frame from the first frame and stood still
+      from about 1340; the child was placed standing, so "he stops" on "came down" was not staged. RESTAGED IN THE STUB
+      (the lead's fix pass): the child walks down the last half steps (pre-rolled at CHILD_SPEED: child_bx is in no
+      shot before) and stops at ug_stair_foot ON "down", half turned to the lens; the zombie stands in the black of the
+      west aisle (ZOMBIE_FROM, no torch west of the stair foot), walks out to ta_zombie_out arriving 2 frames after
+      "zombie" (into the stair foot torch's rim light), then creeps on toward ZOMBIE_TO (ZOMBIE_CREEP): still 2.0 blocks
+      from the child at the cut; the child's head turns to him from "zombie" (C.cheat, max_off 65).
+    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2): the child stops on "down" (988: eyes x 72 / y 54, 37 px),
+      0 degrees off the lens on 996-1000, turned to the zombie by "found" (1007: 63 degrees off), 65 to the cut; the
+      zombie's eyes x 15 / y 45 on frame 1 (973, 38 px: IN the frame, in the black: not rendered yet, whether he is
+      invisible there is the director's first still), 21 / 43 on "zombie" (1000), 26 / 41 at the cut (still creeping).
+      The child is behind the landing's east wall on frame 1 (973: the eyes blocked by deepslate) and steps into view
+      within the first frames (clear on 988); --bodies finds his body touching the bottom stair block on 973-977 (the
+      walk's straight line between two step points cuts the step's corner). DIRECTOR: frame 1 of the story wants him
+      at the stair foot: start his walk on the last step if the first frames must show him.
+    STUB NOW: as above. Heroes: the child, the zombie.
     """
     f0, f1 = s.frame_start, s.frame_end
     cam = C.camera_spec("set:b22")
@@ -221,8 +242,8 @@ ZOMBIE_CREEP = 0.75                          #     blocks from the child) at thi
 
 def bx23_kill(st, s, C, nar):
     """BEAT 23  "The player only needs one zombie."
-    frames 1402-1464 (63 f, 2.62 s), sky under, the wall shut. Words: The 1404, player 1405, only 1416, needs 1425,
-    one 1432, zombie 1438. The last word is spoken until 1450; after it 14 frames to the cut.
+    frames 1030-1089 (60 f, 2.50 s), sky under, the wall shut. Words: The 1032, player 1033, only 1040, needs 1045,
+    one 1051, zombie 1056. The last word is spoken until 1064; after it 25 frames to the cut.
 
     STORY: Same spot. Steve with an iron sword: one swing, the last blow. The big zombie flashes red, is knocked back,
     tips over sideways and is gone in a white puff a second later. A piece of rotten flesh spins on the floor. Steve
@@ -242,8 +263,23 @@ def bx23_kill(st, s, C, nar):
     NEIGHBOURS: before, bx22_found; after, bx24_kept (inside the box).
     MEASURED (the set's still out/test/twoapples_set_b23_kill.png, 12 frames after the blow): Steve with the sword
       (x 73 / y 39); the zombie red and tipping over.
-    STUB NOW: the blow on "needs"; the flesh dropped at the poof; Steve's head down from "zombie". Heroes: Steve, the
-      zombie.
+    THE STORY CHECK (plan review, am_michael frames): the blow on "needs" left 15 frames for the poof, the flesh, the
+      lowered sword and the look down (done in the last 3 frames). THE TECHNICAL CHECK: the knock-back ended inside
+      the aisle's south wall and the rotten flesh dropped inside it. RESTAGED IN THE STUB (the lead's fix pass): the
+      zombie (a twin) steps in along the aisle to KILL_ZOMBIE, south of Steve, and turns to him (so he tips over to the
+      west, along the aisle); the blow on "only" (undead.die with max_back=MAX_BACK: the room before the south wall);
+      the poof 24 frames later; the flesh dropped where he fell (z F); Steve turns and looks DOWN at the stair foot,
+      cheated to LOOK_OFF from the lens. b23's pause was opened to 1.15 s for this (the longest of the film: the poof,
+      the look down, the music draining).
+    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2): the blow on 1040 ("only"); the zombie's head tipping
+      (y 53-61 % on 1052), the poof on 1064 (hidden from 1064: "zombie" 1056, the words end 1064); --bodies: nothing in a
+      wall (the first stub's zombie was inside the south wall 1428-1464); his head box goes half under the FLOOR on
+      1054-1063 while he lies on his side (the game's own death pose: the model turns 90 degrees about its feet); the
+      flesh drops at (4.52, -12.07) and comes to rest at (4.52, -11.65, F) in the aisle (on the floor, not in a wall);
+      Steve 139 degrees off the lens (his back, facing the zombie) to the poof, 61 on 1070, 72 from 1077 held to the
+      cut (12 frames). Heroes: Steve x 72 / y 42 throughout. Not rendered after the restage: the director's first
+      stills are 1052, 1066 and 1080.
+    STUB NOW: as above. Heroes: Steve, the zombie.
     """
     f0, f1 = s.frame_start, s.frame_end
     cam = C.camera_spec("set:b23")
@@ -295,8 +331,8 @@ LOOK_OFF = 72.0        # bx23: Steve's look down at the stair foot, cheated to t
 
 def bx24_kept(st, s, C, nar):
     """BEAT 24  "He kept the smaller one."
-    frames 1465-1557 (93 f, 3.88 s), sky under, the wall shut -> open. Words: He 1467, kept 1471, the 1477, smaller
-    1480, one 1493. The last word is spoken until 1502; after it 55 frames to the cut (the last 6 frames of the film
+    frames 1090-1171 (82 f, 3.42 s), sky under, the wall shut -> open. Words: He 1092, kept 1094, the 1099, smaller
+    1101, one 1109. The last word is spoken until 1115; after it 56 frames to the cut (the last 6 frames of the film
     are black: END_BLACK).
 
     STORY: Inside the box for the first time, seen through its see-through side wall from his own eye height: the
@@ -343,8 +379,24 @@ def bx24_kept(st, s, C, nar):
       the end (1545, out/test/twoapples_scout_bx24_kept_1545_zones.png) dad's back fills the right edge (eyes x 73 /
       y 36, head top at y 10 %, into the icon column) and the baby has left the frame at the left (x -92 %): aim the pan's
       end between his last step and dad (both in the frame), or drop the pan as the story allows.
-    STUB NOW: the set's staging: hold, the wall opens HOLD frames in, his run 6 frames after it is open, the pan over
-      16 frames, the focus racks to dad. Hero: the baby zombie villager.
+    THE STORY CHECK (plan review, MAJOR, am_michael frames): the lit green face was on screen about 5 frames (he turned
+      away 64-97 degrees and ran out of the frame within 20 frames of the opening), then 1.5 s of dad alone. RESTAGED
+      IN THE STUB (the lead's fix pass), decided here: the wall opens ON "one" (the lever off screen FLIP_LEAD frames
+      before); his look lifts into the light (C.cheat, LIFT_OFF 45) and the LIT FACE IS HELD toward the lens; TURN_
+      BEFORE_END frames before the black his head turns toward dad (TURN_OFF 70: under the 78-degree blank-box limit),
+      his first steps 8 frames later at FIRST_STEPS, and a short pan RIGHT with them (PAN_TO: him in the doorway) that
+      keeps him in the picture to the black. DAD IS NOT IN THE PICTURE: the story's own fallback ("If the pan cannot
+      show dad's back as well, drop it: the light across his face and the run are enough; beat 19 already showed what
+      is on the other side of that wall"); C.time_jump on frame 1 (the flashback's poof does not live on: the technical
+      check).
+    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2): the hold 1090-1108 (19 frames: "He kept the smaller"
+      at the fast voice; was 28), his eyes x 50 / y 46, 130 px, 32 degrees off (the mirror of sq02); the wall opens on
+      1109 = "one" (C.wall_log), his look lifted to 45 degrees off from about 1113, HELD to 1146 (34 frames of the lit
+      face toward the lens); the turn 1147-1155 (62 degrees off on 1152), the steps from 1155 (87 off on 1158, 70 on
+      1165); the baby inside the frame on every frame measured (hero x 50 / y 55 on 1100, 1120, 1150; x 62 / y 53 on
+      1164); --bodies: nothing in a block. dad_bx is out of the frame throughout (eyes x 234-330 %). Not rendered after
+      the restage: the director's first stills are 1100, 1120, 1150 and 1164 (the light at 120 W / 180 W as scouted).
+    STUB NOW: as above. Hero: the baby zombie villager.
     """
     f0, f1 = s.frame_start, s.frame_end
     A = C.A

@@ -1,4 +1,4 @@
-"""Two Apples: narrated, 24 sentences, 24 shots, two skies. Told by a baby villager.
+"""Two Apples: 48.79 narrated seconds (1171 frames), 24 sentences, 24 shots, two skies. Told by a baby villager.
 
     "In this town, the player has an underground base. ... The player only needs one zombie. He kept the smaller
      one."     (stories/underground.json: the story, the picture of every beat, the risks and their fallbacks;
@@ -19,9 +19,9 @@ itself: films/twoapples_set.py on engine/underground.py):
                                                               kill, the box
 
     $TTS tools/narrate.py twoapples --check                   # the voice is spoken and committed: narration/twoapples.*
-    $TTS tools/twoapples_narrate.py                           # (how it was spoken: tools/narrate.py's narrate(),
-                                                              #   resumable under the 300 s limit; see below)
     $BPY -m tools.twoapples_timeline [--check|--json]         # the shot plan with frames and words; caption proof
+    $BPY -m tools.twoapples_revoice_retime                    # every shot's frames and words: am_michael -> now
+    $BPY -m tools.music_mix film twoapples                    # the narration with its MUSIC, measured (no frames)
     $BPY -m tools.twoapples_shots render --shots tu11_hard --frame 520 --zones      # stills of single shots (one
                                                               #   build per sky; 540x960, 16 samples by default)
     $BPY -m tools.twoapples_shots tiles --sky under; ... sheet   # one tile per shot -> out/test/twoapples_shots_sheet.png
@@ -33,17 +33,39 @@ itself: films/twoapples_set.py on engine/underground.py):
     $BPY -m render twoapples --frames all --max-seconds 240   # FINAL frames: this film's final quality is 540x960 at
                                                               #   16 samples (set in build(); never pass --res/--samples)
 
-THE VOICE IS COMMITTED (am_michael, speed 1.0; the last line at 0.9, as the series' endings: the storyteller slows
-down for the punchline). Pronunciation checked with `tools/narrate.py twoapples --phonemes`: every word is said right
-as written (underground, downstairs, Hard, Mending, emerald, twenty, he'll): no respelling. Changing a word, a pause,
-the voice or a speed below makes narration/twoapples.json stale (build stops) and, once spoken again, moves every cut
-after it: do not, unless the orchestrator says so. Spoken through tools/twoapples_narrate.py (tools/narrate.py's own
-narrate() with its two deterministic steps memoised on disk, so that it can be resumed under the command time limit:
-one uninterrupted run takes more than 300 s on this machine; `$TTS tools/narrate.py twoapples --check` says
-"current"). The voice is 49.7 s of speech (164 words, 3.3 words a second while speaking). The pauses were shaped once,
-BEFORE anything was cut on them: first draft 66.7 s (over the 66 s limit), so every pause was shortened first and no
-word was cut (the story's cut priorities were not needed); the long pauses stay where the story turns (comments).
-Nobody has listened to it (no audio playback here): the pace was judged by measurement.
+THE VOICE IS COMMITTED. Changing a word, a pause, the voice or a speed below makes narration/twoapples.json stale
+(build stops) and, once spoken again, moves every cut after it: do not, unless the orchestrator says so. Spoken three
+times: am_michael at speed 1.0 (the last line at 0.9: the storyteller slows down for the punchline), 64.88 s (1557
+frames: the plan and its two reviews); the same with b23's pause opened 0.7 -> 1.15 s (the story check: the longest
+pause before the last line), 65.33 s (1568); then (Dec 2, the client's changes) in the client's narrator, am_adam with
+"tape_speed": 1.35 (Kokoro's am_adam played 1.35 x faster with the pitch rising: the reels' ElevenLabs "Adam" sped up
+in CapCut with pitch on; tools/narrate.py, TAPE SPEED): 48.79 s (1171 frames). Every word is as before (the story's
+164); every pause too, except b20's (0.9 -> 1.1 s: sq20's walk-out and the turn before "I'm still small") and b06's
+(0.5 -> 0.4815 s, 18.5 ms, inaudible: it puts the fast words of b07 and b13 on the frame grid so that every caption is
+on for two frames; see its comment). No line is a question (no "lift"). The speech runs 33.0 s at 4.97 words a second
+(49.75 s at 3.3 before); with the pauses (13.1 s), lead 0.3 s and tail 2.3 s the film is 48.8 s: the client knows the
+films now run about 50 s, so narrate.py's "LENGTH: ... SHORT of one minute" is expected for this voice. EVERY CUT
+MOVED (tools/twoapples_revoice_retime prints every shot old -> new with its words; the lead's re-voice report, scratchpad
+twoapples_revoice_plan.json, has the notes per sequence). Timing by the voice model, no word estimated; the delivered-
+audio onset check: 27 words after a silence, all within one frame (median 3 ms). The recogniser on
+narration/twoapples.wav (--hear) hears all 164 words as written ("twenty" written as "20"; "Mending" and "emerald" as
+written); heard starts against the json: median 0.64 frames, 155 of 164 within two. "On Hard, we always turn." (the
+story's named risk: "On Hard" may not be heard as the difficulty) is heard as "On hard, we always turn." WITH the comma:
+am_adam marks the phrase (the level dips to -31 dB between "Hard" and "we", 80 ms; it did not with am_michael), and the
+caption carries the capital: kept as written (the story's fallback adds a word; the words are kept). "one" in "He only
+ever brings one." falls 3-5 dB under the sentence's other words (its final fall), as it did with am_michael. Nobody
+has listened to it with ears (no playback here): judged by measurement and the recogniser.
+
+THE MUSIC (MUSIC below): the client's track under the voice from 1.341 s into it; its turnaround in the pause before
+"I'm still small."; it drains in the silence after "The player only needs one zombie." and the last shot plays dry.
+
+THE SHOT LENGTHS (the faster voice): every shot is 1.42 to 3.42 s (bx21 1.42 s, the shortest; bx24 3.42 s, the
+longest; with am_michael 1.71-3.88 s); six are 1.6 s or less (ev06, tu10, tu11, cu14, cu16, bx21): each carries ONE
+action (a run, a blow, the held apple, the shake with the jumps, the legs passing). Under about 1.3 s a shot carries one
+action, not two: none is that short. No plan change was needed (one shot per beat, the cut 2 frames before each
+sentence's first word). Every shot is word-relative in the stubs (C.at), so the re-voice moved their actions with the
+words; tu07's ride keys and tu09's wall delay were re-tied to the words, ev04, ev06, sq01, sq03 restaged (the plan's
+reviews, below).
 
 GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below): a
 broken file or shot prints "[twoapples] !!! ..." and gets a stand-in; TWOAPPLES_STRICT=1 makes every error fatal.
@@ -95,6 +117,23 @@ THE LEAD'S SCOUTING AND WHAT IT FOUND (stills and numbers: films/twoapples_commo
   * NOT LOOKED AT IN MOTION: nothing was previewed through render.py --frames; the stub's motion (push, bounce, runs,
     jump loop, the lever's pan, the drift, the slide, the swap behind the well, the box's pan) is the engine's and the
     set builder's numbers, checked on single frames only.
+
+THE PLAN'S TWO REVIEWS AND THE LEAD'S FIX PASS (story 7/10, technical 7/10; the fix pass was cut off by a usage limit
+and finished with the re-voice, Dec 2; every finding is answered in the docstring of the shot or file it concerns,
+measured on the NEW frames with tools/twoapples_probe / _geo, and in the lead's re-voice report)
+  majors   bx24 (the lit face held 34 frames toward the lens after the wall opens on "one", the turn cheated to 70
+           degrees, the baby in the frame to the black; dad dropped from the pan: the story's fallback), bx23 (the blow
+           on "only", nothing in a wall, the look down held 12 frames; b23's pause 1.15 s), sq03 (the pan rides the
+           push: dad and Steve in the frame from the first frame, the drop on "downstairs"), tu07 (the counter ride,
+           the story's fallback, keyed on the words: the hats out of the caption band, dad's hat in on "dad", his look
+           up from "last"), tu09 (the pistons on "opens": a repeater chain from the words).
+  minors   b23's pause (1.15 s, spoken), "On Hard" (heard with its comma: kept), sq01 (the glowing mouth low in the frame
+           from frame 1), ev04 (a jump top on "jumped"), ev06 (the face 89-106 degrees off the lens, was 133-161), bx22
+           (the child stops on "came down", the zombie out of the black on "zombie"), cu13 / cu14 (one hand, one place,
+           the apple as the hero), cu16 (the head under the ceiling), the particles (cure: accepted, bx24: a time jump),
+           the dad torch (the lens notes in the turn and cure files), tu12 (both heroes), the guard (a failed shot is
+           nobody; a non-wall shot may not move the wall in its middle either: _enforce_wall below), C.wall_open's
+           docstring (a repeater chain is legal), the set's b23 verdict (corrected: not a pass).
 """
 import importlib
 import os
@@ -143,9 +182,9 @@ def _import(seq):
 # the story turns or the picture needs its time (comments).
 # THE CLIENT'S NARRATOR (Dec 2): am_adam played 1.35 x faster with the pitch rising (tape_speed: the reels' ElevenLabs
 # "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED). Speech 33.0 s at 4.97 words/s; with these
-# pauses (12.8 s), the lead 0.3 s and the tail 2.3 s the film is 48.79 s = 1171 frames (it was 65.33 s = 1568 with
-# am_michael at 1.0). Every pause is as before but b20's (0.9 -> 1.1 s: sq20, see its comment). No line is a
-# question: no "lift" (engine/narration.py WRITING FOR THE VOICE).
+# pauses (13.1 s), the lead 0.3 s and the tail 2.3 s the film is 48.79 s = 1171 frames (it was 65.33 s = 1568 with
+# am_michael at 1.0). Every pause is as before but b20's (0.9 -> 1.1 s: sq20) and b06's (0.5 -> 0.4815 s: the caption
+# grid), see their comments. No line is a question: no "lift" (engine/narration.py WRITING FOR THE VOICE).
 NARRATION = {
     "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
     "tail": 2.3,                                    # the last image holds two seconds after the last word, then the
@@ -188,6 +227,21 @@ NARRATION = {
         {"text": "He kept the smaller one.", "id": "b24", "speed": 0.9},
     ],
 }
+
+# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 1.341 s
+# into the track (beat 2 of its first bar, minus the 0.03 s fade-in): its loop turnaround (the loudest sub hit and the
+# riser) lands at 39.01 s (frame 937), in the 1.1 s pause after "Babies grow up in twenty minutes." with the music up
+# 2.1 dB there, on sq20's last frames before the cut to the black slot and "I'm still small." (the turn toward the
+# twist); its other turnaround (18.56 s) falls in the 0.45 s gap after "dad's wall opens", dipped
+# (tools/music_track.py suggest twoapples: the best start; the first downbeat, 0.06, puts both hits under speech or in
+# a 0.7 s gap that lifts nothing). It drains over 1.0 s in the 1.15 s silence after "The player only needs one
+# zombie." (the poof, the lowered sword, the look down: bx23) and is gone on bx24's cut: "He kept the smaller one.",
+# the wall, the light across his face, the run and the black play DRY, as The Hello's ending does. The Reel's loop
+# brings it back on frame 1. Measured before any frame (tools/music_mix.py film twoapples, the exact stems): voice
+# over music in speech 15.7 LU median / 12.8 the worst tenth (400 ms windows), 14.2 / 12.9 (3 s), phone 15.2 / 12.0;
+# 1-4 kHz bands >= 13.2 dB; music -31.4 LUFS under speech, up +1.2 dB in the pauses (+3.5 at most); -16.00 LUFS,
+# -2.02 dBTP, limiter 0.24 dB.
+MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 1.341, "end": "b24", "fade_out": 1.0}
 
 # The skies (films.lookdev.Stage: arguments of look.set_time / look.setup_compositor). render.py builds the film once
 # per sky that has work. az = where the sun stands, degrees counter-clockwise from east. TWO entries, each for a

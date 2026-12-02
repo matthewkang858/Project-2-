@@ -40,9 +40,10 @@ from films import twentyminutes_common as TC
 
 
 def gm09_golem(st, s, C, nar):
-    """BEAT 9  "When we get scared, an iron golem comes to save us."   frames 504-591 (88 f, 3.67 s), sky gold.
-    Words: When 506, we 509, get 511, scared 516, an 535, iron 538, golem 549, comes 560, to 568, save 571, us 579.
-    The voice ends on 585 (the pause after the line is 0.35 s).
+    """BEAT 9  "When we get scared, an iron golem comes to save us."   frames 391-449 (59 f, 2.46 s), sky gold.
+    Words: When 393, we 395, get 396, scared 399, an 410, iron 412, golem 419, comes 427, to 432, save 434, us 440.
+    The voice ends on 444 (the pause after the line is 0.35 s).
+    (RE-VOICED Dec 2, the client's narrator: was 504-591, 88 f. Every frame below is the new film's.)
     Before: ce08_scared; after: gm10_again.
 
     STORY: Low angle on the stone platform beside the pod, still shallow water at foot level. An iron golem appears out
@@ -53,7 +54,9 @@ def gm09_golem(st, s, C, nar):
 
     MUST BE SEEN, ON WHICH WORD
       frame 1           the empty platform, the water sheet, the three trembling behind the glass (something moving)
-      "golem"           it APPEARS in one frame (on the word or just before it), huge against the gold sky
+      "golem"           it APPEARS in one frame (on the word or just before it), huge against the gold sky: the stub's
+                        417 is ON the music's turnaround hit (films/twentyminutes.py MUSIC: 17.31 s = frame 416.4, the
+                        loop's loudest sub hit, ducked under the voice): keep the pop-in on 417
       "save"            its head turned to the pod, the three small behind the glass
     OWNED: CAMS "platform" (= gm10's and gm24's, exactly). SHARED ACROSS SEQUENCES (frozen): THREE (as ce08).
     NEIGHBOURS: before, ce08_scared (the fear, from the window); after, gm10_again (THE JUMP CUT: the same framing).
@@ -61,8 +64,9 @@ def gm09_golem(st, s, C, nar):
       sun and its gold halo at the upper left behind it, its head to the pod; the three small behind the west glass
       (x 61-86 %, y 50 %); the water sheet at foot level; the lava's orange at the bottom-left corner; the bottom 40 %
       of the frame is the platform's stone lip (the caption sits on it). The golem reads pale against the sun (above).
-    MEASURED (the lead's probe, as built): the golem hidden 504-546, visible from 547 ("golem" 549) at golem_spawn;
-      its head box x 39-57 / y 27-40 % (547), 40-58 / 29-42 (591); THREE's heads on the zombie within 2.8 degrees.
+    MEASURED (the lead's probe, as built on the re-voiced frames): the golem hidden 391-416, visible from 417 ("golem"
+      419) at golem_spawn, its head on the pod from 427 ("save" 434); its head box x 39-57 / y 27-40 % (420), 40-58 /
+      29-41 (449); THREE's heads on the zombie within 2.8 degrees.
     NOW (stub): CAMS "platform", focus on the golem's spawn point; THREE trembling; the zombie in its cell; the golem
       spawned 2 frames before "golem", facing south (yaw 0), its head turned to the pod 10 frames later. Hero: the
       golem.
@@ -79,8 +83,9 @@ def gm09_golem(st, s, C, nar):
 
 
 def gm10_again(st, s, C, nar):
-    """BEAT 10  "It comes every time."   frames 592-639 (48 f, 2.00 s), sky gold.
-    Words: It 594, comes 597, every 607, time 614. The voice ends on 627 (the pause after the line is 0.65 s).
+    """BEAT 10  "It comes every time."   frames 450-488 (39 f, 1.62 s), sky gold.
+    Words: It 452, comes 454, every 461, time 466. The voice ends on 475 (the pause after the line is 0.65 s).
+    (RE-VOICED Dec 2: was 592-639, 48 f. Every frame below is the new film's.)
     Before: gm09_golem; after: gm11_lava.
 
     STORY: Same framing, jump cut. The platform is empty. A new golem appears on the same block in the same pose and
@@ -88,20 +93,22 @@ def gm10_again(st, s, C, nar):
     Cast: iron golem. Effects: golem pop-in, repeated; jump cut on an identical framing.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 1 .. "comes"   THE SAME FRAMING, the platform EMPTY (golem_spawn(..., empty_from=s)) for 15 frames
-                        (592-606) while "It comes" is spoken: the empty platform must REGISTER (both reviews: spawned
-                        on "comes" - 2 it was empty 3 frames, 125 ms on an identical framing: the same golem blinking)
-      "every"           the new golem appears on the same block, in the same pose (607)
-      "time"            its one heavy step toward the pod (C.fm.golem_step from "time" + 2 = 616, done by about 628,
-                        11 frames of stillness before the cut)
+      frame 1 .. "comes"   THE SAME FRAMING, the platform EMPTY (golem_spawn(..., empty_from=s)) for 11 frames
+                        (450-460) while "It comes" is spoken: the empty platform must REGISTER (both reviews: spawned
+                        on "comes" - 2 it was empty 3 frames, 125 ms on an identical framing: the same golem blinking;
+                        with the faster voice 11 frames, 0.46 s, are what the words give: do not spawn earlier)
+      "every"           the new golem appears on the same block, in the same pose (461)
+      "time"            its one heavy step toward the pod (C.fm.golem_step from "time" + 2 = 468, done by about 478,
+                        10 frames of stillness before the cut)
     OWNED: CAMS "platform" (= gm09's: the jump cut needs the identical framing; keep the same handheld seed too).
       SHARED ACROSS SEQUENCES (frozen): THREE behind the glass.
     NEIGHBOURS: before, gm09_golem; after, gm11_lava (the slide, from the slot's end).
     MEASURED (the set builder, stills _again_empty at f0 + 4, _again after the step): the empty platform with the pod
       and the villagers; the new golem stepping toward the pod (its back to the lens: it steps east).
-    MEASURED (the lead's probe, as built): the golem hidden 592-606, visible from 607 at (-26.50, 19.50), the step
-      east to -26.05 by 639; head box x 41-59 / y 29-41 % (615), 40-55 / 33-43 (639). The camera moves 0.0008 block
-      across the gm09 -> gm10 cut (the technical review).
+    MEASURED (the lead's probe, as built on the re-voiced frames): the golem hidden 450-460, visible from 461 at
+      (-26.50, 19.50), the step east to -26.17 by 478, -26.05 at the cut 488; head box x 41-59 / y 29-41 % (469), 40-55
+      / 33-43 (488). (Before the re-voice the camera moved 0.0008 block across the gm09 -> gm10 cut: the technical
+      review; the same seed and CAMS "platform" still.)
     NOW (stub): CAMS "platform" with gm09's handheld seed; THREE trembling; the zombie in its cell; the golem spawned ON
       "every", the step from "time" + 2. C.memo["gm_golem_at"] = where it stands at the end (gm11 does not need it:
       it starts its slide where its drop lands on time). Hero: the golem.
@@ -120,9 +127,10 @@ def gm10_again(st, s, C, nar):
 
 
 def gm11_lava(st, s, C, nar):
-    """BEAT 11  "The water pushes it into the lava."   frames 640-707 (68 f, 2.83 s), sky gold.
-    Words: The 642, water 645, pushes 655, it 665, into 669, the 673, lava 676. The voice ends on 687 (the pause
+    """BEAT 11  "The water pushes it into the lava."   frames 489-542 (54 f, 2.25 s), sky gold.
+    Words: The 491, water 492, pushes 499, it 507, into 509, the 512, lava 514. The voice ends on 522 (the pause
     after the line is 0.95 s).
+    (RE-VOICED Dec 2: was 640-707, 68 f. Frames in MEASURED and NOW are the new film's unless marked "before".)
     Before: gm10_again; after: gm12_iron.
 
     STORY: From the side and a little below, so the water is a still blue sheet and the lava only an orange glow in a
@@ -148,10 +156,11 @@ def gm11_lava(st, s, C, nar):
       the same golem, carried on by the current between the shots) facing the pod, sliding from f0, from the x on
       golem_spawn's line that puts its head under the rim 6 frames after "lava" (_slide_start: from golem_spawn
       itself it dropped 11 frames before the cut, the lead's geo probe); golem_death with until=the next shot.
-      Measured: edge 673, gone 682 ("lava" 676), the puff to the cut 707; the lead's still
-      out/test/twentyminutes_scout_gm11_lava_686.png: the white puff rising out of the slot. The probe (as built):
-      x -27.10 on f0, over the rim at 674 (z 9.87), the head under it at 682, the puff and the flicker to 707; head box
-      x 66-79 % (f0), 41-56 (673). Hero: the golem.
+      Measured on the re-voiced frames (the probe, as built): x -27.75 on f0 (the slide is 25 frames from f0 to
+      "lava", it was 36: _slide_start puts it 0.65 nearer the rim), over the rim at 511, the head under it at 521
+      ("lava" 514 + 7), the puff and the flicker to the cut 542 (21 frames after, was 25); head box x 57-70 % (f0),
+      38-54 (515). Before the re-voice: edge 673, gone 682 ("lava" 676); the lead's still
+      out/test/twentyminutes_scout_gm11_lava_686.png (the white puff rising out of the slot). Hero: the golem.
     """
     f0 = s.frame_start
     g = C.golem()
@@ -186,9 +195,11 @@ def _slide_start(C, frames):
 
 
 def gm12_iron(st, s, C, nar):
-    """BEAT 12  "He takes the iron and leaves the poppies."   frames 708-771 (64 f, 2.67 s), sky gold.
-    Words: He 710, takes 712, the 721, iron 724, and 737, leaves 740, the 748, poppies 749. The voice ends on 764
+    """BEAT 12  "He takes the iron and leaves the poppies."   frames 543-587 (45 f, 1.88 s), sky gold.
+    Words: He 545, takes 547, the 552, iron 555, and 561, leaves 564, the 569, poppies 571. The voice ends on 581
     (the pause after the line is 0.40 s).
+    (RE-VOICED Dec 2: was 708-771, 64 f. "iron" to "poppies" is now 16 frames (was 25): the ingots and the poppy are
+    two deliveries 14 frames apart; frames in MEASURED and NOW are the new film's unless marked "before".)
     Before: gm11_lava; after: gp13_stairs.
 
     STORY: Close and shallow at the foot of the tower, the hopper in the middle of the frame. Three iron ingots and a
@@ -211,16 +222,17 @@ def gm12_iron(st, s, C, nar):
       30 mm f/2.8 from (-28.75, 26.0, 3.1): "set:" has no such key, its values are in engine/towers.py cameras()).
     MEASURED (the set builder, still _iron): the hopper mid-frame with an ingot on it (51 / 31 %), Steve with his ingot
       (18 / 39 %), the baby among the poppies with its face above the caption band (65 / 56 %). The lead's probe (as
-      built after the technical review, which found the poppy gone by 740, before "poppies" 749): the ingots (one
-      entity of 3) visible 709-726, LANDED ON 724 ("iron"), gone 727; the poppy visible 732-752, LANDED 747, lying in
-      the bowl through "poppies" (749), gone 753 (C.memo["gm_deliver"]); the four lying poppies 708-771. The baby's
-      head box x 57-80 / y 48-61 % (its chin on the caption band's top edge). The items are tiny at this distance:
-      the story's fallback (the macro) stands.
+      built on the re-voiced frames; the technical review had found the poppy gone before "poppies"): the ingots (one
+      entity of 3) visible 543-557 (released on 540, 3 frames before the cut: in the air on f0), LANDED ON 555
+      ("iron"), gone 558; the poppy visible 554-574, LANDED 569, lying in the bowl through "poppies" (571), gone 575
+      (C.memo["gm_deliver"]); the four lying poppies the whole shot. The baby's head box x 57-80 / y 48-61 % (its chin
+      on the caption band's top edge). The items are tiny at this distance: the story's fallback (the macro) stands.
     NOW (stub = the set's stage_b12): camera "set:b12", focus on the baby; three ingots (one entity) released 15
       frames before "iron" so they land on it, then the hopper held busy to "poppies" + 3 and one poppy released 17
       frames before "poppies" (TWO item entities, as the game's loot: golem_loot gives 3-5 ingots and 0-2 poppies);
       four poppies strewn on the grass, facing the lens; Steve on chest_steve holding an ingot, walking out 3 east /
-      2 north from f0 + 30; the baby on 'poppies' looking at him. Hero: the baby.
+      2 north from "and" (561; f0 + 30 before the re-voice, the same word); the baby on 'poppies' looking at him.
+      Hero: the baby.
     """
     f0, f1 = s.frame_start, s.frame_end
     ingots = C.item("iron_ingot", "gm", count=3, seed=1)
@@ -240,7 +252,7 @@ def gm12_iron(st, s, C, nar):
     C.put(steve, f0, "chest_steve")
     steve.hold("iron_ingot")
     p = steve.pos_at(f0)
-    steve.walk(f0 + 30, [tuple(p), (p.x + 3.0, p.y + 2.0, p.z)])
+    steve.walk(C.at(s, "and"), [tuple(p), (p.x + 3.0, p.y + 2.0, p.z)])     # (f0 + 30 before the re-voice: "and")
     baby = C.actor("baby", "gm")
     C.put(baby, f0, "poppies")
     baby.look_at(f0, steve, ease=0)
@@ -251,9 +263,11 @@ def gm12_iron(st, s, C, nar):
 
 
 def gm24_counts(st, s, C, nar):
-    """BEAT 24  "counts." (of: Apparently that counts.)   frames 1473-1542 (70 f, 2.92 s), sky gold.
-    Words: counts 1473. The last word ends on 1487; the film holds to 1542; the last 6 frames (1537-1542) are black
-    (END_BLACK).
+    """BEAT 24  "counts." (of: Apparently that counts.)   frames 1115-1180 (66 f, 2.75 s), sky gold.
+    Words: counts 1115. The last word ends on 1125; the film holds to 1180; the last 6 frames (1175-1180) are black
+    (END_BLACK). THE MUSIC IS GONE here (films/twentyminutes.py MUSIC "end": "b24": it fades out under "I'm afraid of
+    the zombie" and stops on b24's cut, 1099): this shot plays dry.
+    (RE-VOICED Dec 2: was 1473-1542, 70 f. Every frame below is the new film's unless marked "before".)
     Before: ce23_afraid; after: the end.
 
     STORY (beat 24 from "counts", the story's own fallback: "cut on that word to the low-angle platform framing of line 9
@@ -267,7 +281,7 @@ def gm24_counts(st, s, C, nar):
     MUST BE SEEN, ON WHICH WORD
       frame 1 ("counts" is spoken in the first frames)   CAMS "platform": the empty platform, the four trembling behind
                         the glass (where they stood in ce23: FOUR), the narrator among them
-      1483 (f0 + 10)    the golem APPEARS out of nothing on golem_spawn, huge against the sun, after 10 EMPTY frames
+      1125 (f0 + 10)    the golem APPEARS out of nothing on golem_spawn, huge against the sun, after 10 EMPTY frames
                         (the story review: a pop-in 4 frames after a cut to a framing last seen 37 s before reads as
                         "it was there"; the viewer needs 5-8 frames to take the framing in); it turns its head to the
                         pod, takes one step, begins to slide toward the slot; keep the step off the readable frames
@@ -283,10 +297,11 @@ def gm24_counts(st, s, C, nar):
       big against the sun (43 / 35 %), the four small behind the west glass (61-77 %, y 50-52 %). With FOUR (ce23's
       places) the lead's scout stills out/test/twentyminutes_scout_gm24_counts_1490.png (+ _zones): the golem sharp
       against the sun (45 / 36 %), the four at x 61-85 % seen from BEHIND (shapes; Mom at 85 % in the icon column and
-      behind the librarian's head); _1500.png: mid-step the golem is a pale motion-blurred shape.
-      The lead's probe (as built): hidden 1473-1482, visible from 1483 at -26.50, the step east to -26.17 by 1511, the
-      slide west from about 1514: x -26.83 at 1538, -27.06 at 1542 (the rim falls at -28.7: it never reaches it);
-      head box x 42-54 / y 31-42 % (1507), 26-44 / 27-40 (1542); FOUR's heads on the zombie within 3.0 degrees.
+      behind the librarian's head); _1500.png (before the re-voice): mid-step the golem is a pale motion-blurred shape.
+      The lead's probe (as built on the re-voiced frames): hidden 1115-1124, visible from 1125 at -26.50, the step east
+      to -26.17 by 1153, the slide west from about 1156: x -26.50 at 1174, -26.83 at 1180 (the rim falls at -28.7: it
+      never reaches it; before the re-voice -27.06 at the end); head box x 41-54 / y 31-42 % (1147), 30-47 / 29-41
+      (1180); FOUR's heads on the zombie within 3.0 degrees.
     NOW (stub): CAMS "platform" with gm09's handheld seed, focus on the golem; FOUR trembling; the zombie in its cell;
       the golem spawned on f0 + 10 (empty_from=s: the gm11 golem is long gone), its head to the pod 6 frames later,
       one step at f0 + 28, the slide from the step's end (cut before the rim by the end of the film). Hero: the golem.

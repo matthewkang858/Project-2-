@@ -18,6 +18,11 @@ TAGS: child_sq (sq02, sq03: placed on each shot's first frame, never pre-rolled)
   A new twin: any further "sq..." tag.
 SHARED: CAMS["lip"] (sq02) is the mirror of CAMS["box"] (bx24, the last shot of the film): see films/twoapples_common.py
   SHARED. Keep its lens, stop, distance, eye height and the screen direction of the look.
+RE-VOICED (Dec 2: the client's narrator, am_adam x1.35; films/twoapples.py): sq01 0.73 x as long, sq02 0.74, sq03
+  0.66, sq20 0.84. The frames / words line of each docstring is the new one; every frame number in a MEASURED section
+  that does not say "on the new frames" is am_michael's (1568-frame film; tools/twoapples_revoice_retime prints old
+  -> new). sq01 and sq03 were restaged in the re-voice (the plan review's findings; their docstrings), sq02 and sq20's
+  stubs are word- or shot-relative as they were.
 """
 import math
 
@@ -28,8 +33,8 @@ from films import twoapples_common as TC
 
 def sq01_base(st, s, C, nar):
     """BEAT 1  "In this town, the player has an underground base."
-    frames 1-83 (83 f, 3.46 s), sky dusk, the wall shut. Words: In 8, this 10, town 16, the 30, player 31, has 40, an
-    45, underground 48, base 63. The last word is spoken until 74; after it 9 frames to the cut.
+    frames 1-61 (61 f, 2.54 s), sky dusk, the wall shut. Words: In 8, this 9, town 13, the 21, player 23, has 29, an
+    32, underground 34, base 44. The last word is spoken until 52; after it 9 frames to the cut.
 
     STORY: Dusk on the square, lamp posts lit. From a child's eye height beside the well: a two-wide stone stair cut
     into the grass, torchlight glowing up out of it. Steve crosses in profile and walks down into it without slowing
@@ -44,8 +49,8 @@ def sq01_base(st, s, C, nar):
       "underground"   his head sinking below the grass; the camera pushing in on the glow
       "base" .. end   the empty glowing hole (nothing important in the last 3 frames)
     NO SEE-THROUGH CUTAWAY in this shot: it is the film's first (Stage.see_through loses it there).
-    SHARED: none (the set's b01: C.cam(s, "set:b01", target=steve.head): the aim rides on his head, then eases onto
-      the hole while the camera pushes in from pos0 to pos).
+    SHARED: none (the set's b01 position and push pos0 -> pos; the aim is the stub's own, SQ01_AIM0, then the set's
+      target on the hole).
     NEIGHBOURS: none before (the film opens here); after, sq02_lip (the child alone at the same lip).
     MEASURED (engine/underground.py BEATS 1 and the set's still out/test/twoapples_set_b01_mouth.png): with the walk
       from (5, 6.5) his head is in the picture on frames 0-60 of the shot and in the safe area on 0-53; at the lip
@@ -55,26 +60,54 @@ def sq01_base(st, s, C, nar):
       film's first frames the aim is on Steve walking TOWARD the lens among the houses (frontal), the well and the
       mouth are not in the frame yet; at the lip ("player" 31) his eyes x 67 / y 40 in profile (47 degrees off the
       lens: three-quarter), the well and the sunset behind (sheet tile at 42); on frame 60 his head is at y 62-77 %
-      (sinking, in the caption band). The hook is Steve and the dusk; the director may open on the glowing hole first.
-    STUB NOW: exactly that recipe (Steve from PLACES["steve_in"] down ug_down[1:10] at players.WALK_SPEED, the set's
-      camera, smooth ease as measured). Hero: Steve.
+      (sinking, in the caption band). (Those are am_michael's frames: the lead's first stub.)
+    THE STORY CHECK (plan review): "the first second does not show the glowing hole" (the thing that holds a cold
+      scroller); the lead's decision: frame 1 shows the glowing mouth low in the frame, above the caption band, and
+      Steve walks into the frame toward it. DONE IN THE STUB (re-voice, Dec 2): the aim held on SQ01_AIM0 to
+      "player", then the set's push and the aim easing onto the hole (C.cam_keys: SQ01_U_PLAYER, SQ01_U_BASE); Steve
+      placed so that he reaches the lip LIP_LEAD frames before "player" (from (5, 4.25), at players.WALK_SPEED).
+      A 28 mm lens cannot hold the hole and his start four blocks up the path at once from this side (44 degrees
+      apart): he walks INTO the frame from the right.
+    MEASURED ON THE NEW FRAMES (tools/twoapples_geo, Dec 2): the hole (5, -1, 0.2) at x 23 / y 57 on frame 1 and 12,
+      x 26 / y 56 on "player", x 49 / y 46 on "base", 54 / 44 at the end; Steve enters at the right edge about frame 12
+      (eyes x 108 there), on "player" (23) eyes x 72 / y 30, 55 degrees off the lens (three-quarter; profile is ~65),
+      83 px; on "underground" (34) eyes x 40 / y 45, his head sinking; on "base" (44) under the grass (the eyes behind
+      the grass, the top of his head at the caption band); gone by 52. Still: out/test/twoapples_0.02.png (_zones).
+    STUB NOW: as above. Hero: Steve.
     """
     f0 = s.frame_start
     steve = C.actor("steve", "sq01")
-    start = C.P("steve_in")
+    lip = C.paths["ug_down"][1]                     # (5, 1.0): the lip of the stair, where his head starts to sink
+    # he is at the lip just before "player" (LIP_LEAD): placed that far back along his line, already walking (the
+    # film's first frame)
+    start = (lip[0], lip[1] + players.WALK_SPEED * (C.at(s, "player") - LIP_LEAD - f0) / TC.FPS, 0.0)
     path = [start] + list(C.paths["ug_down"][1:10])
-    steve.place(f0, start, math.pi)
+    steve.place(f0, C.stand(start[:2]), math.pi)
     steve.walk(f0, path, speed=players.WALK_SPEED)
     st.use(s, steve)
-    C.cam(s, "set:b01", target=steve.head, focus=(5.0, 0.6, 0.9), ease="smooth", handheld=0.004)
+    # THE GLOWING HOLE FROM FRAME 1 (the story check: the stub's aim rode his head among the houses and the hole came
+    # into the frame only on "player"): the aim held on SQ01_AIM0 (the mouth low in the frame, the lip on the right:
+    # he walks into the frame toward it and is at the lip in profile on "player"), then the set's b01 push
+    # (pos0 -> pos) and the aim easing onto the hole (the set's target) as his head sinks, on it by "base".
+    # A 28 mm lens cannot hold the hole and his start 4 blocks up the path at once from here (44 degrees apart).
+    cam = C.camera_spec("set:b01")
+    keys = [(f0, 0.0), (C.at(s, "player"), SQ01_U_PLAYER), (C.at(s, "base"), SQ01_U_BASE), (s.frame_end, 1.0)]
+    C.cam_keys(s, None, keys, pos=cam["pos"], target=SQ01_AIM0, pos1=cam["pos1"], target1=cam["target1"],
+               lens=cam["lens"], fstop=cam["fstop"], focus=SQ01_FOCUS, handheld=0.004)
     st.hero(s, "steve", steve)
     C.lights(s, "square")
 
 
+LIP_LEAD = 4           # sq01: Steve reaches the lip this many frames before "player" (in profile there on the word)
+SQ01_AIM0 = (5.03, -0.09, 0.55)  # sq01: the aim to "player" (the mouth at x ~22 / y ~57 on frame 1, the lip at x ~80)
+SQ01_U_PLAYER, SQ01_U_BASE = 0.12, 0.85   # sq01: the share of the push and pan done on "player" and on "base"
+SQ01_FOCUS = (5.0, 0.6, 0.9)     # sq01: the focus (the lip at head height: Steve there on "player", the hole soft-sharp)
+
+
 def sq02_lip(st, s, C, nar):
     """BEAT 2  "My dad got taken down there."
-    frames 84-137 (54 f, 2.25 s), sky dusk, the wall shut. Words: My 86, dad 91, got 99, taken 104, down 113, there
-    121. The last word is spoken until 128; after it 9 frames to the cut.
+    frames 62-101 (40 f, 1.67 s), sky dusk, the wall shut. Words: My 64, dad 67, got 72, taken 76, down 82, there
+    87. The last word is spoken until 92; after it 9 frames to the cut.
 
     STORY: Close on the baby villager alone at the lip of the stairs, three-quarter front with his look cheated toward
     the lens, staring down. The warm glow from below is his key light. The square behind him is empty and out of
@@ -111,8 +144,9 @@ def sq02_lip(st, s, C, nar):
 
 def sq03_push(st, s, C, nar):
     """BEAT 3  "The player walked into him until he was downstairs."
-    frames 138-228 (91 f, 3.79 s), sky dusk, the wall shut. Words: The 140, player 142, walked 152, into 161, him 167,
-    until 180, he 187, was 189, downstairs 193. The last word is spoken until 215; after it 13 frames to the cut.
+    frames 102-161 (60 f, 2.50 s), sky dusk, the wall shut. Words: The 104, player 105, walked 111, into 116, him
+    120, until 125, he 129, was 131, downstairs 134. The last word is spoken until 149; after it 12 frames to the
+    cut.
 
     STORY: The event itself, side-on and low. Dad, a librarian in the book hat, arms crossed, is shoved along the path
     by Steve, who just keeps walking into his back. Dad slides ahead of him in small smooth nudges, as pushed mobs do,
@@ -134,36 +168,65 @@ def sq03_push(st, s, C, nar):
     MEASURED (the set's still out/test/twoapples_set_b03_push.png, 10 frames before dad's drop): dad x 46 / y 38 (book
       hat, face to the lens), Steve x 72 / y 39 at his back, the child's head a soft brown block bottom right (x 88 /
       y 67). Palette ok.
-    STUB NOW: U.push pre-rolled PUSH_PRE frames, so that dad drops on about "downstairs"; dad's head held on a point
-      beside the lens; the child at ta_push_kid looking at dad. Locked camera with the handheld (dad's slide moves from
-      frame 1). Heroes: dad, Steve.
+    THE STORY / TECHNICAL CHECK (plan review, MEASURED PROBLEM of the first stub, am_michael frames): with the set's
+      LOCKED b03 dad's eyes were at x 126 % and Steve's at 150 % on the first frame (both out of the picture: the
+      camera sees the push path only from y 1.9 south), dad entered about 157-160, and nothing moved for 1.7 s after
+      his drop. FIXED IN THE STUB (re-voice, Dec 2): the camera position stays the set's b03, but the aim RIDES THE
+      PUSH (C.cam_keys): from between dad and Steve on frame 1 (PAN_LEAD) to dad's eyes just after his drop
+      (PAN_END_DY / _DZ: Steve stays in), on him 4 frames after the drop, then the handheld; the push starts
+      PUSH_TO_DROP frames before "downstairs". The extra 2-3 steps down (the review's suggestion) are NOT in it:
+      engine.underground.push stops the player at the lip (he never follows him down) and the game's friction stops
+      dad after one step; with the fast voice the hold after the drop is 23 frames (was 40), inside the 0.65 s pause
+      the story asks for (the drop).
+    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2): U.push drops dad on 134 = "downstairs" exactly
+      (C.memo["sq_push"]: drops [134], about 1.16 blocks/s); dad's eyes x 43 / y 49 on frame 1 (102), 43 / 48 on
+      "walked" (111), 48 / 44 on "until" (125), 40 / 51 on the drop, 38 / 52 held to the cut; Steve at his back x 63 / y
+      51 on frame 1, 67-69 / 43 from the drop; dad 24-53 degrees off the lens (his head turned back to us), Steve 87-111
+      (profile); the child's soft head bottom middle on frame 1 (eyes x 40 / y 78, head x 16-61 %), sliding right
+      with the pan to the corner (x 92 % on 125, out of the frame's right edge from the drop). Heroes inside the safe
+      area: dad x 38-43 / y 53-56, Steve x 63-69 / y 47-55. Still: out/test/twoapples_4.208.png (_zones).
+    STUB NOW: as above. Heroes: dad, Steve.
     """
-    f0 = s.frame_start
+    f0, f1 = s.frame_start, s.frame_end
     A = C.A
     dad = C.actor("dad", "sq")
     steve = C.actor("steve", "sq03")
     kid = C.actor("child", "sq")
-    fp = f0 - PUSH_PRE
+    drop = C.at(s, "downstairs")
+    fp = drop - PUSH_TO_DROP                      # pre-rolled: dad and Steve are in no shot before
     path = list(C.paths["ug_push"]) + [(A["ug_push_start"][0], -2.0, 0.0)]
-    U.push(steve, dad, fp, path, C.v.world)
+    r = U.push(steve, dad, fp, path, C.v.world)
+    C.memo["sq_push"] = r
     cam = C.camera_spec("set:b03")
     dad.look_at(fp, (cam["pos"][0], cam["pos"][1] - 0.6, 1.4), ease=0)
     C.put(kid, f0, "ta_push_kid")
     kid.look_at(f0, dad, ease=0)
     st.use(s, dad, steve, kid)
-    C.cam(s, "set:b03", focus=dad.head, handheld=0.008)
+    # THE PAN RIDES THE PUSH (the story check: the set's locked b03 sees the path only from y 1.9 south, so on the
+    # first frame dad was at x 126 % and Steve at 150 %, and nothing moved for 1.7 s after the drop): the same
+    # camera position, the aim from between them on frame 1 to dad's head just after his drop on "downstairs"
+    # (C.cam_keys: at speed on frame 1, on him by the drop, then the hold with the handheld)
+    d0, p0 = dad.eye_point(f0), steve.eye_point(f0)
+    t0 = tuple(d0[i] + PAN_LEAD * (p0[i] - d0[i]) for i in range(3))
+    landed = (r.get("drops") or [drop])[0]
+    t1 = tuple(dad.eye_point(landed + 4)[i] + (0.0, PAN_END_DY, PAN_END_DZ)[i] for i in range(3))
+    C.cam_keys(s, None, [(f0, 0.0), (landed + 4, 1.0), (f1, 1.0)], pos=cam["pos"], target=t0, pos1=cam["pos"],
+               target1=t1, lens=cam["lens"], fstop=cam["fstop"], focus=dad.head, handheld=0.008)
     st.hero(s, "dad", dad)
     st.hero(s, "steve", steve)
     C.lights(s, "push")
 
 
-PUSH_PRE = 12          # sq03: the push begins this many frames before the shot (dad drops 59 frames after it begins)
+PUSH_TO_DROP = 59      # sq03: U.push's first drop comes this many frames after the push begins (ug_push_start -> the
+#                        lip at about 1.1 blocks/s in the game's taps): the push starts that long before "downstairs"
+PAN_LEAD = 0.35        # sq03: the first frame's aim: this share of the way from dad's eyes toward Steve's
+PAN_END_DY, PAN_END_DZ = 0.35, 0.1   # sq03: the pan's end: dad's eyes after the drop, this much north / up (Steve in)
 
 
 def sq20_grow(st, s, C, nar):
     """BEAT 20  "Babies grow up in twenty minutes."
-    frames 1210-1277 (68 f, 2.83 s), sky dusk, the wall shut. Words: Babies 1212, grow 1224, up 1230, in 1235, twenty
-    1239, minutes 1247. The last word is spoken until 1258; after it 19 frames to the cut.
+    frames 882-938 (57 f, 2.38 s), sky dusk, the wall shut. Words: Babies 884, grow 891, up 896, in 899, twenty 902,
+    minutes 908. The last word is spoken until 914; after it 24 frames to the cut.
 
     STORY: The square at the same dusk. Two baby villagers chase each other round the well, staggered. The one in front
     runs behind the well as a baby and comes out the other side full size, and slows to a walk. The other keeps
@@ -202,6 +265,12 @@ def sq20_grow(st, s, C, nar):
       the hidden run (undead.vanish / appear by hand instead of swap_hidden's middle), the grown-up out by "minutes"
       (1247) and slowing to a walk; (3) the second child on its OWN route that stays in the open and runs past the
       glowing mouth (not the same circuit). The story's fallback stands: the swap in the open on a single frame.
+    RE-VOICED (Dec 2): every frame above is am_michael's (1210-1277). Now 882-938: "Babies" 884, "grow" 891, "up" 896,
+      "minutes" 908, the words end on 914 and 24 frames follow (b20's pause opened from 0.9 to 1.1 s for this shot:
+      the grown-up out and slowing to a walk, the other child running on, after the words). The stub on the new frames
+      (C.memo["sq_swap"]): the front child hidden 898-937, the swap on 918, so the grown-up comes out only at the cut:
+      THE RESTAGE ABOVE IS STILL THE DIRECTOR'S (the grown-up out by "minutes", 908). The music's turnaround hit lands
+      on 937 (films/twoapples.py MUSIC): the cut to bx21 two frames later.
     STUB NOW: the set's staging pre-rolled. Heroes: the two children.
     """
     f0, f1 = s.frame_start, s.frame_end

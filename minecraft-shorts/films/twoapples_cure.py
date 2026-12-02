@@ -22,6 +22,12 @@ SWIRLS (engine/undead.py; the game's colours): weakness dark grey (the splash po
   (the cure: the first ones rise in cu15, streaming in cu16, up to the swap in cu17), nausea dark purple (after the
   swap: cu17, the last ones in cu18). Swirls are emitted per shot, facing that shot's camera (camera=s); particles in
   the air live on into the next shot of this sequence (no time jump between them).
+  THE TECHNICAL CHECK (plan review) measured 4-6 carried swirl meshes on the first frames of cu16, cu17, cu18 and
+  cu19, still turned to the previous shot's camera. DECIDED (the lead, Dec 2): ACCEPTED. The cure runs on in story
+  time across these cuts, the carried swirls are few and gone within a second, and a C.time_jump at each cut would
+  empty the air on the first frame of every shot (each shot's own emission starts there): a worse jump. If one reads
+  edge-on in motion (cu19's side view of cu18's nausea swirls is the likeliest), call C.time_jump(s.frame_start) in
+  that shot only.
 ITEMS: the splash potion is thrown by undead.throw_potion (no bottle in his hand: the engine's note); the golden apple
   in Steve's hand (Player.hold("golden_apple")) in cu13 and cu14, GONE in cu15; the emerald (Player.hold("emerald"))
   in cu17; dad's enchanted book on his crossed arms (C.book, with its glint and its end frame) in cu17; the book in
@@ -31,7 +37,14 @@ THE STORY'S RULES: "He only ever brings one": one apple, no montage of repeats (
   so it reads in a wide. Zombie dad does not react to the potion or the apple.
 TAGS: zdad_cu, dad_cu, farmer_cu, fletcher_cu, cleric_cu (C.cells(s, "cu"): placed on each shot's first frame),
   steve_cu13 ... steve_cu18 (one Steve per shot: each holds another item). A new twin: any further "cu..." tag.
-SHARED: none of the cameras (each is its shot's own; the stubs use the set's b13-b19).
+SHARED: none of the cameras (each is its shot's own; the stubs use the set's b13-b19; cu14 its own beside the hand).
+LENS AND TORCH (the technical check): the cu15 lens start (14.75, -10.50, -8.30) and cu17's (14.00, -10.35, -8.05)
+  are 0.1-0.3 block in front of the dad torch (14, -11, F+1), inside its (non-solid) block (so are tu09's and
+  tu12's): do not move them north, or the lens sits in the torch's model and bloom.
+RE-VOICED (Dec 2: the client's narrator, am_adam x1.35; films/twoapples.py): every shot is about 0.7 x as long. The
+  frames / words line of each docstring is the new one; every frame number in a MEASURED section that does not say
+  "on the new frames" is am_michael's (1568-frame film; tools/twoapples_revoice_retime prints old -> new). The time-
+  dependent code of the stubs is word-relative (C.at) or tied to the shot's own frames; nothing absolute.
 """
 import math
 
@@ -42,8 +55,8 @@ from films import twoapples_common as TC
 
 def cu13_potion(st, s, C, nar):
     """BEAT 13  "The player throws a potion and feeds him a golden apple."
-    frames 781-868 (88 f, 3.67 s), sky under, the wall open. Words: The 783, player 785, throws 793, a 802, potion
-    803, and 823, feeds 826, him 835, a 839, golden 841, apple 853. The last word is spoken until 863; after it 5
+    frames 565-627 (63 f, 2.62 s), sky under, the wall open. Words: The 567, player 568, throws 575, a 581, potion
+    582, and 595, feeds 597, him 603, a 606, golden 607, apple 615. The last word is spoken until 622; after it 5
     frames to the cut.
 
     STORY: Side-on along the counter. One casual arm swing from Steve: a splash potion crosses the counter and breaks
@@ -64,8 +77,14 @@ def cu13_potion(st, s, C, nar):
       (x 28 / y 44), Steve right (x 76 / y 45) with the apple, the splash in the air between them. COUNTER_BOUNCE at
       70 W (the engine's 35 W clipped his trousers at the hall's light: min channel 11 against 12; now 16) and
       DAD_SIDE_FILL. Somewhat cramped (the set builder's note).
-    STUB NOW: the throw THROW_LEAD frames before "throws"; the apple in the left hand raised from "golden". Heroes:
-      zombie dad, Steve.
+    THE STORY / TECHNICAL CHECK (plan review): the first stub held the apple in Steve's LEFT hand here and in his RIGHT
+      in cu14. FIXED: one hand, the right (the game throws and feeds with the main hand; with an apple in the main hand
+      a right-click would eat it): the apple comes into the right hand APPLE_SWITCH frames after the throw starts (the
+      hotbar switch), raised from "golden" - 4; cu14 keeps him at ug_counter_steve, the same place.
+    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2): the throw from 572 ("throws" 575), the potion hits on
+      576 (C.memo["cu_hit"]); the raise from 603 ("golden" 607).
+    STUB NOW: the throw THROW_LEAD frames before "throws"; the apple in the right hand from the throw + APPLE_SWITCH,
+      raised from "golden". Heroes: zombie dad, Steve.
     """
     f0 = s.frame_start
     cells = C.cells(s, "cu", dad_role="zdad")
@@ -94,8 +113,8 @@ APPLE_SWITCH = 8       # cu13: the apple is in his (right) hand this many frames
 
 def cu14_apple(st, s, C, nar):
     """BEAT 14  "He only ever brings one."
-    frames 869-916 (48 f, 2.00 s), sky under, the wall open. Words: He 871, only 875, ever 887, brings 894, one 903.
-    The last word is spoken until 910; after it 6 frames to the cut.
+    frames 628-663 (36 f, 1.50 s), sky under, the wall open. Words: He 630, only 632, ever 639, brings 644, one 650.
+    The last word is spoken until 656; after it 7 frames to the cut.
 
     STORY: Close on the single golden apple in Steve's hand, torchlit, the brightest thing in the frame. The green face
     is soft behind it.
@@ -115,8 +134,15 @@ def cu14_apple(st, s, C, nar):
     MEASURED (the set's still out/test/twoapples_set_b14_apple.png): the apple centred (x 50 / y 50) and the brightest
       thing in the frame; the green face soft at the top-right edge (a little higher aim shows more of it, the apple
       then sinks toward the caption band).
-    STUB NOW: the set's staging, a slow push toward the apple (APPLE_PUSH) so frame 1 moves. Hero: the apple (Steve's
-      right hand; the apple is his held item).
+    THE TECHNICAL CHECK (plan review): the hero was his ARM (off the frame: tools/twoapples_palette failed every run),
+      the apple's bottom in the caption band, the green face a sliver. FIXED: the hero is the apple itself (the object
+      Player.hold returns = C.held(steve)); Steve stays at ug_counter_steve (cu13's place) and the set's b14 camera is
+      carried there (_b14_beside), a little lower (APPLE_CAM_DZ) and aimed a little over the apple (APPLE_AIM_DZ).
+    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2): the apple x 50 / y 55 on frame 1, "one" (650) and the
+      end (hero; above the caption band); zombie dad x 69 / y 21 (hero, inside the safe area). Not rendered or
+      palette-checked after the fix: tools/twoapples_palette 650 is the director's first check.
+    STUB NOW: the apple in his raised right hand, a slow push toward it (APPLE_PUSH) so frame 1 moves. Heroes: the
+      apple, zombie dad.
     """
     f0, f1 = s.frame_start, s.frame_end
     cells = C.cells(s, "cu", dad_role="zdad")
@@ -161,8 +187,8 @@ APPLE_CAM_DZ = -0.08   # cu14: the camera this much lower than the set's b14 (zo
 
 def cu15_two(st, s, C, nar):
     """BEAT 15  "I always hope he'll bring two."
-    frames 917-971 (55 f, 2.29 s), sky under, the wall open -> shut. Words: I 919, always 922, hope 932, he'll 938,
-    bring 942, two 948. The last word is spoken until 958; after it 13 frames to the cut.
+    frames 664-705 (42 f, 1.75 s), sky under, the wall open -> shut. Words: I 666, always 668, hope 674, he'll 678,
+    bring 681, two 685. The last word is spoken until 692; after it 13 frames to the cut.
 
     STORY: The apple is gone from Steve's hand, which drops out of frame. The first yellow swirls rise off zombie dad.
     The camera drifts past his shoulder toward the black doorway behind him. Nothing comes out of it. On the last word
@@ -195,8 +221,8 @@ def cu15_two(st, s, C, nar):
 
 def cu16_shakes(st, s, C, nar):
     """BEAT 16  "Dad shakes for five minutes."
-    frames 972-1022 (51 f, 2.12 s), sky under, the wall shut. Words: Dad 974, shakes 981, for 990, five 994, minutes
-    1003. The last word is spoken until 1014; after it 8 frames to the cut.
+    frames 706-741 (36 f, 1.50 s), sky under, the wall shut. Words: Dad 708, shakes 712, for 718, five 721, minutes
+    727. The last word is spoken until 734; after it 7 frames to the cut.
 
     STORY: Wide down the aisle. Zombie dad shakes in his cell on the left, yellow swirls streaming up off him. In the
     middle of the aisle Steve jumps on the spot, again and again, looking at nothing. Farmer, fletcher and cleric
@@ -213,8 +239,12 @@ def cu16_shakes(st, s, C, nar):
       out). Cast: C.cells(s, "cu", dad_role="zdad"), C.actor("steve", "cu16") at ug_jump_spot.
     NEIGHBOURS: before, cu15_two (the wall shut); after, cu17_emerald (the swap, the trade).
     RISKS (story): the game's cure shake is a fine tremble that vanishes in a wide: enlarged here; if it still does
-      not read, move in to a medium shot of dad with Steve jumping soft in the background. jump_loop keys the
-      open-air jump: his head clips 0.05 into the aisle's ceiling for about 2 frames at each top (not looked at yet).
+      not read, move in to a medium shot of dad with Steve jumping soft in the background.
+    THE TECHNICAL CHECK (plan review): U.jump_loop keys the open-air jump: Steve's head went up to 0.167 into the
+      aisle's ceiling on 13 of 51 frames (visible: his hair cut flat at the top of a jump). FIXED: C.under_ceiling
+      clamps the root's height keys so the head stays under F + 3 (the game's hitbox stops at 1.2 under a 3-high
+      ceiling). MEASURED ON THE NEW FRAMES (tools/twoapples_probe --ceiling cu16_shakes, Dec 2): the highest head
+      point -7.010 against the ceiling's -7.000: 0 frames into it.
     MEASURED (the set's still out/test/twoapples_set_b16_aisle.png, the top of a jump): zombie dad with yellow swirls
       at the left (x 16 / y 44), the three in their windows, Steve at the top of a jump (x 74 / y 31), the lantern
       right of him, the aisle falling into darkness; Steve's trousers 36: ok.
@@ -241,9 +271,8 @@ JUMP_PRE = 6           # cu16: the jump loop begins this many frames before the 
 
 def cu17_emerald(st, s, C, nar):
     """BEAT 17  "Then he's dad again, and Mending costs one emerald."
-    frames 1023-1103 (81 f, 3.38 s), sky under, the wall shut. Words: Then 1025, he's 1027, dad 1031, again 1039, and
-    1054, Mending 1057, costs 1068, one 1078, emerald 1084. The last word is spoken until 1097; after it 6 frames to
-    the cut.
+    frames 742-797 (56 f, 2.33 s), sky under, the wall shut. Words: Then 744, he's 746, dad 749, again 754, and 763,
+    Mending 764, costs 772, one 778, emerald 782. The last word is spoken until 791; after it 6 frames to the cut.
 
     STORY: Over Steve's shoulder at the counter. Between one frame and the next the shaking stops and the librarian
     stands there again: pink skin, same hat, no burst, only dark purple swirls drifting off him. Steve holds up a single
@@ -299,8 +328,8 @@ EMERALD_RAISE = 55.0   # cu17: Steve's arm (degrees): the emerald low in the fra
 
 def cu18_saved(st, s, C, nar):
     """BEAT 18  "Dad thinks the player saved him."
-    frames 1104-1154 (51 f, 2.12 s), sky under, the wall shut. Words: Dad 1106, thinks 1115, the 1121, player 1122,
-    saved 1131, him 1141. The last word is spoken until 1147; after it 7 frames to the cut.
+    frames 798-836 (39 f, 1.62 s), sky under, the wall shut. Words: Dad 800, thinks 806, the 810, player 812, saved
+    818, him 825. The last word is spoken until 829; after it 7 frames to the cut.
 
     STORY: Portrait of dad. His head follows Steve walking away up the aisle with the book until it reaches its stop,
     and stays turned that way. The book's glint goes soft in the distance.
@@ -343,8 +372,8 @@ def cu18_saved(st, s, C, nar):
 
 def cu19_behind(st, s, C, nar):
     """BEAT 19  "He never looks behind him."
-    frames 1155-1209 (55 f, 2.29 s), sky under, the wall shut. Words: He 1157, never 1160, looks 1167, behind 1174,
-    him 1186. The last word is spoken until 1192; after it 17 frames to the cut.
+    frames 837-881 (45 f, 1.88 s), sky under, the wall shut. Words: He 839, never 841, looks 846, behind 851, him
+    859. The last word is spoken until 864; after it 17 frames to the cut.
 
     STORY: Same cell from the side and lower, through the end wall, so the wall behind him is in the picture. Dad still
     gazes up the aisle. The camera slides slowly off his face onto the stone directly behind his back, the seam of the

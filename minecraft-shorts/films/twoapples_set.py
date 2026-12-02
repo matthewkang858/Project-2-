@@ -230,6 +230,12 @@ the beat says, and looked at; the numbers are where the hero lands in the frame,
     b23 kill    under. U.CAMERAS["b23_kill"], 24 mm f/2.8: Steve at ta_kill_steve with the iron sword (x 73 / y 39),
                 the zombie at ta_kill_zombie: steve.attack(f), undead.die(z, f, camera=s, attacker=steve) - red,
                 knocked back, tipping over by the steps on the still (f + 12).
+                VERDICT CORRECTED (the plan's technical check; the lead, Dec 2): NOT a pass. On this still the zombie
+                is half inside the aisle's south wall: undead.die without max_back knocks him from ta_kill_zombie
+                (facing north-east) to (2.14, -12.74), inside the deepslate at (2, -13) / (3, -13), and the rotten
+                flesh drops in the wall with him. Do not stage the kill this way: films/twoapples_box.py bx23 puts
+                the zombie at KILL_ZOMBIE (4.95, -11.55), south of Steve, facing north (he tips over west, along
+                the aisle), with max_back 0.12 (tools/twoapples_probe --bodies: nothing in a wall).
     b24 box     under. NEW, THE MIRROR OF b02: pos (16.9, -14.6, F+0.85), target (14.5, -15.5, F+0.6), 50 mm f/2.0
                 (b02's lens, b02's distance 2.4, b02's eye height), pan to pos1 (16.9, -14.5, F+0.95) / target1
                 (14.35, -13.6, F+1.3) (dad's back and book hat beyond the doorway); see ug_box_side + ug_slot +

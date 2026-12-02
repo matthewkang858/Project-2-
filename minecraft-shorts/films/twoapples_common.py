@@ -127,8 +127,8 @@ FROM THE SET BUILDER AND THE ENGINE (measured; films/twoapples_set.py docstring,
   - During the 12 red hurt frames Stage.hero finds a hurt head hidden: stills before or after a blow.
   - Walking legs smear with motion blur (bx08: the boots are sharp on the legs-together frames only).
   - cu18: the book's glint in the distance and dad's face are not in one frame (Steve walks under the lens).
-  - jump_loop keys the open-air jump (1.252): under the aisle's ceiling his head clips 0.05 into it for about 2 frames
-    at each top (cu16: not looked for yet).
+  - jump_loop keys the open-air jump (1.252): under the aisle's ceiling his head went up to 0.17 into it (the technical
+    check of the plan: 13 of cu16's frames): C.under_ceiling clamps it (cu16; measured: 0 frames into it).
   - fx.hold_out without frame_end keeps the item visible in every later shot: C.book gives it its end.
   - The see-through end pier and end wall still cast shadows: a character behind them is in their shade (cu13's
     COUNTER_BOUNCE and the dad-side glow).
@@ -152,6 +152,13 @@ SCOUTED (look at these before you stage a beat)
     twoapples_pal_bx24_kept_1484.png / _1500.png   tools/twoapples_palette in the film build: no failure
   Side by side (the lead's scratch composites, not kept): sq02 (the set's b02 still, the stub's own staging) against
   bx24's hold: the mirror holds (eyes x 49 / y 44 against x 50 / y 46, 138 against 130 px).
+  THE RE-VOICE (Dec 2, the new frames; render.py --still at final quality, --zones)
+    twoapples_0.02.png / _zones       sq01 frame 1: the stair mouth low left (x 23 / y 57), the well, the dusk; Steve
+                                      walks in from the right about frame 12
+    twoapples_4.208.png / _zones      sq03 frame 102: dad (book hat, face to us) with Steve at his back, the child's
+                                      big soft head bottom middle
+    twoapples_revoice/tu07_300_ride_b_zones.png, tu07_334_ride_b_zones.png    tu07 on "hall" (the cleric reads, the
+                                      ride smears the bars) and on "room" (dad looks up into the lens)
 
 Coordinates: Blender blocks, +X east, +Y north, +Z up; the square's ground 0.0 (a dirt path 1/16 lower), the hall's
 floor F = -10. The well's stone x -3..2, y -3..2; the stair mouth x 4..5, y -3..0 (ug_lip (4.85, 1.42, 0)); house_a's
@@ -193,7 +200,8 @@ def build_set(scene):
 # ----------------------------------------------------------------------------------------------------------------
 PLACES = {
     # ---- the square (sq01-03, sq20)
-    "steve_in": (5.0, 6.5, 0.0),          # sq01: Steve's start, north of the mouth (walks ug_down into it)
+    "steve_in": (5.0, 6.5, 0.0),          # sq01's first stub: Steve's start (am_michael's timing); the re-voiced stub
+    #                                       places him from the words (films/twoapples_square.py sq01_base)
     # ---- the house (ev04, ev05): the red bed's foot (ta_kid_bed_foot = ta_kid_bed_door, z 1.56 on the mattress)
     "door_in": TS.DOOR_IN,                # house_a's door at a child's look height (ev05: he faces it)
     "gable_pane": TS.GABLE_PANE,          # the gable window over the bed wall (the indigo dusk in it)
@@ -655,9 +663,11 @@ class TwoApples:
 
     def wall_open(self, frame, who="", **kw):
         """Open dad's back wall with the lever flipped on `frame` (engine.underground open_wall: player=steve for
-        his flip, repeater=4 for the 12-frame wait, sync="hand", relight=(st, s) in bx24). Only in the shot the wall
-        plan names (tu09, bx24). If it is already open it does nothing and returns None (redstone raises on opening an
-        open door). Returns open_wall's dict(flip, open, open_end, hand)."""
+        his flip, repeater=N for a wait of 2 + 2N game ticks (N=4: 12 frames), sync="hand", relight=(st, s) in bx24).
+        open_wall's docstring says repeater 1..4 (ONE repeater); it does not cap it, and a longer delay is a legal
+        chain of repeaters hidden behind the pier (4 + 4 + 1 = 9: tu09's wall_delay, from the words). Only in the shot
+        the wall plan names (tu09, bx24). If it is already open it does nothing and returns None (redstone raises on
+        opening an open door). Returns open_wall's dict(flip, open, open_end, hand)."""
         if self.wall_is_open(frame):
             print("[twoapples] wall_open(%d) by %s: the wall is already open" % (frame, who or "?"))
             return None

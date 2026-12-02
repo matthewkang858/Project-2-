@@ -75,18 +75,25 @@ def main(argv):
             print("  golem %-12s %s" % (s.name, " ".join(out)))
         items = sorted(n for n in st.cast if n.startswith(("iron_ingot", "poppy")))
         seen = {n: [] for n in items}
-        for f in range(700, 775):
+        g12 = by["gm12_iron"]                   # (the frames follow the narration: nothing here is a fixed frame)
+        i0, i1 = g12.frame_start - 8, g12.frame_end + 4
+        for f in range(i0, i1):
             scene.frame_set(f)
             for n in items:
                 if visible(st.cast[n]):
                     seen[n].append(f)
         for n in items:
-            print("  item %-14s visible %s" % (n, "%d-%d" % (seen[n][0], seen[n][-1]) if seen[n] else "never (700-774)"))
+            print("  item %-14s visible %s" % (n, "%d-%d" % (seen[n][0], seen[n][-1]) if seen[n]
+                                                 else "never (%d-%d)" % (i0, i1 - 1)))
         if "gm_deliver" in C.memo:
             print("  gm12 deliver plans (landed, gone): %s" % (C.memo["gm_deliver"],))
         bed2 = [o for o in C.P_.bed2.objects() if o.type == "MESH"]
         rows = []
-        for f in (1, 485, 1033, 1255, 1256, 1300, 1302, 1303, 1304, 1305, 1337, 1338, 1400, 1473, 1542):
+        g21 = by["gr21_count"]
+        b2 = C.bed2_frame or g21.frame_start
+        for f in sorted({1, by["gm09_golem"].frame_start, by["gr16_mom"].frame_end, g21.frame_start - 1,
+                         g21.frame_start, b2 - 2, b2 - 1, b2, b2 + 1, g21.frame_end, by["gp22_step"].frame_start,
+                         by["ce23_afraid"].frame_start, by["gm24_counts"].frame_start, ses.film.shots[-1].frame_end}):
             scene.frame_set(f)
             rows.append("%d:%s" % (f, "V" if any(not o.hide_render for o in bed2) else "h"))
         print("  bed2 %s" % " ".join(rows))
@@ -95,7 +102,8 @@ def main(argv):
             if c is None:
                 continue
             vs = []
-            for f in (1176, 1177, 1178, 1179):
+            e = C.nar.at("ended", sentence="b19")
+            for f in (e - 2, e - 1, e, e + 1):
                 scene.frame_set(f)
                 vs.append("%d:%s" % (f, "V" if visible(c) else "h"))
             print("  swap %-12s %s" % (name, " ".join(vs)))

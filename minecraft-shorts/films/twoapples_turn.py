@@ -27,7 +27,12 @@ DAD: a villager (C.actor("dad", "tu")) to tu12's last blow, where U.infect_in_ce
   Stage.hero finds his head hidden (stills before or after a blow).
 TAGS: dad_tu, zdad_tu, farmer_tu, fletcher_tu, cleric_tu (C.cells(s, "tu"): placed on each shot's first frame),
   steve_tu09. A new twin: any further "tu..." tag.
-SHARED: none of the cameras (each is its shot's own; the stubs use the set's b07, b09, b10, b11, b12).
+SHARED: none of the cameras (each is its shot's own; the stubs use the set's b09, b10, b11, b12; tu07 its own ride).
+RE-VOICED (Dec 2: the client's narrator, am_adam x1.35; films/twoapples.py): every shot is about 0.72 x as long. The
+  frames / words line of each docstring is the new one; every frame number in a MEASURED section that does not say
+  "on the new frames" is am_michael's (1568-frame film; tools/twoapples_revoice_retime prints old -> new). The time-
+  dependent code of the stubs is word-relative (C.at) except where a constant says otherwise; tu07's ride keys and
+  tu09's wall delay were re-tied to the words in the re-voice.
 """
 from engine import underground as U
 from films import twoapples_common as TC
@@ -35,8 +40,8 @@ from films import twoapples_common as TC
 
 def tu07_hall(st, s, C, nar):
     """BEAT 7  "It's a trading hall, and dad has the last tiny room."
-    frames 402-489 (88 f, 3.67 s), sky under, the wall shut. Words: It's 404, a 407, trading 409, hall 418, and 434,
-    dad 437, has 446, the 450, last 452, tiny 461, room 473. The last word is spoken until 482; after it 7 frames to
+    frames 288-347 (60 f, 2.50 s), sky under, the wall shut. Words: It's 290, a 293, trading 294, hall 300, and 309,
+    dad 311, has 318, the 320, last 322, tiny 328, room 334. The last word is spoken until 341; after it 6 frames to
     the cut.
 
     STORY: A new angle on the hall, not the counter ride of the earlier films: the ceiling is off for the camera and we
@@ -58,19 +63,35 @@ def tu07_hall(st, s, C, nar):
     RISKS (story): the look down may read as a model (wall tops, bars from above, the dark beyond the set; faces under
       hats except dad's). Fallback: the proven ride along the counter, but from a child's eye height, about 0.7 block
       above the floor, looking up at the faces over their job blocks. The set builder's note: a low camera west of
-      x 6.5 loses the farmer's window behind the front row's solid pier at x 6: such a ride starts east of it. NOT
-      BUILT; a 45-degree look from above the aisle was tried and dropped (the front row's top bars cross every face).
+      x 6.5 loses the farmer's window behind the front row's solid pier at x 6: such a ride starts east of it. A
+      45-degree look from above the aisle was tried and dropped (the front row's top bars cross every face).
+      THE FALLBACK IS NOW THE STUB (the lead's choice in the fix pass of the plan review: the look down read as a
+      cutaway model in every look at it, and the technical check measured hats in the caption band and dad out of the
+      frame until after "dad"): the counter ride TU07_RIDE at 0.75 above the floor, C.cam_keys on the words.
     MEASURED (the set's stills out/test/twoapples_set_b07_down_start.png, _b07_down.png): hats in the pockets; dad's
       face looks up at us at the end (x 54 / y 50), the box lid and the lever (x 35 / y 74: under the caption band).
       DOWN_FILL (120 W) lifts the pockets (the start still was rendered before it: darker). It still reads partly as a
       cutaway model (weak pass).
-    STUB NOW: the set's staging; dad's head front, then up at the lens's end position from "last". Hero: dad.
+    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2; the ride at y -11.0, then moved back to -10.55): the
+      fletcher's face x 47 / y 45 on "trading" (294), the cleric's x 25 / y 48 on "hall" (300), the hats at y 31-55 %
+      (none in the caption band); dad's book hat enters at the left edge on "dad" (311: eyes x 7 %), x 34 / y 48 on
+      "last" (322), x 57 / y 46 on "room" (334), looking up into the lens (1 degree off), 117 px. Stills:
+      out/test/twoapples_revoice/tu07_300_ride_a_zones.png (y -11.0) and _ride_b_ (y -10.55, kept), tu07_334_ride_b:
+      on "hall" the cleric reads, the bars and the counter SMEAR (the ride is 4.1-4.6 blocks/s past faces 2.5-3 blocks
+      away: the fast voice gives it 23 frames to "dad" where am_michael gave 35); on "room" dad in the book hat looks up
+      into the lens over the lectern, the bars above: reads. DIRECTOR: if the smear on "trading hall" is too much in
+      motion, start the ride east of the farmer (fewer hats, slower) or let dad's hat enter after "dad".
+    STUB NOW: the ride (TU07_RIDE, keys on "dad" / "last" / "room": TU07_AT_DAD, TU07_AT_LAST); dad's head front,
+      then up at the lens's end position from "last" - DAD_LOOK_LEAD. Hero: dad.
     """
     A = C.A
     cells = C.cells(s, "tu")
     dad = cells["dad"]
     dad.look_at(C.at(s, "last") - DAD_LOOK_LEAD, TU07_RIDE["pos1"], ease=10)     # he looks down at the child
-    C.cam_keys(s, None, [(s.frame_start + d, u) for d, u in TU07_KEYS], handheld=0.004, **TU07_RIDE)
+    f0, f1 = s.frame_start, s.frame_end
+    keys = [(f0, 0.0), (C.at(s, "dad"), TU07_AT_DAD), (C.at(s, "last"), TU07_AT_LAST),
+            (C.at(s, "room") - 3, 0.985), (f1, 1.0)]          # word-relative: the ride is the voice's clock
+    C.cam_keys(s, None, keys, handheld=0.004, **TU07_RIDE)
     C.rack(s, dad, C.at(s, "dad"), frames=12)          # the windows sharp on the ride, then dad from "dad"
     st.hero(s, "dad", dad)
     C.lights(s, "hall")
@@ -79,16 +100,19 @@ def tu07_hall(st, s, C, nar):
 # tu07: THE COUNTER RIDE AT A CHILD'S EYE HEIGHT (the story's fallback, the lead's choice: the look down read as a
 # cutaway model in every look at it). East along the aisle 0.75 above the floor, looking up through the windows at
 # the faces over their job blocks; from east of the solid pier at x 6 (the set builder's note) to dad's window.
-TU07_RIDE = dict(pos=(6.85, -11.0, TC.F + 0.75), target=(8.3, -13.6, TC.F + 1.45),
-                 pos1=(13.05, -11.05, TC.F + 0.78), target1=(14.65, -13.4, TC.F + 1.5), lens=24.0, fstop=2.8)
-TU07_KEYS = ((0, 0.0), (35, 0.72), (50, 0.88), (68, 0.985), (87, 1.0))   # (frames into the shot, share of the ride)
+TU07_RIDE = dict(pos=(6.85, -10.55, TC.F + 0.75), target=(8.3, -13.6, TC.F + 1.45),
+                 pos1=(13.05, -10.6, TC.F + 0.78), target1=(14.65, -13.4, TC.F + 1.5), lens=24.0, fstop=2.8)
+TU07_AT_DAD = 0.72     # tu07: the share of the ride done on "dad" (dad's window coming in) ...
+TU07_AT_LAST = 0.88    # ... and on "last"; 0.985 three frames before "room", 1.0 on the last frame (C.cam_keys). With
+#                        am_michael these were fixed offsets (35 / 50 / 68 / 87 frames into an 88-frame shot); now
+#                        the keys sit on the words, so the same ride takes 23 frames to "dad" instead of 35 (faster)
 DAD_LOOK_LEAD = 4      # tu07: dad's head turns down to the lens this many frames before "last"
 
 
 def tu09_lever(st, s, C, nar):
     """BEAT 9  "He pulls a lever, and dad's wall opens."
-    frames 551-623 (73 f, 3.04 s), sky under, the wall shut -> open. Words: He 553, pulls 556, a 563, lever 566, and
-    579, dad's 583, wall 594, opens 602. The last word is spoken until 615; after it 8 frames to the cut.
+    frames 395-447 (53 f, 2.21 s), sky under, the wall shut -> open. Words: He 397, pulls 399, a 404, lever 405, and
+    413, dad's 416, wall 424, opens 429. The last word is spoken until 439; after it 8 frames to the cut.
 
     STORY: At the front of dad's cell. Close on Steve's hand flipping the lever on the stone pier. Focus pulls past
     dad's shoulder to the back of the cell: the two stone blocks behind him jerk aside on sticky pistons and a black
@@ -99,13 +123,19 @@ def tu09_lever(st, s, C, nar):
     MUST BE SEEN, ON WHICH WORD
       frame 1         close on the lever (the handheld; Steve's arm comes in from the left for the swing)
       "lever"         the lever flips (sync="hand": on the frame his hand is nearest its handle); the swing starts
-                      SWING_LEAD frames before the word, so that the wall (12 frames after the flip) opens on about
-                      "wall" (with the swing on "pulls" it opened 1.3 s before "opens" was said)
-      "dad's wall"    the pan right past dad's shoulder onto the back wall, the focus pulling there
-      "opens"         the wall jerks aside (12 frames after the flip: repeater 4), the doorway BLACK beside his robe;
-                      dad facing front
-    THE WALL: THIS SHOT OPENS IT (films/twoapples.py WALL): C.wall_open(frame, who=s.name, player=steve, repeater=4,
-      sync="hand"); it stays open to cu15.
+                      SWING_LEAD frames before the word
+      "and dad's wall" the pan right past dad's shoulder onto the back wall (from 2 frames after the flip), the focus
+                      pulling there from "dad's"
+      "opens"         the wall jerks aside ON the word (the hidden repeater chain: wall_delay(C, s)), the doorway
+                      BLACK beside his robe; dad facing front
+    THE WALL: THIS SHOT OPENS IT (films/twoapples.py WALL): C.wall_open(frame, who=s.name, player=steve,
+      repeater=wall_delay(C, s), sync="hand"); it stays open to cu15.
+    THE TECHNICAL CHECK (plan review, am_michael frames): with repeater 4 the pistons moved on "and" (577), 25 frames
+      before "opens", after a 9-frame whip pan; the docstring then said "about wall". A repeater chain longer than 4
+      is legal in the game (engine.underground open_wall takes the total delay; C.wall_open says so). FIXED: the delay
+      is computed from the words ("lever" -> "opens": 24 frames = 9 repeater steps with the fast voice).
+    LENS AND TORCH: the b09 lens (14.45, -10.30, -8.65) is 0.1-0.3 block in front of the dad torch (14, -11, F+1),
+      inside its (non-solid) block: do not move it north, or the lens sits in the torch's model and bloom.
     SHARED: none (the set's b09: C.cam_hold holds on the lever until the flip, then pans to the wall by the opening).
       Places: ug_lever_stand (Steve, facing south: out of the frame but for his right arm), ug_lever_target,
       ug_door_target. Cast: C.cells(s, "tu"), C.actor("steve", "tu09").
@@ -118,7 +148,11 @@ def tu09_lever(st, s, C, nar):
     MEASURED BY THE LEAD (out/test/twoapples_scout_tu09_lever_592_zones.png, on "wall"): the pan has arrived, the
       doorway stands open and BLACK at the left of dad's robe, dad frontal (eyes x 72 / y 32 at 602, 147 px, 2 degrees
       off the lens); Steve is out of the frame (his arm is in it only around the flip).
-    STUB NOW: the swing starts SWING_LEAD frames before "lever". Hero: dad.
+    MEASURED ON THE NEW FRAMES (tools/twoapples_probe, Dec 2): the flip on 404 (his hand nearest the handle; "lever"
+      405), the pistons on 428-431 ("opens" 429), wall_delay 9; the pan 406-427 (0.9 s, from "a" to "wall"; was 9
+      frames), the rack from 414; dad x 72 / y 39 from the open on (hero; frontal); the wall log 428 open (tu09).
+    STUB NOW: the swing starts SWING_LEAD frames before "lever"; the pan from the flip; the delay from the words.
+      Hero: dad.
     """
     f0 = s.frame_start
     A = C.A
@@ -127,27 +161,37 @@ def tu09_lever(st, s, C, nar):
     C.put(steve, f0, "ug_lever_stand")
     st.use(s, steve)
     swing = max(f0, C.at(s, "lever") - SWING_LEAD)
-    r = C.wall_open(swing, who=s.name, player=steve, repeater=WALL_DELAY, sync="hand")
+    r = C.wall_open(swing, who=s.name, player=steve, repeater=wall_delay(C, s), sync="hand")
     C.memo["tu_lever"] = r
-    opened = r["open"] if r else swing + 36
-    pan = C.at(s, "dad's")
-    C.cam_hold(s, "set:b09", pan, frame_end=opened - 1, focus=A["ug_lever_target"])
-    C.rack(s, A["ug_door_target"], pan, frames=12)
+    flip = r["flip"] if r else C.at(s, "lever")
+    opened = r["open"] if r else C.at(s, "opens")
+    pan = flip + PAN_AFTER_FLIP                    # the pan leaves the lever right after the click, over "and dad's",
+    C.cam_hold(s, "set:b09", pan, frame_end=opened - 1, focus=A["ug_lever_target"])     # and is on the wall by
+    C.rack(s, A["ug_door_target"], max(pan, C.at(s, "dad's") - 2), frames=12)          # "wall"; the pistons on "opens"
     st.hero(s, "dad", cells["dad"])
     C.lights(s, "hall")
 
 
 SWING_LEAD = 4         # tu09: Steve's swing starts this many frames before "lever" (the flip lands on it)
-WALL_DELAY = 14        # tu09: the hidden repeater delay in redstone ticks (engine.underground open_wall `repeater`:
-#                        2 game ticks a step; 14 = a chain of four repeaters at 4 + 4 + 4 + 2 behind the pier, legal
-#                        in the game): the pistons move on "opens", 36 frames after the flip on "lever" (with 4 they
-#                        moved on "and", 25 frames before "opens", after a 9-frame whip pan: the technical check)
+PAN_AFTER_FLIP = 2     # tu09: the pan from the lever to the wall starts this many frames after the flip
+
+
+def wall_delay(C, s):
+    """tu09: the hidden repeater delay (engine.underground open_wall `repeater`, in repeater steps of 2 game ticks
+    = 2.4 frames, after the torch's 2 ticks) that moves the pistons on "opens" when the lever flips on "lever":
+    from the words, so it follows the voice. A chain of repeaters behind the pier (4 + 4 + 1 for 9) is legal in the
+    game; open_wall takes the total. With am_michael it was 14 (36 frames); with the fast voice "lever" 405 ->
+    "opens" 429 is 24 frames: 9. (With 4 the pistons moved 25 frames before "opens", after a 9-frame whip pan: the
+    technical check of the plan.)"""
+    from engine import redstone
+    ticks = (C.at(s, "opens") - C.at(s, "lever")) / U.TICK
+    return max(1, int(round((ticks - redstone.TORCH_TOGGLE_TICKS) / redstone.REPEATER_TICKS_PER_DELAY)))
 
 
 def tu10_hug(st, s, C, nar):
     """BEAT 10  "The zombie runs in and hugs him."
-    frames 624-675 (52 f, 2.17 s), sky under, the wall open. Words: The 626, zombie 628, runs 640, in 649, and 654,
-    hugs 656, him 665. The last word is spoken until 669; after it 6 frames to the cut.
+    frames 448-485 (38 f, 1.58 s), sky under, the wall open. Words: The 450, zombie 451, runs 458, in 465, and 469,
+    hugs 470, him 475. The last word is spoken until 479; after it 6 frames to the cut.
 
     STORY: From the aisle, low and a little to one side, the lectern filling the bottom third. Dad is hit from behind:
     he flashes red and hops forward against the lectern, the short hop of a mob struck in a one-block cell. The
@@ -178,8 +222,8 @@ def tu10_hug(st, s, C, nar):
 
 def tu11_hard(st, s, C, nar):
     """BEAT 11  "On Hard, we always turn."
-    frames 676-725 (50 f, 2.08 s), sky under, the wall open. Words: On 678, Hard 682, we 694, always 696, turn 706.
-    The last word is spoken until 717; after it 8 frames to the cut.
+    frames 486-521 (36 f, 1.50 s), sky under, the wall open. Words: On 488, Hard 491, we 498, always 500, turn 506.
+    The last word is spoken until 514; after it 7 frames to the cut.
 
     STORY: Tight three-quarter portrait of dad: big nose, brow, book hat. A second blow: the red flash again, a small
     jolt. His colours come back. He is still looking straight ahead. He does not fall and there is no smoke.
@@ -207,8 +251,8 @@ def tu11_hard(st, s, C, nar):
 
 def tu12_green(st, s, C, nar):
     """BEAT 12  "Dad goes green under his hat."
-    frames 726-780 (55 f, 2.29 s), sky under, the wall open. Words: Dad 728, goes 736, green 743, under 752, his 757,
-    hat 760. The last word is spoken until 769; after it 11 frames to the cut.
+    frames 522-564 (43 f, 1.79 s), sky under, the wall open. Words: Dad 524, goes 529, green 534, under 541, his
+    544, hat 547. The last word is spoken until 553; after it 11 frames to the cut.
 
     STORY: Frontal, symmetrical, locked off on the whole cell. One more jolt, and on that frame dad is simply replaced
     where he stands, exactly as in the game: a zombie villager in the very same book hat and robe, green face, arms out
@@ -230,6 +274,10 @@ def tu12_green(st, s, C, nar):
       cut from beat 11 to beat 12 (this shot would then open on zombie dad, finishing the hop).
     MEASURED (the set's still out/test/twoapples_set_b12_turn.png, after the swap): frontal and centred; zombie dad
       with arms out over the lectern (x 58 / y 33); the engine: his head moves 1.0 % of the frame in the jolt.
+    THE TECHNICAL CHECK (plan review): the first stub declared only zombie dad as the hero, hidden for the first 17
+      frames: FIXED (st.hero for dad, then zombie dad).
+    LENS AND TORCH: the b12 lens (14.50, -10.25, -8.75) is 0.1-0.3 block in front of the dad torch (14, -11, F+1),
+      inside its (non-solid) block: do not move it north.
     STUB NOW: the swap on "green". Heroes: dad, then zombie dad (st.hero for both; the palette check reads the one
       visible on its frame).
     """

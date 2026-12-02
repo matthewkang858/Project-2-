@@ -36,9 +36,10 @@ from films import twentyminutes_common as TC
 
 
 def gp13_stairs(st, s, C, nar):
-    """BEAT 13  "He never took down his dirt staircase."   frames 772-833 (62 f, 2.58 s), sky gold.
-    Words: He 774, never 776, took 783, down 789, his 795, dirt 799, staircase 807. The voice ends on 824 (the pause
+    """BEAT 13  "He never took down his dirt staircase."   frames 588-634 (47 f, 1.96 s), sky gold.
+    Words: He 590, never 592, took 596, down 601, his 605, dirt 608, staircase 613. The voice ends on 625 (the pause
     after the line is 0.50 s).
+    (RE-VOICED Dec 2: was 772-833, 62 f. Frames in MEASURED are the new film's unless marked "before".)
     Before: gm12_iron; after: gp14_gap.
 
     STORY: Locked tall frame of the back of the tower. A rough one-block-wide staircase of full dirt blocks zigzags up
@@ -55,8 +56,9 @@ def gp13_stairs(st, s, C, nar):
     NEIGHBOURS: before, gm12_iron (the hopper at the foot); after, gp14_gap (the top of the stairs).
     MEASURED (the set builder, still _stairs at f0 + 6): the zigzag, the stray dirt, the pod on top; the baby tiny at the
       foot ABOVE the caption band (39 / 59 %; at 24 mm it was at 70 %, in the band). Story's "locked": a slow drift
-      keeps it alive. The lead's probe: its head box x 36-41 / y 57-60 % to 802, 48-54 / 50-52 at 833 (up the steps):
-      a head 5 % wide: a small thing, seen only if it is what is in focus.
+      keeps it alive. The lead's probe (re-voiced frames): its head box x 36-42 / y 57-60 % to 611, 44-50 / 50-52 at
+      634 (up the steps: the two hops from "took" 596, 11 frames each, end about 618): a head 5 % wide: a small thing,
+      seen only if it is what is in focus.
     NOW (stub = the set's stage_b13): camera "set:b13", focus on the baby; the baby on stairs_foot looking up the
       stairs; the climb of steps 0-1 from "took". Hero: the baby.
     """
@@ -72,9 +74,10 @@ def gp13_stairs(st, s, C, nar):
 
 
 def gp14_gap(st, s, C, nar):
-    """BEAT 14  "At the top there's a gap, one block high."   frames 834-902 (69 f, 2.88 s), sky gold.
-    Words: At 836, the 839, top 841, there's 850, a 854, gap 856, one 870, block 877, high 886. The voice ends on
-    895 (the pause after the line is 0.40 s).
+    """BEAT 14  "At the top there's a gap, one block high."   frames 635-682 (48 f, 2.00 s), sky gold.
+    Words: At 637, the 639, top 640, there's 646, a 649, gap 650, one 657, block 662, high 668. The voice ends on
+    675 (the pause after the line is 0.40 s).
+    (RE-VOICED Dec 2: was 834-902, 69 f. Frames in MEASURED and NOW are the new film's unless marked "before".)
     Before: gp13_stairs; after: gp15_fit.
 
     STORY: Top of the dirt staircase at the pod's back wall. The two-block doorway is plugged with one cobblestone at
@@ -92,16 +95,16 @@ def gp14_gap(st, s, C, nar):
     MEASURED (the set builder, still _gap at f0 + 36): the baby on the top step beside the opening, its head just under
       the plug (58 / 49 %), the beds through the glass; Mom is only a straw-hat shape at the left edge (the plug hides
       the rest of her from here). The lead's probe: ON f0 THE BABY (on the step below) IS IN THE CAPTION BAND AND THE
-      ICON COLUMN (head box x 71-91 / y 59-70 %); from the hop on, x 48-69 / y 41-53 %. Mom's head on the zombie
-      (0 degrees).
-    NOW (stub = the set's stage_b14): camera "set:b14"; the baby placed on stairs[8], hopping up to top_step_baby at
-      f0 + 8 and turning to its facing; Mom on 'mom' on the zombie; the zombie; the pane in front of Mom hidden.
-      Hero: the baby.
+      ICON COLUMN (head box x 71-92 / y 59-70 % on 635); from the hop on, x 46-69 / y 40-53 % (658, 682). Mom's head
+      on the zombie (0 degrees).
+    NOW (stub = the set's stage_b14): camera "set:b14"; the baby placed on stairs[8], hopping up to top_step_baby 13
+      frames before "gap" (637: it lands on "gap" 650; f0 + 8 before the re-voice, when "gap" was f0 + 22) and
+      turning to its facing; Mom on 'mom' on the zombie; the zombie; the pane in front of Mom hidden. Hero: the baby.
     """
     f0 = s.frame_start
     baby = C.actor("baby", "gp")
     baby.place(f0, C.fm.set["stairs"][8], C.yaw("top_step"))
-    e = towers.hop(baby, f0 + 8, C.A["top_step_baby"])
+    e = towers.hop(baby, max(f0 + 1, C.at(s, "gap") - 13), C.A["top_step_baby"])    # lands on "gap" (13 frames)
     baby.turn(e + 2, C.yaw("top_step_baby"), ease=6)
     mom = C.actor("mom", "gp")
     C.put(mom, f0, "mom")
@@ -115,9 +118,10 @@ def gp14_gap(st, s, C, nar):
 
 
 def gp15_fit(st, s, C, nar):
-    """BEAT 15  "Grownups don't fit, but I do."   frames 903-954 (52 f, 2.17 s), sky gold.
-    Words: Grownups 905, don't 916, fit 920, but 928, I 931, do 935. The voice ends on 944 (the pause after the line
+    """BEAT 15  "Grownups don't fit, but I do."   frames 683-721 (39 f, 1.62 s), sky gold.
+    Words: Grownups 685, don't 691, fit 695, but 700, I 702, do 705. The voice ends on 711 (the pause after the line
     is 0.55 s).
+    (RE-VOICED Dec 2: was 903-954, 52 f. Frames in MEASURED and NOW are the new film's unless marked "before".)
     Before: gp14_gap; after: gr16_mom.
 
     STORY: Inside at floor level, the opening in the middle of the frame with daylight through it. The cleric walks into
@@ -133,17 +137,19 @@ def gp15_fit(st, s, C, nar):
     SHARED: none (the set's camera b15 = towers' gap, 22 mm, inside on the floor).
     NEIGHBOURS: before, gp14_gap (outside); after, gr16_mom (the baby at Mom's side).
     MEASURED (the set builder, still _fit when the baby is in the gap): the cleric against the plug at the left (24 /
-      24 %), the baby under the plug (51 / 50 %), daylight through the gap. The lead's probe: the baby's head box x
-      49-61 / y 46-53 % (f0), 42-62 / 44-54 (928), out of the frame by the cut (it ran past the lens to bed_side).
-    NOW (stub = the set's stage_b15): camera "set:b15", focus on the gap; the cleric walks from 1.7 south of gap_side to
-      it from f0 + 2; the baby runs from the top step through gap_in to bed_side from "but" - 6. Hero: the baby.
+      24 %), the baby under the plug (51 / 50 %), daylight through the gap. The lead's probe (re-voiced frames): the
+      baby's head box x 49-61 / y 47-54 % (f0), 41-60 / 42-53 (702), out of the frame by the cut (it ran past the lens
+      to bed_side); under the plug on "do" (705, y 22.85); the cleric at gap_side from 695 ("fit").
+    NOW (stub = the set's stage_b15): camera "set:b15", focus on the gap; the cleric walks from 0.6 south of gap_side to
+      it from f0 + 1 (1.7 from f0 + 2 before the re-voice: he then stopped 16 frames after "fit"); the baby runs from
+      the top step through gap_in to bed_side from "but" - 6. Hero: the baby.
     """
     f0 = s.frame_start
     cl = C.actor("cleric", "gp")
     gs = C.A["gap_side"]
-    start = (gs[0], gs[1] - 1.7, gs[2])
+    start = (gs[0], gs[1] - 0.6, gs[2])          # (1.7 before the re-voice: he arrived 16 frames after "fit")
     cl.place(f0, start, C.yaw("gap_side") + 3.14159265)
-    cl.walk(f0 + 2, [start, gs])
+    cl.walk(f0 + 1, [start, gs])
     baby = C.actor("baby", "gp")
     ts = C.A["top_step"]
     baby.place(f0, (ts[0], ts[1] + 0.4, ts[2]), 3.14159265)
@@ -156,8 +162,9 @@ def gp15_fit(st, s, C, nar):
 
 
 def gp20_nofit(st, s, C, nar):
-    """BEAT 20  "Now I don't fit."   frames 1210-1255 (46 f, 1.92 s), sky gold.
-    Words: Now 1212, I 1219, don't 1222, fit 1227. The voice ends on 1237 (the pause after the line is 0.85 s).
+    """BEAT 20  "Now I don't fit."   frames 917-954 (38 f, 1.58 s), sky gold.
+    Words: Now 919, I 924, don't 926, fit 929. The voice ends on 936 (the pause after the line is 0.85 s).
+    (RE-VOICED Dec 2: was 1210-1255, 46 f. Frames in MEASURED and NOW are the new film's unless marked "before".)
     Before: gr19_ended; after: gr21_count.
 
     STORY: Inside, low side view at the back wall, from far enough back that the opening sits in the middle of the
@@ -174,21 +181,23 @@ def gp20_nofit(st, s, C, nar):
       head, knees and the gap hidden).
     NEIGHBOURS: before, gr19_ended (he has just grown up beside Mom); after, gr21_count (Steve counts them).
     MEASURED (the set builder, still _nofit at f0 + 40): the narrator at the plug (28 / 34 %), his head tilted down to
-      the gap, daylight at his knees. The technical review: walking from 1.6 south he was OFF THE FRAME on f0 and cut
-      by its left edge after "fit" (x 5-34 % at 1232). The stub now starts him 0.9 south (the lead's probe: head box
-      x -25..6 % on f0 (entering at the left edge), 15-50 / 22-42 at 1232, 16-52 / 22-43 at the cut): he is in the
-      frame before "fit" but still enters from the edge on frame 1.
-    NOW (stub = the set's stage_b20): camera "set:b20" with the panes hidden; the narrator walks from 0.9 south of
-      gap_adult to it from f0 + 2 (C.memo["gp_nofit_at"] = his arrival frame), then looks down to gap_down. Hero:
-      the narrator.
+      the gap, daylight at his knees. The technical review (before the re-voice): walking from 1.6 south he was OFF
+      THE FRAME on f0 and cut by its left edge after "fit". The stub now starts him 0.7 south (the lead's probe on the
+      re-voiced frames: head box x -15..15 % on f0 (entering at the left edge), 16-50 / 22-43 at 935, 16-52 / 22-43
+      at the cut; at the plug on 928, "fit" 929): he is in the frame before "fit" but still enters from the edge on
+      frame 1.
+    NOW (stub = the set's stage_b20): camera "set:b20" with the panes hidden; the narrator walks from 0.7 south of
+      gap_adult to it from f0 + 1 (C.memo["gp_nofit_at"] = his arrival frame, 928; 0.9 from f0 + 2 before the
+      re-voice), then looks down to gap_down. Hero: the narrator.
     """
     f0 = s.frame_start
     him = C.actor("narrator", "gp")
     ga = C.A["gap_adult"]
     # (from 1.6 south he was out of the frame on f0 and still cut by its left edge after "fit": the technical review
     # and the lead's probe; from 0.9 south he is in at the edge on f0 and at the plug before "fit")
-    him.place(f0, (ga[0], ga[1] - 0.9, ga[2]), C.yaw("gap_adult"))
-    e = him.walk(f0 + 2, [(ga[0], ga[1] - 0.9, ga[2]), ga])
+    # (0.9 south from f0 + 2 before the re-voice: he then reached the plug 3 frames after "fit")
+    him.place(f0, (ga[0], ga[1] - 0.7, ga[2]), C.yaw("gap_adult"))
+    e = him.walk(f0 + 1, [(ga[0], ga[1] - 0.7, ga[2]), ga])
     C.memo["gp_nofit_at"] = e
     him.look_at(e + 2, C.A["gap_down"], ease=8)
     st.use(s, him)
@@ -201,9 +210,12 @@ def gp20_nofit(st, s, C, nar):
 
 
 def gp22_step(st, s, C, nar):
-    """BEAT 22  "I'm still not afraid of the player."   frames 1338-1399 (62 f, 2.58 s), sky gold.
-    Words: I'm 1340, still 1344, not 1354, afraid 1360, of 1371, the 1374, player 1375. The voice ends on 1388 (the
+    """BEAT 22  "I'm still not afraid of the player."   frames 1014-1057 (44 f, 1.83 s), sky gold.
+    Words: I'm 1016, still 1019, not 1025, afraid 1028, of 1035, the 1037, player 1038. The voice ends on 1046 (the
     pause after the line is 0.60 s).
+    (RE-VOICED Dec 2: was 1338-1399, 62 f. Frames in MEASURED and NOW are the new film's unless marked "before". The
+    break by hand is the game's 17 frames: from "still" (1019) to "afraid" (1028) is only 9 now, so the cracks climb
+    through "afraid" and the step bursts on "player".)
     Before: gr21_count; after: ce23_afraid.
 
     STORY: Past the narrator's three-quarter face, through the back glass. Steve stands one step down the dirt
@@ -227,12 +239,13 @@ def gp22_step(st, s, C, nar):
       with nobody there): MOM IS NOW IN THE STUB on 'mom', head on the zombie. tools.twentyminutes_geo gp22_step:1370:
       her head box x 20-44 / y 28-38 %, the narrator's 35-46 / 27-36 % IN FRONT of her (8.2 vs 9.1 blocks); the still
       out/test/twentyminutes_scout_gp22_step_1368_zones.png (270x480): his face frontal and clean, of her only a
-      sliver of the straw hat's brim at the left of his head (the plug and he hide the rest). The probe: his head box
-      x 34-46 / y 27-36 % all shot; Steve 38-73 / 32-49 %, gone by the cut.
+      sliver of the straw hat's brim at the left of his head (the plug and he hide the rest). The probe (re-voiced
+      frames): his head box x 34-46 / y 27-36 % all shot; Steve 38-73 / 32-49 % to 1035, out of the frame's right edge
+      by the cut (x 99-130 % on 1057).
     NOW (stub = the set's stage_b22o): camera "set:b22o", focus on the narrator; the narrator on watch_22_out facing
       one_down, eyes level; Steve on one_down looking at the step, break_top_step from f0 + 6 (until the next shot:
-      cracks 1344-1360, gone from 1361), walking down three steps 8 frames after it breaks; Mom on 'mom' on the
-      zombie. Heroes: the narrator, Steve.
+      cracks 1020-1036, gone from 1037, "player" 1038), walking down three steps 1 frame after it breaks (8 before the
+      re-voice: he was still in the frame at the cut); Mom on 'mom' on the zombie. Heroes: the narrator, Steve.
     """
     f0 = s.frame_start
     him = C.actor("narrator", "gp")
@@ -244,7 +257,7 @@ def gp22_step(st, s, C, nar):
     him.look_at(f0, (od[0], od[1], TC.F + 1.62), ease=0)
     m = C.fm.break_top_step(steve, f0 + 6, camera=s, until=s.frame_end + 1)
     stairs = C.fm.set["stairs"]
-    towers.walk_down(steve, m["frame"] + 8, [stairs[7], stairs[6], stairs[5]])
+    towers.walk_down(steve, m["frame"] + 1, [stairs[7], stairs[6], stairs[5]])   # (+ 8 before the re-voice)
     # Mom is always at the zombie: her place 'mom' is in this frame beside his face (the technical review's
     # projection: x 31 / y 34, clear), so she is there, head on the zombie
     mom = C.actor("mom", "gp")

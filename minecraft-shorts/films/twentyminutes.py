@@ -1,5 +1,5 @@
-"""Twenty Minutes: 64.25 narrated seconds (1542 frames), 24 sentences, 25 shots, one sky. Told by a baby villager who grows
-up during the film (a baby villager grows up in twenty minutes: a Minecraft day).
+"""Twenty Minutes: 49.17 narrated seconds (1180 frames), 24 sentences, 25 shots, one sky, music under the voice. Told
+by a baby villager who grows up during the film (a baby villager grows up in twenty minutes: a Minecraft day).
 
     "In this village, everyone is afraid of the player. ... I'm afraid of the zombie. Apparently that counts."
                  (stories/ironfarm.json: the story, the picture of every beat, the risks and their fallbacks;
@@ -26,8 +26,10 @@ itself: films/twentyminutes_set.py, built on engine/towers.py):
                                                                             minutes, the bounce, growing up, the count
 
     $TTS tools/narrate.py twentyminutes --check          # the voice is spoken and committed: narration/twentyminutes.*
-    $TTS tools/twentyminutes_narrate.py                  # (how it was spoken: tools/narrate.py resumable, see below)
+    $TTS tools/twentyminutes_narrate.py                  # (tools/narrate.py resumable: how am_michael was spoken)
     $BPY -m tools.twentyminutes_timeline [--check|--json]    # the shot plan with frames and words; caption proof
+    $BPY -m tools.twentyminutes_revoice [--map F ...]    # every shot's frames and words: planned film (1542) -> now
+    $BPY -m tools.music_mix film twentyminutes           # the voice with its MUSIC, measured (no frames needed)
     $BPY -m tools.twentyminutes_shots render --shots gm09_golem --frame 600 --zones    # stills of single shots
                                                          #   (540x960, 16 samples by default)
     $BPY -m tools.twentyminutes_shots tiles; ... sheet   # one tile per shot -> out/test/twentyminutes_shots_sheet.png
@@ -41,48 +43,70 @@ itself: films/twentyminutes_set.py, built on engine/towers.py):
     $BPY -m render twentyminutes --frames all --max-seconds 240    # FINAL frames: this film's final quality is
                                                          #   540x960 at 16 samples (set in build(); never --res)
 
-THE VOICE IS COMMITTED (am_michael, speed 1.0; the last line "Apparently that counts." at 0.9, as the series' endings:
-the storyteller slows down for the punchline; "lives" respelled "livs" for the voice only: the phonemiser said
-/laɪvz/, the noun; the caption keeps "lives"). Changing a word, a pause, the voice or a speed below makes
-narration/twentyminutes.json stale (build stops) and, once spoken again, moves every cut after it: do not, unless the
-orchestrator says so. Spoken twice by the lead, through tools/twentyminutes_narrate.py: tools/narrate.py's own narrate()
-with its two deterministic steps (the voice per sentence, the recogniser's second opinion per sentence) memoised on
-disk, so that it can be resumed (one uninterrupted run of tools/narrate.py took more than 300 s on this machine at load
-18-19, 8-15 s a sentence for the voice alone; `$TTS tools/narrate.py twentyminutes --check` says "current"). First
-63.83 s: the caption check failed, "the" of "at the top" on screen for ONE frame (the voice said "at the" in 0.15 s
-and engine.narration's min_frames cannot lengthen it there); so "My mom lives ..." at 0.95 (its words 2-3 frames
-each), its pause 0.5 -> 0.65 (the straw hat after the cut holds 1.75 s) and the pause after "The water pushes it into
-the lava." 0.75 -> 0.95 (the puff after the drop): 64.25 s = 1542 frames, inside the 58-66 s asked. No word was cut
-(161). Pronunciation checked with --phonemes: "lives" respelled (above); grownups, staircase, Childhood, Apparently,
-zombie, golem, poppies said right as written. The recogniser hears "fit." 115 ms later than the voice model's timing
-(narrate.py CHECK; its second opinion runs EARLY inside speech as a rule): the model's timing is used. Nobody has
-listened to it (no audio playback here): the pace was judged by measurement (3.46 words/s while speaking).
+THE VOICE IS COMMITTED (the client's narrator since Dec 2: am_adam with "tape_speed": 1.35, Kokoro's am_adam played
+1.35 x faster with the pitch rising, the reels' ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py,
+TAPE SPEED. "My mom lives ..." at Kokoro speed 0.95 and the last line "Apparently that counts." at 0.9, as the series'
+endings: the storyteller slows down for the punchline. Respelled for the voice only, the captions keep the script:
+"lives" -> "livs" (the phonemiser says /laɪvz/, the noun) and "poppies" -> "poppy's" (/ˈpɑːpiz/; as written,
+/ˈpɑːpɪz/, the recogniser heard "poppas" in the whole film, twice; the respelled take is heard "poppies"). No line is
+a question: no "lift"). Changing a word, a pause, the voice or a speed below makes narration/twentyminutes.json stale
+(build stops) and, once spoken again, moves every cut after it: do not, unless the orchestrator says so.
+  Spoken three times: am_michael at 1.0 (b04 0.95, b24 0.9), 63.83 s, then with two pauses opened, 64.25 s = 1542
+frames (the plan of Nov 26, its reviews and the start of the shoot); then (Dec 2) in the client's narrator with every
+word and every pause as before but b03's (0.8 -> 1.2 s: the tilt of beat 4 starts in that silence, see THE EDIT):
+49.17 s = 1180 frames (tools/narrate.py twentyminutes, 95-125 s a run on this machine; the resumable
+tools/twentyminutes_narrate.py is no longer needed). Speech 31.1 s at 5.18 words a second (46.6 s at 3.46 before);
+48 kHz, -19.0 LUFS mono (-16.0 as the film's dual mono), true peak -2.4 dBTP, the limiter at most 1.6 dB; timed by the
+voice model, no word estimated or guarded; the delivered-audio onset check: 30 words after a silence, all within one
+frame (median 2 ms). EVERY CUT MOVED: the directors re-time from the lead's re-voice notes (scratchpad
+twentyminutes_revoice_plan.json; tools/twentyminutes_revoice prints every shot old -> new with its words). The client
+knows the films now run about 50 s, not a minute: narrate.py's "LENGTH: ... SHORT of one minute" is expected.
+  Heard (--hear on narration/twentyminutes.wav, the recogniser, nothing of the json used): all 161 words located, 158
+exact; "grownups" twice as "grown -ups" (known: The Hello's too) and "twenty" written "20"; heard starts against the
+json: median 0.36 frames, 149 of 161 within two frames, worst -4.2 ("and" in "the iron and leaves": the recogniser's
+early start inside running speech, as in the narrator's self-test). Its second opinion while speaking: median 18 ms,
+92 % within two frames. Nobody has listened to it by ear (no audio playback here).
+  CAPTIONS: at 5.2 words a second, short words follow each other ("of the player", "and a zombie", "When we get"):
+engine.narration's captions() left EIGHT captions on screen for one frame. caption_plan() below keeps the narrator's
+rules (never late, at most one frame early, never across a cut) and carries its early start one caption further
+back: three remain ("the" 44 in "of the player", "a" 297 in "in a box", "the" 755 in "at the zombie"), and
+tools/twentyminutes_timeline --check proves by trying every placement that no placement under those rules has fewer.
 
 GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below): a
 broken file or shot prints "[twentyminutes] !!! ..." and gets a stand-in; TWENTYMINUTES_STRICT=1 makes errors fatal.
 
-THE EDIT (the story's devices, designed into the plan below)
-  * ONE SHOT PER BEAT, 25 shots, 1.75 to 3.67 s each (none under 1.2 s, none over 5 s), with two exceptions:
-  * BEAT 4 IS TWO SHOTS, cut inside the line before "glass" (230): sq04_tilt (CAMS "tilt": a real, even tilt of 11.7
+THE EDIT (the story's devices, designed into the plan below; frames of the re-voiced film, 1180)
+  * ONE SHOT PER BEAT, 25 shots, with two exceptions (below). THE SHOT LENGTHS (the faster voice): every shot is 1.38
+    to 2.75 s (sq04_hat 1.38 s, the shortest; gm24_counts 2.75 s, the longest; with am_michael 1.75 to 3.67 s). None
+    is under 1.3 s: under that a shot carries one action, not two. Seven run 1.38-1.67 s (sq02, sq04_tilt, sq04_hat,
+    ce07, gm10, gp15, gp20): each carries one action or one action and a hold; what the story asks of each still fits
+    (the lead's re-voice notes, per sequence).
+  * BEAT 4 IS TWO SHOTS, cut inside the line before "glass" (180): sq04_tilt (CAMS "tilt": a real, even tilt of 11.7
     degrees from the ground by the well's wall past the baby's shoulder up to the tower, from CAMS "plaza"'s lens,
     ending 2.5 degrees above its aim with the pod in the safe area: "My mom lives at the top of his") and sq04_hat (the
     200 mm straw hat at the glass: "glass tower now"): the story's own fallback, Mom is a few pixels from the square.
+    RE-VOICED: with the cut 2 frames before "My" the tilt was 28 frames (1.17 s) for its 11.7 degrees AND a focus
+    pull; so the pause after "He only takes grownups." is 1.2 s (was 0.8) and the tilt STARTS IN THAT SILENCE, 12
+    frames before "My" (SHOTS: ("before", "b04", 12)): sq03 keeps 1.79 s (43 frames), sq04_tilt has 1.54 s (37 frames,
+    143-179), the tower entering on "mom" .. "lives".
   * BEATS 23 AND 24: ce23_afraid (the window camera) is HELD through "Apparently that" ("Same shot, held"), and the cut
-    falls ON "counts" (1473: "that" runs into it, so the cut is on the word's own first frame) to gm24_counts on
+    falls ON "counts" (1115: "that" runs into it, so the cut is on the word's own first frame) to gm24_counts on
     CAMS "platform": the story's own fallback for the last line ("cut on that word to the low-angle platform framing
     of line 9 with the grown narrator now among the shapes behind the glass"). The platform is empty for 10 frames,
-    then the golem appears out of nothing (1483), turns its head, steps and begins to slide; 2.3 s after the word the
-    picture goes black (END_BLACK) before it reaches the rim.
+    then the golem appears out of nothing (1125), turns its head, steps and begins to slide; 2.3 s after the word the
+    picture goes black (END_BLACK) before it reaches the rim. The music is gone by then (MUSIC: it ends on b24's
+    cut, 1099, in ce23): the punchline and the last golem play dry.
   * THE JUMP CUT gm09 -> gm10: the identical framing (CAMS "platform", the same handheld seed), the platform EMPTY for
-    15 frames while "It comes" is spoken (592-606), a new golem on the same block ON "every" (607), its step on
-    "time".
+    11 frames while "It comes" is spoken (450-460; 15 with am_michael), a new golem on the same block ON "every" (461),
+    its step on "time". gm09's golem appears on 417, ON the music's turnaround hit (17.31 s), 2 frames before "golem".
   * THE LOCKED FRAMING gr17 / gr19 (CAMS "grow", the same handheld seed): Mom as the height ruler; the baby becomes
-    the grown narrator in one frame ON "ended" (1178): 35 frames of the baby before it in gr19, 32 after it.
+    the grown narrator in one frame ON "ended" (888): 24 frames of the baby before it in gr19 (the story's risk asks
+    for at least 12), 29 after it, with the music's turnaround in that held second (907).
   * THE SECOND BED: P.bed2 is in every shot from gr21_count on (BED2_FROM: build() st.use's it), never before; it
-    appears ON the frame gr21 gives C.bed2_at (the stub: 1304, on Steve's swing after "brought").
+    appears ON the frame gr21 gives C.bed2_at (the stub: 989, on Steve's swing after "brought").
   * THE TOP STEP: never registered with the Stage: it stands in gp13-gp20 and gp22 breaks it.
   * NO DIP TO BLACK inside the film: one day, one light (SKIES); the twenty minutes pass in the words and the swap.
-  * THE END: "counts" is held 2.0 s, then the last 6 frames are black (1537-1542, END_BLACK); the Reel loops to frame 1.
+  * THE END: "counts" is held 2.0 s, then the last 6 frames are black (1175-1180, END_BLACK); the Reel loops to frame 1.
 """
 import importlib
 import os
@@ -175,6 +199,19 @@ NARRATION = {
         {"text": "Apparently that counts.", "id": "b24", "speed": 0.9},
     ],
 }
+
+# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 2.619 s
+# into the track (beat 4, a downbeat, less the 0.03 s fade-in: the film opens on a bar): the loop's turnaround (its
+# loudest sub hit and the riser) lands twice on the story (tools/music_track.py suggest twentyminutes, beat 4): at
+# 17.31 s, ducked under "an iron golem comes", ON the golem's appearance (the word "golem" is frame 419 = 17.42 s: gm09
+# puts the pop-in on the hit), and at 37.77 s in the 1.0 s silence after "it ended" (the turn of the story: the music
+# comes up there, +1.7 dB), the next loop starting under "Now I don't fit". It sinks under "I'm afraid of the zombie"
+# and is gone at the cut before "Apparently" (a 1.0 s fade ending on b24's cut, 45.75 s): the punchline, the golem
+# appearing out of nothing and the 2 s hold play DRY (his fear counts; the Reel's loop brings the music back on frame 1).
+# Measured (tools/music_mix.py film twentyminutes): voice over music 15.7 LU in the median 400 ms window of speech
+# (p10 12.6; phone 15.3), every 1-4 kHz band 13.6 dB or more, the music -31.1 LUFS under speech, up +3.2 dB in the
+# pauses (+5.2 at most), programme -16.0 LUFS, -2.0 dBTP.
+MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 2.619, "end": "b24", "fade_out": 1.0}
 
 # The sky (films.lookdev.Stage: arguments of look.set_time / look.setup_compositor). render.py builds the film once
 # per sky that has work. ONE entry, on purpose:
@@ -289,6 +326,68 @@ def caption_cuts(nar, rows):
     return sorted({r.frame_start for r in rows[1:]} | {s.cut for s in nar.sentences[1:]})
 
 
+def caption_plan(nar, cuts):
+    """[(caption, first index, end index)] (0-based frame indices, the end exclusive) of the film's captions: the
+    narrator's own rules (engine.narration RULES: a caption is never late, at most ONE frame early, never across a
+    cut), with its min_frames rule carried one caption further back. With the client's fast narrator two short words
+    often follow each other ("of the player", "and a zombie", "When we get"): engine.narration captions() starts a
+    one-frame caption a frame early only by taking a frame from the caption before it when that one keeps two, so
+    "a" after a two-frame "and" stayed one frame (eight such captions in this film). Here the caption before may
+    ALSO start one frame early (each caption at most one frame, as the engine allows any moved-up caption), chosen by
+    dynamic programming: the fewest one-frame captions possible under those rules (three here, each with both
+    neighbours already as early as allowed: tools.twentyminutes_timeline --check proves the count is the minimum),
+    then the fewest captions moved up. Where the engine's own captions are already the best, they are the same."""
+    fps = float(nar.fps)
+    natural = []
+    for c, t0, t1 in nar.captions(cuts=cuts, min_frames=1):          # the strict rule: every word on its own frame
+        natural.append((c, int(round(t0 * fps + 0.25)), int(round(t1 * fps + 0.25))))
+    cut0 = sorted(int(c) - 1 for c in cuts)                           # 0-based, as captions() has them
+    n = len(natural)
+    inf = (10 ** 9, 10 ** 9)
+
+    def allowed(i, d):
+        k0 = natural[i][1]
+        floor = max([0] + [c for c in cut0 if c <= k0])
+        return d == 0 or k0 - 1 >= floor
+
+    # best[i][d] = (one-frame captions, captions moved) among 0..i-1, caption i starting d frames early
+    best = [[inf, inf] for _ in range(n + 1)]
+    back = [[0, 0] for _ in range(n + 1)]
+    best[0] = [(0, 0), (0, 1) if allowed(0, 1) else inf]
+    for i in range(n):
+        for d in (0, 1):
+            if best[i][d] == inf:
+                continue
+            k0 = natural[i][1] - d
+            for d2 in ((0, 1) if i + 1 < n else (0,)):
+                if i + 1 < n and not allowed(i + 1, d2):
+                    continue
+                k1 = natural[i][2] if i + 1 == n else min(natural[i][2], natural[i + 1][1] - d2)
+                if k1 <= k0:
+                    continue
+                v = (best[i][d][0] + (k1 - k0 < 2), best[i][d][1] + d2)
+                if v < best[i + 1][d2]:
+                    best[i + 1][d2], back[i + 1][d2] = v, d
+    shift = [0] * n
+    d = 0 if best[n][0] <= best[n][1] else 1                          # (the virtual caption after the last: 0)
+    for i in range(n, 0, -1):
+        d = back[i][d]
+        shift[i - 1] = d
+    out = []
+    for i, (c, k0, k1) in enumerate(natural):
+        a = k0 - shift[i]
+        b = k1 if i + 1 == n else min(k1, natural[i + 1][1] - shift[i + 1])
+        out.append((c, a, b))
+    return out
+
+
+def captions(nar, cuts):
+    """build()'s "captions" [(word, t0, t1)] in seconds (engine.narration's format: t0 a quarter frame before its
+    frame) from caption_plan()."""
+    fps = float(nar.fps)
+    return [(c, round((a - 0.25) / fps, 5), round((b - 0.25) / fps, 5)) for c, a, b in caption_plan(nar, cuts)]
+
+
 def build(scene, sky=None):
     """Build the film with `sky` active (None: the first of SKIES):
     {"film", "captions", "narration", "stage", "context"}."""
@@ -363,5 +462,5 @@ def build(scene, sky=None):
     scene.cycles.samples = TC.FINAL_SAMPLES
 
     # 7. the captions: one word at a time; a word never stays on past ANY cut (nor past a sentence's start)
-    caps = nar.captions(cuts=caption_cuts(nar, rows))
+    caps = captions(nar, caption_cuts(nar, rows))      # (the narrator's rules, short words one step further)
     return {"film": film, "captions": caps, "narration": nar, "stage": st, "context": C}
