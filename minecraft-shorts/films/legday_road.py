@@ -27,7 +27,8 @@ MEASURED lines, re-measured):
         racks to him), and on "cheating" looks down at the anvil beside him and turns round to the stairs: his face
         comes to the lens (sq10's turn) (RE-VOICED: the look up 2 frames earlier, the two focus racks apart)
 TOOLS: tools/legday_road_probe.py (ground heights, positions, the runners' speeds, Steve's head per 3 frames, where
-  the drops lie and their spin); tools/legday_road_zones.py (the Reels zones drawn on legday_palette's own renders).
+  the drops lie and their spin); tools/legday_road_zones.py (the Reels zones drawn on legday_palette's own renders);
+  tools/legday_road_pick.py (what the lens sees at given pixels: which flower or tuft fills a part of the frame).
 MOTION: out/test/legday_road_revoice_motion.mp4 (render.py previews, 270x480, 10 samples, joined at the film's
   frame rate; the am_michael cut: out/test/legday_road_motion.mp4).
 
@@ -100,7 +101,7 @@ RD15_CAM = dict(pos=(5.8, 54.0, 3.5), target=(1.2, 69.8, 2.4), pos1=(6.0, 53.2, 
 # from him on the first frame and then out-ran the sprinters (faces 64 -> 57 px). The camera now starts 3.1 blocks
 # further north and retreats 3.7 (4.8 blocks/s on the first frame, under the sprint's 5.6): the same distances to
 # Steve as before on the same moments (8.7 blocks on the first swing, 7.1 on "punch", 6.3 stopped).
-RD16_CAM = dict(pos=(2.3, 41.7, 0.3), target=(1.3, 32.1, 1.1), pos1=(2.4, 45.4, 0.3), target1=(1.4, 36.0, 1.05),
+RD16_CAM = dict(pos=(2.3, 41.7, 0.3), target=(1.65, 32.1, 1.1), pos1=(2.4, 45.4, 0.3), target1=(1.75, 36.0, 1.05),
                 lens=28.0, fstop=2.8)
 # beat 19: LOCKED (the story: only the tiniest handheld), 14 mm f/5.6 at knee height (0.15) on the road right beside
 # the strip (x 1.9, 0.9 east of the anvils' cells), 2.4 blocks short of where the captain dies, looking north along
@@ -118,6 +119,10 @@ RD20_CAM = dict(pos=(3.7, 45.3, 0.6), target=(1.45, 49.65, 0.3), pos1=(2.75, 47.
 # 15 frames after the word, 36 degrees off at both, 81 % of its width; with am_michael 21 frames, 50 degrees), the
 # bottle half-way between "bottle" and the end (941, 958: 8 frames after the word, about 20 degrees off at both)
 RD20_FACE = {"banner": ("banner", 15), "bottle": ("bottle", 8)}      # (word of rd20, frames after it)
+# the push's ease: "linear" (the review, Dec 2): the story's SLOW push in, a constant 1.45 blocks/s over the 42 frames
+# (ease_out ran the same 2.53 blocks at 2.9 blocks/s on the first frame: the pair grew 1.4x in 10 frames, a lunge
+# on the cut after rd19's silence); the two ends (the approved frames) are unchanged
+RD20_EASE = "linear"
 # beat 21: low (0.22), 3.4 blocks south-south-east of steve_among_anvils, 24 mm f/4, looking up the face at 26
 # degrees: Steve big in the lower left third, the narrator at narrator_edge above him at the wall top's north-east
 # corner against the sky (the retracted plank row runs up to him); a slow push in. Scouted: 22 mm from 3.5 (Steve
@@ -125,6 +130,15 @@ RD20_FACE = {"banner": ("banner", 15), "bottle": ("bottle", 8)}      # (word of 
 # in the caption band, the narrator hardly bigger), this (13-14 px, Steve's eyes 54 %)
 RD21_CAM = dict(pos=(3.15, 43.96, 0.22), target=(-0.68, 53.2, 5.21), pos1=(3.07, 44.1, 0.23),
                 target1=(-0.64, 53.2, 5.15), lens=24.0, fstop=4.0)
+# where the narrator stands in rd21: the wall top's very north-east CORNER (the cell (-2, 60, 17) is the wall's last:
+# its top spans x -2..-1, y 60..61), 0.05 inside both edges (a player's 0.6 box still stands on the block), not the
+# set's narrator_edge (-1.25, 60.5): from this lens the wall's top edge runs up the frame through narrator_edge's
+# image, so the edge hid him to the chest (legday_geo --through: z 18.3 and 18.75 "before it: stone_bricks") and the
+# end of the plank row sat on his head (z 20.0: "wall_row_oak_planks_11"): a head-and-shoulders speck (the review,
+# Dec 2, its major). At the corner the whole figure, shins to the top of the head, has nothing before it and only sky
+# beyond it (the same measurement), 2 % right of and below the old spot. narrator_edge is shared (legday_set,
+# legday_common PLACES) and no other shot uses it: reported to the lead (common_requests)
+RD21_NARRATOR = (-1.05, 60.95, 18.0)
 # the release word ("pulled" 836 since the re-voice) and the captain's landing y (49.6) are the LEAD'S: RELEASE /
 # CAPTAIN_LAND_Y (the patrol clock of rd15 and rd19 hangs on them): C.release_frame(), C.land_frame()
 
@@ -133,7 +147,7 @@ RD21_CAM = dict(pos=(3.15, 43.96, 0.22), target=(-0.68, 53.2, 5.21), pos1=(3.07,
 # of slide). Their stops are staggered 1.1 sideways and 1.1 / 2.1 back (the CONTRACT: 0.7 block at least, or two
 # runners read as one two-headed shape). (role, x, y where they stand still, frame the sprint key is let go, from
 # "them")
-RUNNERS = (("steve", 2.0, 39.0, -1), ("kai", 3.1, 37.9, 1), ("zuri", 0.55, 36.9, 2))
+RUNNERS = (("steve", 2.0, 39.0, -1), ("kai", 3.7, 37.9, 1), ("zuri", 0.55, 36.9, 2))
 SPRINT_TICK = 5.612 / 20.0                        # engine.players SPRINT_SPEED in blocks per game tick
 SLIDE = SPRINT_TICK * 0.546 / (1.0 - 0.546)       # the slide to a halt after the key is let go (GROUND_FRICTION)
 # three arrows from the patrol up the road (north) into the road 1.15 in front of each runner's stop, on "them"
@@ -388,7 +402,9 @@ def rd19_drop(st, s, C, nar):
     cap = pat[0]
     above = cap.pos_at(f_back + 3)
     cap.look_at(f_back + 1, (above.x, above.y - 1.0, 18.0), ease=5)
-    res = illagers.crush_patrol(pat, drops, camera=s, stage=st, knockback=False, village=C.v,
+    # the kill ON THE LANDING (at="land": FallingBlockEntity.causeFallDamage, when the game deals the damage), not
+    # as the anvil passes the head (the engine's default, 3 frames early: the review, Dec 2)
+    res = illagers.crush_patrol(pat, drops, at="land", camera=s, stage=st, knockback=False, village=C.v,
                                 spots=[C.P("bottle_spot"), C.P("banner_spot")], face=cam)
     C.memo["rd_drops"] = list(res.get(pat[0].name, {}).get("items", []))
     # the drops spin as the game spins them (a radian a second): choose their phase so that each shows rd20's lens
@@ -408,10 +424,11 @@ def rd19_drop(st, s, C, nar):
 
 
 def _rd20_cam_at(C, f):
-    """Where RD20_CAM's lens is on frame f (C.cam's ease_out move from pos to pos1 over rd20_banner)."""
+    """Where RD20_CAM's lens is on frame f (C.cam's move from pos to pos1 over rd20_banner, RD20_EASE: engine.shots
+    _u, the span to frame_end + 1)."""
     r = C.T["rd20_banner"]
     u = min(1.0, max(0.0, (f - r.frame_start) / float(r.frame_end + 1 - r.frame_start)))
-    e = 1.0 - (1.0 - u) * (1.0 - u)
+    e = u if RD20_EASE == "linear" else 1.0 - (1.0 - u) * (1.0 - u)
     a, b = RD20_CAM["pos"], RD20_CAM["pos1"]
     return tuple(a[i] + (b[i] - a[i]) * e for i in range(3))
 
@@ -477,7 +494,7 @@ def rd20_banner(st, s, C, nar):
       the chipped anvils behind). Motion: the preview frames 917-958 (every second frame).
     """
     items = _drops(st, s, C, "rd20")
-    C.cam(s, None, focus=(1.45, 49.65, 0.3), **RD20_CAM)
+    C.cam(s, None, focus=(1.45, 49.65, 0.3), ease=RD20_EASE, **RD20_CAM)
     st.hero(s, "banner and bottle", *[getattr(it, "sprite", it) for it in items])     # their drawn meshes
     C.lights(s, "gold", near=(1.0, 51.0, 1.0), radius=10.0)
 
@@ -560,7 +577,7 @@ def rd21_still(st, s, C, nar):
     run = 0.21585 * (still - f0) / 1.2 + 0.2596   # walk 4.317 blocks/s, the slide after the key (engine.players)
     a = (b[0] - 0.15, b[1] - run, 0.0)
     steve.place(f0, a, LC.yaw_to(a, b))
-    C.put(efe, f0, "narrator_edge", toward=b)
+    C.put(efe, f0, RD21_NARRATOR, toward=b)
     efe.look_at(f0, steve.eye_point(f0), ease=0)
     steve.look_at(f0, (b[0] - 0.2, b[1] + 6.0, 1.3), ease=0)          # where he walks: the anvils ahead
     steve.walk(f0, [a, b], ramp=(False, True))
@@ -583,12 +600,9 @@ def rd21_still(st, s, C, nar):
     items = _drops(st, s, C, "rd21")
     st.use(s, steve, efe)
     C.cam(s, None, focus=steve.head, **RD21_CAM)
-    # the eye goes where Steve looks: the focus racks to the narrator while Steve looks up at him, and back to Steve
-    # as his head drops (engine.shots focus(..., at_s): 0.4 s pulls). RE-VOICED: the old racks (still + 2 for 0.5 s,
-    # cheating - 9) now overlapped (the second began 2 frames before the first ended): the first from "still"
-    # (967-976), the narrator sharp to 982, the second from cheating - 6 (982-991)
-    s.focus(efe.head, at_s=s.film.seconds(still), rack_s=0.4)
-    s.focus(steve.head, at_s=s.film.seconds(cheat - 6), rack_s=0.4)
+    # NO focus rack (the review, Dec 2: a rack to a figure this small read as a soft hero and nothing gained): the
+    # focus stays on Steve; at 24 mm f/4 focused 3.5 blocks away the narrator, 25.8 away, is blurred by under a pixel
+    # at 540x960 (circle of confusion f^2 / (N s) * (1 - s / d) = 0.034 mm on the 36 mm sensor height: 0.9 px)
     st.hero(s, "steve", steve)
     st.hero(s, "efe", efe)
     C.lights(s, "gold", near=(0.0, 50.0, 8.0), radius=16.0)

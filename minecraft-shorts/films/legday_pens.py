@@ -279,12 +279,17 @@ def pn04_farms(st, s, C, nar):
       (peak 3.0): the shot is 64 frames and the chicken and the cow farm each need their words; it falls on "farm ...
       and a" (156-169). Kai's face is covered by the chicken from 147 to 160 (the eating carries "chicken").
     MEASURED: tools.legday_pens_probe (pan): camera 143-153 +0.1..+0.2 degrees a frame, 154-172 the pan (peak -3.57
-      on 163), 174-206 -0.02..-0.08; Kai eyes x 51.8 % on 143 (off the lens 52 degrees: the hen look), 48.9 % y 37 %
-      on 149, face 91 px, the chicken over his face (x 37-53 %, y 33-43 %); Zuri on 176: eyes x 49 % y 36 %, 89 px,
-      the bucket at her hip y 50-55 %; her cow's eyes x 69 % y 39 %; on 206 Zuri x 44 % y 35 %, 102 px. Stills
+      on 163), 174-206 -0.02..-0.08; Kai eyes x 51.8 % y 37 % on 143 (52 degrees off the lens: the hen look; his face
+      reads on 143-147 in the preview, the top of his head before the shallower look), 48.9 % on 149, face 91 px,
+      the chicken over his face (x 37-53 %, y 33-43 %); Zuri on 176: eyes x 49 % y 36 %, 89 px, the bucket at her hip
+      y 50-55 %; her cow's eyes x 69 % y 39 %; on 190 Zuri 21 degrees off the lens, the bucket at her mouth x 47-61 %
+      y 32-44 %; on 206 Zuri x 44 % y 35 %, 102 px. Motion (270x480, 6 samples, every second frame): Kai's face on
+      143-147, the chicken up on 147-149, the hens' heads up, the pan's blur 159-166, Zuri in on 167, sharp by 171,
+      the bucket up 177-181 and at her mouth to the cut; the anvil wall's shaded face over the top ~22 % of the cow
+      half (two thirds of it under the Reels top bar). Stills
       (540x960, 16 samples, zones): out/test/legday_pens_rv_pn04_farms_149_zones.png (the chicken at his mouth among
-      the hens, their heads up), _176_zones (Zuri beside her cow, the bucket at her hip; the lit wall only in the top
-      ~20 %, mostly under the top bar), legday_pens_rv2_pn04_farms_190_zones (the white milk bucket at her mouth on
+      the hens, their heads up), legday_pens_rv3_pn04_farms_176_zones (Zuri beside her cow, her face to the lens, the
+      bucket at her hip; the lit wall in the top ~20 %, mostly under the top bar), legday_pens_rv2_pn04_farms_190_zones (the white milk bucket at her mouth on
       "protein shakes", in front of the cow's head; the first version at 35 degrees showed it as a thin sliver:
       legday_pens_rv_pn04_farms_190). tools.legday_palette @190: every check ok, hero 'farmers' x 35-56 %, y 29-41 %,
       100 % inside; stone G/R 0.96.
@@ -308,10 +313,11 @@ def pn04_farms(st, s, C, nar):
     # Kai: looking at a hen on the cut (cheated to the lens), then the chicken up to his mouth through "chicken farm",
     # then back down to the hens as the camera pans away
     kai.hold("cooked_chicken")
-    hen = HENS_04[3]                              # his first look: at the east hen, cheated to the lens (his face,
-    kai.look_at(f0, C.to_lens(kai, f0, (hen[0], hen[1], 0.6), _path_at(PN04_PATH, f0), degrees=30), ease=0)
+    hen = HENS_04[3]                              # his first look: toward the east hen, shallow (z 1.3: at its head,
+    #                                               0.6 showed the top of his head to this high lens) and cheated to
+    kai.look_at(f0, C.to_lens(kai, f0, (hen[0], hen[1], 1.3), _path_at(PN04_PATH, f0), degrees=30), ease=0)
     kai.look_at(lift - 1, C.to_lens(kai, lift, (KAI_04_FACE[0], KAI_04_FACE[1], 1.7), _path_at(PN04_PATH, lift),
-                                     degrees=30), ease=5)       # not the top of his head, before the chicken goes up)
+                                     degrees=30), ease=5)       # the lens: his face before the chicken goes up
     kai.eat(lift, down)
     kai.look_at(down + 4, (KAI_04[0] - 0.9, KAI_04[1] + 0.6, 0.6), ease=8)
     # the hens peck-look at the ground, then their heads come up to him as the chicken goes up (one after another)
@@ -387,6 +393,10 @@ def pn05_milk(st, s, C, nar):
       inside up; the cow's head down to it), _224_zones (the swing: her arm and the white milk bucket at the cow's
       face), _232_zones (the full bucket at her mouth, the cow's face square to the lens). tools.legday_palette @232:
       every check ok (zuri x 20-44 %, y 26-39 %; cow x 55-78 %, y 33-46 %; both 100 % inside; stone G/R 0.95).
+      Motion (270x480, 6 samples, every frame): the bucket at her mouth 207-211, lowered 211-215, the dark empty
+      bucket at her hip and her head to the cow 215-221 (the cow's head down to it), the swing 222-224 (the white milk
+      bucket at the cow's face on 223-224), up 226-230, the cow's face to the lens from 230, the drink's bob to the
+      cut.
     """
     f0, f1 = s.frame_start, s.frame_end
     zuri = C.actor("zuri", "pn2")
@@ -465,6 +475,10 @@ def pn06_told(st, s, C, nar):
       empty bucket at her hip, edge-on from this low lens for the 5 frames before the tap). tools.legday_palette
       @254: every check ok, zuri x 45-59 % 100 % inside; narrator x 1-38 % 78 % inside (an over-the-shoulder head:
       the frame's edge cuts it, as it should).
+      Motion (270x480, 6 samples, every frame): he watches 245-260 (Zuri drinking); his head turns 259-265 (his face
+      to the lens 262-264); he walks out past the lens 264-272 (a sliver on 272, gone on 273); the tap on 267-269 and
+      up again from 271; 273-277 Zuri drinking in the wide frame (sky the top 40 %): the hold before "But I'm a
+      redstoner", nothing new in the last three frames.
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.narrator("pn")
@@ -547,10 +561,14 @@ def pn17_cows(st, s, C, nar):
       ducked on 762 their eyes blocked by the cows' bodies. The arrows (vertices): the first x 31-73 %, y 44-53 %, the
       second x 35-75 %, y 46-58 % (fletching at x 65-75 %, y 44-51 %: under the cows' back line, 4 % below the chins).
       Stills (540x960, 16 samples, zones): out/test/legday_pens_rv2_pn17_cows_778_zones.png (the four peeking again,
-      all inside the safe area; the two arrows soft in the foreground; cow B at the lens). At the reviewer's 28 mm
-      (before the aim moved): legday_pens_rv_pn17_cows_731_zones.png (the arrow sharp on "crossbows") and _765_zones
-      (ducked, both arrows). tools.legday_palette @778: every check ok, hero 'hiding' x 30-81 %, y 33-39 %, 100 %
+      all inside the safe area; the two arrows soft in the foreground; cow B at the lens),
+      legday_pens_rv3_pn17_cows_731_zones.png (the arrow sharp along the top rail on "crossbows", the heads soft
+      beyond). At the reviewer's 28 mm (before the aim moved): legday_pens_rv_pn17_cows_765_zones (ducked, both
+      arrows). tools.legday_palette @778: every check ok, hero 'hiding' x 30-81 %, y 33-39 %, 100 %
       inside; planks ok. Front light (the sun behind the lens), kept.
+      Motion (270x480, 6 samples, every second frame): the arrow sharp 717-743, the heads sharp from 751, the second
+      arrow in on 759 and shaking to 767, three heads down on 761 and Ari on 762, the peeks 771-777, the re-aims to
+      the cut.
     """
     f0, f1 = s.frame_start, s.frame_end
     cam = PN17_CAM["pos"]

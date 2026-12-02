@@ -1,7 +1,8 @@
-# Six one-minute stories: scripts for review
+# Seven one-minute stories: scripts for review
 
 Each script is what the narrator says, word for word. The words also appear on screen one at a time, timed to the voice.
-Every script is 161 to 165 words, which is about 50 seconds of speech and a film of about one minute.
+Scripts 1 to 6 are 161 to 165 words, which is about 50 seconds of speech and a film of about one minute. Script 7 is
+178 words, approved by the client as written.
 The shot-by-shot plan for each film is in `SHOTLISTS.md`.
 
 Production order is the order below.
@@ -77,4 +78,16 @@ Production order is the order below.
 **Narration:**
 
 > In this bastion, I'm the only one who doesn't like gold. My brothers will stare at one ingot for six seconds. Somebody has to guard the place. One day, a player ran in. He wore golden boots, so my brothers thought he was family. He dug a hole, and they fell in. He threw gold, and they threw back ender pearls. Mostly gravel. I hit him with my axe. He turned into smoke, and the whole world ended. New world, different bastion, same boots. Every world has a bastion, and every bastion has me. He hid on a pillar and threw gold at me. I looked at it for zero seconds. I can wait, and he can't. I ended a full stack of worlds. I started waiting at the gate. One day, he didn't come. He found an older version of the world, from before they added me. In that bastion, everyone likes gold. So today I'm staring at an ingot. Six seconds. Nothing.
+
+## 7. Lava Chicken
+
+*Told by a chick. 178 words.*
+
+**Your idea:** Can you come up with a story that incorporates lava chicken told from the perspective of the chicken? Maybe it starts on the farm or something (and later: the character has to look like steve from minecraft movie with a little beard or somethign)
+
+**The story:** A chick hatched in the basement of a player's automatic cooked-chicken farm cheerfully explains its life: the eggs that roll down a tube, the farmer who brings seeds every morning, the warm orange ceiling you get to touch when you grow up. Its big brother Gary touched it first, came back smaller and tan, and went to live inside the farmer, who even gave him a new name on a sign. The chick does not understand any of it; the audience does. The farmer is the game's Steve with a short beard.
+
+**Narration:**
+
+> I was born on a farm. Wheat. A barn. A farmer who visits every single morning. Okay, under the farm. Technically. Mom lives upstairs. Her whole job is laying eggs. The eggs roll down a tube, a machine throws them at a wall, and pop. That's how you get a me. Downstairs is where the kids live. Our ceiling is orange. It glows. It's always warm. The farmer throws us seeds every morning. He says they help us grow up faster. And when you grow up, you get to touch the ceiling. Gary went first. Gary was always the tallest. He stood up straight, said "ooh, warm," and went poof. Then he was back. Smaller. Tan. He smelled amazing. The farmer was so happy to see him, he held him right up to his face. I think that's a hug. Then Gary went to live with the farmer. On the inside. He even gave Gary a new name. Lava chicken. I've been eating all my seeds. I'm almost tall enough now. Tomorrow, I get to be lava chicken.
 
