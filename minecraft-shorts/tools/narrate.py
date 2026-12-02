@@ -11,6 +11,11 @@ Runs in the TTS environment, NOT under Blender (bpy and the voice model cannot s
                                               # a LISTENING copy in another voice: out/test/narrate_<film>_<voice>.wav
                                               #   (+ .json; _x<speed>, _t<tape speed> in the name); narration/ always
                                               #   follows the film's own NARRATION. --tape-speed 1.0 turns a film's off
+    $TTS tools/narrate.py <film> --lift-line ID=ST[:WORD]
+                                              # a LISTENING copy with a QUESTION LIFT of ST semitones (0 .. 7) on the
+                                              #   line with that id (or index), rising from its last word or from WORD:
+                                              #   out/test/narrate_<film>_<voice>_lift<ID><ST>.wav (+ .json; repeatable).
+                                              #   A film's own lifts are its lines' "lift" keys (engine/narration.py)
     $TTS tools/narrate.py --voices [names] [--tape-speed K]
                                               # pace of each voice: words per second, words that fit in 60 s (with
                                               #   K: played K times faster, as a film with that "tape_speed" has it)
@@ -56,6 +61,27 @@ What it does, in this order
      are not divided. Such a narration's wav is 48 kHz (TAPE_SR, the mp4's rate: played x1.35, Kokoro's band
      reaches 16.2 kHz) and its json says "tape_speed" and "sample_rate". Without the key nothing of this runs:
      the wav, the words and the hash of every narration spoken before are bit for bit what they were.
+     QUESTION LIFT ("lift": semitones on a line, 0 = off, up to 7; "lift_from": a word; engine/narration.py, where
+     WRITING FOR THE VOICE says when to use it). Kokoro gives a "?" NO rising pitch (MEASURED below: am_adam ends
+     every question low, a declarative one exactly as its "." take), so a line that must sound like a question is
+     lifted, on the take AS SPOKEN, before the tape (which then raises the rise like everything else), and only its
+     pitch changes. lift_plan: the rise starts at the TOP of the accent of the last word (or of "lift_from"), its
+     highest modal F0 (Praat, cross-correlation), where the voice's own contour has no slope to break, and runs to
+     the end of voicing (the last frame pitched by a second pass with a 40 Hz floor: the creak counts). lift_target:
+     the F0 glides up by `lift` semitones in the shape of the voice's OWN terminal rises (LIFT_SHAPE: measured, the
+     top at 60 % of the span, then held: a continuation rise falls back there, a question keeps its top).
+     lift_pitch: the WORLD vocoder (pyworld: Harvest, CheapTrick, D4C) resynthesises that span alone, the spectral
+     envelope (the timbre, the words) and the aperiodicity kept and the F0 replaced by the glide, which carries the
+     voice's own frame-to-frame movement. The creak there is VOICED (a question does not end in fry): its
+     aperiodicity becomes the modal frames' profile with more noise above 0.8-2 kHz and its pulse-to-pulse level
+     jitter is smoothed over 10 ms, which brings its harmonicity and band periodicity to the voice's own (MEASURED).
+     The span is aligned to the take's glottal pulses (the lag within half a period that matches the two periods
+     before the rise start), crossfaded in over the one period before the rise start and out over 15 ms after the
+     end of voicing; every other sample is the take's own and none is added or removed. The words are TIMED on the
+     take as the voice spoke it, the sentence is LEVELLED by it, and the film's gain and limiter ceiling are set on
+     the takes without their lifts: a lift moves no word, no duration, no frame, no sample of another sentence.
+     The json's sentence says what was done ("lift": rise start, end of voicing, Hz as delivered, edited seconds).
+     Deterministic (WORLD reseeds its noise; the same take and lift give the same samples in any process).
   2. Loudness: one gain for the whole film to -19 LUFS integrated for the MONO wav (ITU-R BS.1770 as measured by
      ffmpeg's ebur128), then a look-ahead limiter keeps its true peak under -2 dBTP. The film carries it as dual
      mono at full level (engine.post.mux_audio), which measures 3.01 LU more: the delivered mp4 is at -16 LUFS,
@@ -154,6 +180,35 @@ MEASURED AT TAPE SPEED 1.35 (the client's narrator: am_adam, "tape_speed": 1.35;
     'grownups' (heard 'grown -ups'); one CHECK ('twice.', recogniser +137 ms): on the samples the t of 'twice'
     starts 20 ms after the json, the recogniser had put it on the vowel
   * loudness: -19.0 LUFS, true peak -2.4 dBTP; the limiter took only 1.2 to 2.3 dB (am_michael: 3.7 to 8.7)
+MEASURED, THE QUESTION LIFT (tools/narrate_lift.py reference / methods / measure; out/test/narrate_lift_reference.json,
+  narrate_lift_methods.json, hello_question_table.json. F0 by Praat on the take as spoken; semitones are the same
+  played x1.35)
+  * NO QUESTION RISES BY ITSELF: 62 takes of 31 questions in am_adam (yes/no, echo, tag, one word: "Did the player have
+    blue eyes?", "The player had blue eyes?", "Blue eyes?", "Really?", "Can you hear me?"; speed 0.9 and 1.0) all END
+    LOW: the end of the last word's modal voice 2.8 st under the word before (median), after an accent of +2.1 st,
+    often in creak; 43 takes of four questions in 11 other voices (am_michael, am_puck, bm_george, af_heart ...) the
+    same; the vocabulary's intonation arrows (↗ ↘ →) given as phonemes change nothing (8 of 8).
+  * THE VOICE'S OWN RISES, the target: am_adam does rise before a comma. 12 clean terminal rises in the six films'
+    scripts ("In this town," x4, "performs,", "eleven,", "anvil," ...): +3.7 st median (1.8 to 5.2), to 90 % in 60 ms
+    as spoken (53 st/s; 71 delivered), the top in MODAL voice (harmonics-to-noise 13.2 dB against 8.9 for the word),
+    held, reached at 60 % of the time to the end of voicing (LIFT_SHAPE), then falling back to half by its end.
+  * THE METHODS on The Hello's b23 at 0.9, lift 3.5 (from "eyes": a span of 282 ms as spoken, creak from 120 ms in;
+    the same from "blue"): PSOLA (Praat overlap-add) changes nothing where it finds no glottal pulses: the creak
+    stays (68 % of the span voiced, harmonicity 1.1 dB there); given the creak's own pulses it jumps octaves (10.3 st
+    off) and roughens the modal part (3.6 dB). WORLD with only the F0 replaced voices it all (100 %, F0 within
+    0.11 st) but too strictly: band periodicity of the creak part 0.80 / 0.63 / 0.33 at 1-2.5 / 2.5-6 / 6-10 kHz,
+    the voice's own speech 0.16 / 0.11 / 0.00 (median) and 0.37 / 0.23 / 0.14 (75th percentile): buzz. WORLD as
+    lift_pitch does it: 100 % voiced, F0 within 0.48 st of the glide (median 0.00), harmonicity 8.8 dB in the creak
+    part, band periodicity 0.47 / 0.22 / 0.02; no frame of spectral flux over the take's own 99th percentile, the
+    flux at its edges the take's own (5.0 against 5.1 dB at the start), no click (second difference under 0.3 of the
+    take's own 99.9th percentile), third-octave levels above 1 kHz within 1.1 dB of the take (the timbre; below 1 kHz
+    the harmonics move with the pitch), the span's level -0.2 dB. Before the rise start the take bit for bit (the
+    one-period crossfade included: correlation 0.99993). PSOLA then WORLD (a hybrid) was no better and adds a join.
+  * THE WHOLE HELLO with b23 lifted 3.5 (--lift-line b23=3.5) against narration/hello.json: 1220 frames, all 164 word
+    times, sentence times, the recogniser's second opinions, gain, limiter ceiling and onset check identical; 10,815
+    of its 2,440,000 samples differ, all between 47.674 and 47.900 s: the edit. Deterministic in every process.
+  * The recogniser writes "?" for "The player had blue eyes?" from lift 5, for "Blue eyes?" at 7, never for "I thought
+    the player had blue eyes" (0 to 7): its punctuation follows the syntax more than the pitch. Every word is heard.
 PACE (--voices, speed 1.0; words per second while speaking / with the default 0.35 s pauses / words that fit in 60 s
   with lead 0.3 and tail 1.0, on 12 SHORT sentences of 95 mostly one-syllable words: an upper bound):
     am_michael 3.69 / 3.21 / 188    am_fenrir 4.31 / 3.67 / 215    am_puck  4.32 / 3.68 / 215
@@ -1005,7 +1060,7 @@ def time_clip(eng, c, words, second_opinion=True):
 # a film's narration
 # ---------------------------------------------------------------------------------------------------------------
 
-def speak_sentence(eng, text, spoken, voice, speed, tape=1.0):
+def speak_sentence(eng, text, spoken, voice, speed, tape=1.0, lift=0.0, lift_word=None):
     """One sentence, spoken and cut to its sound: {'spoken' (the samples as the voice made them: what the words
     are TIMED on), 'onset', 'offset' (its first and last sound, seconds inside it), 'model' (word times from the
     voice model in that time, or None), 'clip' (what is DELIVERED, once synthesise() has levelled and limited it),
@@ -1015,7 +1070,13 @@ def speak_sentence(eng, text, spoken, voice, speed, tape=1.0):
     With a tape speed k the whole take (with the model's own silence around it, so that the resampler never meets
     a cut edge) is played k times faster with its pitch up (tape_speed_up, at TAPE_SR) and cut with the same margins
     as 'spoken' (PRE / POST seconds around the sound, the same fades): its first and last sound are those of the
-    take divided by k, and to_clip(c, t) takes any time measured on 'spoken' to 'clip'."""
+    take divided by k, and to_clip(c, t) takes any time measured on 'spoken' to 'clip'.
+    With a `lift` (semitones; lift_word = the index of the word it starts on, default the last) the TAKE is lifted
+    (lift_plan, lift_pitch: only its pitch, from that word's accent top to the end of voicing; not one sample more or
+    less) before it is cut and played fast, so the tape raises the rise like everything else. 'spoken', 'onset',
+    'offset', 'model' and 'raw_level' stay those of the take as the voice spoke it: the words are timed, and the
+    sentence levelled, exactly as without the lift. 'clip' is the lifted delivery, 'clip_plain' the same without
+    the lift (what synthesise() measures the loudness on), 'lift' what was done (times as spoken, Hz as spoken)."""
     tape = float(tape)
     raw, timings = eng.speak(spoken, voice, speed)
     clip, onset, offset, shift = trim_clip(raw)
@@ -1027,11 +1088,37 @@ def speak_sentence(eng, text, spoken, voice, speed, tape=1.0):
     c = {"spoken": clip, "clip": clip, "onset": onset, "offset": offset, "model": model,
          "raw_level": speech_level(clip), "tape": 1.0, "sr": SR, "shift": shift,
          "clip_onset": onset, "clip_offset": offset, "clip_shift": shift}
+    take = raw
+    if lift:
+        k = len(N.words_of(text)) - 1 if lift_word is None else int(lift_word)
+        if model is None or model[k] is None:
+            raise SystemExit("[narrate] the lift on %r needs the voice model's word timing (kokoro-v1.0.timed.onnx, "
+                             "and one spoken word for each script word)" % text)
+        spans = [None if m is None else (m[0] + shift, m[1] + shift) for m in model]      # in the take
+        nxt = next((s for s in spans[k + 1:] if s is not None), None)
+        spans = spans[:k] + [spans[k], nxt or (offset + shift, offset + shift)]
+        try:
+            plan = lift_plan(raw, SR, spans, offset + shift, k)
+        except ValueError as e:
+            raise SystemExit("[narrate] cannot lift %r from %r: %s; start it on another word (\"lift_from\")"
+                             % (text, N.words_of(text)[k], e))
+        take, info = lift_pitch(raw, SR, plan, lift)
+        lifted, a = cut_clip(take, onset + shift, offset + shift)      # the very samples the plain clip was cut from
+        if len(lifted) != len(clip) or a != int(round(shift * SR)):
+            raise AssertionError("the lifted clip is not cut like the take (%d / %d samples)" % (len(lifted), len(clip)))
+        c.update(clip=lifted, clip_plain=clip,
+                 lift={"semitones": float(lift), "word": k, "rise_start": plan["t_rise"] - shift,
+                       "creak_from": plan["t_creak"] - shift, "end_of_voicing": plan["t_vend"] - shift,
+                       "start_hz": plan["f_rise"], "end_hz": float(lift_target([plan["t_vend"]], plan, lift)[0]),
+                       "edit_from": info["first"] / float(SR) - shift, "edit_to": info["last"] / float(SR) - shift,
+                       "align_lag_samples": info["lag"], "align_corr": info["align_corr"]})
     if tape != 1.0:
         t0, t1 = (onset + shift) / tape, (offset + shift) / tape    # the take's first and last sound, played fast
         fast, a = cut_clip(tape_speed_up(raw, tape), t0, t1, TAPE_SR)
         c.update(clip=fast, tape=tape, sr=TAPE_SR, clip_onset=t0 - a / float(TAPE_SR), clip_offset=t1 - a / float(TAPE_SR),
                  clip_shift=a / float(TAPE_SR), raw_level=speech_level(fast, TAPE_SR))
+        if lift:
+            c.update(clip=cut_clip(tape_speed_up(take, tape), t0, t1, TAPE_SR)[0], clip_plain=fast)
     return c
 
 
@@ -1044,6 +1131,206 @@ def to_clip(c, t):
     return (t + c["shift"]) / c["tape"] - c["clip_shift"]
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# the question lift (a line's "lift": engine/narration.py; QUESTION LIFT in the docstring)
+# ---------------------------------------------------------------------------------------------------------------
+
+# The glide's time course from the rise start (u = 0) to the end of voicing (u = 1): the voice's OWN terminal rises
+# (tools/narrate_lift.py reference: the 12 rises of am_adam before a comma in the six films' scripts, median shape
+# from leaving the low to the end of voicing, normalised) reach their top at 60 % of that span; a continuation rise
+# then falls back (to 0.49 at the end of voicing), a question keeps its top. Monotone cubic, flat at both ends.
+LIFT_SHAPE = ((0.0, 0.0), (0.1, 0.168), (0.2, 0.346), (0.3, 0.536), (0.4, 0.762), (0.5, 0.940), (0.6, 1.0), (1.0, 1.0))
+LIFT_PITCH = (60.0, 400.0)    # Hz as spoken: the modal voice's pitch range (Praat, cross-correlation)
+LIFT_MODAL = 0.72             # a frame pitched under 0.72 x the sentence's median F0 is the voice's creak (50-65 Hz)
+LIFT_STEP = 0.005             # s: the analysis step (Praat and WORLD)
+LIFT_MIN = 0.060              # s: the rise needs this much voice after its start (else: refused, say where it starts)
+LIFT_TAIL = 0.015             # s: the crossfade from the edit back into the take after the end of voicing
+
+
+def lift_shape(u):
+    """The glide's fraction (0 .. 1) at u = 0 .. 1 of its span (LIFT_SHAPE, monotone cubic Hermite, flat ends)."""
+    xs = np.array([p[0] for p in LIFT_SHAPE])
+    ys = np.array([p[1] for p in LIFT_SHAPE])
+    u = np.clip(np.asarray(u, dtype=np.float64), 0.0, 1.0)
+    h, d = np.diff(xs), np.diff(ys) / np.diff(xs)
+    m = np.zeros(len(xs))
+    for k in range(1, len(xs) - 1):                                  # Fritsch-Carlson slopes: no overshoot
+        if d[k - 1] * d[k] > 0:
+            w1, w2 = 2 * h[k] + h[k - 1], h[k] + 2 * h[k - 1]
+            m[k] = (w1 + w2) / (w1 / d[k - 1] + w2 / d[k])
+    k = np.clip(np.searchsorted(xs, u, side="right") - 1, 0, len(xs) - 2)
+    s = (u - xs[k]) / h[k]
+    return ((2 * s ** 3 - 3 * s ** 2 + 1) * ys[k] + (s ** 3 - 2 * s ** 2 + s) * h[k] * m[k]
+            + (-2 * s ** 3 + 3 * s ** 2) * ys[k + 1] + (s ** 3 - s ** 2) * h[k] * m[k + 1])
+
+
+def _praat_pitch(x, sr, creak=False):
+    """(times, F0 or 0) every LIFT_STEP: the modal voice (cross-correlation, LIFT_PITCH), or with creak=True a pass
+    with a 40 Hz floor that also pitches the voice's creak."""
+    import parselmouth
+
+    snd = parselmouth.Sound(np.asarray(x, dtype=np.float64), sampling_frequency=sr)
+    if creak:
+        p = snd.to_pitch_ac(time_step=LIFT_STEP, pitch_floor=40.0, pitch_ceiling=LIFT_PITCH[1], voicing_threshold=0.3)
+    else:
+        p = snd.to_pitch_cc(time_step=LIFT_STEP, pitch_floor=LIFT_PITCH[0], pitch_ceiling=LIFT_PITCH[1])
+    return np.asarray(p.xs()), np.asarray(p.selected_array["frequency"])
+
+
+def lift_plan(x, sr, spans, offset, k):
+    """Where a question lift goes in a take `x` (the sentence as the voice spoke it, seconds from its first sample):
+    `spans` = [(start, end)] of its words (the voice model's timing), `offset` = the end of its sound, k = the word
+    the rise starts on. The rise starts at the TOP of that word's accent (its highest modal F0, at least LIFT_MIN
+    before the voice ends: the voice's own contour is kept up to there and has no slope to break) and runs to the end
+    of voicing (the last frame pitched by either pass, creak included). Returns {'t_rise', 'f_rise', 't_vend',
+    't_creak' (where the creak begins inside the span, or t_vend), 'median_hz'}; raises ValueError if the word has no
+    modal voice to start from."""
+    t, f = _praat_pitch(x, sr)
+    ct, cf = _praat_pitch(x, sr, creak=True)
+    v = f[(f > 0) & (t <= offset)]
+    if not len(v):
+        raise ValueError("no voice in the sentence")
+    med = float(np.median(v))
+    modal = (f > LIFT_MODAL * med) & (t <= offset)
+    last_modal = float(t[modal][-1])
+    a = spans[k][0]
+    b = spans[k + 1][0] if k + 1 < len(spans) else offset
+    m = modal & (t >= a) & (t <= min(b, last_modal - LIFT_MIN + LIFT_STEP))
+    if not m.any():
+        raise ValueError("the word %d has no modal voice %.0f ms before the voice ends" % (k, 1000 * LIFT_MIN))
+    i = int(np.argmax(np.where(m, f, -1.0)))
+    t_rise, f_rise = float(t[i]), float(f[i])
+    voiced = ((cf > 0) | (np.interp(ct, t, f) > 0)) & (ct <= offset) & (ct > t_rise)
+    t_vend = max(float(ct[voiced][-1]) + LIFT_STEP / 2 if voiced.any() else last_modal, t_rise + LIFT_MIN)
+    creak = (cf > 0) & (cf < LIFT_MODAL * med) & (ct > t_rise) & (ct <= t_vend)
+    return {"t_rise": t_rise, "f_rise": f_rise, "t_vend": t_vend,
+            "t_creak": float(ct[creak][0]) if creak.any() else t_vend, "median_hz": med}
+
+
+def lift_target(times, plan, lift):
+    """The lifted F0 (Hz) at `times` inside [t_rise, t_vend]: f_rise raised by lift * lift_shape(u) semitones."""
+    u = (np.asarray(times, dtype=np.float64) - plan["t_rise"]) / (plan["t_vend"] - plan["t_rise"])
+    return plan["f_rise"] * 2.0 ** (float(lift) * lift_shape(u) / 12.0)
+
+
+def _xfade(a, b, i0, n):
+    """a up to i0, then a raised-cosine crossfade into b over n samples, then b."""
+    out = np.array(a, dtype=np.float64)
+    w = 0.5 - 0.5 * np.cos(np.pi * (np.arange(n) + 0.5) / n)
+    out[i0:i0 + n] = a[i0:i0 + n] * (1.0 - w) + b[i0:i0 + n] * w
+    out[i0 + n:] = b[i0 + n:]
+    return out
+
+
+def lift_pitch(x, sr, plan, lift, analysis="modal", smooth=0.010, aperiodicity=0.7, align=True, micro=True):
+    """The take `x` with its pitch lifted (lift_plan, lift_target), by the WORLD vocoder (pyworld: Harvest F0,
+    CheapTrick spectral envelope, D4C aperiodicity; Morise 2016). Over [t_rise, t_vend] the F0 is replaced by the
+    glide, carrying the voice's own frame-to-frame F0 movement around its smooth contour (micro: on a modal frame
+    its own, through the creak the modal frames' sequence before it, repeated); the spectral envelope (the voice's
+    timbre, its words) is kept. The creak in the span is VOICED: its envelope analysed at the start F0 (creak has no
+    usable one) with its pulse-to-pulse level jitter averaged over `smooth` seconds, its aperiodicity replaced by the
+    modal frames' profile (median per frequency) with `aperiodicity` = 0.7 of the remaining periodicity turned to
+    noise from 0.8 to 2 kHz upward (the modal part of the span gets at least that much); the frication of a final
+    s or z after t_vend is the take's own. Measured (tools/narrate_lift.py methods): without micro, smooth and the
+    added noise the voiced creak is strictly periodic (band periodicity 0.80 / 0.63 / 0.33 at 1-2.5 / 2.5-6 / 6-10
+    kHz, the voice's own speech 0.16 / 0.11 / 0.00): a buzz; with them 0.47 / 0.22 / 0.02 and a harmonics-to-noise
+    ratio of 8.8 dB, the voice's own for a word. Only that span is resynthesised: the vocoded part is aligned to the
+    take's glottal pulses (the lag within half a period that best matches the take over the two periods before
+    t_rise), joined to it by a one-period crossfade ending at t_rise and handed back by a LIFT_TAIL crossfade after
+    t_vend. Every sample before t_rise - one period and after t_vend + LIFT_TAIL is the take's own; the length never
+    changes. Deterministic (WORLD reseeds its noise on every synthesis: same input, same samples, in any process).
+    The other values of the options are the variants tools/narrate_lift.py methods compares (analysis 'target',
+    aperiodicity 'modal' / 'replace' / 'max' / 'kept', smooth 0, micro False, align False). Returns (samples,
+    {'lag', 'align_corr', 'first', 'last'}: the lag applied and the first and last sample index of the edit)."""
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        import pyworld
+    x = np.asarray(x, dtype=np.float64)
+    per = int(round(sr / plan["f_rise"]))
+    s0 = max(0, int((plan["t_rise"] - 0.20) * sr))                 # WORLD works on the span with 200 ms before it
+    s1 = min(len(x), int((plan["t_vend"] + 0.10) * sr))            # and 100 ms after it
+    seg = x[s0:s1]
+    fp = 1000.0 * LIFT_STEP
+    f0h, tt = pyworld.harvest(seg, sr, f0_floor=LIFT_PITCH[0], f0_ceil=LIFT_PITCH[1], frame_period=fp)
+    tt = tt + s0 / float(sr)                                       # frame times in the take
+    pt, pf = _praat_pitch(seg, sr)
+    fpr = np.interp(tt, pt + s0 / float(sr), pf)
+    span = (tt >= plan["t_rise"]) & (tt <= plan["t_vend"] + LIFT_TAIL)
+    modal = fpr > LIFT_MODAL * plan["median_hz"]
+    glide = lift_target(np.clip(tt, plan["t_rise"], plan["t_vend"]), plan, lift)
+    f0a = f0h.copy()                                               # the F0 the envelope is analysed with
+    f0a[span] = np.where(modal[span], fpr[span], glide[span] if analysis == "target" else plan["f_rise"])
+    sp = pyworld.cheaptrick(seg, f0a, tt - s0 / float(sr), sr)
+    ap = pyworld.d4c(seg, f0a, tt - s0 / float(sr), sr)
+    creak = (tt >= plan["t_creak"]) & (tt <= plan["t_vend"] + LIFT_TAIL)
+    if smooth > 0 and creak.sum() > 2:                            # the creak's pulse-to-pulse level jitter
+        n = max(1, int(round(smooth / LIFT_STEP)))
+        lg = np.log(sp)
+        idx = np.flatnonzero(creak)
+        for i in idx:
+            lo, hi = max(idx[0], i - n // 2), min(idx[-1], i + n // 2)
+            sp[i] = np.exp(lg[lo:hi + 1].mean(axis=0))
+    ref = (tt >= plan["t_rise"] - 0.06) & (tt < plan["t_creak"]) & modal
+    if not ref.sum() >= 3:
+        ref = span & modal
+    if not ref.any():                                              # (no modal frame at all: the span's own)
+        ref = span
+    if aperiodicity == "modal":
+        ap[creak] = np.minimum(ap[creak], np.median(ap[ref], axis=0)[None, :])
+    elif aperiodicity == "replace":
+        ap[creak] = np.median(ap[ref], axis=0)[None, :]
+    elif aperiodicity == "max":
+        ap[creak] = np.maximum(ap[creak], np.median(ap[ref], axis=0)[None, :])
+    elif isinstance(aperiodicity, (int, float)):                   # the modal profile with more noise above 800 Hz
+        fr = np.linspace(0.0, sr / 2.0, ap.shape[1])
+        boost = float(aperiodicity) * np.clip((fr - 800.0) / 1200.0, 0.0, 1.0)
+        prof = np.median(ap[ref], axis=0)
+        prof = 1.0 - (1.0 - prof) * (1.0 - boost)
+        ap[span] = np.where(creak[span, None], prof[None, :], np.maximum(ap[span], prof[None, :]))
+    f0n = f0a.copy()
+    f0n[span] = glide[span]
+    if micro:
+        # the voice's own frame-to-frame F0 movement around its smooth contour (Harvest, modal frames of the
+        # segment), laid on the glide: on a modal frame its own, through the creak the modal frames' sequence
+        # before it, repeated (a perfectly smooth F0 makes the vocoder's excitation strictly periodic: buzz)
+        ok = (f0h > 0) & modal
+        lf = np.where(ok, np.log(np.maximum(f0h, 1.0)), 0.0)
+        w = 7
+        num = np.convolve(lf, np.ones(w), "same")
+        den = np.convolve(ok.astype(float), np.ones(w), "same")
+        res = np.where(ok & (den >= 3), lf - num / np.maximum(den, 1.0), 0.0)
+        pool = res[ok & (den >= 3) & (tt < plan["t_creak"])][-24:]
+        idx = np.flatnonzero(span)
+        j = 0
+        for i in idx:
+            if ok[i] and den[i] >= 3 and tt[i] < plan["t_creak"]:
+                f0n[i] *= math.exp(res[i])
+            elif len(pool):
+                f0n[i] *= math.exp(pool[j % len(pool)])
+                j += 1
+    y = pyworld.synthesize(f0n, sp, ap, sr, fp)
+    y = np.concatenate([np.zeros(s0), y])
+    y = np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)]
+    i0, i1 = int(round(plan["t_rise"] * sr)), int(round(plan["t_vend"] * sr))
+    lag, corr = 0, None
+    if align and i0 - 2 * per - per // 2 - 1 >= 0:                # (never at the take's very first samples)
+        ref_seg = x[i0 - 2 * per:i0]
+        best = -2.0
+        for g in range(-(per // 2), per // 2 + 1):
+            cand = y[i0 - 2 * per - g:i0 - g]
+            c = float(np.dot(ref_seg, cand) / (np.linalg.norm(ref_seg) * np.linalg.norm(cand) + 1e-12))
+            if c > best:
+                best, lag = c, g
+        corr = best
+        y = np.concatenate([np.zeros(max(0, lag)), y[max(0, -lag):len(y) - max(0, lag)], np.zeros(max(0, -lag))])
+    out = _xfade(x, y, i0 - per, per)
+    n1 = int(round(LIFT_TAIL * sr))
+    out = _xfade(out, x, i1, n1)
+    return out, {"lag": int(lag), "align_corr": None if corr is None else round(corr, 4), "first": i0 - per, "last": i1 + n1}
+
+
 def synthesise(eng, norm, log=print):
     """Speak every sentence of a normalised spec: a list of speak_sentence() dicts whose 'clip' is levelled and
     limited to the delivery loudness (independently of the pauses) while 'spoken' stays as the voice made it,
@@ -1052,7 +1339,9 @@ def synthesise(eng, norm, log=print):
     tape = norm.get("tape_speed", 1.0)
     for i, line in enumerate(norm["lines"]):
         t = time.time()
-        c = speak_sentence(eng, line["text"], line["spoken"], norm["voice"], norm["speed"] * line["speed"], tape)
+        lift = line.get("lift", 0.0)
+        c = speak_sentence(eng, line["text"], line["spoken"], norm["voice"], norm["speed"] * line["speed"], tape,
+                           lift=lift, lift_word=N.lift_start(line["text"], line.get("lift_from")) if lift else None)
         if c["offset"] - c["onset"] > MAX_SENTENCE:
             raise SystemExit("sentence %d is %.1f s long (limit %.0f s): split it into two lines"
                              % (i, c["offset"] - c["onset"], MAX_SENTENCE))
@@ -1060,12 +1349,21 @@ def synthesise(eng, norm, log=print):
         log("  spoke %2d  %5.2f s in %4.1f s  level %6.1f dB  %s%s"
             % (i, c["clip_offset"] - c["clip_onset"], time.time() - t, c["raw_level"], line["spoken"],
                "" if tape == 1.0 else "  (spoken in %.2f s, played x %s)" % (c["offset"] - c["onset"], tape)))
+        if lift:
+            q = c["lift"]
+            log("           lifted %+.2f st from %r: kept to its accent top at %.3f s, %.0f -> %.0f Hz (as delivered) "
+                "by the end of voicing at %.3f s%s; samples %.3f-%.3f s of the sentence as spoken edited, none moved"
+                % (lift, N.words_of(line["text"])[q["word"]], q["rise_start"], q["start_hz"] * tape, q["end_hz"] * tape,
+                   q["end_of_voicing"], "" if q["creak_from"] >= q["end_of_voicing"] else
+                   ", voiced through the creak from %.3f s" % q["creak_from"], q["edit_from"], q["edit_to"]))
     sr = clips[0]["sr"]                                              # (SR, or TAPE_SR for a film with a tape speed)
-    # 1. one speech level for every sentence
+    # 1. one speech level for every sentence (a lifted one by its voice as spoken: the lift does not re-level it)
     target = float(np.median([c["raw_level"] for c in clips]))
     for c in clips:
         c["level_gain"] = max(-LEVEL_RANGE, min(LEVEL_RANGE, target - c["raw_level"]))
         c["clip"] = c["clip"] * 10 ** (c["level_gain"] / 20.0)
+        if "clip_plain" in c:
+            c["clip_plain"] = c["clip_plain"] * 10 ** (c["level_gain"] / 20.0)
 
     # 2. one gain for the film, then the limiter; measured on the sentences 0.35 s apart, whatever the film's pauses
     def canon(parts):
@@ -1075,7 +1373,9 @@ def synthesise(eng, norm, log=print):
             seq += [p, gap]
         return np.concatenate(seq)
 
-    base = [c["clip"] for c in clips]
+    # (measured on the sentences as the voice spoke them: gain and ceiling are those of the film without its lifts,
+    #  so a lift changes no sample of any other sentence; the lifted ones then get the same gain and limiter)
+    base = [c.get("clip_plain", c["clip"]) for c in clips]
     lufs0, tp0 = loudness(canon(base), sr)
     gain, ceiling = TARGET_LUFS - lufs0, MAX_TRUE_PEAK - 0.5
     out, curves = base, [np.ones(1)]
@@ -1094,6 +1394,8 @@ def synthesise(eng, norm, log=print):
         gain += TARGET_LUFS - lufs
     allg = np.concatenate(curves)
     for c, y in zip(clips, out):
+        if "clip_plain" in c:
+            y, _g = limit(c["clip"] * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0), sr)
         c["clip"] = y
         c["level"] = speech_level(y, sr)
     report = {"target_lufs": round(TARGET_LUFS, 2), "programme_target_lufs": PROGRAMME_LUFS,
@@ -1176,12 +1478,40 @@ def check_onsets(words, audio, sr=SR, quiet=0.100):
     return out
 
 
-def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, tape=None):
+def lift_lines_spec(spec, lift_lines):
+    """The spec with question lifts set on some lines: lift_lines = {line id or index: (semitones, word or None)}
+    (--lift-line). Raises NarrationError for a line that does not exist."""
+    spec = dict(spec)
+    lines = []
+    for i, line in enumerate(spec.get("lines") or []):
+        if isinstance(line, str):
+            line = {"text": line}
+        elif isinstance(line, (list, tuple)) and len(line) == 2:
+            line = {"text": line[0], "pause": line[1]}
+        lines.append(dict(line))
+    known = {str(i): i for i in range(len(lines))}
+    known.update({str(line.get("id")): i for i, line in enumerate(lines) if line.get("id") is not None})
+    for key, (st, word) in lift_lines.items():
+        if str(key) not in known:
+            raise N.NarrationError("--lift-line %s: no line has that id or index (ids: %s)"
+                                   % (key, ", ".join(sorted(k for k in known if not k.isdigit()))))
+        line = lines[known[str(key)]]
+        line["lift"] = st
+        if word:
+            line["lift_from"] = word
+        else:
+            line.pop("lift_from", None)
+    spec["lines"] = lines
+    return spec
+
+
+def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, tape=None, lift_lines=None):
     """Build the narration of a film from its NARRATION spec. With `voice` / `speed` / `tape` (a tape speed; 1.0
-    turns the film's own off) the result is a listening copy under out/test (the committed narration always follows
-    the film's own spec). Returns the json dict."""
+    turns the film's own off) / `lift_lines` ({line id or index: (semitones, word or None)}: question lifts, see
+    lift_lines_spec) the result is a listening copy under out/test (the committed narration always follows the
+    film's own spec). Returns the json dict."""
     spec = N.read_spec(film)
-    audition = voice is not None or speed is not None or tape is not None
+    audition = voice is not None or speed is not None or tape is not None or bool(lift_lines)
     if audition:
         spec = dict(spec)
         if voice:
@@ -1190,6 +1520,8 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, t
             spec["speed"] = speed
         if tape is not None:
             spec["tape_speed"] = tape
+        if lift_lines:
+            spec = lift_lines_spec(spec, lift_lines)
     norm = N.normalise(spec)
     k = norm.get("tape_speed", 1.0)
     name = N.film_name(film)
@@ -1245,6 +1577,14 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, t
         sentences.append({"index": i, "id": line["id"], "text": line["text"], "spoken": line["spoken"],
                           "start": round(s0, 4), "end": round(s1, 4), "pause_after": line["pause"],
                           "speed": line["speed"], "first_word": first, "last_word": len(words) - 1})
+        if c.get("lift"):                                            # (film seconds; Hz as delivered)
+            q = c["lift"]
+            sentences[-1]["lift"] = {
+                "semitones": q["semitones"], "from_word": first + q["word"], "from": script[q["word"]],
+                "rise_start": film_time(q["rise_start"]), "end_of_voicing": film_time(q["end_of_voicing"]),
+                "creak_voiced_from": None if q["creak_from"] >= q["end_of_voicing"] else film_time(q["creak_from"]),
+                "start_hz": round(q["start_hz"] * c["tape"], 1), "end_hz": round(q["end_hz"] * c["tape"], 1),
+                "edited": [film_time(q["edit_from"]), film_time(q["edit_to"])]}
     for a, b in zip(words, words[1:]):                               # rounding must not break the order
         if b["start"] < a["end"]:
             b["start"] = a["end"]
@@ -1256,8 +1596,10 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, t
     # the word starts against the DELIVERED samples: where the voice is clearly audible after every silence
     check = check_onsets(words, audio, sr)
     if audition:
-        wav = os.path.join(OUT_TEST, "narrate_%s_%s%s%s.wav" % (name, norm["voice"], "" if not speed else "_x%s" % speed,
-                                                              "" if tape is None else "_t%s" % k))
+        lifted = "" if not lift_lines else "_lift" + "_".join(
+            "%s%s%s" % (key, ("%g" % st).replace(".", "p"), "" if not w else "-" + N.letters(w)) for key, (st, w) in lift_lines.items())
+        wav = os.path.join(OUT_TEST, "narrate_%s_%s%s%s%s.wav" % (name, norm["voice"], "" if not speed else "_x%s" % speed,
+                                                                "" if tape is None else "_t%s" % k, lifted))
     else:
         wav = N.wav_path(name)
     write_wav(wav, audio, sr)
@@ -1989,6 +2331,10 @@ def main(argv=None):
                     help="play the voice K times faster with its pitch up (1.0 .. 1.6; 1.0 = off): a listening copy "
                          "under out/test for a film, the pace for --voices, the fast-voice run of --selftest and "
                          "--paragraph-check (not with --check, --hear, --phonemes)")
+    ap.add_argument("--lift-line", action="append", default=[], metavar="ID=ST[:WORD]",
+                    help="listen to a QUESTION LIFT of ST semitones (0 .. 7) on the line with that id (or index), "
+                         "rising from its last word or from WORD: a copy under out/test (repeatable; the film's own "
+                         "lifts are its spec's \"lift\" keys)")
     ap.add_argument("--check", action="store_true", help="only say whether narration/<film>.json is current (exit 0 / 1)")
     ap.add_argument("--force", action="store_true", help="speak again even when the narration is current")
     ap.add_argument("--phonemes", action="store_true", help="print the phonemes of every sentence and stop")
@@ -2001,9 +2347,26 @@ def main(argv=None):
     ap.add_argument("--part-seconds", type=float, default=230.0, help="--selftest: stop starting new work after this long")
     ap.add_argument("--threads", type=int, default=2, help="CPU threads for the voice and the recogniser (default 2)")
     args = ap.parse_args(argv)
-    if args.check and (args.voice is not None or args.speed is not None or args.tape_speed is not None):
-        ap.error("--check says whether narration/<film>.json is current for the film's OWN NARRATION; --voice, --speed "
-                 "and --tape-speed make a listening copy under out/test, which is never checked: leave them out")
+    if args.check and (args.voice is not None or args.speed is not None or args.tape_speed is not None or args.lift_line):
+        ap.error("--check says whether narration/<film>.json is current for the film's OWN NARRATION; --voice, --speed, "
+                 "--tape-speed and --lift-line make a listening copy under out/test, which is never checked: leave them out")
+    lift_lines = {}
+    for item in args.lift_line:
+        key, eq, rest = item.partition("=")
+        st, _colon, word = rest.partition(":")
+        try:
+            if not eq or not key:
+                raise N.NarrationError("--lift-line wants ID=SEMITONES[:WORD], got %r" % item)
+            try:
+                value = float(st)
+            except ValueError:
+                raise N.NarrationError("--lift-line %s: %r is not a number of semitones" % (key, st))
+            lift_lines[key] = (N.lift_of(value), word or None)
+        except N.NarrationError as e:
+            ap.error(str(e))
+    if lift_lines and (args.voices is not None or args.selftest or args.paragraph_check or args.hear or args.phonemes):
+        ap.error("--lift-line makes a listening copy of a film: leave out --voices, --selftest, --paragraph-check, "
+                 "--hear and --phonemes")
     if args.tape_speed is not None and (args.hear or args.phonemes or args.make_timed_model):
         ap.error("--tape-speed changes nothing for --hear (it measures the file as it is), --phonemes or "
                  "--make-timed-model: leave it out")
@@ -2062,10 +2425,13 @@ def main(argv=None):
     if args.check:
         print("[narrate] narration of '%s' is %s" % (name, "current" if current else "NOT current"))
         return 0 if current else 1
-    if current and not (args.force or args.voice or args.speed or tape is not None):
+    if current and not (args.force or args.voice or args.speed or tape is not None or lift_lines):
         print("[narrate] narration of '%s' is current (spec %s): nothing to do (--force speaks it again)" % (name, N.spec_hash(norm)))
         return 0
-    narrate(name, eng, voice=args.voice, speed=args.speed, tape=tape)
+    try:
+        narrate(name, eng, voice=args.voice, speed=args.speed, tape=tape, lift_lines=lift_lines or None)
+    except N.NarrationError as e:
+        ap.error(str(e))
     return 0
 
 

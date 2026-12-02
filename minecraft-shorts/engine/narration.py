@@ -32,6 +32,13 @@ THE SPEC (a literal: tools/narrate.py reads it with `ast`, it never imports the 
             "In this town, everyone is musical.",                        # a sentence; default pause after it
             ("Except me.", 0.9),                                         # (sentence, pause after it in seconds)
             {"text": "Today is the Crammys.", "pause": 0.5, "speed": 0.95, "id": "party"},
+            {"text": "I thought the player had blue eyes?", "id": "end", "speed": 0.9, "lift": 3.5},
+            #   "lift": a QUESTION LIFT in semitones (0 = off, the default; up to 7): the sentence as spoken keeps
+            #   its pitch up to the top of the accent on its last word, then glides up by that much to the end of
+            #   voicing, the voice's creak there made voiced (tools/narrate.py, QUESTION LIFT). Only the pitch
+            #   changes: every duration, word time, cut and caption is what it is without the lift. Optional
+            #   "lift_from": "blue" starts the rise on that word of the sentence instead (its last occurrence), so
+            #   it spreads over "blue eyes". Listen first: tools/narrate.py <film> --lift-line end=3.5[:blue].
         ],
     }
   One entry of "lines" is one SENTENCE: it is spoken on its own and joined with exactly the pause you give, so a
@@ -64,6 +71,18 @@ WRITING FOR THE VOICE
     have such a word said otherwise, respell it in "say". tools/narrate.py prints a CHECK line with the phonemes
     of every sentence that holds such a word (spoken_risks); `--phonemes` prints them for the whole script.
   * QUOTATIONS: double or single quotes never reach the caption ('Not again!' shows Not / again).
+  * QUESTIONS DO NOT RISE BY THEMSELVES. Kokoro gives a "?" no rising pitch, in am_adam or in any voice measured:
+    "I thought the player had blue eyes?" and "... eyes." are within 1 Hz; 62 takes of 31 questions in am_adam
+    (yes/no, echo, tag, one-word: "Did the player have blue eyes?", "Blue eyes?", "Really?", at speed 0.9 and 1.0)
+    all END LOW, 2.8 semitones under the word before in the median, most of them in creak after a short accent;
+    43 takes in 11 other voices the same; the vocabulary's intonation arrows (↗) change nothing
+    (tools/narrate_lift.py reference). The voice does rise before a comma ("In this town," +3.7 st median, in modal
+    voice), never at a question mark. So a line that must SOUND like a question, above all a declarative one the
+    listener cannot tell from its words ("You had blue eyes?", "I thought...?"), gets a "lift": 2 is a hint,
+    3.5 a clear half-question, 5 an open, surprised one, 7 the most it takes (beyond the voice's own rises,
+    1.8-5.2 st). A question that starts with its verb or a wh- word ("Did he...?", "Why...?") is heard as one without
+    a rise; lift it only if the delivery should be asking, not telling. Spread over two words with "lift_from" when
+    the last word is short or the rise should start earlier ("blue eyes").
 
 PUBLIC API
     load(film, spec=None, fps=24) -> Narration     read narration/<film>.json and CHECK it against the film's text
@@ -74,6 +93,11 @@ PUBLIC API
                                                    (a spec without "tape_speed", or with 1.0, normalises and
                                                    hashes exactly as before the key existed)
     tape_speed_of(value) -> float                  a "tape_speed" checked (1.0 .. 1.6) and rounded as normalise does
+    lift_of(value) -> float                        a line's "lift" checked (0 .. 7 semitones) and rounded (2 decimals)
+    lift_start(text, lift_from=None) -> int        the index of the word a lift starts on (the last word, or the
+                                                   last occurrence of lift_from); a lifted line normalises with
+                                                   "lift" (and "lift_from" as its letters), a line without one (or
+                                                   with 0) exactly as before the key existed
     caption_form(token) -> str                     the caption of a script word ('rings,' -> 'rings')
     caption_forms(words) -> [str]                  the captions of a sentence's words (knows an open single quote)
     spoken_risks(text) -> [(word, why)]            words the voice reads by rules of its own (numbers, 'Mr.', 'III')
@@ -162,6 +186,9 @@ DEFAULT_VOICE = "am_michael"     # the client has not chosen yet: change it here
 DEFAULTS = {"speed": 1.0, "lead": 0.3, "tail": 1.0, "pause": 0.35, "fps": 24}
 TAPE_RANGE = (1.0, 1.6)          # "tape_speed": 1.0 = off. NOT in DEFAULTS: normalise() leaves the key out at 1.0, so
                                  #   every spec written before it existed keeps its hash (and its json stays current)
+LIFT_RANGE = (0.0, 7.0)          # a line's "lift" in semitones, 0 = off: left out of the normalised line at 0, so a spec
+                                 #   without it hashes as before. Up to 7: the voice's own rises are 1.8-5.2 st, and a
+                                 #   glide wider than about 7 st over a quarter second turns comic (tools/narrate.py)
 CUT_LEAD = 2                     # frames between a cut and the first word of the sentence that starts the shot
 HOLD = 0.30                      # seconds a word stays after it was spoken, when a long silence follows
 LONG_PAUSE = 0.60                # a silence longer than this clears the caption
@@ -371,9 +398,35 @@ def tape_speed_of(value):
     return k
 
 
+def lift_of(value):
+    """A line's "lift" as normalise() keeps it: semitones from 0 (off) to 7, rounded to 2 decimals. Raises
+    NarrationError otherwise (tools/narrate.py checks its --lift-line with it too)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise NarrationError("a line's 'lift' must be a number of semitones, got %r" % (value,))
+    v = round(float(value), 2)
+    if not LIFT_RANGE[0] <= v <= LIFT_RANGE[1]:
+        raise NarrationError("a line's 'lift' is semitones from %g (off) to %g, got %r" % (LIFT_RANGE + (value,)))
+    return v
+
+
+def lift_start(text, lift_from=None):
+    """The index (in words_of(text)) of the word a question lift starts on: the last word, or the LAST word whose
+    letters are those of `lift_from` (case and punctuation ignored). Raises NarrationError if there is none."""
+    words = words_of(text)
+    if lift_from is None:
+        return len(words) - 1
+    if not isinstance(lift_from, str) or not letters(lift_from):
+        raise NarrationError("'lift_from' must be one word of the sentence, got %r" % (lift_from,))
+    hits = [i for i, w in enumerate(words) if letters(w) == letters(lift_from)]
+    if not hits:
+        raise NarrationError("'lift_from' %r is not a word of %r" % (lift_from, text))
+    return hits[-1]
+
+
 def normalise(spec):
-    """Canonical form of a spec: every default filled in, every line as {'id', 'text', 'spoken', 'pause', 'speed'};
-    'tape_speed' only when it is not 1.0 (so that a spec without it hashes as it always did).
+    """Canonical form of a spec: every default filled in, every line as {'id', 'text', 'spoken', 'pause', 'speed'}
+    (+ 'lift', and 'lift_from' if given, on a lifted line); 'tape_speed' only when it is not 1.0 and 'lift' only when
+    it is not 0 (so that a spec without them hashes as it always did).
     Raises NarrationError for anything the narrator cannot speak (unknown keys, empty sentences, bad numbers)."""
     if not isinstance(spec, dict):
         raise NarrationError("NARRATION must be a dict with a 'lines' list, got %s" % type(spec).__name__)
@@ -409,7 +462,7 @@ def normalise(spec):
             line = {"text": line[0], "pause": line[1]}
         elif not isinstance(line, dict):
             raise NarrationError("NARRATION['lines'][%d]: a sentence is a str, (str, pause) or a dict, got %r" % (i, line))
-        extra = sorted(set(line) - {"text", "pause", "speed", "id"})
+        extra = sorted(set(line) - {"text", "pause", "speed", "id", "lift", "lift_from"})
         if extra:
             raise NarrationError("NARRATION['lines'][%d]: unknown keys %s" % (i, extra))
         text = " ".join(str(line.get("text", "")).split())
@@ -430,9 +483,18 @@ def normalise(spec):
             if ident in seen or ident.isdigit():
                 raise NarrationError("NARRATION['lines'][%d]: id %r is used twice or is a number" % (i, ident))
             seen.add(ident)
-        out["lines"].append({"id": ident, "text": text, "spoken": spoken_text(text, say),
-                             "pause": 0.0 if i == len(lines) - 1 else round(float(pause), 4),
-                             "speed": round(float(speed), 4)})
+        entry = {"id": ident, "text": text, "spoken": spoken_text(text, say),
+                 "pause": 0.0 if i == len(lines) - 1 else round(float(pause), 4), "speed": round(float(speed), 4)}
+        try:
+            lift = lift_of(line.get("lift", 0.0))
+            start = lift_start(text, line.get("lift_from"))          # (checked even while the lift is off)
+        except NarrationError as e:
+            raise NarrationError("NARRATION['lines'][%d]: %s" % (i, e))
+        if lift > 0:
+            entry["lift"] = lift
+            if line.get("lift_from") is not None:
+                entry["lift_from"] = letters(words_of(text)[start])
+        out["lines"].append(entry)
     return out
 
 
@@ -465,7 +527,7 @@ def _diff(old, new):
     if len(a) != len(b):
         notes.append("%d sentences -> %d" % (len(a), len(b)))
     for i, (x, y) in enumerate(zip(a, b)):
-        for key in ("text", "spoken", "pause", "speed", "id"):
+        for key in ("text", "spoken", "pause", "speed", "id", "lift", "lift_from"):
             if x.get(key) != y.get(key):
                 notes.append("sentence %d %s: %r -> %r" % (i, key, x.get(key), y.get(key)))
                 break
@@ -905,6 +967,31 @@ def _selftest():
     assert spec_hash(normalise(dict(spec, tape_speed=1.35))) == spec_hash(dict(spec, tape_speed=1.35))
     assert "tape_speed 1.0 -> 1.35" in _diff(norm, normalise(dict(spec, tape_speed=1.35)))
     assert tape_speed_of(1.6) == 1.6 and tape_speed_of(1.234567) == 1.2346
+    # question lift: off (absent, 0, 0.0, 0.001) is the line as it always was; on, it is part of the hash
+    q = {"lines": ["One two.", {"text": "I thought the player had blue eyes?", "id": "q", "speed": 0.9}]}
+    qn = normalise(q)
+
+    def lifted(**kw):
+        return dict(q, lines=[q["lines"][0], dict(q["lines"][1], **kw)])
+
+    for off in (0, 0.0, 0.001):
+        assert normalise(lifted(lift=off)) == qn and spec_hash(lifted(lift=off)) == spec_hash(q)
+    assert spec_hash(lifted(lift=0, lift_from="blue")) == spec_hash(q)           # off: lift_from is only checked
+    assert "lift" not in qn["lines"][1] and normalise(lifted(lift=3.5))["lines"][1]["lift"] == 3.5
+    assert spec_hash(lifted(lift=3.5)) != spec_hash(q) != spec_hash(lifted(lift=2))
+    assert spec_hash(lifted(lift=3.5, lift_from="Blue")) == spec_hash(lifted(lift=3.5, lift_from="blue")) \
+        != spec_hash(lifted(lift=3.5))
+    assert normalise(lifted(lift=3.5, lift_from="Blue"))["lines"][1]["lift_from"] == "blue"
+    assert "sentence 1 lift: None -> 3.5" in _diff(qn, normalise(lifted(lift=3.5)))
+    assert lift_start("I thought the player had blue eyes?") == 6 and lift_start("a b a c", "A") == 2
+    assert lift_of(7) == 7.0 and lift_of(3.456) == 3.46
+    for bad in (dict(lift=-1), dict(lift=7.5), dict(lift=True), dict(lift="3"), dict(lift=3, lift_from="green"),
+                dict(lift=3, lift_from=""), dict(lift=3, lift_from=4), dict(lift_from="green"), dict(lift=3, lift_up=1)):
+        try:
+            normalise(lifted(**bad))
+        except NarrationError:
+            continue
+        raise AssertionError("normalise accepted a line with %r" % (bad,))
     for bad in ({}, {"lines": []}, {"lines": ["..."]}, {"lines": ["a"], "speed": 3}, {"lines": ["a"], "nope": 1},
                 {"lines": [("a", 0.0)]}, {"lines": ["a"], "tape_speed": 0.9}, {"lines": ["a"], "tape_speed": 1.7},
                 {"lines": ["a"], "tape_speed": True}, {"lines": ["a"], "tape_speed": "1.35"}):
@@ -961,7 +1048,7 @@ def _selftest():
             if os.path.exists(os.path.join(here, name)):
                 os.remove(os.path.join(here, name))
         os.rmdir(here)
-    print("[narration] text and spec rules (tape speed included), stale and recogniser-only narrations: ok")
+    print("[narration] text and spec rules (tape speed and question lift included), stale and recogniser-only narrations: ok")
 
     worst, total, moved = 0.0, 0, 0
     for seed in range(400):

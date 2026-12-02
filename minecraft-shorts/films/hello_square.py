@@ -29,8 +29,9 @@ RE-VOICED (Dec 2: the client's narrator, am_adam x1.35; films/hello.py THE VOICE
   frames and every frame number in this file is the NEW film's: sq01 1-50, sq09 405-449, sq10 450-500, sq11 501-537
   (they were 1-71, 541-604, 605-672, 673-718; tools/hello_revoice_retime.py maps old -> new). Each shot shows
   what it showed, framed as approved; what the shorter shots broke is re-timed to the words: sq01 Steve's scan ends
-  on "player"; sq09 the pre-rolls (the librarian and the children have passed him before "stands", the farmer's
-  walk ends on the shot's last frame again); sq10 the four nods 11 frames apart (on the old cues they dipped
+  on "player"; sq09 the pre-rolls (the librarian has passed him before "stands", the farmer's walk ends on the
+  shot's last frame again, and the two children run in after her and pass at his feet after "stands": in her
+  shadow, the first re-timing, they were hidden); sq10 the four nods 11 frames apart (on the old cues they dipped
   together); sq11 the runner's pre-roll (out of the frame before "him"). The pushes of sq01 / sq10 / sq11 are
   shortened (0.6 -> 0.5, 0.36 -> 0.32, 0.38 -> 0.32 block) so they run within 20 % of their approved speed.
   Measure: tools/hello_square_retime_probe.py (no render); the motion mp4: tools/hello_square_motion.py.
@@ -82,9 +83,12 @@ SQ09_CAM = dict(pos=(5.5, -12.3, 1.3), target=(1.9, 14.0, 1.2), lens=50.0, fstop
 SQ09_LIBRARIAN = ((6.6, -6.75), (2.4, -7.5))   # crosses the foreground right to left, 5.5 blocks from the lens
 SQ09_FARMER = ((4.82, 0.3), (4.97, -4.0))      # carries the wheat down past the well's east side, toward us
 SQ09_FOCUS = (4.95, -4.3, 1.5)                 # where the farmer's walk ends (8.0 blocks from the lens)
-SQ09_KID_A = ((8.0, -4.85), (-4.0, -4.85))     # the two children run right to left in front of the well, 7.8
-SQ09_KID_B = ((8.0, -4.2), (-4.0, -4.2))       # blocks out (their heads below his feet in the frame), 0.65 apart
-SQ09_KID_LEADS = (31, 23)                      # pre-roll frames: kid B has passed under him before "stands" (415)
+SQ09_KID_A = ((8.0, -4.85), (1.0, -4.85))      # the two children run right to left in front of the well, 7.8
+SQ09_KID_B = ((8.0, -4.2), (1.0, -4.2))        # blocks out (their heads at his feet in the frame), 0.65 apart; the
+#                                                lanes end out of the frame's left edge (out from x 2.5), so kid A's
+#                                                run is over before its sq11 pre-roll
+SQ09_KID_LEADS = (11, 5)                       # pre-roll frames: kid A runs in at the right edge on the cut, and
+#                                                both pass at his feet after "stands" (415), never over him
 SQ09_LIB_LEAD = 38                             # pre-roll frames: the librarian has wiped past him before "stands"
 SQ09_FARMER_SPEED = 1.0                        # blocks a second; his pre-roll is worked out so the walk ends on 449
 SQ09_KID_LOOK = (-6.0, -12.0, 0.7)             # where the running children glance: toward the lens's side
@@ -129,7 +133,7 @@ SQ11_FILL = dict(pos=(2.9, 13.4, 1.5), watts=120.0, color=(1.0, 0.93, 0.82))
 # first version, ran straight at the lens: one stuck out from behind the child's head, the other ended half out.)
 SQ11_KID_A = ((2.0, 5.0), (2.6, 8.6), (5.2, 10.6))
 SQ11_KID_LEAD = 34                          # pre-roll frames: near the turn on the cut (32 on the old voice; 21
-#                                           ran at the lens for 15 frames). At most 41: its sq09 run ends on 459
+#                                           ran at the lens for 15 frames). At most 57: its sq09 run ends on 443
 SQ11_KID_LOOK = (9.0, 5.0, 0.7)             # its head turned away east-south-east: a profile, never a 2nd stare
 
 
@@ -244,7 +248,7 @@ def sq01_guard(st, s, C, nar):
     steve.look_at(player, SQ01_SCAN, ease=f1 + 1 - player)
     st.use(s, steve, kid)
     C.cam(s, None, focus=steve.head, handheld=0.006, **cam)
-    # "protect" (49): the focus pulls from his face to the child looking up at him
+    # "protect" (33): the focus pulls from his face to the child looking up at him
     s.focus(kid.head, at_s=s.film.seconds(C.at(s, "protect") - 5), rack_s=0.4)
     st.hero(s, "steve", steve)
     st.hero(s, "child", kid)
@@ -293,34 +297,51 @@ def sq09_watches(st, s, C, nar):
       brow, one eye and the nose in profile, looking away from the watcher's side of the frame; since the review
       of the whole-film preview: with his head along the walk both green eyes were on the lens for the last half of
       the shot, the sharpest face in the frame over "watches us", and he read as the "he" who watches); the two
-      children run right to left in front of the well, 7.8 blocks out (their heads below his feet in the frame,
-      0.65 apart, 8 frames apart), early enough (SQ09_KID_LEADS 31 / 23, from 374 / 382) that kid B has passed
-      under him by 412 (kid A passed before the cut and runs out of the frame's left edge by 412), glancing toward
-      the lens's side as they run (SQ09_KID_LOOK: their faces in profile). Focus on the librarian, racked from 413
-      (f0 + 8, over 0.5 s) to SQ09_FOCUS, a fixed point 8.0 blocks out where the farmer's walk ends (he is 10.2 ->
-      8.3 blocks out: soft-sharp, sharp at the end). Nobody looks at him, and he is the only figure facing the
-      camera. From 432 the foreground is clear: the farmer walks, he stands.
+      children run right to left in front of the well, 7.8 blocks out (their heads at his feet in the frame, 0.65
+      apart in depth, 6 frames apart), AFTER the librarian (SQ09_KID_LEADS 11 / 5, from 394 / 400): kid A runs in
+      at the right edge on the cut, is beside him, in front of the farmer, on "stands", and the two pass at his
+      feet 416-429, never over him ("around", "and"), and have passed him to the left by "watches" (kid A out of
+      the frame from 432, kid B from 440); glancing toward the lens's side as they run (SQ09_KID_LOOK: their faces
+      in profile). Their lanes end at x 1.0, out of the frame's left edge (out from x 2.5), so kid A's run ends on
+      443, before its sq11 pre-roll (467). (On the first re-voice, leads 31 / 23, they cleared his box with the
+      librarian before "stands" and ran in her shadow: she is 5.3 blocks out, they 7.8, and she hid kid B for 14
+      frames; on screen the two were a few pink shapes at the left edge on 405-408.) Focus on the librarian, racked
+      from 413 (f0 + 8, over 0.5 s) to SQ09_FOCUS, a fixed point 8.0 blocks out where the farmer's walk ends (he is
+      10.2 -> 8.3 blocks out: soft-sharp, sharp at the end; the children, 7.8 out, are sharp from then on). Nobody
+      looks at him, and he is the only figure facing the camera. From 440 the foreground is clear: the farmer
+      walks, he stands.
       HIS FACE: the first fix (focus on a farmer 11.5 blocks out, f/1.3) still rendered two white eye patches on a
       27 px face (old voice, out/test/sqA_sq09_watches_579.png): blur / face width = lens * (D - focus) / (140 * fstop *
       focus) must be near 1, so the focus stays within 8 blocks and he moved 4.4 blocks further up the road.
     MEASURED (re-voice, Dec 2; tools.hello_geo 405 / 415 / 430 / 449 and tools.hello_square_retime_probe every
-      frame 405-449: whole-body boxes of everybody against his; renders out/test/hello_sqrv_sq09_watches_405,
-      _415, _430, _449 (_zones) at 540x960/16): his eyes x 46 %, y 48 %, body x 41.7-51.0 % y 46.8-56.6 %, face 25
-      px, 9 degrees off his nose, blur about 0.69 of the face width (as before: the camera, the focus and his place
-      are unchanged; in the stills a skin-coloured blob, no eye patches). The librarian and kid B touch his box
-      405-411; from 412 nothing touches it ("stands" 415, the stills show him alone in the gap between the
-      librarian leaving at the left and the farmer at the right); kid A is out of the frame from 412, kid B from
-      422, the librarian from 432. The farmer: 10.2 -> 8.3 blocks out, face 66 -> 81 px, eyes x 69.2-70.6 %, y
+      frame 405-449: whole-body boxes of everybody against his, children at his feet or OVER him, how much of
+      each child the librarian covers; renders out/test/hello_sqrv_sq09_watches_405, _449 and (the children's
+      fix pass) hello_sqfx_sq09_watches_409, _415, _421, _427, _430 (_zones) at 540x960/16, captioned
+      hello_17.5833_cap ("around") and hello_17.8333_cap ("and")): his eyes x 46 %, y 48 %, body x 41.7-51.0 % y
+      46.8-56.6 %, face 25 px, 9 degrees off his nose, blur about 0.69 of the face width (as before: the camera,
+      the focus and his place are unchanged; in the stills a skin-coloured blob, no eye patches). The librarian
+      touches his box 405-411 (over him on the cut); 412-415 nothing does ("stands" 415: he stands alone in the
+      gap between the librarian leaving at the left, x < 33 %, and kid A running in front of the farmer at x
+      52-77 %); the children's boxes touch only his feet, kid A 416-422 and kid B 422-429 (their tops at y
+      54.4-55.5 %, below his knees at 54.2 %; in the stills his whole figure shows above their heads), never over
+      him. Kid A is in the frame 406-431 (its edge on 405), kid B 411-439, the librarian to 431; she covers
+      neither child except the last 3-48 % of kid A at the frame's left edge 421-431, as both leave (the first
+      re-voice's leads 31 / 23 hid kid B behind her for 14 frames). The two are distinct: 6 frames, 0.65 block in
+      depth and 30 % of the frame apart, kid A 55-71 and kid B 51-67 degrees off the lens while in the frame. The
+      captions "around" and "and" stay legible over their bodies (white with the dark shadow on brown robes). The
+      farmer: 10.2 -> 8.3 blocks out, face 66 -> 81 px, eyes x 69.2-70.6 %, y
       45-46 %, 65-66 degrees off the lens for the whole walk; his walk's last key on 449.0 at (4.97, -4.0) (SQ09_FOCUS
       is where it ends), sq10's place on 449.75; the gap to the watcher's body at the watcher's height (vertices
       of the farmer's posed meshes) 6.2 % on 405 -> 4.8 % on 449; his box with the hat brim x 53.6-86.0 % (405) ->
       51.5-91.2 % (449: the brim's corner above the watcher's head, as approved on the old voice's last frame,
       which this one now repeats). The children's heads cross y 54-66 % (into the caption band: running extras,
-      nothing essential), kid A 68-73 and kid B 60-65 degrees off the lens while in the frame (brow, eye and nose in
-      profile; looking ahead they were 86-110, two blank pink cubes). hello_palette sq09@430: every check passes
-      (stone G/R 0.96, planks s 0.49, robe hue 16, villager skin s 0.47, plants 1.34; watcher x 45-48 % 100 %
-      inside the safe area, farmer x 58-85 % 99 % inside: the back of his turned head past x 82 % late in his
-      walk, as on the old voice's last frames).
+      nothing essential; brow, eye and nose in profile; looking ahead they were 86-110 degrees off the lens, two
+      blank pink cubes). hello_palette sq09@430: every check passes (stone G/R 0.96, planks s 0.49, robe hue 16,
+      villager skin s 0.47, plants 1.34; watcher x 45-48 % 100 % inside the safe area, farmer x 58-85 % 99 %
+      inside: the back of his turned head past x 82 % late in his walk, as on the old voice's last frames);
+      sq09@421 (both children in front): every check passes, farmer x 62-80 % and watcher 100 % inside. Preview
+      motion (tools/hello_square_motion.py diff 405 449): 3.13 a frame (2.17 with the children in the
+      librarian's shadow, 2.22 on the approved old voice): the children add it.
       THE FARMER'S HEAD (review of the whole-film preview, old voice; stills
       out/test/hello_review_fix_sq09_watches_579_zones.png and _600.png): it was 0-10 degrees off the lens (both eyes
       on the lens); turned to frame LEFT (the well) his nose pointed across the frame at the watcher, 1.4 % from
@@ -330,9 +351,11 @@ def sq09_watches(st, s, C, nar):
     him = C.watcher(s, "sq", place=SQ_WATCH, yaw=0.0)
     ada, bo = _wheat_farmer(C), C.actor("librarian", "sq")
     k1, k2 = C.actor("kid", "sq_a"), C.actor("kid", "sq_b")
-    # everybody is pre-rolled (none of them is in the shot before): already walking or running on frame 405. The
-    # farmer's walk ends on 449, the shot's last frame (he stands in sq10, put there on its first frame): his lead
-    # is the length of his walk in frames (Character.walk's count) less the shot's
+    # everybody is pre-rolled (none of them is in the shot before): already walking or running on frame 405 (kid
+    # A runs in at the right edge; kid B, 6 frames behind, from 411). The farmer's walk ends on 449, the shot's
+    # last frame (he stands in sq10, put there on its first frame): his lead is the length of his walk in frames
+    # (Character.walk's count) less the shot's. The children cross after the librarian (in her shadow they were
+    # hidden) and pass at his feet after "stands"
     lead_a, lead_b = SQ09_KID_LEADS
     lane = (Vector(C.stand(SQ09_FARMER[1])) - Vector(C.stand(SQ09_FARMER[0]))).length
     lead_f = max(2, int(round(lane / SQ09_FARMER_SPEED * HC.FPS))) - (f1 - f0)
@@ -488,7 +511,7 @@ def sq11_stare(st, s, C, nar):
       1.41 blocks in front of him, facing him, its head tipped all the way back on his face from frame 501 to 537
       (3/4 to the lens). His hip, hanging hand and teal shirt are soft at the right edge; his head is above the
       frame. ONE child (kid "sq_a", pre-rolled SQ11_KID_LEAD = 34 frames, from 467: it is not in sq10, and its sq09
-      run ended on 459) is already near the turn of its run on 501, soft, at the frame's left edge behind the
+      run ended on 443) is already near the turn of its run on 501, soft, at the frame's left edge behind the
       child, its head turned away east-south-east (SQ11_KID_LOOK: the side of its head, never a second stare), and
       darts off east toward house_f out of the frame's left edge: half out on 504, gone from 509, so the stare holds
       alone from before "him" (511) through "back" (514) and the pause. (On the old voice's lead of 32 it left on

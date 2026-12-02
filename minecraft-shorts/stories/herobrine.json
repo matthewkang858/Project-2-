@@ -250,13 +250,13 @@
   },
   {
    "line": "Last night a zombie knocked on our door until sunrise.",
-   "picture": "The exact framing of beat 2. A zombie stands on the step hitting the oak door, the door shudders with each blow, and the break cracks climb and reset without ever finishing. The right side of the frame, where Steve stepped in, stays empty for the whole line. About 2.6 seconds.",
+   "picture": "The exact framing of beat 2. A zombie stands on the step hitting the oak door at the game's unhurried pace, a blow a little under every second (on knocked and on sunrise), arms held up between blows, the door shudders with each blow, and the break cracks climb and reset without ever finishing (stage nine on until, a clean door for the sunrise blow). The right side of the frame, where Steve stepped in, stays empty for the whole line. About 2.6 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), night",
    "cast": [
     "zombie"
    ],
    "props_and_effects": [
-    "zombie arm swings on the door",
+    "zombie arm swings on the door, one every 21 frames (0.9 s; the game averages about 1.3 s), the last one landing across the cut into beat 19",
     "door shudder",
     "crack overlay on the door that never completes",
     "two wall torches as key light"
@@ -264,7 +264,7 @@
   },
   {
    "line": "He stood beside it and watched.",
-   "picture": "The camera drifts about a block and a half to the left, off the zombie. He was standing just outside the frame the whole time, two blocks along the wall from the zombie, seen from behind, facing the door. The zombie keeps hitting the door and never turns toward him. Torch light on the wall in front of them, their two backs to us. About 2.2 seconds.",
+   "picture": "The camera drifts about two blocks to the left, off the zombie, fast at first and settling. He was standing just outside the frame the whole time, two blocks along the wall from the zombie, seen from behind, facing the door. The zombie keeps hitting the door and never turns toward him. Torch light on the wall in front of them, their two backs to us. About 2.2 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), night",
    "cast": [
     "the watcher (from behind)",
@@ -306,7 +306,7 @@
   },
   {
    "line": "Wait. I thought the player had blue eyes?",
-   "picture": "The camera of beat 4, exactly, the same roofline behind his head. His face, turned down to the child and the lens, fills the upper part of the frame: where the blue was, both pixels of each eye are blank white, faintly glowing, readable from the cut. He stays down. The child sees them: \"Wait.\" A beat of silence on the two of them, the child's big head below the white eyes, then the half question, the child realising rather than asking. The word eyes stays on screen under the white eyes for half a second, then the cut to the close-up. About 3.2 seconds.",
+   "picture": "The camera of beat 4, exactly, the same roofline behind his head. His face, turned down to the child and the lens, fills the upper part of the frame: where the blue was, both pixels of each eye are blank white, faintly glowing, readable from the cut. He stays down. The child sees them: \"Wait.\" A beat of silence on the two of them, the child's big head below the white eyes dipping a little and coming back up to them, then the half question, the child realising rather than asking. The word eyes stays on screen under the white eyes for half a second, then the cut to the close-up. About 3.2 seconds.",
    "location": "Front of the child's house on the plaza (door, step, two wall torches, west window), golden hour",
    "cast": [
     "the watcher (face, first time seen)",
@@ -331,8 +331,9 @@
    "props_and_effects": [
     "white-eyed Steve skin, eyes slightly emissive (the same figure as beat 22)",
     "the same doorstep fill as beats 4 and 22",
-    "very slow push in",
+    "very slow linear push in (a longer lens than beat 22, 58 mm, from beside its lens) with a faint handheld, the focus on the eye row",
     "two-second hold",
+    "nothing near-white but the eyes: the oxeye daisies of the plaza are taken out of this shot only (one stood soft at the right edge level with the eyes; it stays in beats 4 and 22)",
     "cut to black (the last six frames)",
     "no caption (no words)"
    ]

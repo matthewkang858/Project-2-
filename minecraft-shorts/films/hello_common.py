@@ -271,9 +271,10 @@ CAMS = {
     # stars stands over the roof (frame left = north). The first camera (47 mm from (4.4, -10.4, 0.75) aimed at
     # (10.0, -7.6, 1.5)) showed no sky at all: with the moon in the west the door read as a warm sunlit porch, and
     # the cut in17 -> dn18 jumped from a starry night to it (both reviews of the door at night). Measured
-    # (door_night director, tools.hello_door_night_raised): Steve enters on "fought" (head x 97-126 % on 76), the
-    # zombie's head x 36-55 %, y 31-41 % at the door, its whole body out of frame from 103 after the blow
-    # (KNOCKBACK 1.75); the sword Steve holds after 120 is lower in the frame.
+    # (door_night director, re-voiced film, tools.hello_door_night_revoice): Steve enters on the cut (head x 97-126 %
+    # on 51) and is in by "fought" (x 66-91 % on 55), the zombie's head x 35-55 %, y 31-42 % at the door, its whole
+    # body out of frame from 73 after the blow on "zombie" (64; KNOCKBACK 1.75); the sword Steve holds once he faces
+    # out (77-85) is lower in the frame, in the caption band (accepted). dn18 (827-888): the same framing.
     "door_front": dict(pos=(4.0, -11.2, 0.75), target=(10.0, -7.2, 1.9), lens=40.0, fstop=4.0),
     # beat 19 (the story's fallback, after the cut from beat 18: "a wider shot ... with both of them from behind"):
     # from the north-west of the plaza, the zombie at the door and him just outside the left edge; the camera
@@ -281,9 +282,11 @@ CAMS = {
     # two backs, the torches on the wall in front of them. RAISED to z 1.9 looking down at z 1.5 (it was 1.15 ->
     # 1.4, the zombie's raised forearm came down on the crown of his head on every blow, three times, the last in
     # the silent hold: both reviews), with the start turned so his shoulder comes in after the first frame. Then
-    # the fist ends clear above his head on 1217, 1233 and 1249 (his head y 42-59 %, the zombie's 15-28 % on
-    # 1249), and dn19 racks the focus to the zombie on "watched" (hello_door_night.BESIDE_RAISED_Z). Do not use
-    # z 1.75: his head then sits at y 49-66 %, in the caption band.
+    # the fist ends clear above his head on every blow (re-voiced dn19, 889-940: blows 891 / 905 / 919 / 933, the
+    # fist's lowest point 4.6-5.6 % of the frame height above his head; the zombie's head y 15-28 %), and dn19 racks
+    # the focus to the zombie on "watched" (908; hello_door_night.BESIDE_RAISED_Z). Since the re-voice the drift
+    # (52 frames, was 65) is a quarter faster at its start; his head is fully in from 916 (68 % inside the safe area
+    # on "watched" 909; accepted). Do not use z 1.75: his head then sits at y 49-66 %, in the caption band.
     "beside": dict(pos=(4.8, -4.05, 1.9), target=(9.9, -8.03, 1.5), lens=47.0, fstop=3.2,
                    pos1=(6.31, -2.39, 1.9), target1=(9.3, -6.45, 1.5)),
     # beats 4 and 22 (EXACTLY the same, nothing moves but the handheld): beside the doorstep (the door behind the
@@ -293,7 +296,8 @@ CAMS = {
     # MEASURED ON RENDERS (the rendered eye pixels sit about 6 % of the frame below eye_point's projection):
     #   standing (beat 4): eyes y 36 %, head top y 16 %;  crouched (beats 4 and 22): eyes y 49 %, chin y 55 %:
     #   the whole face inside y 14-60 %, the chin clear of the caption band (62-72 %); x 50 %; face 178 px wide.
-    #   (out/test/hello_scout_twoshot_dg04_hello_226.png, _dg22_eyes_1480.png and their _zones.png)
+    #   (out/test/hello_scout_twoshot_dg04_hello_226.png, _dg22_eyes_1480.png and their _zones.png: frames of the
+    #   1544-frame film; re-voiced, dg04 150-193 and dg22 1089-1165 measure the same: re-voiced door_gold docstrings)
     # The target was z 1.2 at first: the crouched chin then sat IN the caption band (eyes 56 %), and the words
     # "blue" and "eyes" were drawn on his chin under the white eyes.
     # THE CHILD IN IT is a soft pink block at the lower right, 148 degrees off the lens (the story asks for its
@@ -350,11 +354,29 @@ LIGHTS = {
 # over 235: at 500-700 W only the torch flame is over 235 and the wall's mean is that of the sunlit cobblestone of
 # the gold shots (dg04 133-136, dg21 144). It is the ONLY light changed: the sky, the torches ("gold_room") and the
 # night are as before, and only in03's gold frames see it (125-149 since the re-voice; hidden everywhere else).
-# NOT RENDERED at 600 W in the film yet: the interior director renders in03's gold frames (re-voice notes).
+# RENDERED at 600 W in the re-voiced film (in03 125-149, interior director; re-measured by its reviewer): the wall
+# box mean 142.6-143.2, p95 213, 0.33-0.35 % over luma 235 = the torch flame only; the snap 124 -> 125 x1.34 the
+# whole frame (wall x1.22, pane x1.61); palette_check in03@137 / @149 passes. No change (hello_interior docstrings).
 MORNING = dict(pos=(18.4, -9.0, 2.7), watts=600.0, color=(1.0, 0.9, 0.78))
 
 EYE_GLOW = 1.5                         # emission of the white eyes in beats 22-23 (players.HEROBRINE_GLOW is 3.0, made
-#                                        for dusk and night; in golden light 1.5 is "faintly glowing")
+#                                        for dusk and night; in golden light 1.5 is "faintly glowing"). Kept at the
+#                                        close-up's size too (door_gold, re-voice: every channel of the eye texels
+#                                        over 225, none clipped, a soft halo: out/test/hello_dgrv_dg23_closeup_1190.png)
+
+# SET DRESSING OF ONE SHOT (the lead's; films/hello.py build() applies it after the shot functions, C.hide_blocks):
+# block types taken out of the picture of ONE shot. The village is meshed as one object per block texture
+# (engine/blocks.py World.build), so this hides EVERY block of that type in the whole village for that shot: only for
+# a type nothing else in that frame needs; every other frame keeps it (its fingerprint does not change).
+#   dg23_closeup, "oxeye_daisy": the out-of-focus disc of the daisy at (10, -2) sat at the right edge LEVEL WITH THE
+#   WHITE EYES (x 93-100 %, y 30-42 %; 701 px over 200 on every channel on 1166, still 77 on 1214): the only other
+#   near-white thing in the film's last image (review of the re-voiced door_gold). The lens cannot clear it (aimed
+#   further east the daisy comes in, further west his head passes x 82 %), and taking the flower out of the set
+#   would change every frame of the film (one daisy object for the village) and the approved two-shot of dg04 / dg22,
+#   where it stays (a white flower beside his head at the right edge; in dg23 the flower itself projects outside the
+#   frame, x 107-110 %: only its blur reached in). Rendered: out/test/hello_lead2_dg23_closeup_1166.png, _1214.png
+#   (701 -> 0 near-white px at the edge on 1166; nothing else in the frame changed).
+DRESSING = {"dg23_closeup": ("oxeye_daisy",)}
 
 # role -> how Hello.actor builds it
 ROLES = ("child", "kid", "farmer", "librarian", "toolsmith", "steve_iron", "steve_diamond", "watcher", "watcher_eyes",
@@ -709,6 +731,22 @@ class Hello:
         C.lights(s, "gold_room", at=frame, <the same near / radius as the night call>)."""
         f = self.T[s.name].change if frame is None else int(frame)
         return self.fill("morning", MORNING["pos"], MORNING["watts"], [(f, s.frame_end)], color=MORNING["color"])
+
+    # ------------------------------------------------------------------ set dressing (the lead's: DRESSING)
+    def hide_blocks(self, s, block_ids):
+        """Take every block of the given types (e.g. "oxeye_daisy") out of shot s's picture: their village mesh
+        objects get hide_render on s's first frame and back off after its last (keyed from frame 1, so every
+        other frame is as before). The lead's tool (DRESSING, applied by films/hello.py build()); a sequence file
+        asks for it in its result. KeyError if a type has no object in the village."""
+        for bid in block_ids:
+            # named "village_block_<id>" + "^<variant>" for some materials ("village_block_oxeye_daisy^up")
+            obs = [ob for ob in self.v.objects if ob.name.split("^")[0].endswith("_block_" + bid)]
+            if not obs:
+                raise KeyError("no village mesh object for block %r" % bid)
+            for ob in obs:
+                self.st.key(ob, "hide_render", 1, False)
+                self.st.key(ob, "hide_render", s.frame_start, True)
+                self.st.key(ob, "hide_render", s.frame_end + 1, False)
 
     # ------------------------------------------------------------------ time jumps
     @staticmethod

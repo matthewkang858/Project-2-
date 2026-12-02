@@ -2,7 +2,8 @@
 rendering: per frame, where every figure's WHOLE body (all its meshes, held item included) and head land in the
 picture, its world position, and its head's angle off the lens; plus the checks the re-timing is about.
 
-    $BPY -m tools.hello_square_retime_probe                 # the checks (sq01 scan, sq09 walkers / gap, sq10 nods
+    $BPY -m tools.hello_square_retime_probe                 # the checks (sq01 scan, sq09 walkers / gap / children
+                                                             #   at his feet and behind the librarian, sq10 nods
                                                              #   and looks, sq11 runner), one gold build
     $BPY -m tools.hello_square_retime_probe sq09_watches:405,415,449 sq11_stare:501-512   # boxes per frame
 
@@ -132,19 +133,41 @@ def main(argv):
     e = s.camera.matrix_world.translation.copy()
     print("  push: %.3f block in all, %.4f block on frame 1->2 (handheld included)" % ((e - a).length, (b - a).length))
 
-    # ---- sq09: who touches the watcher's body box, per frame; the farmer's last root key and his end
+    # ---- sq09: who touches the watcher's body box, per frame (a child's box that reaches above his knees, a
+    # quarter of his height up from his feet, is OVER him; below that it passes at his feet); how much of each
+    # child's in-frame box the librarian's box covers (she is 5.3 blocks out, they 7.8: she hides them); the
+    # farmer's last root key and his end
     r = T["sq09_watches"]
     print("\n==== sq09_watches %d-%d  words %s" % (r.frame_start, r.frame_end, r.words))
+
+    def clip(bx):
+        return (max(bx[0], 0.0), min(bx[1], 100.0), max(bx[2], 0.0), min(bx[3], 100.0))
+
+    def area(bx):
+        return max(0.0, bx[1] - bx[0]) * max(0.0, bx[3] - bx[2])
+
     for f in range(r.frame_start, r.frame_end + 1):
         cp, rows = at("sq09_watches", f)
         w = rows["watcher_sq"]["body"]
+        knee = w[3] - 0.25 * (w[3] - w[2])
         touch = []
         for n, row in rows.items():
             if n == "watcher_sq" or row["body"] is None:
                 continue
             bx = row["body"]
             if bx[1] >= w[0] and bx[0] <= w[1] and bx[3] >= w[2] and bx[2] <= w[3]:
-                touch.append(n)
+                touch.append(n if not n.startswith("kid") else ("kid_%s@feet" % n[-1] if bx[2] >= knee
+                                                                 else "kid_%s OVER" % n[-1]))
+        lib = clip(rows["librarian_sq"]["body"])
+        hidden = []
+        for n in ("kid_sq_a", "kid_sq_b"):
+            kb = clip(rows[n]["body"])
+            a = area(kb)
+            if a <= 0.0:
+                hidden.append("%s out " % n[-1])
+                continue
+            ov = area((max(kb[0], lib[0]), min(kb[1], lib[1]), max(kb[2], lib[2]), min(kb[3], lib[3])))
+            hidden.append("%s %3.0f%%" % (n[-1], 100.0 * ov / a))
         gap = rows["farmer_sq9"]["body"][0] - w[1]
         # the gap at the watcher's own height: the farmer's mesh VERTICES (the evaluated, posed meshes) that land in
         # the watcher's y range, against his body box's right edge (the hat brim above his head is left out)
@@ -159,8 +182,8 @@ def main(argv):
                 if w[2] <= y <= w[3]:
                     xs.append(x)
         gap_level = (min(xs) - w[1]) if xs else float("nan")
-        line = "  %3d  touch %-34s farmer gap %5.1f %% (at his height %5.1f %%)" % (f, ",".join(touch) or "-", gap,
-                                                                                  gap_level)
+        line = "  %3d  touch %-28s hidden by her %s  farmer gap %5.1f %% (at his height %5.1f %%)" % (
+            f, ",".join(touch) or "-", " ".join(hidden), gap, gap_level)
         for n in ("librarian_sq", "kid_sq_a", "kid_sq_b", "farmer_sq9"):
             bx = rows[n]["body"]
             line += "  %s x %5.1f..%5.1f" % (n.split("_")[0][:3] + n[-1], bx[0], bx[1])

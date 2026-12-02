@@ -391,8 +391,9 @@ def dg15_b(st, s, C, nar):
     MEASURED (re-voice: 12 degrees off the lens on 704, 70 from 713; render out/test/hello_dgrv_dg15_b_711_zones.png;
       palette_check dg15_b@711 passes every check). (The lead's pass: PLACES["watch_mid"] moved from (8.4, 5.2)
       to (8.5, 1.5); this file unchanged, _fronts reads the place by name): him eyes x 32 %, y 48 %, face 45 px
-      (was 37), 16.4 blocks, 106 degrees off: the right side of his head, no eyes, soft, beside the cobblestone corner of house_b instead of in front of the same house
-      front as in dg15_a: 28 / 45 / 78 px over the three jumps. Render: out/test/hello_lead_dg15_b_955_zones.png;
+      (was 37), 16.4 blocks, 106 degrees off: the right side of his head, no eyes, soft, beside the cobblestone
+      corner of house_b instead of in front of the same house front as in dg15_a: 28 / 45 / 78 px over the three
+      jumps. Render: out/test/hello_lead_dg15_b_955_zones.png;
       palette_check dg15_b@955 (lead's pass) passes everything (stone G/R 0.93, planks s 0.52, robe hue 16, skin
       s 0.48, hero child x 62-81 %, y 40-50 %, 100 % inside).
     """
@@ -664,8 +665,10 @@ def dg22_eyes(st, s, C, nar):
 # two-shot. The lens starts at CAMS["two_shot"]'s lens (`dist` = 3.0 blocks from his eye_point on the line from it to
 # that lens), moved `shift` = 0.14 block east and 0.14 up (the same perspective within 4 degrees: the same house front
 # and roofline behind him, the child's head in the same corner), with a longer lens, 58 mm against 40 (his head box
-# 346 px against the two-shot's 243: x 1.4), and pushes in very slowly to `dist1` (ease_out: at speed on its first
-# frame, nearly settled at the black). Aimed `below` under and `east` east of eye_point. FOCUS ON THE EYES
+# 346 px against the two-shot's 243: x 1.4), and pushes in very slowly to `dist1`, LINEAR: at speed on its first
+# frame and still creeping at the black (ease_out had nearly stopped it by 1190: the last second changed 0.35 grey
+# levels a frame on the 270x480 preview, a frozen picture; linear with handheld 0.011 (was 0.008): 0.54-0.61 to the
+# end). Aimed `below` under and `east` east of eye_point. FOCUS ON THE EYES
 # (_eyes_focus): at f/2.4 (Cycles f/0.67) from 3 blocks the depth of field is about 0.13 block, and the head's pivot
 # (the stub's focus) is 0.29 block behind the eye texels along the view (tools/hello_door_gold_revoice).
 # Why the shift (tools/hello_door_gold_revoice --cam23, renders out/test/hello_dgrv_*): exactly on the axis the soft
@@ -723,24 +726,28 @@ def dg23_closeup(st, s, C, nar):
       CAMS["two_shot"]'s position), moved 0.14 block east and 0.14 up, with a 58 mm lens (40 in the two-shot) at
       f/2.4, aimed 0.30 under and 0.1 east of eye_point: the same perspective within 4 degrees, the same house front
       behind him, the child's head in the same corner: a punch-in, his head box x 1.4 the two-shot's. A very slow
-      push to 2.85 blocks (ease_out: at speed on 1166, about 1 px a frame of face width, nearly settled by the
-      black), handheld 0.008 (the hold is never a frozen picture). FOCUS ON THE EYES: _eyes_focus, an empty on his
+      LINEAR push to 2.8 blocks over the shot (0.2 block in 55 frames: his head grows 346 -> 368 px by 1214, about
+      half a pixel a frame, at speed on 1166 and still creeping at the black), handheld 0.011 (the hold is never a
+      frozen picture: 0.54-0.61 grey levels a frame on the preview to the last frame; with ease_out to 2.85 and 0.008
+      it fell to 0.35 in 1212-1214). FOCUS ON THE EYES: _eyes_focus, an empty on his
       head at the eye row of the face (at f/2.4, Cycles f/0.67, the depth of field is about 0.13 block; the stub's
       focus, the head's pivot, is 0.29 block behind the eyes: the texels went soft). The doorstep fill
       (C.doorstep_fill: dg04 / dg22's light), C.lights "gold" near the door: the same light as dg22.
-      1166-1214 the face, the white eyes, the push and the handheld; 1212-1214 nothing new (the push at a fifth of
-      its first speed); 1215-1220 black (the encoder's).
+      1166-1214 the face, the white eyes, the push and the handheld; 1212-1214 nothing new (the same creep and
+      float); 1215-1220 black (the encoder's).
     MEASURED (tools/hello_door_gold_revoice dg23, every 6th frame; renders out/test/hello_dgrv_dg23_closeup_1166,
-      _1190, _1214, 540x960 / 16, each _zones.png): his head box x 13.6-77.6 %, y 18.4-55.3 % on 1166 (346 px wide:
-      64 % of the frame) to x 12.2-79.7 %, y 16.3-55.4 % on 1214 (364 px): inside the safe area x 8-82, y 14-60 for
-      the whole shot; the eye texels (rendered, the 8x8 face's eye row) at x 38 / 61-62 %, y 44-45 % projected (y 43 %
-      on the renders), 18 degrees off his nose; both eyes near-white (every channel over 225, none clipped: 3400-3800
+      _1190, _1214, 540x960 / 16, each _zones.png): his head box x 13.3-77.4 %, y 16.8-53.8 % on 1166 (346 px wide:
+      64 % of the frame) to x 11.8-80.0 %, y 14.2-53.7 % on 1214 (368 px): inside the safe area x 8-82, y 14-60 for
+      the whole shot; the eye texels (the 8x8 face's eye row) at x 38 / 61-62 %, y 42-44 % projected (about y 43 %
+      on the renders), 18-19 degrees off his nose; both eyes near-white (every channel over 225, none clipped: 3400-3800
       px) with a soft glow round them: "faintly glowing" at this size with the shared EYE_GLOW 1.5. The child's head a
       soft pink block from x 45 %, y 53 % to the corner, clear of his face (the child over his head: 0 px); his teal
       shoulders and arm at the left, the jeans below; the house front, its torch and the plaza behind, soft.
       palette_check dg23@1190: every check passes (hero watcher x 15-78 %, y 16-54 %, 100 % inside; skin s 0.45,
-      shirt hue 175, trousers min channel 48). The oxeye daisy at (10.5, -1.5) projects to x 107-109 %: its soft disc
-      still grazes the right edge (x 95-100 %, y 33-43 %, dim) for about the first 25 frames, then is gone.
+      shirt hue 175, trousers min channel 48). The oxeye daisy at (10.5, -1.5) projects to x 107-110 %: its soft disc
+      still grazes the right edge (x 95-100 %, y 33-43 %, dim) for about the first 25 frames, then is gone. Motion
+      (preview 270x480 / 9, out/test/hello_door_gold_revoice_motion.mp4): the cut 1165 -> 1166 reads as the same face
+      from closer; 0.54-0.61 grey levels a frame 1166-1214, 10.0 between 1166 and 1214.
       CAMERAS TRIED (--cam23; renders out/test/hello_dgrv_side10_*, hello_dgrv_e10u10_*): the lead's stub (40 mm from
       2.1 -> 1.95 blocks, aimed 0.4 under and 0.1 east, focus on the head): head box to x 84.6 % and y 7 % by 1214, the
       daisy and a dandelion beside his eyes (x 84-88 %, y 28-40 %), the eyes soft; 58 mm from the two-shot's lens on

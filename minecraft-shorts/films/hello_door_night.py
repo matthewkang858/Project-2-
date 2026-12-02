@@ -62,7 +62,7 @@ DN02_HANDHELD = 0.02   # the sway on door_front, beats 2 AND 18 (C.cam's default
 #                        until the last review: between its blows the zombie holds its raised arms and its six 7-8
 #                        frame pauses changed by 0.15-0.3 a frame, the same stillness. Re-voiced: dn02's holds 71-77,
 #                        85-90, 96-100 change by 0.23-0.93 a frame, dn18's last frames 0.38-1.2, preview 270x480_6spp)
-DN18_EVERY = 10.5      # beat 18 (the re-voice): a swing every 10.5 frames, not KNOCK's 16. "knocked" and "sunrise"
+DN18_EVERY = 21        # THE LEAD (integration, Dec 2): 21, blows 828 / 849 "knocked" / 870 "sunrise" / 891 (10.5 = three times the game's pace, ~31 frames). Was 10.5: "knocked" and "sunrise"
 #                        are 21 frames apart in the new voice: blows every 16 cannot land on both, every 10.5 lands
 #                        on both and keeps the shot's six blows over the line (it had six in 3.83 s, at 16)
 DN18_LEAD = 4          # beat 18: the pre-rolled swing starts 4 frames before the shot (823): its blow lands on 828,

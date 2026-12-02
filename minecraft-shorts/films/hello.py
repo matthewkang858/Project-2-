@@ -62,6 +62,35 @@ its "?": over "eyes" the "?" and "." takes are within 1 Hz; every take accents "
 accent on "eyes" is +2.3 st against +1.5 at 1.0), 0.9 s after "Wait." (shorter, the recogniser hears "Wait,": one
 phrase, not the client's two sentences).
 
+THE LEAD'S INTEGRATION OF THE RE-VOICE (Dec 2, after the five sequences were re-timed, reviewed and fixed)
+  Changed:  dn18's knocking: hello_door_night.DN18_EVERY 10.5 -> 21 (the lead's one-line fix there; its docstrings
+          and the DN18_LEAD comment still give the 10.5 numbers): blows on 828, 849 "knocked", 870 "sunrise" and,
+          over the cut, 891 (dn19, unchanged); the crack reset stays 866-867. Every 10.5 frames was about three
+          times the game's pace (BreakDoorGoal: a swing about every 1.3 s) and read as frantic punching; 21 is a
+          game-true run. The holds between blows change 0.27-0.7 grey levels a frame (preview 270x480_6spp, dn18
+          re-rendered; dn19's 889-915 went stale with the zombie's keys and were re-rendered: no pixel moved more
+          than 3 grey levels).
+          dg23's set dressing: hello_common.DRESSING hides the village's oxeye daisies in the close-up only
+          (C.hide_blocks, applied in build() after the shot functions): the soft white disc at the right edge level
+          with the white eyes is gone (out/test/hello_lead2_dg23_closeup_1166.png, _1214.png; 701 -> 0 near-white
+          px there; the flower itself projects outside dg23's frame, x 107-110 %, only its blur reached in); no
+          other frame's fingerprint changed: dg04 and dg22 keep it, a sharp white flower beside his head at the
+          right edge (x 83-93 %, y 44-52 % in dg22), as approved since Nov 26.
+          hello_common comments: CAMS "door_front" / "beside" and MORNING carry the re-voiced measurements.
+  Decided and left (each reviewed): dg23 keeps his head on the child (the story's beat 23; a slow look up into the
+          lens was offered by its reviewer as the lead's call: it would give the watcher a second action after "he
+          stayed down"; the prepared alternative if the whole-film preview finds the 2 s hold frozen); dn02's face
+          with the blue eyes reads only about 0.3 s (83-91; the blue eyes are carried by dg04's two-shot, 1.8 s, the
+          shot dg22 repeats); EYE_GLOW 1.5 and MORNING 600 W (measured in the film: wall mean 142.6-143.2) kept;
+          CAMS "beside" a quarter faster (his head fully in from 916, 68 % inside the safe area on "watched");
+          me06's Steve larger on "woods" (27 px, was 18), me12's push 37 % faster, me14's child entering mid-frame,
+          in17's push 20 % faster, dg20's child 5 frames later out of the doorway: the directors' reasons stand.
+  Cuts between sequences (the ten: 50|51, 100|101, 149|150, 234|235, 404|405, 537|538, 683|684, 741|742, 826|827,
+          940|941; and dg22|dg23 1165|1166): looked at on the sequences' own preview frames, three each side;
+          each is a new sentence and a new place or time, nothing jumps that the story does not ask for.
+  Left to the orchestrator: the music under the voice (another workflow), and with it the story's "no music"
+          for beat 21's silence (stories/herobrine.json beat 21) and the music under the close-up.
+
 THE LEAD'S PASS (Nov 26, after the five sequences were shot and reviewed, with am_michael's 1544 frames; the
 narration and the cuts untouched then)
   Skies:  "dawn" is the DUSK preset at elevation 4 with the clouds moved (me07 / me08: a pink sunrise over the wood
@@ -176,6 +205,13 @@ NARRATION = {
         {"text": "I thought the player had blue eyes?", "id": "b23", "speed": 0.9},
     ],
 }
+
+# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 10.29 s
+# into the track: its loop turnaround (the loudest sub hit and the riser) lands in the 1.0 s pause after "That meant
+# hello." and the next loop starts under "One day..." (tools/music_track.py suggest hello). It drains over 1.2 s in
+# the silence after "stayed down" and is gone before "Wait.": the question and the close-up of his white eyes play
+# dry (the story's "no music" for that silence). The Reel's loop brings it back on frame 1.
+MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 10.29, "end": "b22", "fade_out": 1.2}
 
 # The skies (films.lookdev.Stage: arguments of look.set_time / look.setup_compositor). render.py builds the film
 # once per sky that has work. az = where the sun (at night the moon) stands, degrees counter-clockwise from east.
@@ -348,6 +384,9 @@ def build(scene, sky=None):
         before = r.sequence
     if BROKEN:
         print("[hello] !!! %d part(s) built as stand-ins: %s" % (len(BROKEN), ", ".join(BROKEN)), file=sys.stderr)
+    # the lead's set dressing of single shots (hello_common.DRESSING: the daisy out of the close-up dg23)
+    for name, block_ids in HC.DRESSING.items():
+        C.hide_blocks(C.shots[name], block_ids)
 
     # 5. the dips to black (the encoder's), the end in black, then hide everybody outside their shots
     for name, kw in DIPS.items():
