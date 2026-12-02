@@ -137,8 +137,10 @@ NARRATION = {
     "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
     "tail": 2.3,                                    # the last image holds two seconds after the last word, then the
     #                                                 last 6 frames are black (END_BLACK: the story's cut to black)
-    "say": {"lives": "livs"},                       # "My mom lives at the top": the verb (the phonemiser says /laɪvz/,
-    #                                                 the noun, in either voice)
+    "say": {"lives": "livs",                        # "My mom lives at the top": the verb (the phonemiser says /laɪvz/,
+            #                                         the noun, in either voice)
+            "poppies": "poppy's"},                  # /ˈpɑːpiz/ (as written: /ˈpɑːpɪz/, which the recogniser heard as
+    #                                                 "poppas" in the film, twice; the game's flower, the golem's drop)
     "lines": [
         {"text": "In this village, everyone is afraid of the player.", "id": "b01", "pause": 0.4},
         {"text": "I'm not.", "id": "b02", "pause": 1.15},          # opened: Steve's legs, then the baby alone
