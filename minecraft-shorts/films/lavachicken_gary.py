@@ -3,11 +3,24 @@ slot to Gary, Gary "the tallest", Gary grown, burning and gone. Beats 9, 10, 11 
 ga11_poof), sky "under". One function per shot; the contract is in films/lavachicken_common.py (tags "ga...",
 C.actor, C.cam, C.lights, st.use / st.hero, C.slot, C.home).
 
-STATUS: STUBS by the lead (Dec 3). Every function builds and renders: a scouted camera (films/lavachicken_set.py
-CAMERAS b09, b10, b11 and the set builder's stills out/test/lavachicken_set_<beat>_*.png), the cast roughly in place,
-the growth and the burn on their frames, the light. The docstrings carry the story's picture, the words and their
-frames, what must be seen on which word, the shared things, the neighbours, the risks with their fallbacks and what
-was MEASURED.
+STATUS: SHOT by the gary director (Dec 3) from the lead's stubs. Each docstring keeps the story's picture, the words
+and their frames, what must be seen on which word, the shared things and the neighbours, and adds what the shot NOW
+does and what was MEASURED.
+
+THE SEQUENCE NOW
+  ga09  the 50 mm truck and pan from the narrator (it turns toward the lens on frame 1) to Gary, its end moved 0.3
+        east and 0.3 nearer the glass so slab 2's glass streak and seam clear his head; the rack lands on "ceiling";
+        Gary turns to the lens as the move settles. y1 walks back to slab 2's back out of the frame.
+  ga10  the lead's push into CAMS["gary"] (shared); Gary turns back from ga09's lens to the room on "Gary"; y1 turns.
+  ga11  CAMS["gary"] locked; growth 725, burn 727, poof ON "poof" 751; Gary 0.1 back from the slab's middle so the
+        hen's beak never lies in the lava's and the slab's front faces; y1 turns on frame 1 and after the puff.
+  OPEN (the shared camera, reported): from CAMS["gary"] the vanilla glass texture's top-left streak stands on Gary's
+        head through ga10 and on the hen through ga11 (see ga10's docstring, THE GLASS). A camera 0.4 east,
+        (-20.6, -19.6, F + 0.58) aimed at (-19.95, -15.89, F + 0.62), 24 mm, clears every glass texel off him (stills
+        out/test/lavachicken_ga_req_ga10_gary_709_v0 / _ga11_poof_726_v0 / _730_v0(_zones).png); this file reads the
+        camera through C.camera_spec("gary") and needs no change if the lead adopts it.
+  Evidence: out/test/lavachicken_ga_*_zones.png (540x960, 16 spp), out/test/lavachicken_gary_motion.mp4 (every frame
+        589-780, 270x480, 7 spp), tools/lavachicken_gary_probe.py (the glass texels against the hero, no render).
 
 THE PLACE: as films/lavachicken_nursery.py THE PLACE (the slot from the room). Gary's slab is slab 1 (x -21..-20, the
   dispenser end: from the room the LEFT end). The dispenser's face is at x -21 (its block x -22..-21).
@@ -28,11 +41,26 @@ from films import lavachicken_common as LC
 # spot 0.3 off the glass, which cannot land on Gary in the 1.46 s before "ceiling" (it smears, and the stub's pan
 # was centred on the yellow chick of slab 2 there: the checks measured Gary at x -1 %)
 GA09 = dict(pos=(-17.45, -20.5, LC.F + 0.62), target=(-17.5, -17.78, LC.F + 0.68),
-            pos1=(-18.9, -20.6, LC.F + 0.62), target1=(-20.5, -17.5, LC.F + 0.68), lens=50.0, fstop=2.0)
+            pos1=(-18.6, -20.3, LC.F + 0.62), target1=(-20.5, -17.5, LC.F + 0.68), lens=50.0, fstop=2.0)
 GA09_SETTLE = 10            # the move ends this many frames after "ceiling" (Gary is in frame and sharp ON it)
+GA09_ME_TURN = 0.3          # the narrator turns this much toward the lens from frame 1 ("you": it talks to us)
 GROW_BEFORE_POOF = 26       # engine/chickenfarm.py: grow_up on f, the lava tick on next_tick(f) = f + 2, poof f + 26
-# the chicks of this sequence stand where the cut sl08 | ga09 put them (lavachicken_common BORDER), in all three shots
+# the chicks of this sequence stand where the cut sl08 | ga09 put them (lavachicken_common BORDER) on ga09's first
+# frame; in ga10 / ga11 (one picture across their cut: the same spots and yaws in both) y1 stands at slab 2's BACK,
+# where it walked after ga09's lens left it: from CAMS["gary"] at slab 2's front it was at x 89 % (in the icon column)
 SPOTS = LC.BORDER["sl08_seeds|ga09_touch"]
+# Gary 0.1 back from slab 1's middle in ga10 / ga11 (unseen across ga09 | ga10, another axis): on the middle the
+# grown hen's beak front lies exactly in the plane y -18 of the lava's and the slab's south faces, and drew a brown
+# sliver in the lava's front face on the growth (725-726) and a dark block hanging under the slab's edge while she
+# lay (742-750: the game's death tip sinks her left side 0.25 into the slab); 0.1 back both are inside the blocks.
+# y1 at slab 2's back, clear of the lying hen (her head reaches x -19.56 at y -17.9..-17.6; y1's box y -17.35..-17.05)
+GARY_SPOT = (-20.5, -17.4, LC.F + 0.5)
+GARY_SPOTS = dict(SPOTS, gary=(GARY_SPOT, 0.0), y1=((-19.45, -17.2, LC.F + 0.5), 0.25))
+GA09_Y1_WALK = 630          # y1 walks back from the glass once ga09's lens has left it
+GARY_TO_GA09 = 0.45         # ga09's end: Gary turns this much from the room toward its lens (to the south-east)
+GA10_TURN = 10              # ga10: frames of his turn back to the room (tip_yaw('end')), from frame 1
+GA10_Y1_FROM, GA10_Y1_TURN = 0.5, 662    # ga10: y1 opens turned 0.5 further east and turns back on this frame
+GA11_Y1_TURN, GA11_Y1_BACK = 0.6, 762    # ga11: y1 turns from frame 1, and back a little after the puff
 
 
 def ga09_touch(st, s, C, nar):
@@ -64,17 +92,42 @@ def ga09_touch(st, s, C, nar):
       Gary's eyes were at x -1 % (out of frame) and the yellow chick of slab 2 sat centred and sharp at x 47 %; the
       narrator faced north-west, 118.9 degrees off the lens (TO_WEST - 0.45: a blank yellow back); the rack (old
       focus_at, which was the rack's START) landed 6 frames after "ceiling". All confirmed, all changed:
-    NOW (stub, re-planned; tools/lavachicken_geo and out/test/lavachicken_scout_ga09_touch_589/624/634.png): GA09, a
-      50 mm f/2 TRUCK of 1.45 blocks west along the glass at chick height with a 26-degree pan, 'smooth' from frame
-      589 to "ceiling" + 10; the rack lands on Gary ON "ceiling" (0.4 s). 589: the narrator at x 45 / y 46, face 124
-      px, 66.5 degrees off the lens (its eye shows). 624 ("ceiling"): Gary x 25 / y 47, face 96 px, 31 degrees off the
-      lens (facing the room), sharp; y1 at x 100 (out). 634: Gary x 48 / y 47; a glass seam bar runs vertically just
-      left of him (x about 20 %): move the end position a little if it reads as a tangent. Something moves on frame 1:
-      the 'smooth' truck starts from rest, the handheld (0.004) carries the first frames (the director may prefer to
-      start the truck already moving).
+    THE LEAD'S STUB (re-planned after the checks): a 1.45-block truck to (-18.9, -20.6) with a 26-degree pan; on its
+      end (634) the line from the lens to Gary's head crossed slab 2's glass at texel column 4.4, row 4.6: the
+      glass's top-left white streak (block/glass.png texels (2, 4) (3, 3) (4, 2), one texel 60 px wide from 1.6 off
+      the glass) sat ON his head (tools/lavachicken_gary_probe: overlap 4-12 % of the frame) and the seam bar between
+      glass 1 and 2 ran 10 % left of him (out/test/lavachicken_scout_ga09_touch_634.png: soft white squares by his
+      head, a pale vertical bar).
+    NOW (the gary director): GA09 ends 0.3 east and 0.3 nearer the glass, at (-18.6, -20.3) (a truck of 1.17 with a
+      33-degree pan): the line to his head crosses slab 2's glass at column 6.7, clear of the streak and of both seams.
+      The move 'smooth' 589 -> "ceiling" + 10 = 634 (C.window), the rack (0.4 s) LANDS on Gary ON "ceiling" 624.
+      589  frame 1: the narrator (BORDER: slab 4's front, TO_WEST + 0.45) turns GA09_ME_TURN = 0.3 toward the lens
+           over 12 frames ("And when you ...": it talks to us), while the truck starts from rest under the handheld
+           (0.004); it leaves the frame at the right about 603. y2 and then y1 slide through the frame (the truck's
+           parallax, soft), and two glass seam bars sweep through it, soft, 598-622 (trucking past the glass's joints).
+      624  "ceiling": Gary sharp at the left, under the glow; y1 soft at the right edge.
+      632  as the move settles Gary turns GARY_TO_GA09 = 0.45 toward the lens (10 frames: he faces it from 642): ga10
+           opens on him turning back to the room. y1 (out of the frame, x 107 %) turns and walks back to slab 2's back
+           (GARY_SPOTS: where ga10 / ga11 need it) from 630; at most a soft sliver of it shows at the right edge (x 95
+           % and more, cropped on a phone).
+    MEASURED (tools/lavachicken_geo; tools/lavachicken_gary_probe; 540x960 / 16 spp stills
+      out/test/lavachicken_ga_ga09_touch_590 / _616 / _624 / _644(_zones).png; the 270x480 preview 589-644 in
+      out/test/lavachicken_gary_motion.mp4): 589 the narrator x 45 / y 46, face 124 px, 66.5 degrees off the lens; 600
+      x 87, 45.6 degrees (its turn shows the eye and beak). 624 "ceiling": Gary x 26 / y 47, face 98 px, 37 degrees
+      off the lens, sharp (head x 13-42 %, y 42-52 %: in the safe area), y1 x 85 (head 69-105 %, soft: 0.74 nearer
+      than the focus at f/2), y2 and the narrator out; the nearest glass element the top bar, 12 % above him. 634 Gary
+      x 48 / y 47, face 100 px, 32 degrees; 644 the same place, 8.5 degrees (facing the lens): the nearest glass texel
+      (slab 2's streak) 9 % to his upper left, no bar in the frame but the top one; the dispenser's grey face (the
+      slot's west end) behind him at the left. Palette: see the module docstring (THE SEQUENCE NOW).
     """
-    ceiling = C.at(s, "ceiling")
+    f0, ceiling = s.frame_start, C.at(s, "ceiling")
     kids = C.border(s, "ga")                         # BORDER sl08 | ga09: Gary on slab 1, the narrator on slab 4's front
+    kids["me"].turn(f0, SPOTS["me"][1] + GA09_ME_TURN, ease=12)    # frame 1: it turns to us on "And when you ..."
+    y1 = kids["y1"]                                  # out of the frame from about 630: back to slab 2's back, where
+    back = C.P(GARY_SPOTS["y1"][0])                  # ga10 / ga11 find it (it turns on the spot first)
+    y1.walk(GA09_Y1_WALK, [tuple(y1.pos_at(GA09_Y1_WALK)), back])
+    kids["gary"].turn(ceiling + GA09_SETTLE - 2, SPOTS["gary"][1] + GARY_TO_GA09, ease=10)  # the move settles: he
+    #                                                 turns to the lens (ga10 opens on him turning back to the room)
     C.slot(s)
     C.cam(s, None, **dict(GA09, focus=kids["me"].head, focus1=kids["gary"].head, focus_land=ceiling,
                           rack_s=0.4), ease=C.window(s, s.frame_start, ceiling + GA09_SETTLE, "smooth"), handheld=0.004)
@@ -112,15 +165,38 @@ def ga10_gary(st, s, C, nar):
     MEASURED (the set builder: out/test/lavachicken_set_b10_gary.png, _zones): CAMS["gary"] (24 mm f/2.8 at slab
       height 0.6 off slab 1's glass, aimed 22 degrees east of north): Gary (tip_yaw('end')) at x 32 / y 44, about 14 %
       of the width, one yellow chick behind him to the right; the dispenser's frame a thin dark band at the left edge.
-    NOW (stub; tools/lavachicken_geo, out/test/lavachicken_scout_ga10_gary_709.png): the push from 0.45 back into
-      CAMS["gary"]. 645: Gary x 36 / y 46, face 64 px (the biggest; y1 at x 70 behind him to the right, 51 px). 709:
-      Gary x 33 / y 46, face 78 px, y1 x 73: identical to ga11's 710 (geo and the two stills). The glass's corner bars
-      run across the top left from 0.6 off the glass (the checks: prominent): the director may check the tangents.
+    THE LEAD'S STUB: the push from 0.45 back into CAMS["gary"]; 645 Gary x 36 / y 46, face 64 px; 709 x 33 / y 46, 78
+      px, identical to ga11's 710 (out/test/lavachicken_scout_ga10_gary_709.png).
+    NOW (the gary director): the camera exactly as the lead planned it (shared: CAMS["gary"], GARY_PUSH, ease_out,
+      GARY_HANDHELD). The cast (GARY_SPOTS, the same in ga11: one picture across the cut):
+      645  frame 1: Gary (GARY_SPOT: slab 1, 0.1 back from its middle, see GARY_SPOT) opens as ga09 left him, turned
+           GARY_TO_GA09 toward ga09's lens, and turns back to the room (tip_yaw('end'), 10 frames): on "Gary" 647 he
+           turns to us; from 655 he stands still, facing the room, to the cut. y1 (slab 2's back, where it walked in
+           ga09) opens turned 0.5 further east and turns back from 662 (12 frames).
+      691  "tallest": Gary the biggest thing in the frame, the yellow chick smaller behind him to the right.
+      The narrator and y2 are on their BORDER spots, out of the frame (x 127-151 %).
+    THE GLASS (shared camera: NOT fixable in this file): CAMS["gary"] stands at x -21.0, the west edge of slab 1's
+      glass, 0.6 off it; the line from its lens to Gary's head crosses that glass at texel column 2.3, row 5, right
+      under the vanilla glass texture's top-left white streak (block/glass.png texels (2, 4) (3, 3) (4, 2); one texel
+      is 60 px wide at 0.6). For every spot on slab 1 that line crosses columns 1-4.5, so moving Gary cannot clear
+      it; only the camera can. Reported in the result (common_requests) with a measured alternative.
+    MEASURED (tools/lavachicken_geo, tools/lavachicken_gary_probe; stills out/test/lavachicken_ga_ga10_gary_647 /
+      _691 / _709(_zones).png; the preview in out/test/lavachicken_gary_motion.mp4): 645 Gary x 36 / y 47, face 61
+      px, 41 degrees off the lens (turned to ga09's side), y1 x 72 (50 px); 691 Gary x 33 / y 46, 76 px, 14 degrees
+      (facing the room), y1 x 74 (head 65-82 %), 58 px; 709 Gary x 31.5 / y 46, 75 px. palette_check ga10@691:
+      stone G/R 0.96, hero Gary x 24-38 %, y 42-49 %, 100 % in the safe area. THE GLASS on Gary (probe): at 645 the
+      glass's west bar touches his left side (overlap 3.9 %) and the streak texel (2, 4) overlaps his head's top
+      right; from 691 on texel (2, 4) sits ON his head (x 29-41 %, y 34-41 %, his head from y 41 %): on a phone a
+      column of three pale squares stands on his head the whole shot (and on the hen's back in ga11).
     """
+    f0 = s.frame_start
     gary = C.actor("gary", "ga")
-    kids = C.home(s, "ga", who=("y1", "y2", "me"), **SPOTS)
-    gary.place(s.frame_start, C.P("cooker_chick_1"), C.ck.tip_yaw("end"))
+    y1_spot, y1_yaw = GARY_SPOTS["y1"]
+    kids = C.home(s, "ga", who=("y1", "y2", "me"), **dict(GARY_SPOTS, y1=(y1_spot, y1_yaw + GA10_Y1_FROM)))
+    gary.place(f0, C.P(GARY_SPOT), C.ck.tip_yaw("end") + GARY_TO_GA09)    # as ga09 left him: turned to its lens
     st.use(s, gary)
+    gary.turn(f0, C.ck.tip_yaw("end"), ease=GA10_TURN)       # frame 1: he turns back to the room, to us, on "Gary"
+    kids["y1"].turn(GA10_Y1_TURN, y1_yaw, ease=12)          # the chick behind him settles where ga11 finds it
     C.slot(s)
     spec = C.camera_spec("gary")
     amount, seed = LC.GARY_HANDHELD                  # the same pair as ga11: the cut moves nothing
@@ -167,19 +243,38 @@ def ga11_poof(st, s, C, nar):
     MEASURED (the set builder: out/test/lavachicken_set_b11_poof_grown.png, _b11_poof_burn.png): grown: the warm hen's
       head and back inside the lava, legs and belly showing; burn: red, flames, tipping right along the slot. Matches
       the story.
-    NOW (stub): CAMS["gary"] locked (handheld GARY_HANDHELD); Gary placed on slab 1 facing the room; CF.grow_up 26
-      frames before "poof"; ck.cook on the next tick (feathers 0); the others on SPOTS, y1 turning from 711.
-      MEASURED: 709 (ga10) and 710 (this) give the same geo to the pixel (Gary x 32.8 / y 45.5, 78 px) and the same
-      still (out/test/lavachicken_scout_ga10_gary_709.png, _ga11_poof_710.png).
+    THE LEAD'S STUB: CAMS["gary"] locked; Gary on slab 1's middle; CF.grow_up 26 frames before "poof"; ck.cook on
+      the next tick (feathers 0); y1 turning from 711. On the middle the hen's beak front lay in the plane y -18 of the
+      lava's and the slab's south faces: a brown sliver in the lava's front face on 725-726 and a dark block hanging
+      under the slab's edge 742-750 (the game's death tip sinks her left side 0.25 into the slab), both seen in the
+      preview.
+    NOW (the gary director): CAMS["gary"] locked with GARY_HANDHELD, as ga10 ended (shared). GARY_SPOTS as ga10's
+      last frame: Gary on GARY_SPOT (0.1 back: her front at y -17.9, both artifacts inside the blocks), y1 at slab 2's
+      back clear of where she lies.
+      710  frame 1: the same picture as 709; y1 turns GA11_Y1_TURN (10 frames) from it: life before the growth.
+      725  grown (CF.grow_up, "poof" - 26: the end of "straight"), the brown hen upright, her head in the lava.
+      727  the lava tick (ck.cook on CF.next_tick, feathers 0): red, the fire overlay, the tip-over to her left: to the
+           right of the frame, along the slot (tip_yaw('end')); flat from about 743, burning.
+      751  "poof": gone; the 20 white puff particles (engine/animals.py die()), dissolving to about 775; the slab
+           empty (the hopper takes the cooked chicken unseen); y1 turns back a little from GA11_Y1_BACK (762).
+    MEASURED (geo, the probe, tools/lavachicken_gary_probe's hen box, a vertex probe of gary_big_ga; stills
+      out/test/lavachicken_ga_ga11_poof_710 / _726 / _730 / _740 / _752 / _770(_zones).png; the preview in
+      out/test/lavachicken_gary_motion.mp4): the hen's mesh y -17.9..-17.15 on every frame 725-750 (nothing at y -18
+      or beyond), z down to -3.75 while she lies (inside the slab); at 750 her head x 62-89 %, y 50-58 %; y1 x 75
+      (head 66-81 %). palette_check ga11@730: stone G/R 0.96, hero (the hen with her red twin) x 51-60 %, y 38-39 %,
+      100 % in the safe area. THE GLASS (as ga10, shared camera): the streak texels (2, 4) and (3, 3) overlap the
+      hen's box (x 19-46 %, y 36-54 %) through the whole growth and burn.
     """
     f0 = s.frame_start
     gary = C.actor("gary", "ga")
     big = C.actor("gary_big", "ga")
-    kids = C.home(s, "ga", who=("y1", "y2", "me"), **SPOTS)
-    gary.place(f0, C.P("cooker_chick_1"), C.ck.tip_yaw("end"))
+    kids = C.home(s, "ga", who=("y1", "y2", "me"), **GARY_SPOTS)     # as ga10's last frame left them
+    gary.place(f0, C.P(GARY_SPOT), C.ck.tip_yaw("end"))
     st.use(s, gary, big)
     C.slot(s)
-    kids["y1"].turn(f0 + 1, SPOTS["y1"][1] + 0.6, ease=10)     # life on frame 1: the chick behind him turns a little
+    y1 = kids["y1"]
+    y1.turn(f0, GARY_SPOTS["y1"][1] + GA11_Y1_TURN, ease=10)   # life on frame 1: the chick behind him turns a little
+    y1.turn(GA11_Y1_BACK, GARY_SPOTS["y1"][1] + 0.2, ease=12)   # and once more after the puff (it does not react)
     g = CF.grow_up(gary, big, C.at(s, "poof") - GROW_BEFORE_POOF, since=f0)
     C.ck.cook(big, CF.next_tick(g), camera=s, feathers=0, village=C.v, stage=st, shot=s)
     amount, seed = LC.GARY_HANDHELD                  # ga10's pair: ga10 ended exactly here

@@ -3,10 +3,21 @@ the wall and the newborn, the nursery whole, the last close-up. Beats 5b, 5c, 6,
 nu06_kids, nu20_tomorrow), sky "under". One function per shot; the contract is in films/lavachicken_common.py (tags
 "nu...", C.actor, C.cam, C.lights, st.use / st.hero, C.slot, C.home).
 
-STATUS: STUBS by the lead (Dec 3). Every function builds and renders: a scouted camera (films/lavachicken_set.py
-CAMERAS b05b, b05c, b06, b20 and the set builder's stills out/test/lavachicken_set_<beat>_*.png), the cast roughly in
-place, the light. The docstrings carry the story's picture, the words and their frames, what must be seen on which
-word, the shared things, the neighbours, the risks with their fallbacks and what was MEASURED.
+STATUS: SHOT by the nursery director (Dec 3), from the lead's stubs. Each shot's docstring has its NOW and MEASURED
+lines; the evidence is out/test/lavachicken_nu_<shot>_<frame>.png (+ _zones; 540x960 / 16 spp), the palette check
+of one frame per shot (out/test/lavachicken_pal_nu*.png) and the motion preview of the four shots
+(out/test/lavachicken_nursery_motion.mp4: render.py previews 270x480 / 6 spp, every frame). Tools: my scratch probes
+only (no tools/lavachicken_nursery_* file was needed: tools/lavachicken_geo / _shots / _palette did the measuring).
+  nu05_pop   24 mm from the room's south-east, a slow pan left to right with the eggs: the first egg ON "throws"
+             falls short on slab 4's floor, the hero egg crosses 322-326 and bursts at the wall ON "pop" with the
+             newborn standing there (x 76 %, 6 % of the width); y2 turns to it
+  nu05_me    50 mm through slab 4's glass: the newborn in profile on the cut, one body turn landing ON "me", eyes
+             x 50 / y 45 %
+  nu06_kids  22 mm from the room's east side, a slow pull back: the newborn turns, toddles to its BORDER spot among
+             the kids by "kids" (Gary tan at x 14 %, the narrator x 74 %), and turns round to BORDER's yaw on "live"
+  nu20       100 mm through slab 4's glass, square to the lens, a linear 0.3 push and the handheld to the black
+The chicks keep BORDER["nu06_kids|sl07_ceiling"]'s spots through the whole sequence (y2 turns east to the newborn
+in nu05_pop, the narrator walks to its spot in nu06), so nothing jumps between nu05_pop, nu05_me, nu06 and sl07.
 
 THE PLACE (engine/chickenfarm.py THE MACHINE; films/lavachicken_set.py THE MACHINE): from the room (x -22..-18, y
   -23..-20, floor top F = -4) the slot is the glowing band at knee height across the north side: the dispenser's face
@@ -38,19 +49,21 @@ def _aim(pos, yaw_deg, z, dist=4.0):
     return (pos[0] + dist * math.sin(a), pos[1] + dist * math.cos(a), z)
 
 
-# nu05_pop: 21 mm from the room's south-east corner (the back wall, 0.4 west of the east wall), aimed WNW along the
-# slot, a slow pan left-to-right with the egg's flight (16 -> 8 degrees west of north) and a 0.4 push north: the
-# dispenser's mouth at x 22 % on "throws", 12 % when the hero egg leaves it, the newborn at x 78 % on "pop" and 70 %
-# at the cut (the set's b05b from (-19.0, -22.8) put it at 80-84 %)
-POP_POS0, POP_POS1 = (-17.6, -22.8, F + 0.62), (-17.4, -22.45, F + 0.62)
+# nu05_pop: 24 mm from the room's back wall, 0.5 west of its east wall, aimed WNW along the slot, a slow linear pan
+# left-to-right with the egg's flight (16 -> 6 degrees west of north, 6 degrees a second) and a 0.4 push north: the
+# dispenser's mouth at x 16 % on "throws", the hero egg at u 2.8 / 3.7 at x 32 / 52 % on 325 / 326, the newborn at x
+# 77 % on "pop" and 66 % at the cut (the set's b05b, 20 mm from (-19.0, -22.8), held the whole slot all the time and
+# put the newborn at 80-84 % with every chick 5 % of the width)
+POP_POS0, POP_POS1 = (-17.5, -22.8, F + 0.62), (-17.3, -22.45, F + 0.62)
 NU05_POP_CAM = dict(pos=POP_POS0, target=_aim(POP_POS0, -16.0, F + 0.64), pos1=POP_POS1,
-                    target1=_aim(POP_POS1, -8.0, F + 0.64), lens=21.0, fstop=2.8, focus=(-18.6, -17.5, F + 0.62))
-POP_FIRST = dict(spread=None, hatch=0, seed=3)      # "throws": the first egg, on the floor of slab 3 (most eggs do)
+                    target1=_aim(POP_POS1, -6.0, F + 0.64), lens=24.0, fstop=2.8, focus=(-18.4, -17.5, F + 0.62))
+POP_FIRST = dict(spread="game", hatch=0, seed=0)    # "throws": the first egg, a game spread that falls short of the
+#                                                   wall on slab 4 (tick 4: on 309; 80 % of the eggs hit the floor)
 HERO_LAUNCH_BEFORE = 5      # the hero egg reaches the end wall in tick 4: its burst shows on launch + 5 (chickenfarm)
 Y2_LOOK_AFTER = 4           # y2 (slab 3, nearest the wall) turns its body to the newborn this many frames after "pop"
 
 # nu05_me: the set's b05c (50 mm f/2 through slab 4's glass), aimed 0.05 higher (eyes y 40 -> 44 %), a 0.2 push
-NU05_ME_CAM = dict(pos=(-17.83, -20.42, F + 0.62), target=(-17.15, -17.5, F + 0.6), lens=50.0, fstop=2.0)
+NU05_ME_CAM = dict(pos=(-17.83, -20.42, F + 0.62), target=(-17.15, -17.5, F + 0.66), lens=50.0, fstop=2.0)
 ME_TURN = 10                # the newborn's body turn to the lens, landing ON "me" (LivingEntity: about 10 frames)
 
 # nu06_kids: 22 mm from the room's east side at chick height, aimed WNW along the slot, a slow pull back with the pan
@@ -61,7 +74,9 @@ NU06_CAM = dict(pos=KIDS_POS0, target=_aim(KIDS_POS0, -17.5, F + 0.6), pos1=KIDS
 KIDS_WALK_SPEED = 2.4       # blocks / s: the newborn toddles 0.5 block west to its place among the kids
 KIDS_TURN = 10              # ... and turns to BORDER's yaw (toward the end column: sl07's lens) before the cut
 
-NU20_CAM = "set:b20"
+NU20_CAM = "set:b20"      # 100 mm f/2 through slab 4's glass at the narrator's eye height
+NU20_PUSH = 0.3            # a very slow LINEAR push (blocks over the 88 frames): still creeping at the black
+NU20_HANDHELD = 0.005      # the hold is never a frozen picture
 
 
 def nu05_pop(st, s, C, nar):
@@ -71,42 +86,43 @@ def nu05_pop(st, s, C, nar):
     s (the burst and the newborn settle).
 
     STORY (one 3.7 s shot in the story, with "That's how you get a me."; split by the lead: films/lavachicken.py THE
-    EDIT): from the room through the front glass at chick height: Gary and two yellow chicks parked at the front or
-    back of their slabs (off the egg's line: the middle of the slot is its line); the dispenser's face at frame-LEFT
-    puffs a wisp of dark smoke, a crisp white egg crosses the slot left to right (the game draws a thrown egg sharp,
-    one tick late: on the 5 frames from launch at local u 1.2, 1.2, 1.9, 2.8, 3.7), and on launch + 5 eight white egg
-    crumbs burst at the east (right) wall and a yellow chick stands there ON the slab, facing back the way the egg
-    came (ThrownEgg puts the chick's centre at the egg's point, out of the wall and above the slab: no drop).
-    FRAMING: the mouth (u 1.2) and the end wall (u 5.0) are 4 blocks apart: 20-24 mm from the room's back wall. Keep
-    the lens more than 3.5 blocks from the mouth (nearer, the egg is hidden for its first 2 ticks and is seen on 2
-    frames only) and the frame's top under the sign boards.
-    Cast: Gary (warm chick), two yellow chicks, the narrator (the newborn). Effects: the dispenser's smoke (level
-    event 2000), the thrown egg (ck.fire, spread 'hero'), the egg break (8 item particles), the newborn on the slab.
+    EDIT): from the room through the front glass at chick height: Gary and two yellow chicks parked off the egg's
+    line; the dispenser's face at frame-LEFT puffs a wisp of dark smoke, a crisp white egg crosses the slot left to
+    right (drawn one tick late: on the 5 frames from launch at local u 1.2, 1.2, 1.9, 2.8, 3.7), and on launch + 5
+    eight white egg crumbs burst at the east (right) wall and a yellow chick stands there ON the slab, facing back the
+    way the egg came (ThrownEgg: no drop). Keep the lens more than 3.5 blocks from the mouth.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 304       something moving on the first frame: the dispenser fires ON "throws" (the stub: a first egg,
-                      spread None, that breaks on the floor at u 3.5 as most of the game's eggs do, hatch 0: "throws
-                      them at a wall"; or the director's own choice)
+      frame 304       something moving on the first frame: the dispenser fires ON "throws"
       "pop" 327       the HERO egg's burst at the end wall and the newborn standing there: launched on 322 (pop - 5);
-                      the egg must be framed at u 2.8-3.7 on 325-326 and be what the eye follows
+                      the egg framed at u 2.8-3.7 on 325-326 and what the eye follows
       to 344          the newborn on the slab at the wall, facing back the way the egg came (west)
-    SHARED: HOME (Gary at the dispenser end, the chicks off the egg's line), the narrator is fire()'s chick (hidden
-      from this shot's start until it hatches). C.memo["nu_hatch"] = fire()'s result (its "feet" = where nu05_me's
-      newborn stands).
+    SHARED: the chicks stand on BORDER["nu06_kids|sl07_ceiling"]'s spots from this shot on (all off the egg's line:
+      Gary slab 1 back, y1 slab 2 back, y2 slab 3 FRONT), so nothing jumps across nu05_pop | nu05_me | nu06 | sl07;
+      the narrator is fire()'s chick (hidden from this shot's start until it hatches). C.memo["nu_hatch"] = fire()'s
+      result (its "feet" = where nu05_me and nu06 start the newborn).
     NEIGHBOURS: before, fa05_tube (dawn, the tube from the west); after, nu05_me (the cut-in on the newborn).
-    RISKS: story 4 (80 % of the game's eggs hit the floor; the hero egg is one that reaches the wall; never slow it
-      down), 12 (a thin band: the chicks at least 6 % of the frame width; the stub's are 5 %).
-    MEASURED (the set builder: out/test/lavachicken_set_b05b_egg_egg.png, _b05b_egg_hatch.png): 20 mm f/2.8 locked
-      from the room's south-west (-19.0, -22.8, F + 0.62): the whole slot, the mouth at x 7 %, Gary x 18 %, the
-      newborn at x 82 % (the safe area's edge); the chicks only about 5 % of the frame width (the story asks 6 %); the
-      east board's "Lava / Chicken" READABLE at the top right: since the lead's SIGN_FROM the board is blank in this
-      shot. The story's 30-40 degree view from the room's east end is impossible (the end wall is flush with the
-      room's east wall). The lead's stub stills out/test/lavachicken_scout_nu05_pop_326.png (the hero egg crossing at
-      x 63 %, the first egg's crumbs and smoke at the mouth, the words still on the board: before SIGN_FROM),
-      _330.png (+ _zones: the newborn at the wall at x 80 %, the safe area's edge; the slot a band at y 45-58 %, the
-      floor fills the bottom 40 %, the lantern at the top left in the UI zone).
-    NOW (stub): the set's b05b camera with a slow push of 0.25 block (life on frame 1); Gary, y1, y2 at HOME; the first
-      egg on "throws" (floor, no chick), the hero egg launched on "pop" - 5 with the narrator as its chick.
+    RISKS: story 4 (most of the game's eggs hit the floor: the first egg here does; the hero egg is one that reaches
+      the wall, never slowed down), 12 (a thin band: the chicks 6 % of the frame width).
+    NOW (the nursery director): NU05_POP_CAM, 24 mm f/2.8 from the room's back wall 0.5 west of its east wall (-17.5,
+      -22.8, F + 0.62), aimed WNW along the slot, a slow LINEAR pan left to right with the eggs (16 -> 6 degrees west
+      of north, 6 degrees a second) and a 0.4 push north to (-17.3, -22.45): at speed on 304. (The set's b05b, 20 mm
+      from (-19.0, -22.8), held the whole slot on every frame and put the newborn at x 80-84 %, the chicks 5 % wide.)
+      304 ON "throws": the dispenser's smoke and the first egg (POP_FIRST: the game's own spread, seed 0, no chick)
+      fly the slot's length and break on slab 4's floor short of the wall on 309, its crumbs on the slab through
+      "at a wall". 322: the hero egg (spread 'hero', seed 5) leaves the mouth; 325 / 326 crisp at u 2.8 / 3.7; 327 ON
+      "pop": its eight crumbs at the end wall and the newborn on the slab there, facing west. 331 (pop + 4): y2, the
+      nearest kid, turns its body east to the newborn (BORDER's yaw, kept to 417). Gary leaves the frame at the left
+      from about 330 as the pan follows the eggs to the wall.
+    MEASURED (tools/lavachicken_geo; stills out/test/lavachicken_nu_nu05_pop_306 / _325 / _327 / _336 (+ _zones),
+      540x960 / 16 spp): 304 the mouth x 16 %, Gary x 24 / y1 42 / y2 60 %; 325 the egg crisp at x 37 % between y1 and
+      y2 (still), u 3.7 at x 51 % on 326; 327 the newborn x 76 % (box 73-81 %), y 49 %, 33 px = 6.1 % of the width
+      (the stub 27 px, 5 %), y2 x 45, y1 27, Gary x 7.5 %; 344 the newborn x 65 %. The slot band y 46-51 %. The eight
+      wall crumbs are small at this distance: "pop" reads as the chick appearing. palette_check nu05_pop@327: stone
+      G/R 0.93, planks s 0.61, hero 'newborn' x 74-80 %, y 47-50 %, 100 % inside the safe area. Motion (preview
+      270x480 / 6, out/test/lavachicken_nursery_motion.mp4): the first egg 304-308, the hero egg 322-326, the newborn
+      from 327, y2's turn 331-341; 4.5-5.5 grey levels a frame (the pan).
+    
     """
     f0 = s.frame_start
     pop = C.at(s, "pop")
@@ -133,22 +149,29 @@ def nu05_me(st, s, C, nar):
     the stress on "me": NARRATION "say" "mee"). The pause after it is 0.49 s.
 
     STORY: (the end of the story's 3.7 s shot) A slow push in as the newborn, the narrator, turns its body to the
-    lens on 'me': its two black eyes in the middle of the frame (y 40-50 %), the orange ceiling a finger above it, the
-    other chicks soft at the left.
-    Cast: the narrator (C.actor("me", "nu"): the newborn of nu05_pop, placed on its hatch spot on this shot's first
-    frame), the other chicks soft. Effects: a slow push.
+    lens on 'me': its two black eyes in the middle of the frame (y 40-50 %), the orange ceiling a finger above it.
+    (The story's "other chicks soft at the left" cannot be had at 50 mm: y2, the nearest, is 25 degrees outside the
+    frame's edge from any lens that sees the newborn at the end wall through slab 4's glass.)
 
     MUST BE SEEN, ON WHICH WORD
       frame 345       the newborn at the end wall, as nu05_pop left it (facing west), already in a slow push
-      "me" 361        its body turned to the lens (a chick has no head: Animal.turn / face turns the body), both
-                      eyes, y 40-50 %, the ceiling a finger above it
-    SHARED: the hatch spot C.memo["nu_hatch"]["feet"] (or C.memo["nu_hatch"]["chicks"]). NEIGHBOURS: before, nu05_pop
-      (the cut-in: the same chick, nearer); after, nu06_kids (the nursery whole).
-    MEASURED (the set builder: out/test/lavachicken_set_b05c_me.png): 50 mm f/2 through the middle of slab 4's glass
-      from (-17.83, -20.42, F + 0.62): the newborn at the end wall, turned 25 degrees to the lens, x 50 / y 38, the
-      lava's underside a finger above it, the glass's top bar soft at the top, the board out of frame.
-    NOW (stub): the set's b05c camera with a slow push; the newborn on its hatch spot facing west, turning its body
-      to the lens 6 frames before "me".
+      "me" 361        its body turned to the lens (a chick has no head: Animal.turn turns the body), both eyes,
+                      y 40-50 %, the ceiling a finger above it
+    SHARED: the hatch spot C.memo["nu_hatch"]["feet"]; the kids on BORDER's spots (out of frame). NEIGHBOURS: before,
+      nu05_pop (the cut-in: the same chick, nearer, the same profile); after, nu06_kids (the nursery whole).
+    NOW (the nursery director): NU05_ME_CAM = the set's b05c, 50 mm f/2 through slab 4's glass from (-17.83, -20.42,
+      F + 0.62), aimed 0.06 higher than the set's (the eyes y 40 -> 45 %), pushing 0.2 along its axis (ease_out: at
+      speed on 345); the focus on the newborn's eye point as it stands turned (depth of field about 0.1 block). The
+      newborn placed on its hatch spot with nu05_pop's yaw (west: its profile on the cut), still until 351, then ONE
+      body turn of 10 frames (ME_TURN, the game's LivingEntity rate) landing ON "me" 361, facing the lens to the cut.
+      An egg crumb of nu05_pop's burst still lies on the slab by its feet (a game particle, gone in its own time).
+    MEASURED (tools/lavachicken_geo; stills out/test/lavachicken_nu_nu05_me_345, _361 (+ _zones), _363, 540x960 /
+      16 spp): 345 profile (78 degrees off the lens), x 45 %; 361 0 degrees off, eyes x 50 % / y 45 % (the render:
+      the eye texels y 40-46 %), body 119 px (22 % of the width), the lava's underside a finger above it, the glass's
+      top bar soft in the top band; 377 eyes x 50 / y 45.5 %, 122 px. Motion (preview 270x480 / 6): profile on
+      345-352, the turn 352-360, square to the lens from 360 (out/test/lavachicken_nursery_motion.mp4).
+      palette_check nu05_me@361: stone G/R 0.96, hero 'me' x 40-60 %, y 39-51 %, 100 % inside the safe area.
+    
     """
     f0 = s.frame_start
     me = C.actor("me", "nu")
@@ -172,27 +195,41 @@ def nu06_kids(st, s, C, nar):
     """BEAT 6  "Downstairs is where the kids live."   frames 378-417 (40 f, 1.67 s), sky under.
     Words: Downstairs 380, is 392, where 394, the 397, kids 398, live 404 (to about 410). The pause after it is 0.4 s.
 
-    STORY: About 1.8 s. The nursery whole, from the room through the front glass at chick height (28 mm, slightly
-    along its length from the east): four chicks in the half-block gap under the orange ceiling, the narrator nearest
-    the lens at the right (east) end, two more yellow chicks in the middle, Gary at the far left (west) end by the
-    dispenser: the striped peach-and-brown chick, hatched from a brown egg. One pale glass border per block in front
-    of them, the stone-brick back wall behind them. The slot is a glowing horizontal band across the middle of the
-    tall frame (y 38-55 %): the ceiling's light above, the slabs' edge below; the frame's top under the sign boards.
-    Cast: the narrator, Gary, two yellow chicks. Effects: the slabs, the lava ceiling, the glass, the four chicks.
+    STORY: About 1.8 s. The nursery whole, from the room through the front glass at chick height, slightly along its
+    length from the east: four chicks in the half-block gap under the orange ceiling, the narrator nearest the lens
+    at the right (east) end, two more yellow chicks in the middle, Gary at the far left (west) end by the dispenser:
+    the striped peach-and-brown chick. One pale glass border per block in front of them. The slot a glowing band
+    across the middle of the tall frame; the frame's top under the sign boards.
 
     MUST BE SEEN, ON WHICH WORD
       "Downstairs" 380   the glowing band across the frame, already drifting
       "kids" 398      all four chicks readable: Gary (striped, tan) at the left, the narrator (yellow) nearest at the
-                      right; check at 360x640 that Gary reads tan against the yellow ones (story risk 5)
-    SHARED: BORDER["nu06_kids|sl07_ceiling"] (lavachicken_common): the four chicks stand on its spots at least on the
-      last frame (417), where sl07 finds them (the narrator on slab 4 at (-17.65, -17.55), y1 slab 2's back, y2 slab
-      3's front, Gary slab 1's back); the stub places them there for the whole shot. NEIGHBOURS: before, nu05_me;
-      after, sl07_ceiling (inside the slot, the end wall's column).
-    RISKS: story 5 (Gary against the narrator under the lava light), 12 (a thin band).
-    MEASURED (the set builder: out/test/lavachicken_set_b06_nursery.png, _zones): 28 mm f/4 from the room's south-east
-      at chick height: the whole nursery as a glowing band, Gary at the west end, the narrator at x 78 %, the lantern
-      soft at the top left; the east board cut at the right edge. Stone 0.94, planks 0.60: palette ok.
-    NOW (stub): the set's b06 camera with a slow drift; the four chicks on BORDER's spots.
+                      right; at 360x640 Gary reads tan against the yellow ones (story risk 5)
+    SHARED: BORDER["nu06_kids|sl07_ceiling"] (lavachicken_common): Gary, y1 and y2 stand on its spots the whole shot
+      (as in nu05_pop); the narrator WALKS to its spot (-17.65, -17.55) and turns to its yaw (toward the end column:
+      sl07's lens) by 414, held to 417, where sl07 finds them. NEIGHBOURS: before, nu05_me; after, sl07_ceiling
+      (inside the slot from the end wall's column: the narrator right in front of that lens).
+    NOW (the nursery director): NU06_CAM, 22 mm f/4 from the room's east side at chick height (-17.35, -21.3, F +
+      0.65), aimed WNW along the slot (17.5 degrees west of north), a slow pull back to (-17.5, -21.9) with the aim
+      easing to 15 degrees (ease_out: at speed on 378): the four chicks spread x 14 / 34 / 55 / 74 % on "kids". (The
+      set's b06, 28 mm from (-18.3, -22.8), put the narrator's BORDER spot at x 105 %: out of frame. 22 mm is the
+      longest lens that holds Gary and the narrator inside x 14-78 % from this room: their spots span 31 degrees, a
+      28 mm frame's safe area 30.) The newborn starts where nu05_me left it (at the wall, turned to the room, x 90 %
+      on the cut, so it enters from the right), turns west 379-389, toddles 0.5 block to its BORDER spot 389-398
+      (KIDS_WALK_SPEED 2.4, the walk's own ramp: 0.02 block short and slowing on "kids" 398, still from 403), and on
+      "live" 404 turns round the short way, its face sweeping past the lens about 408, to BORDER's yaw at 414
+      (KIDS_TURN 10 frames); nothing moves on 415-417 but the camera.
+      y2 faces east at the narrator the whole shot; Gary and y1 face the room.
+    MEASURED (tools/lavachicken_geo; stills out/test/lavachicken_nu_nu06_kids_379, _398 (+ _zones), _409, 540x960 /
+      16 spp): 378 the narrator x 90 % (entering), Gary x 9.5 %; 398 Gary x 14 % (30 px, 17 degrees off the lens),
+      y1 34 %, y2 55 %, the narrator x 74 % (37 px, profile: facing y2), the band y 46-50 %; 409 the narrator facing
+      the lens (11 degrees off) x 75 %; 417 the narrator x 77 % (box 71-81 %) on BORDER's spot and yaw, Gary 15 %.
+      At 360x640 (the 398 still downscaled) Gary reads peach-tan with brown stripes beside three yellow chicks; mean
+      rgb of the boxes on the 540 still: Gary (115, 89, 61), y1 (133, 108, 55), y2 (153, 133, 63), narrator (154, 117,
+      33). palette_check nu06_kids@398: stone G/R 0.95, planks s 0.61, hero 'kids' x 12-78 %, y 46-49 %, 100 % inside.
+      Motion (preview 270x480 / 6): the turn and toddle 379-398, the turn round 404-414; the cut to sl07 (its 418 at
+      270x480 / 6) finds the narrator facing that lens.
+    
     """
     f0 = s.frame_start
     spots = LC.BORDER["nu06_kids|sl07_ceiling"]
@@ -219,28 +256,36 @@ def nu20_tomorrow(st, s, C, nar):
 
     STORY: About 3.6 s. Close-up from the room through the front glass, the lens at the narrator's eye level (100 mm
     f/2): its face, two black eyes, in the middle of the frame (y 40-52 %), the glass's top bar just over its head and
-    the lava's glowing front face above that, the glow on its yellow top. Place the lens so that no streak texel of
-    the glass crosses its eyes (check on a still). A very slow push in; hold 1.5 s after 'chicken', then cut to black.
-    Cast: the narrator. Effects: very slow push in, the hold, cut to black.
+    the lava's glowing front face above that, the glow on its yellow top. No streak texel of the glass across its
+    eyes. A very slow push in; hold 1.5 s after 'chicken', then cut to black.
 
     MUST BE SEEN, ON WHICH WORD
       frame 1224      the close-up, already pushing (very slowly)
       "chicken" 1254 .. 1305   its eyes in the middle (y 40-52 %), the glass bar over its head, the lava above: no
                       glass streak on its eyes, the board above the frame
-    SHARED: none. (The previous shot, sl19_tall, has the narrator on slab 3 in the end column's profile: this
-      close-up through slab 4's glass is a new angle; if the director moves the chick to slab 3 to match, the glass
-      streaks must be checked again.)
+    SHARED: none. (sl19_tall has the narrator on slab 3 in the end column's profile; this close-up through slab 4's
+      glass is a new angle: the move from slab 3 to slab 4 is the lead's accepted cut, unseen at this scale.)
     NEIGHBOURS: before, sl19_tall (inside the slot, the gap over its back); after: black, the Reel loops to frame 1.
-    MEASURED (the set builder: out/test/lavachicken_set_b20_closeup.png, _zones): 100 mm f/2 from (-17.5, -21.2,
-      F + 0.72) through slab 4's glass at eye level: eyes x 50 / y 46, the glass's top bar soft above and the lava's
-      front above that; no streak texel across the eyes on that still; the board above the frame. Stone 0.98: ok.
-    NOW (stub): the set's b20 camera with a very slow push (0.2 block); the narrator at slab 4's front, facing the room.
+    NOW (the nursery director): the set's b20, 100 mm f/2 from (-17.5, -21.2, F + 0.72) through slab 4's glass at the
+      narrator's eye height, a LINEAR push of 0.3 block along its axis (NU20_PUSH: at speed on 1224 and still creeping
+      at the black; the stub's ease_out 0.2 all but stopped in the hold) with handheld 0.005 (NU20_HANDHELD); the focus
+      on its eye point (at f/2 the depth of field is under a tenth of a block). The narrator on slab 4's front facing
+      the room square to the lens (a chick's face is its body's front), nothing keyed after 1224: only the camera.
+    MEASURED (tools/lavachicken_geo; stills out/test/lavachicken_nu_nu20_tomorrow_1226, _1275 (+ _zones), _1300,
+      540x960 / 16 spp): eyes x 50 / y 45.5 % on 1224, 45.6 % on "chicken" 1254, 45.9 % on 1275; the body 199 px on
+      1224 -> 216 px on 1305 (37 -> 40 % of the width), box y 34-57 %; the legs reach into the caption band (not
+      essential). The glass's top bar a soft pale band at y 14-20 %, the lava's front above it, the lava's underside
+      a band at y 22-30 % over its head; no glass streak texel on the face (the nearest streak a soft blob at the left
+      edge, y 28-35 %). palette_check nu20_tomorrow@1254: stone G/R 0.96, hero 'me' x 31-69 %, y 35-56 %, 100 %
+      inside the safe area. Motion (preview 270x480 / 6, 1225-1311): 0.24-0.62 grey levels a frame (median 0.38),
+      never frozen. The six black frames are the encoder's: the preview frames 1306-1311 still show the image.
+    
     """
     me = C.actor("me", "nu")
     C.home(s, "nu", who=("me",), me=("cooker_chick_4_front", LC.TO_ROOM))
     C.slot(s)
     spec = C.camera_spec(NU20_CAM)
-    C.cam(s, None, ease="linear", focus=tuple(me.eye_point(s.frame_start)), handheld=0.003,
-          **dict(spec, pos1=C.on_axis(spec, 0.2)["pos"]))
+    C.cam(s, None, ease="linear", focus=tuple(me.eye_point(s.frame_start)), handheld=NU20_HANDHELD,
+          **dict(spec, pos1=C.on_axis(spec, NU20_PUSH)["pos"]))
     st.hero(s, "me", me)
     C.lights(s, "under")

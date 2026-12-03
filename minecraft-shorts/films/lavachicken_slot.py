@@ -33,22 +33,81 @@ THE EATING (sl14, between the room's rm13 and rm15): lavachicken_common EAT and 
 TAGS: farmer_sl, me_sl, gary_sl, y1_sl, y2_sl. A new twin: sl2, sl3 ... (sl12 and sl14 are not consecutive: rm13 is
   between them, so farmer_sl may be placed again on sl14's first frame without a twin.)
 """
+import math
+
 from engine import animals
+from engine import shots as SH
 from films import lavachicken_common as LC
 
-SL07_CAM = "set:b07"
+F = LC.F
+SL07_CAM = dict(pos=(-16.88, -17.70, F + 0.72), pos1=(-16.98, -17.70, F + 0.72), lens=22.0, fstop=4.0,
+                see=("cooker_end",))
+SL07_AIM = ((-21.0, -17.0, F + 0.80), (-21.0, -17.0, F + 1.45))   # sl07: the aim before / after the tilt up
 SL08_CAM = "set:b08"
 SL12_CAM = "set:b12"
 SL14_CAM = "set:b14"
 SL18_CAM = "set:b18"
 SL19_CAM = "set:b19"
 TILT_FRAMES = 22            # sl07: the tilt up from "glows" (the story: "a slow tilt up")
-SL12_TAKE_BEFORE = 8        # sl12: the take's arm swing this many frames before "back" (in the black of the dip: the
-#                             lid is rising as the picture comes back, open on "back", the drumstick in his hand as it
-#                             is fully open (+ 12) and the lid shut again (+ 13 .. + 25) by "Smaller")
-SL12_HAND_ABOVE = 0.12      # sl12: the tilt ends this far above the drumstick (in the middle of the frame)
+SL07_ME_SQUARE = 2          # sl07: the narrator turns square to the lens from this frame of the shot ("Our ...")
+SL07_Y1_WALK, SL07_Y1_SPEED = 436, 1.2    # sl07: y1 toddles from slab 2's back to its glass (sl08: at the glass)
+SL07_Y2_TURN = 486          # sl07: y2 turns from the lens to the room (the farmer is coming: sl08)
+SL08_WALK_BEFORE = 20       # sl08: his walk from the ladder foot starts this many frames before "farmer" (pre-rolled)
+SL08_LOOK_US = 9            # sl08: frames after each swing when he looks down at the chick beside the lens
+SL08_GARY_SPEED = 2.4       # sl08: Gary's walk back to slab 1 after the second feed (behind the lens, unseen)
+SL12_TAKE_AT = 0            # sl12: the take's arm swing on this frame of the shot (the dip's black: the lid rises
+#                             781-793 as the picture comes back, the drumstick in his hand ON "back")
+SL12_CLOSE_AFTER = 2        # sl12: the lid starts to shut this many frames after "back" (shut 12 frames later)
+SL12_CAM_POS = dict(pos=(-17.70, -17.62, F + 0.58), pos1=(-17.66, -17.62, F + 0.60))   # sl12: inside slab 4's front
+#                             half, 0.3 west of the set's b12 (whose left 40 % was the room's east wall, a blur)
+SL12_HAND_ABOVE = 0.30      # sl12: the tilt lands this far above the drumstick (the drumstick low in the middle,
+#                             his face above it)
+SL12_AIM_X = -0.12          # sl12: ... and this far west of it (his face, east of it, in the frame)
+SL12_DRIFT_DOWN = 0.10      # sl12: the aim drifts down this much from "Smaller" to the cut (life; onto the drumstick)
+SL12_LOOK_US = (-17.62, -18.2, F + 0.55)          # sl12: where he looks from "back": up at the slot, at the lens
+SL12_TURN_AFTER, SL12_TURN_FRAMES = 2, 12        # sl12: he turns to rm13's EAT yaw from "amazing" + 2
+SL12_LOOK_DRUMSTICK = (-17.85, -20.55, F + 0.95)  # sl12: ... looking at the drumstick (rm13's first look)
 SL12_LENS = 35.0            # sl12: not the set's 24 mm: at 3.2 blocks the drumstick is about 16 % of the width (24 mm:
 #                             a dark lump of about 10 %, which the checks found does not carry "Smaller. Tan.")
+
+
+def _pchip(xs, ys, x):
+    """Monotone cubic (Fritsch-Carlson) through (xs, ys) at x: no overshoot between keys; a key between two equal
+    neighbours is a rest (slope 0), so a stretch of equal keys holds and a move between two holds eases from rest
+    to rest."""
+    n = len(xs)
+    if x <= xs[0]:
+        return ys[0]
+    if x >= xs[-1]:
+        return ys[-1]
+    h = [xs[i + 1] - xs[i] for i in range(n - 1)]
+    d = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
+    m = [d[0]] + [0.0] * (n - 2) + [d[-1]]
+    for i in range(1, n - 1):
+        if d[i - 1] * d[i] > 0:
+            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    i = max(j for j in range(n - 1) if xs[j] <= x)
+    t = (x - xs[i]) / h[i]
+    t2, t3 = t * t, t * t * t
+    return ((2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1]
+            + (t3 - t2) * h[i] * m[i + 1])
+
+
+def _keyed_empty(s, what, keys):
+    """An empty "sl_<what>_<shot>" keyed on every frame of shot s (and one past its end) along keys = [(frame,
+    point)] (each coordinate a monotone cubic through them): an aim or focus target that moves on its own clock
+    (engine.shots follows an object target; its move has one ease for position and aim together). Never
+    rendered (an empty has no geometry)."""
+    import bpy
+    ob = bpy.data.objects.new("sl_%s_%s" % (what, s.name), None)
+    s.film.collection.objects.link(ob)
+    fr = [k[0] for k in keys]
+    for f in range(s.frame_start, s.frame_end + 2):
+        ob.location = [_pchip(fr, [k[1][i] for k in keys], f) for i in range(3)]
+        ob.keyframe_insert("location", frame=f)
+    SH._linearize(ob)
+    return ob
 
 
 def sl07_ceiling(st, s, C, nar):
@@ -78,12 +137,20 @@ def sl07_ceiling(st, s, C, nar):
     NOW (stub): the set's b07 camera; its tilt held until "glows" and done over TILT_FRAMES (C.window); the four
       chicks on BORDER (Gary was missing from the old stub: the checks).
     """
-    f0 = s.frame_start
-    glows = C.at(s, "glows")
+    f0, f1 = s.frame_start, s.frame_end
+    glows, warm = C.at(s, "glows"), C.at(s, "warm")
     kids = C.border(s, "sl")       # BORDER nu06 | sl07: the narrator right in front of the lens, Gary far at slab 1
+    me = kids["me"]
+    lens = SL07_CAM["pos"]
+    me.face(f0 + SL07_ME_SQUARE, (lens[0], lens[1], F + 0.5), ease=10)   # "Our ...": it squares up to us
+    y1 = kids["y1"]                                                 # to the glass of slab 2 (sl08 finds it there)
+    y1.walk(SL07_Y1_WALK, [tuple(y1.pos_at(SL07_Y1_WALK)), C.P("cooker_chick_2_front")], speed=SL07_Y1_SPEED)
+    kids["y2"].turn(SL07_Y2_TURN, LC.TO_ROOM + 0.3, ease=12)       # y2 turns to the room: the farmer is coming
     C.slot(s)
-    C.cam(s, SL07_CAM, ease=C.window(s, glows, min(s.frame_end, glows + TILT_FRAMES), "smooth"))
-    st.hero(s, "me", kids["me"])
+    aim = _keyed_empty(s, "aim", [(f0, SL07_AIM[0]), (glows, SL07_AIM[0]),
+                                  (min(f1, glows + TILT_FRAMES), SL07_AIM[1]), (f1 + 1, SL07_AIM[1])])
+    C.cam(s, None, **dict(SL07_CAM, target=aim, focus=me.head), ease="linear")
+    st.hero(s, "me", me)
     C.lights(s, "under")
 
 
@@ -124,31 +191,41 @@ def sl08_seeds(st, s, C, nar):
       at window_2 facing the glass, looking at Gary; feeds Gary (at slab 2's back) on "throws" and "faster".
     """
     f0, f1 = s.frame_start, s.frame_end
+    throws, faster = C.at(s, "throws"), C.at(s, "faster")
     me = C.actor("farmer", "sl")
     end = LC.BORDER["sl08_seeds|ga09_touch"]        # y1, y2 and the narrator already where ga09 finds them
     kids = C.home(s, "sl", gary=("cooker_chick_2_back", LC.TO_ROOM), y1=end["y1"], y2=end["y2"],
                   me=(end["me"][0], LC.TO_ROOM - 0.3))
-    kids["me"].turn(C.at(s, "faster") + 4, end["me"][1])          # ... and turned as ga09 needs it by the cut
+    gary, lens_kid = kids["gary"], kids["y2"]       # y2 stands at the glass right beside the lens (out of frame)
+    kids["me"].turn(faster + 4, end["me"][1])                     # ... and turned as ga09 needs it by the cut
     path = list(C.v.paths["lc_ladder_to_window"])
     win = C.P("window_2")
-    length = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in zip(path, path[1:]))
-    fs = C.at(s, "farmer") - int(round(length / 4.317 * 24)) - 6          # walking on frame 1, arriving on "farmer"
+    fs = C.at(s, "farmer") - SL08_WALK_BEFORE                       # pre-rolled: walking on frame 1
     me.place(fs, path[0], LC.yaw_to(path[0], path[1]))
-    end = me.walk(fs, path[1:] + [win])
-    me.turn(end, C.yaw("window_2"), ease=6)
-    me.look_at(end, (kids["gary"].pos_at(end)[0], kids["gary"].pos_at(end)[1], LC.F + 0.7), ease=6)
     animals.hand_item(me, "wheat_seeds", fs, f1 + 1)
+    arrive = me.walk(fs, path + [win])                             # from the ladder's foot (path[0])
+    me.turn(arrive, C.yaw("window_2"), ease=6)
+
+    def at_kid(c, f):
+        p = c.pos_at(f)
+        return (p[0], p[1], F + 0.7)
+
+    me.look_at(arrive - 4, at_kid(gary, throws), ease=6)          # his eyes on Gary before the first swing
+    me.look_at(throws + SL08_LOOK_US, at_kid(lens_kid, throws + 20), ease=8)   # "throws US seeds": down at us
+    me.nod(C.at(s, "says") + 1)                                    # "He SAYS ..."
+    me.look_at(faster - 9, at_kid(gary, faster), ease=6)          # back to Gary for the second swing
+    me.look_at(faster + SL08_LOOK_US, at_kid(lens_kid, f1), ease=8)   # and down at us again to the cut
     st.use(s, me)
     C.slot(s)
-    C.ck.feed(me, kids["gary"], C.at(s, "throws"), camera=s)
-    C.ck.feed(me, kids["gary"], C.at(s, "faster"), camera=s, seed=1)
-    # Gary goes back to slab 1 after the second feed (behind the lens): where BORDER puts him for ga09
+    C.ck.feed(me, gary, throws, camera=s)
+    C.ck.feed(me, gary, faster, camera=s, seed=1)
+    # Gary goes back to slab 1 after the second feed (behind the lens, unseen): where BORDER puts him for ga09
     home, yaw = C.border_spots(s, side="last")["gary"]
-    g0 = kids["gary"].pos_at(C.at(s, "faster") + 2)
-    back = kids["gary"].walk(C.at(s, "faster") + 2, [tuple(g0), home])
-    kids["gary"].turn(back, yaw)
+    g0 = gary.pos_at(faster + 2)
+    back = gary.walk(faster + 2, [tuple(g0), home], speed=SL08_GARY_SPEED)
+    gary.turn(back, yaw)
     spec = C.camera_spec(SL08_CAM)
-    C.cam(s, None, **dict(spec, pos1=(spec["pos"][0] + 0.05, spec["pos"][1], spec["pos"][2]), focus=me.head))
+    C.cam(s, None, **dict(spec, pos1=(spec["pos"][0] + 0.06, spec["pos"][1], spec["pos"][2] + 0.02), focus=me.head))
     st.hero(s, "farmer", me)
     C.lights(s, "under")
 
@@ -203,30 +280,35 @@ def sl12_back(st, s, C, nar):
       not possible: "Then he was back." alone is 781-804, 24 frames = 1.0 s, under MIN_SHOT; a split at "Tan" (b12c,
       781-822 | 823-870) would be the lead's change of the plan, not a director's.
     """
-    f0 = s.frame_start
-    smaller = C.at(s, "Smaller")
+    f0, f1 = s.frame_start, s.frame_end
+    back, smaller, amazing = C.at(s, "back"), C.at(s, "Smaller"), C.at(s, "amazing")
     me = C.actor("farmer", "sl")
     kids = C.home(s, "sl", who=("y1", "me"), y1=("cooker_chick_3_front", LC.TO_ROOM + 0.3),
                   me=("cooker_chick_4_back", LC.TO_ROOM - 0.2))
     C.put(me, f0, "chest_stand")
-    me.look_at(f0, (-17.5, -20.0, LC.F - 0.2), ease=0)
-    # the swing in the dip's black: the lid rises over 12 frames (open on "back"), the drumstick is in his hanging
-    # right hand when it is fully open and the lid is SHUT again by "Smaller" (an open lid seen from the slot is a
-    # white slab: the checks measured it on the old stub, whose lid was still open on "Smaller")
-    f_take = C.at(s, "back") - SL12_TAKE_BEFORE
-    t = C.ck.take(me, f_take, hold_at=f_take + 12, close_at=f_take + 13)
+    me.look_at(f0, (-17.5, -20.0, F - 0.2), ease=0)                 # down at the chest he opens
+    # the swing in the dip's black (the shot's first frame): the lid rises over 12 frames, the drumstick is in his
+    # hanging right hand ON "back" and the lid is SHUT again by "Smaller" (an open lid seen from the slot is a white
+    # slab: the checks measured it on the old stub, whose lid was still open on "Smaller")
+    t = C.ck.take(me, f0 + SL12_TAKE_AT, hold_at=back, close_at=back + SL12_CLOSE_AFTER)
     assert t["shut"] <= smaller, (t, smaller)
-    me.look_at(t["hold"] + 2, (-17.4, -19.0, LC.F + 0.9), ease=8)
+    me.look_at(back + 2, SL12_LOOK_US, ease=8)                     # he looks up at the slot: at us
+    eat_yaw = C.yaw(LC.EAT["place"]) + LC.EAT["turn"]               # "He smelled amazing": he turns to rm13's pose
+    me.turn(amazing + SL12_TURN_AFTER, eat_yaw, ease=SL12_TURN_FRAMES)
+    me.look_at(amazing + SL12_TURN_AFTER + 2, SL12_LOOK_DRUMSTICK, ease=10)   # and looks at the drumstick (rm13)
     st.use(s, me)
     C.slot(s)
-    spec = C.camera_spec(SL12_CAM)
     hand = tuple(me.item_point("right", smaller))
-    # the tilt from his face (at the chest: "Then he was back") down to the drumstick (ON "Smaller"), the focus
-    # racking with it to the drumstick; held on it through "Tan" and "He smelled amazing"
-    C.cam(s, None, **dict(spec, pos1=(spec["pos"][0] - 0.04, spec["pos"][1], spec["pos"][2] + 0.02),
-                          target1=(hand[0], hand[1], hand[2] + SL12_HAND_ABOVE), focus=me.head, focus1=t["item"],
-                          focus_land=smaller, rack_s=0.4, lens=SL12_LENS, fstop=2.0),
-          ease=C.window(s, t["hold"] - 4, smaller, "smooth"))
+    eye = tuple(me.eye_point(f0))
+    # the aim: on his face as the picture comes back ("Then he was back": the open lid stays under the frame),
+    # tilting down from "back" to between his face and the drumstick, landing ON "Smaller" (the rack lands there
+    # too); then a slow drift down onto the drumstick to the cut
+    a0 = (eye[0] + 0.05, eye[1], eye[2] - 0.12)
+    a1 = (hand[0] + SL12_AIM_X, hand[1], hand[2] + SL12_HAND_ABOVE)
+    a2 = (a1[0], a1[1], a1[2] - SL12_DRIFT_DOWN)
+    aim = _keyed_empty(s, "aim", [(f0, a0), (back, a0), (smaller, a1), (f1 + 1, a2)])
+    C.cam(s, None, **dict(SL12_CAM_POS, target=aim, focus=me.head, focus1=t["item"], focus_land=smaller,
+                          rack_s=0.4, lens=SL12_LENS, fstop=2.0), ease="linear")
     st.hero(s, "drumstick", t["item"])
     st.hero(s, "farmer", me)
     C.lights(s, "under")

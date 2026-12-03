@@ -244,6 +244,78 @@ def cmd_egg(ses, args):
     return 0
 
 
+def cmd_eggseed(ses, args):
+    """fa04: what Cooker.lay would draw for other seeds (the same track code, re-run here: the toss from
+    _rng(seed, f, 4411) clamped in the bowl, the spin's phase from make_dropped_item(seed)): per seed, the frames on
+    which the egg is clear of Mom, square to the lens (within 35 degrees) and where it is in the picture."""
+    import bpy
+    from mathutils import Vector
+
+    from engine import chickenfarm as CF
+    from engine import pix
+    from tools import lavachicken_geo as G
+    scene, st = ses.scene, ses.result["stage"]
+    scene.render.resolution_x, scene.render.resolution_y = 540, 960
+    s = {s.name: s for s in ses.film.shots}["fa04_mom"]
+    egg = next((c for n, c in st.cast.items() if "_egg_" in n), None)
+    mom = st.cast["mom_fa"]
+    f = int(round(egg.track[0][0]))
+    last = egg.gone - 1
+    cam = s.camera
+    scene.camera = cam
+    hp = None
+    ck = ses.result["context"].ck
+    hp = ck.hoppers["tube_%d" % ck.tube]
+    feet = mom.pos_at(f)
+    cx, cy = hp.cell[0] + 0.5, hp.cell[1] + 0.5
+    reach = CF.fixtures.HOPPER_BOWL_HALF - CF.ITEM_BOX / 2.0
+    lift = egg.hover + 0.125                            # the sprite's middle above the entity (hover + half its 0.25)
+    lo, hi = (int(v) for v in args.seeds.split("-"))
+    rows = []
+    for seed in range(lo, hi + 1):
+        r = CF._rng(seed, f, 4411)
+        vel = [(r.random() * 2.0 - 1.0) * CF.ITEM_TOSS[0], (r.random() * 2.0 - 1.0) * CF.ITEM_TOSS[0], CF.ITEM_TOSS[1]]
+        p = [min(max(feet.x, cx - reach), cx + reach), min(max(feet.y, cy - reach), cy + reach), hp.bowl]
+        phase = float(pix.rng(7 * (int(seed) + 1) + 3).uniform(0.0, 2.0 * math.pi))
+        good, notes = 0, []
+        for tick in range(1, 40):
+            t = f + tick * CF.TICK
+            vel[2] -= CF.ITEM_GRAVITY
+            for i, c in ((0, cx), (1, cy)):
+                q = p[i] + vel[i]
+                if abs(q - c) > reach:
+                    q = c + math.copysign(reach, q - c)
+                    vel[i] = 0.0
+                p[i] = q
+            p[2] += vel[2]
+            if p[2] <= hp.bowl:
+                p[2], vel[2] = hp.bowl, 0.0
+            vel = [vel[0] * CF.ITEM_DRAG, vel[1] * CF.ITEM_DRAG, vel[2] * CF.ITEM_DRAG]
+            fr = int(math.ceil(t))
+            if fr > last:
+                break
+            scene.frame_set(fr)
+            dg = bpy.context.evaluated_depsgraph_get()
+            cp = cam.matrix_world.translation.copy()
+            bob = 0.1 * math.sin((fr - f) / CF.TICK / 10.0 + phase) + 0.1
+            centre = Vector((p[0], p[1], p[2] + lift + bob))
+            spin = (fr - f) / CF.TICK / 20.0 + phase
+            normal = Vector((math.sin(spin), -math.cos(spin), 0.0))
+            to_cam = Vector((cp.x - centre.x, cp.y - centre.y, 0.0)).normalized()     # horizontal: the sprite
+            square = math.degrees(math.acos(min(1.0, abs(normal.dot(to_cam)))))       # stands upright
+            x, y, _ = _proj(scene, cam, centre)
+            hit = G.first_hit(scene, dg, cp, centre, own=egg.name)
+            ok = hit is None and square < 30.0
+            good += ok
+            notes.append("%d:%s%.0f%s" % (fr, "" if hit is None else "#", square, "*" if ok else ""))
+        rows.append((good, seed, tuple(p), notes, x, y))
+    rows.sort(key=lambda t: -t[0])
+    for good, seed, vel, notes, x, y in rows[:int(args.columns)]:
+        print("  seed %3d  good %d  end (%.2f, %.2f, %.2f)  x %4.1f y %4.1f  %s" % (
+            seed, good, vel[0], vel[1], vel[2], x, y, " ".join(notes)))
+    return 0
+
+
 def main(argv):
     ap = argparse.ArgumentParser(prog="tools.lavachicken_farm_probe")
     ap.add_argument("--sky", default="dawn")
@@ -255,13 +327,15 @@ def main(argv):
     ap.add_argument("--pts")
     ap.add_argument("--name", default="probe")
     ap.add_argument("--columns", type=int, default=7)
-    ap.add_argument("cmd", choices=("geo", "render", "egg", "strip", "bands", "cam"))
+    ap.add_argument("--seeds", default="0-60")
+    ap.add_argument("cmd", choices=("geo", "render", "egg", "eggseed", "strip", "bands", "cam"))
     ap.add_argument("items", nargs="*")
     args = ap.parse_args(argv)
     if args.cmd == "bands":
         return cmd_bands(None, args)
     ses = _session(args.sky, args.set)
-    return {"geo": cmd_geo, "render": cmd_render, "egg": cmd_egg, "strip": cmd_strip, "cam": cmd_cam}[args.cmd](
+    return {"geo": cmd_geo, "render": cmd_render, "egg": cmd_egg, "strip": cmd_strip, "cam": cmd_cam,
+            "eggseed": cmd_eggseed}[args.cmd](
         ses, args)
 
 
