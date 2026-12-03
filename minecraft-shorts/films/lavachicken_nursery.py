@@ -3,8 +3,9 @@ the wall and the newborn, the nursery whole, the last close-up. Beats 5b, 5c, 6,
 nu06_kids, nu20_tomorrow), sky "under". One function per shot; the contract is in films/lavachicken_common.py (tags
 "nu...", C.actor, C.cam, C.lights, st.use / st.hero, C.slot, C.home).
 
-STATUS: SHOT by the nursery director (Dec 3), from the lead's stubs. Each shot's docstring has its NOW and MEASURED
-lines; the evidence is out/test/lavachicken_nu_<shot>_<frame>.png (+ _zones; 540x960 / 16 spp), the palette check
+STATUS: SHOT by the nursery director (Dec 3), from the lead's stubs; FIX PASS after review (Dec 3): nu06's pan now
+follows the newborn's walk (west) and the walk goes by a point nearer the glass at the game's stroll (its legs show);
+the hero egg's seed 9 leaves no crumb in nu05_me's frame. Each shot's docstring has its NOW and MEASURED lines; the evidence is out/test/lavachicken_nu_<shot>_<frame>.png (+ _zones; 540x960 / 16 spp), the palette check
 of one frame per shot (out/test/lavachicken_pal_nu*.png) and the motion preview of the four shots
 (out/test/lavachicken_nursery_motion.mp4: render.py previews 270x480 / 6 spp, every frame). Tools: my scratch probes
 only (no tools/lavachicken_nursery_* file was needed: tools/lavachicken_geo / _shots / _palette did the measuring).
@@ -13,8 +14,9 @@ only (no tools/lavachicken_nursery_* file was needed: tools/lavachicken_geo / _s
              newborn standing there (x 76 %, 6 % of the width); y2 turns to it
   nu05_me    50 mm through slab 4's glass: the newborn in profile on the cut, one body turn landing ON "me", eyes
              x 50 / y 45 %
-  nu06_kids  22 mm from the room's east side, a slow pull back: the newborn turns, toddles to its BORDER spot among
-             the kids by "kids" (Gary tan at x 14 %, the narrator x 74 %), and turns round to BORDER's yaw on "live"
+  nu06_kids  22 mm from the room's east side, a slow pull back panning WEST with the newborn: it turns, walks to
+             its BORDER spot among the kids by "kids" (Gary tan at x 12 %, the narrator x 72 %), and turns round
+             past the lens to BORDER's yaw on "live"
   nu20       100 mm through slab 4's glass, square to the lens, a linear 0.3 push and the handheld to the black
 The chicks keep BORDER["nu06_kids|sl07_ceiling"]'s spots through the whole sequence (y2 turns east to the newborn
 in nu05_pop, the narrator walks to its spot in nu06), so nothing jumps between nu05_pop, nu05_me, nu06 and sl07.
@@ -69,7 +71,8 @@ NU05_ME_CAM = dict(pos=(-17.83, -20.42, F + 0.62), target=(-17.15, -17.5, F + 0.
 ME_TURN = 10                # the newborn's body turn to the lens, landing ON "me" (LivingEntity: about 10 frames)
 
 # nu06_kids: 22 mm from the room's east side at chick height, aimed WNW along the slot, a slow pull back with the pan
-# easing toward the slot's middle: the four chicks spread x 14 / 34 / 52 / 76 % on "kids"
+# going WEST with the newborn's walk (12.5 -> 15.5 degrees west of north, ease_out): the narrator enters at x 80 %, not
+# under the Reels icons; the four chicks x 12 / 31 / 52 / 72 % on "kids"
 KIDS_POS0, KIDS_POS1 = (-17.35, -21.3, F + 0.65), (-17.5, -21.9, F + 0.65)
 KIDS_AIM0, KIDS_AIM1 = -12.5, -15.5   # the pan WEST with the walk (degrees west of north)
 NU06_CAM = dict(pos=KIDS_POS0, target=_aim(KIDS_POS0, KIDS_AIM0, F + 0.6), pos1=KIDS_POS1,
@@ -114,16 +117,19 @@ def nu05_pop(st, s, C, nar):
       from (-19.0, -22.8), held the whole slot on every frame and put the newborn at x 80-84 %, the chicks 5 % wide.)
       304 ON "throws": the dispenser's smoke and the first egg (POP_FIRST: the game's own spread, seed 0, no chick)
       fly the slot's length and break on slab 4's floor short of the wall on 309, its crumbs on the slab through
-      "at a wall". 322: the hero egg (spread 'hero', seed 5) leaves the mouth; 325 / 326 crisp at u 2.8 / 3.7; 327 ON
-      "pop": its eight crumbs at the end wall and the newborn on the slab there, facing west. 331 (pop + 4): y2, the
+      "at a wall". 322: the hero egg (spread 'hero', HERO_SEED 9) leaves the mouth; 325 / 326 crisp at u 2.8 / 3.7; 327
+      ON "pop": its eight crumbs at the end wall and the newborn on the slab there, facing west. (The seed draws only
+      the crumbs and the puff: 'hero' flies the same path whatever the seed. Seed 5 left a crumb standing by the
+      newborn's feet in nu05_me that read as a white matchstick and vanished just after "me"; 9 leaves none there.) 331 (pop + 4): y2, the
       nearest kid, turns its body east to the newborn (BORDER's yaw, kept to 417). Gary leaves the frame at the left
       from about 330 as the pan follows the eggs to the wall.
     MEASURED (tools/lavachicken_geo; stills out/test/lavachicken_nu_nu05_pop_306 / _325 / _327 / _336 (+ _zones),
       540x960 / 16 spp): 304 the mouth x 16 %, Gary x 24 / y1 42 / y2 60 %; 325 the egg crisp at x 37 % between y1 and
       y2 (still), u 3.7 at x 51 % on 326; 327 the newborn x 76 % (box 73-81 %), y 49 %, 33 px = 6.1 % of the width
       (the stub 27 px, 5 %), y2 x 45, y1 27, Gary x 7.5 %; 344 the newborn x 65 %. The slot band y 46-51 %. The eight
-      wall crumbs are small at this distance: "pop" reads as the chick appearing. palette_check nu05_pop@327: stone
-      G/R 0.93, planks s 0.61, hero 'newborn' x 74-80 %, y 47-50 %, 100 % inside the safe area. Motion (preview
+      wall crumbs are small at this distance: "pop" reads as the chick appearing; with seed 9 one pale crumb lies at
+      its feet on 327-332 (a bit of shell: it helps "pop"). palette_check nu05_pop@327 (fix pass): stone G/R 0.93,
+      planks s 0.61, hero 'newborn' x 74-80 %, y 47-50 %, 100 % inside the safe area. Motion (preview
       270x480 / 6, out/test/lavachicken_nursery_motion.mp4): the first egg 304-308, the hero egg 322-326, the newborn
       from 327, y2's turn 331-341; 4.5-5.5 grey levels a frame (the pan).
     
@@ -168,12 +174,15 @@ def nu05_me(st, s, C, nar):
       speed on 345); the focus on the newborn's eye point as it stands turned (depth of field about 0.1 block). The
       newborn placed on its hatch spot with nu05_pop's yaw (west: its profile on the cut), still until 351, then ONE
       body turn of 10 frames (ME_TURN, the game's LivingEntity rate) landing ON "me" 361, facing the lens to the cut.
-      An egg crumb of nu05_pop's burst still lies on the slab by its feet (a game particle, gone in its own time).
+      No crumb of nu05_pop's burst lands in this frame (HERO_SEED 9: with seed 5 one stood by its feet, a white
+      "matchstick" that vanished just after "me").
     MEASURED (tools/lavachicken_geo; stills out/test/lavachicken_nu_nu05_me_345, _361 (+ _zones), _363, 540x960 /
       16 spp): 345 profile (78 degrees off the lens), x 45 %; 361 0 degrees off, eyes x 50 % / y 45 % (the render:
       the eye texels y 40-46 %), body 119 px (22 % of the width), the lava's underside a finger above it, the glass's
       top bar soft in the top band; 377 eyes x 50 / y 45.5 %, 122 px. Motion (preview 270x480 / 6): profile on
-      345-352, the turn 352-360, square to the lens from 360 (out/test/lavachicken_nursery_motion.mp4).
+      345-352, the turn 352-360, square to the lens from 360 (out/test/lavachicken_nursery_motion.mp4); fix pass:
+      345-377 re-rendered with seed 9, no crumb by its feet on any frame (stills _345 / _361 / _363 re-rendered).
+      The periodic 2-3 grey-level jumps every 2-3 frames are the lava's own texture animation.
       palette_check nu05_me@361: stone G/R 0.96, hero 'me' x 40-60 %, y 39-51 %, 100 % inside the safe area.
     
     """
@@ -213,26 +222,32 @@ def nu06_kids(st, s, C, nar):
       (as in nu05_pop); the narrator WALKS to its spot (-17.65, -17.55) and turns to its yaw (toward the end column:
       sl07's lens) by 414, held to 417, where sl07 finds them. NEIGHBOURS: before, nu05_me; after, sl07_ceiling
       (inside the slot from the end wall's column: the narrator right in front of that lens).
-    NOW (the nursery director): NU06_CAM, 22 mm f/4 from the room's east side at chick height (-17.35, -21.3, F +
-      0.65), aimed WNW along the slot (17.5 degrees west of north), a slow pull back to (-17.5, -21.9) with the aim
-      easing to 15 degrees (ease_out: at speed on 378): the four chicks spread x 14 / 34 / 55 / 74 % on "kids". (The
-      set's b06, 28 mm from (-18.3, -22.8), put the narrator's BORDER spot at x 105 %: out of frame. 22 mm is the
-      longest lens that holds Gary and the narrator inside x 14-78 % from this room: their spots span 31 degrees, a
-      28 mm frame's safe area 30.) The newborn starts where nu05_me left it (at the wall, turned to the room, x 90 %
-      on the cut, so it enters from the right), turns west 379-389, toddles 0.5 block to its BORDER spot 389-398
-      (KIDS_WALK_SPEED 2.4, the walk's own ramp: 0.02 block short and slowing on "kids" 398, still from 403), and on
-      "live" 404 turns round the short way, its face sweeping past the lens about 408, to BORDER's yaw at 414
-      (KIDS_TURN 10 frames); nothing moves on 415-417 but the camera.
-      y2 faces east at the narrator the whole shot; Gary and y1 face the room.
-    MEASURED (tools/lavachicken_geo; stills out/test/lavachicken_nu_nu06_kids_379, _398 (+ _zones), _409, 540x960 /
-      16 spp): 378 the narrator x 90 % (entering), Gary x 9.5 %; 398 Gary x 14 % (30 px, 17 degrees off the lens),
-      y1 34 %, y2 55 %, the narrator x 74 % (37 px, profile: facing y2), the band y 46-50 %; 409 the narrator facing
-      the lens (11 degrees off) x 75 %; 417 the narrator x 77 % (box 71-81 %) on BORDER's spot and yaw, Gary 15 %.
-      At 360x640 (the 398 still downscaled) Gary reads peach-tan with brown stripes beside three yellow chicks; mean
-      rgb of the boxes on the 540 still: Gary (115, 89, 61), y1 (133, 108, 55), y2 (153, 133, 63), narrator (154, 117,
-      33). palette_check nu06_kids@398: stone G/R 0.95, planks s 0.61, hero 'kids' x 12-78 %, y 46-49 %, 100 % inside.
-      Motion (preview 270x480 / 6): the turn and toddle 379-398, the turn round 404-414; the cut to sl07 (its 418 at
-      270x480 / 6) finds the narrator facing that lens.
+    NOW (the nursery director, fix pass): NU06_CAM, 22 mm f/4 from the room's east side at chick height (-17.35,
+      -21.3, F + 0.65), a slow pull back to (-17.5, -21.9) with the aim panning WEST with the newborn's walk, 12.5 ->
+      15.5 degrees west of north (KIDS_AIM0 / KIDS_AIM1, ease_out: at speed on 378). (The first version panned EAST,
+      17.5 -> 15, against the walk: the narrator entered at x 90 %, under the Reels icon column, for 15 frames, and
+      the move repeated nu05_pop's pan. The set's b06, 28 mm from (-18.3, -22.8), put its BORDER spot at x 105 %.
+      22 mm is the longest lens that holds Gary and the narrator inside x 12-78 % from this room.) Gary enters from
+      the left edge with the pan during "Downstairs". The newborn starts where nu05_me left it (at the wall, facing
+      the room: x 80 % on the cut), turns 380-387 to face the walk (-50 degrees), walks 388-402 at the game's stroll
+      (KIDS_WALK_SPEED 2.75) by KIDS_VIA (-17.32, -17.64), a point nearer the glass, on a rounded corner to its
+      BORDER spot (the first version walked due west, edge-on to the lens, and its zero-thickness legs vanished: it
+      glided); 0.008 block short on "kids" 398, still from 402; on "live" 404 it turns round the short way, its face
+      passing the lens about 410, to BORDER's yaw at 414 (KIDS_TURN 10 frames); nothing moves on 415-417 but the
+      camera. y2 faces east at the narrator the whole shot; Gary and y1 face the room.
+    MEASURED (fix pass; tools/lavachicken_geo; stills out/test/lavachicken_nu_nu06_kids_379, _393, _398, _409 (+
+      _zones), 540x960 / 16 spp): 378 the narrator's eyes x 79.8 % (head 74-86 %, 10 degrees off the lens), Gary at
+      the left edge (eyes -1.7 %); the narrator's eyes at most 82.6 % (388, head to 89 %), out of the icon column
+      (x 84-93 %), and under 80 % from 390; Gary 5 % on 386, 8 % on 390; 398 Gary x 12.0 % (head 8.0-16.8 %, 31 px),
+      y1 31 %, y2 52 %, the narrator x 72 % (head 68-78 %, 36 px, walking away three-quarter, 108 degrees off), the
+      band y 46-50 %; 410 the narrator 6 degrees off the lens, x 76 %; 417 the narrator x 77.6 % (head 71.7-82.0 %)
+      on BORDER's spot and yaw (-17.65, -17.55, 67.1 degrees: probed), Gary 16 %. Mean rgb of the chick boxes on the
+      540 398 still: Gary (134, 100, 61), y1 (153, 120, 44), y2 (175, 132, 33), narrator (173, 126, 26); at 360x640
+      Gary reads peach-tan beside three yellow chicks. palette_check nu06_kids@398: stone G/R 0.95, planks s 0.61,
+      hero 'kids' x 9-77 %, y 46-49 %, 100 % inside. Motion (preview 270x480 / 6): the turn 380-387, the walk
+      388-402 with its legs showing as dark sticks, the turn round 404-414; 8.3 grey levels a frame on 379 (the
+      pan at speed), median 4.5, 0.4 on 417. The cut to sl07 (its 418 / 421 at 270x480 / 6, rendered from its file
+      as it stands) finds the narrator facing that lens.
     
     """
     f0 = s.frame_start

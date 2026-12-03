@@ -3,10 +3,12 @@ the ladder and the sign with the new name, the sign insert. Beats 13, 15, 16, 17
 rm16_name, rm17_sign), sky "under". One function per shot; the contract is in films/lavachicken_common.py (tags
 "rm...", C.actor, C.cam, C.lights, st.use / st.hero, C.slot, C.eat, C.climb).
 
-STATUS: SHOT by the room director (Dec 3, from the lead's stubs). Each shot's docstring has its NOW and MEASURED
-lines. Measured with tools/lavachicken_room_probe.py (per frame: the camera's angular speed, the farmer's eyes, his
-face's width and angle to the lens, the narrator, the board), tools.lavachicken_geo and tools.lavachicken_palette;
-stills out/test/lavachicken_rm_<shot>_<frame>(_zones).png (540x960, 16 spp); motion: every frame of the four shots at
+STATUS: SHOT by the room director (Dec 3, from the lead's stubs); FIX PASS after the review (Dec 3): rm16 re-staged
+(no whip pan), rm15's tilt made a push-tilt, the narrator's spot under the board moved off the glass streak, the
+limbs still on the ladder. Each shot's docstring has its NOW and MEASURED lines. Measured with
+tools/lavachicken_room_probe.py (per frame: the camera's angular speed, the farmer's eyes, his face's width and angle to
+the lens, the narrator, the board), tools.lavachicken_geo and tools.lavachicken_palette; stills
+out/test/lavachicken_rm_<shot>_<frame>(_zones).png (540x960, 16 spp); motion: every frame of the four shots at
 270x480 / 10 spp (out/preview/lavachicken/270x480_10spp) joined in out/test/lavachicken_room_motion.mp4 (24 fps, the
 four shots back to back, 238 frames).
 THE SEQUENCE NOW
@@ -15,14 +17,14 @@ THE SEQUENCE NOW
         "so happy", his head up to EAT_LOOK, the drumstick to his mouth ON "face", the first crumbs in the last frames
   rm15  on that axis 0.6 nearer: his face high in the frame (eyes y 31 %), the last bite's crumbs falling past his
         empty hand at the cut; his head comes off the drumstick's place to a contented look almost into the lens; on
-        "On" the tilt down to the teal shirt over his stomach, held
-  rm16  knee height in the south-west: he stands with his back to the ladder (he climbs it backward, facing the room,
-        as a player walking backward into a ladder does), his bearded face three-quarter to the lens, then rises; the
-        camera swings across the room (a 42-degree pan with a short truck east) and lands on the board, still and
-        sharp ON "name", the narrator in the slot at the left under the sign row
+        "On" a push-tilt along the same axis down to the teal shirt over his stomach (it fills the frame), held
+  rm16  knee height in the south-west: he stands beside the chest, his bearded face frontal to the lens, the board
+        soft behind his shoulder; on "gave" he turns to the ladder and walks out of the right edge (he climbs it off
+        screen); the camera drifts slowly (about 9 degrees, 'ease_out') onto the board, sharp ON "name", the narrator
+        in the slot at the left under the sign row
   rm17  the insert: the board straight on, "Lava / Chicken" sharp, a slow push, the lava animating below it, the
         narrator left of the sign's post under the caption band; in the held second it turns toward slab 3 (sl18)
-  Screen direction: the narrator is on the LEFT of the frame in rm16 and rm17 (the same spot, x -17.72 on slab 4).
+  Screen direction: the narrator is on the LEFT of the frame in rm16 and rm17 (the same spot, ME_UNDER_BOARD on slab 4).
 
 THE PLACE (films/lavachicken_set.py THE ROOM): air x -22..-18, y -23..-20, z -4..-2 (3 high), stone bricks, the barn
   floor's planks its ceiling; the slot's glass, sign row and lava on its north side (y -19); the chest sunk in the
@@ -57,32 +59,35 @@ RM13_HAPPY = ((0, 1), (4, 0), (6, 1), (10, 0))   # "so happy": two quick crouche
 RM15_ALONG = 0.6            # rm15 is on CAMS["eat_side"]'s axis this much nearer ("a little tighter")
 RM15_FACE_DROP = 0.42       # rm15 starts aimed this far below his eyes (his eyes high in the frame, the chin clear
 #                             of the caption band)
-RM15_STOMACH = 1.22         # ... and tilts down to this far below his eyes: the teal shirt over his stomach
-RM15_TILT = 16              # frames of the tilt from "On"
+RM15_PUSH = 1.2             # on "On" it pushes this much further along that axis as it tilts down (a push-tilt:
+#                             the frame is 2.2 blocks tall at rm15's distance, so a tilt alone ended on his knees)
+RM15_STOMACH = 0.75         # ... and tilts down to this far below his eyes: the teal shirt over his stomach
+RM15_TILT = 20              # frames of the push-tilt from "On" (1029-1049), held to the cut
 CONTENT_LOOK = (-20.0, -18.9, F + 1.8)  # rm15: after the last bite his head comes off the drumstick to a contented
 #                                         look over the room toward the slot's west end (near the lens: his face)
 
-# ---- rm16: the ladder and the board
+# ---- rm16: the farmer by the chest, the board behind him; he walks out to the ladder and the board is left
 RM16_LENS = 40.0
 RM16_POS = (-21.55, -22.8, F + 0.85)     # knee height in the room's south-west ...
-RM16_POS1 = (-20.9, -22.65, F + 0.85)    # ... trucking a little east along the south wall as it pans
-RM16_TARGET = (-17.6, -22.3, F + 1.25)   # start: him on the ladder, right of the middle
-RM16_TARGET1 = (-17.64, -18.86, F + 1.03)  # end: the board over the chest, a little left of the middle
-RM16_YAW = -math.pi / 2 - 0.35          # his body on the ladder: back to the rungs, facing the room (west, a little
-#                                         north): he climbs backward, looking over the room at his work
-RM16_LOOK0 = (-19.3, -22.1, F + 0.3)     # at the shot's start he looks down at the floor before his feet ...
-RM16_LOOK = (-20.3, -20.2, F + 1.9)     # ... and lifts his head over the room as he climbs (about 40 degrees off the
-#                                         lens: his face three-quarter to it)
-RM16_PLACE = -6             # frames before the shot he is placed at the ladder's foot (pre-rolled: rm2 is in no shot
-#                             before), back to the rungs
-RM16_HEAD = -2              # ... his head starts to lift from the floor (moving on frame 1) ...
-RM16_CLIMB = 4              # ... and he starts up the ladder this many frames into the shot
+RM16_POS1 = (-21.2, -22.7, F + 0.85)     # ... drifting 0.36 east along the south wall
+RM16_TARGET = (-17.9, -19.6, F + 1.25)   # start: him right of the middle, the board soft behind his shoulder ...
+RM16_TARGET1 = (-17.64, -18.86, F + 1.03)  # ... end: the board over the chest, a little left of the middle (a slow
+#                                           drift of about 9 degrees over the whole shot, 'ease_out': no whip pan)
+RM16_START = (-18.55, -20.45)            # he stands beside the chest (on its west side), where rm15 left him eating
+RM16_YAW = 0.25                          # his body this much off facing the lens: his face frontal, three-quarter body
+RM16_LOOK0 = (-21.2, -22.3, F + 1.5)     # his look on the first frame: just over the lens (both eyes, the beard) ...
+RM16_LOOK = (-21.0, -21.9, F + 1.4)      # ... drifting a little (from the second frame: his head moves on frame 2)
+RM16_HEAD = 1
+RM16_LADDER_LOOK = (-17.5, -23.0, F + 1.5)  # on "gave" he turns to the ladder (body and head) ...
+RM16_WALK = 2               # ... and walks to its foot this many frames later, out of the right edge (1074); he climbs
+#                             it off screen (C.climb, the limbs still: _still_limbs)
 CLIMB_TO = -1.0             # rm16: his feet's height at the top of the climb (the trapdoor is at the barn floor, z 0)
-RM16_PAN_FROM = 7           # rm16: the pan's ease starts this many frames into the shot and ends ON "name" (still,
-#                             so the words are not smeared by the pan's motion blur when they are named)
-ME_UNDER_BOARD = ((-17.72, -17.3, F + 0.5), LC.TO_ROOM - 0.15)   # the narrator on slab 4 under the board, left of
-#                                         the sign's post (straight behind it the post splits it in two: rm17), on
-#                                         the left of the frame in both rm16 and rm17
+ME_UNDER_BOARD = ((-17.72, -17.78, F + 0.5), LC.TO_ROOM - 0.15)  # the narrator on slab 4's front under the board,
+#                                         left of the sign's post (straight behind it the post splits it in two:
+#                                         rm17), on the left of the frame in both rm16 and rm17; no streak texel of
+#                                         the glass across its eyes in either (at y -17.3 rm16's end had one across
+#                                         its left eye; the review's -17.8 / -17.6 has it there on rm16's new camera;
+#                                         here it only touches the head's top-left corner; scratch crops of 8 spots)
 
 # ---- rm17: the insert
 RM17_CAM = "set:b17"
@@ -105,6 +110,18 @@ def _bob(p, f0, f1, seed=0):
             keys.append((f, base + sgn * 0.05 * (math.cos(ticks * 0.09) + 1.0) * env))
         keys.append((f1, base))
         CH._segment(arm, CH._ROT, 1, keys, "BEZIER")
+
+
+def _still_limbs(p, f0, f1):
+    """A player on a ladder: no limb swing. The game drives the swing from HORIZONTAL movement only
+    (LivingEntity.calculateEntityAnimation(includeHeight) is false for players), so a straight climb hangs the limbs
+    still; C.climb (a players.walk with a vertical leg) keys the walk cycle on the way up. This keys the legs and arms'
+    swing channel (rot 0) back to rest over 3 frames from f0 and holds it to f1."""
+    for part in (p.leg_l, p.leg_r):
+        CH._segment(part, CH._ROT, 0, [(f0, None), (f0 + 3, 0.0), (f1, 0.0)])
+    for side, arm in (("l", p.arm_l), ("r", p.arm_r)):
+        rest = p._arm_base(side, f0)
+        CH._segment(arm, CH._ROT, 0, [(f0, None), (f0 + 3, rest), (f1, rest)])
 
 
 def rm13_face(st, s, C, nar):
@@ -205,8 +222,12 @@ def rm15_inside(st, s, C, nar):
     NOW (the room director): CAMS["eat_side"] moved RM15_ALONG 0.6 along its axis (nearer than rm13's push ends: "a
       little tighter"), aimed RM15_FACE_DROP 0.42 below his eyes (his face high in the frame, his chin clear of the
       caption band; the stub aimed at his eyes and had them at y 50 %, the chin in the band), focus on his eyes; on
-      "On" 1029 the tilt (C.window 'smooth', RM15_TILT 16 frames) to RM15_STOMACH 1.22 below his eyes, held from 1045
-      to the cut (the handheld). The farmer (farmer_rm again: sl14 is between) in the EAT pose, his head on EAT_LOOK as
+      "On" 1029 a PUSH-TILT (C.window 'smooth', RM15_TILT 20 frames, 1029-1049): RM15_PUSH 1.2 further along the same
+      axis (C.on_axis: CAMS["eat_side"]'s line kept) while the aim tilts to RM15_STOMACH 0.75 below his eyes, held from
+      1049 to the cut (the handheld, the arm bob). (Fix pass: the first take tilted only, to 1.22 below his eyes: the
+      frame is 2.2 blocks tall at that distance, so "On the inside." landed on his knees and the floor, the shirt in
+      the top third and the caption between his feet; the review measured it, and its push-tilt is this one.)
+      The farmer (farmer_rm again: sl14 is between) in the EAT pose, his head on EAT_LOOK as
       sl14 leaves him, C.eat (only the empty hand: the eating ended at 968); from "Gary" 985 + 2 his head eases (16
       frames) to CONTENT_LOOK, a contented look over the room almost into the lens; the idle arm bob (_bob).
       The story's "he lowers his empty hand": sl14's eating eases the hand down 964-968 (C.eat, shared), so at this
@@ -214,11 +235,14 @@ def rm15_inside(st, s, C, nar):
     MEASURED (Dec 3, tools/lavachicken_room_probe rm15, renders out/test/lavachicken_rm_rm15_inside_980.png,
       _1012_zones.png, _1050_zones.png, motion 980-1058): 980 eyes x 50 / y 31.3, face 217 px, 42 degrees off
       (EAT_LOOK), the hand empty and down, crumbs falling at the left 980-984; the head turns 987-1003 to 14 degrees
-      off (both eyes, the beard, frontal: Steve at once); head box y 18-44 % to 1028; the tilt 1029-1045 peaks at 1.38
-      degrees a frame (1036); from 1044 the eyes are out of the top (y -3.5 %), the beard's lower edge at the top edge
-      (under the Reels' top icons), the teal shirt and the belt line in the middle, held 14 frames. palette_check
-      rm15@1012: stone G/R 0.94, shirt hue 174, trousers min 45, hero farmer x 27-72 % / y 18-41 %, 100 % inside the
-      safe area.
+      off (both eyes, the beard, frontal: Steve at once); head box y 18-44 % to 1028. FIX PASS (renders
+      _1036.png mid-move, _1050_zones.png on the hold; previews 1026-1058): the push-tilt peaks at 0.71 degrees a frame
+      (1042; the tilt alone peaked at 1.38), his frontal bearded face grows from 217 to 340 px through 1043 (it reads
+      as a push in on him), the eyes leave the top at 1045; held 1049-1058: the beard's lower edge and the neck at the
+      top edge, the teal shirt and both sleeves fill the safe area (the shirt's hem at y 55-65 %), the caption band
+      on the belt and trousers. palette_check rm15@1012: stone G/R 0.94, shirt hue 174, trousers min 45, hero farmer x
+      27-72 % / y 18-41 %, 100 % inside the safe area; @1050: stone 0.94, shirt 174, trousers 45 ok, and the hero
+      check FAILS there by design (it measures his head: y 0-8 %, out of the top on the stomach hold).
     """
     f0, f1 = s.frame_start, s.frame_end
     me = C.actor("farmer", "rm")
@@ -229,11 +253,12 @@ def rm15_inside(st, s, C, nar):
     st.use(s, me)
     C.slot(s)
     spec = C.on_axis(C.camera_spec("eat_side"), RM15_ALONG)
+    pos1 = C.on_axis(C.camera_spec("eat_side"), RM15_ALONG + RM15_PUSH)["pos"]   # the same line, nearer
     eye = me.eye_point(f0)
     face = (eye.x, eye.y, eye.z - RM15_FACE_DROP)
     stomach = (eye.x, eye.y, eye.z - RM15_STOMACH)
     on = C.at(s, "On")
-    C.cam(s, None, **dict(spec, target=face, target1=stomach, focus=tuple(eye)),
+    C.cam(s, None, **dict(spec, target=face, pos1=pos1, target1=stomach, focus=tuple(eye)),
           ease=C.window(s, on, min(f1 - 3, on + RM15_TILT), "smooth"))
     st.hero(s, "farmer", me)
     C.lights(s, "under")
@@ -299,22 +324,24 @@ def rm16_name(st, s, C, nar):
       hanging lantern is a dark shape in the top-left corner of the end frame (under the Reels' top icons).
     """
     f0, f1 = s.frame_start, s.frame_end
-    name = C.at(s, "name")
+    name, gave = C.at(s, "name"), C.at(s, "gave")
     me = C.actor("farmer", "rm2")
-    me.place(f0 + RM16_PLACE, C.P("ladder_foot"), RM16_YAW)   # back to the rungs: he climbs it backward, facing
-    me.look_at(f0 + RM16_PLACE, RM16_LOOK0, ease=0)               # the room (the game: walking backward into a ladder)
-    up = me.look_at(f0 + RM16_HEAD, RM16_LOOK, ease=10)           # his head lifts over the room: moving on frame 1
-    C.climb(me, f0 + RM16_CLIMB, CLIMB_TO)
-    me.track(up, f1, RM16_LOOK, step=3, ease=1)                   # the head stays on it as he rises
+    start, foot = (RM16_START[0], RM16_START[1], F), C.P("ladder_foot")
+    me.place(f0, start, LC.yaw_to(start, RM16_POS) + RM16_YAW)      # by the chest, his face to the lens
+    me.look_at(f0, RM16_LOOK0, ease=0)
+    me.look_at(f0 + RM16_HEAD, RM16_LOOK, ease=7)                    # his head drifts (1060-1067)
+    me.turn(gave, LC.yaw_to(start, foot), ease=4)                    # on "gave": he turns to the ladder ...
+    me.look_at(gave, RM16_LADDER_LOOK, ease=4)
+    arrive = me.walk(gave + RM16_WALK, [start, foot])                # ... walks out of the right edge to its foot
+    C.climb(me, arrive, CLIMB_TO)                                    # ... and climbs out, off screen
+    _still_limbs(me, arrive, f1)
     st.use(s, me)
     C.home(s, "rm", who=("me",), me=ME_UNDER_BOARD)                 # the narrator under the board, in the slot
     C.slot(s)
-    # his face first (the camera still to f0 + RM16_PAN_FROM), then the pan from him to the board as he rises out of
-    # the frame, with a short truck east along the south wall (the board less oblique at the end); the pan ENDS on
-    # "name" (still: the words are not smeared) and the rack lands on the board ON "name"
+    # a slow drift from him (the board soft behind his shoulder) onto the board as he leaves: 'ease_out', at speed on
+    # frame 1 and nearly still ON "name"; the rack from his head lands on the board ON "name"
     C.cam(s, None, pos=RM16_POS, target=RM16_TARGET, pos1=RM16_POS1, target1=RM16_TARGET1, lens=RM16_LENS,
-          fstop=2.8, focus=me.head, focus1=C.P("sign"), focus_land=name, rack_s=0.5,
-          ease=C.window(s, f0 + RM16_PAN_FROM, name, "smooth"))
+          fstop=2.8, focus=me.head, focus1=C.P("sign"), focus_land=name, rack_s=0.5, ease="ease_out")
     st.hero(s, "sign", *C.part("sign"))
     C.lights(s, "under")
 

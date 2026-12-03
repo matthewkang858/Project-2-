@@ -11,6 +11,13 @@ palette check on one frame per shot (all pass), and the whole sequence in motion
 What the lead's plan asked and could not be had is written in the shot (sl12: chicks at the frame's edges on "amazing";
 sl14: the narrator in the lower middle; sl18: a long lens). tools/lavachicken_slot_probe.py prints where everybody stands
 and lands in the picture per frame.
+THE REVIEW PASS (Dec 3, same director): sl12 a use swing on "Smaller" and on "Tan" (the hanging drumstick showed only its
+dark underside), his eyes on the drumstick and his face to the lens through "He smelled amazing", the turn into rm13's
+pose after the word; sl14 at 45 mm (his face 124 -> 157 px); sl18 from the end column's back half (his arm and seeds in
+the frame, his face no longer sliced by the edge), the seeds leave his hand when the narrator turns away; sl19 aimed
+lower with a linear push and a small turn on "now" (no still frame, the chick above the caption band); the game's idle
+arm bob on the farmer's still stretches in sl08, sl12 and sl18 (_bob_between). Stills, palette, probe and the motion
+mp4 re-made for every shot that changed.
 
 THE PLACE (engine/chickenfarm.py THE MACHINE, CAMERAS THAT WORK): the slot is one block wide (y -18..-17, the glass on
   its south side at y -19, the stone-brick back wall at y -17), four slabs x -21..-18 (tops z -3.5), the lava's
@@ -41,6 +48,8 @@ TAGS: farmer_sl, me_sl, gary_sl, y1_sl, y2_sl. A new twin: sl2, sl3 ... (sl12 an
 import math
 
 from engine import animals
+from engine import characters as CH
+from engine import fx
 from engine import shots as SH
 from films import lavachicken_common as LC
 
@@ -56,25 +65,32 @@ SL08_CAM = dict(pos=(-18.75, -17.55, F + 0.56), pos1=(-18.78, -17.60, F + 0.58),
 #                                         hand above the caption band) with a slow push toward the glass, a little
 #                                         WEST (drifting east brought y2's soft body in at the left edge)
 SL14_CAM = dict(pos=(-18.60, -17.30, F + 0.58), pos1=(-18.60, -17.36, F + 0.58), target=(-17.55, -20.8, F + 1.5),
-                lens=35.0, fstop=2.8)   # sl14: inside slab 3's back half, WEST of his face line (the set's b14 was at
-#                                         the east end: the drumstick at his mouth then covered his face)
+                lens=45.0, fstop=2.8)   # sl14: inside slab 3's back half, WEST of his face line (the set's b14 was at
+#                                         the east end: the drumstick at his mouth then covered his face); 45 mm (the
+#                                         review: at 35 mm his face was 124 px, rm13's on either side 179-203 px)
 SL14_ME = (-18.20, -17.82, F + 0.5)   # sl14: the narrator at the glass, east of the lens: a soft yellow block at the left
-SL18_CAM = dict(pos=(-16.85, -17.55, F + 0.68), pos1=(-16.92, -17.55, F + 0.68), target=(-19.8, -18.12, F + 0.8),
-                lens=18.0, fstop=2.8, see=("cooker_end",))   # sl18: the set's b18 from the end column at 18 mm (20 mm
-#                                         could not hold both the narrator inside the safe area and his hand: they are
-#                                         41 degrees apart from here), with a slow push
+SL18_CAM = dict(pos=(-16.86, -17.22, F + 0.68), pos1=(-16.93, -17.22, F + 0.68), target=(-18.87, -18.04, F + 0.78),
+                lens=18.0, fstop=2.8, see=("cooker_end",))   # sl18: 18 mm from the end column's BACK half (the review:
+#                                         from 0.33 further toward the back wall his arm and the seeds come inside the
+#                                         frame, x 10-28 %, and his head goes above the lava's edge: the story's "Steve's
+#                                         hand with seeds"; from the set's b18 position his face was sliced by the left
+#                                         edge), with a slow push; aimed 1.2 degrees north of the review's test (the
+#                                         narrator's body reached x 83.4 %)
 SL18_ME = (-18.55, -17.48, F + 0.5)   # sl18 AND sl19: the narrator on slab 3, on its middle (0.1 further back puts it
 #                                       at x 78 %, past the safe area's edge with its body)
 SL18_ARRIVE_BEFORE = 4      # sl18: the farmer (pre-rolled, from the ladder) reaches window_2 this many frames before
 #                             "eating"; the narrator turns to him from the shot's first frame (TemptGoal: seeds)
 SL18_TURN_AFTER = 3         # sl18: frames after "seeds" when the narrator turns back to sl19's yaw (the cut matches)
 SL19_YAW = LC.TO_ROOM + math.radians(25.0)   # sl19: turned 25 degrees from the room toward the end column's lens
-SL19_CAM = dict(pos=(-16.65, -17.47, F + 0.95), pos1=(-16.73, -17.47, F + 0.95), target=(-18.5, -17.45, F + 0.82),
+SL19_CAM = dict(pos=(-16.65, -17.47, F + 0.95), pos1=(-16.85, -17.47, F + 0.95), target=(-18.5, -17.45, F + 0.70),
                 lens=50.0, fstop=2.8, see=("cooker_end",))   # sl19: the set's b19 (its proof: from the end column at
 #                                         50 mm), raised from F + 0.74 to F + 0.95, INTO the gap between the chick's top
 #                                         (F + 0.875) and the lava's underside (F + 1.0): from below the chick's top
 #                                         the gap is hidden (its head seems to touch the far ceiling line); from inside
-#                                         it the far end shows as a dark sliver between its head and the lava
+#                                         it the far end shows as a dark sliver between its head and the lava. Aimed at
+#                                         F + 0.70 (the review: at F + 0.82 its belly sat in the caption band), a 0.2
+#                                         push, linear: it creeps to the cut (0.08 eased out was a still frame from 1200)
+SL19_TURN = math.radians(12.0)   # sl19: on "now" the chick turns this much more toward the lens (life; into nu20's close-up)
 TILT_FRAMES = 22            # sl07: the tilt up from "glows" (the story: "a slow tilt up")
 SL07_ME_SQUARE = 2          # sl07: the narrator turns square to the lens from this frame of the shot ("Our ...")
 SL07_Y1_WALK, SL07_Y1_SPEED = 436, 1.2    # sl07: y1 toddles from slab 2's back to its glass (sl08: at the glass)
@@ -92,11 +108,23 @@ SL12_HAND_ABOVE = 0.20      # sl12: the tilt lands this far above the drumstick 
 #                             his face above it; 0.30 put its lower edge on the caption band, y 62 %)
 SL12_AIM_X = -0.12          # sl12: ... and this far west of it (his face, east of it, in the frame)
 SL12_DRIFT_DOWN = 0.08      # sl12: the aim drifts down this much from "Smaller" to the cut (life; onto the drumstick)
+SL12_DRIFT_WEST = 0.12      # sl12: ... and this much west (to the frame's right): his face, which turns to his left
+#                             (the frame's right) on "He smelled amazing" and on the turn, stays inside x 82 %
 SL12_LOOK_US = (-17.62, -18.2, F + 0.55)          # sl12: where he looks from "back": up at the slot, at the lens
 SL12_SNIFF_BEFORE = 3       # sl12: he lowers his eyes to rm13's first look this many frames before "He"
-SL12_TURN_AFTER, SL12_TURN_FRAMES = 2, 12        # sl12: he turns to rm13's EAT yaw from "amazing" + 2
-SL12_LOOK_DRUMSTICK = (-17.85, -20.55, F + 0.95)  # sl12: rm13's first look_at, held to the cut (continuity;
-#                                                   it is 0.5 west of the drumstick: common_requests)
+SL12_TURN_AFTER, SL12_TURN_FRAMES = 6, 10        # sl12: he turns to rm13's EAT yaw from "amazing" + 6 (the word is
+#                                                   spoken to about 859: his face stays to the lens through it)
+SL12_LOOK_SNIFF = (-17.75, -20.29, F + 0.88)      # sl12: "He smelled amazing": down at the drumstick in his hands,
+#                                                   straight ahead of him in the EAT yaw (the review: his face to the
+#                                                   lens, eyes lowered onto the drumstick)
+SL12_LOOK_END = (-17.85, -20.55, F + 0.95)        # sl12: rm13's first look_at (films/lavachicken_room.py DRUMSTICK),
+#                                                   reached after the turn and held to the cut (continuity). It is 0.5
+#                                                   west of the drumstick: if the lead moves DRUMSTICK to SL12_LOOK_SNIFF
+#                                                   (common_requests), set this to the same point
+SL12_SWINGS = ("Smaller", "Tan")   # sl12: a use swing on each word: the only gesture that turns the held drumstick's
+#                                    LIT tan face (and its pale bone) to the front; hanging, the lens sees only its
+#                                    shaded underside, a dark-brown disc (the review: median RGB 61/38/21)
+BOB_MIN = 12                # the arm bob: a still stretch shorter than this many frames between swings gets none
 SL12_LENS = 35.0            # sl12: not the set's 24 mm: at 3.2 blocks the drumstick is about 16 % of the width (24 mm:
 #                             a dark lump of about 10 %, which the checks found does not carry "Smaller. Tan.")
 
@@ -122,6 +150,38 @@ def _pchip(xs, ys, x):
     t2, t3 = t * t, t * t * t
     return ((2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1]
             + (t3 - t2) * h[i] * m[i + 1])
+
+
+def _bob(p, f0, f1, seed=0, clock=None):
+    """The game's idle arm bob (AnimationUtils.bobModelPart: zRot +-(cos(age * 0.09) * 0.05 + 0.05)) on both arms'
+    sideways channel (rot 1) from f0 to f1, back exactly to the channel's value on f1 (an envelope over 8 frames at
+    each end): films/lavachicken_room.py's _bob, with its clock at `clock` (default f0) so the sway runs on across
+    several stretches of one shot. fx.arm_swings (the feed, the take, the use swing) keys arm_r's rot 1 too
+    (rightArm.zRot), so call this only on still stretches between swings (_bob_between)."""
+    clock = f0 if clock is None else clock
+    phase = (seed * 7.31) % 40.0
+    for arm, sgn in ((p.arm_r, 1.0), (p.arm_l, -1.0)):
+        base = CH._val(arm, CH._ROT, 1, f0)
+        keys = [(f0, None)]
+        for f in range(f0 + 4, f1 - 3, 4):
+            ticks = (f - clock) * 20.0 / LC.FPS + phase
+            env = min(1.0, (f - f0) / 8.0, (f1 - f) / 8.0)
+            keys.append((f, base + sgn * 0.05 * (math.cos(ticks * 0.09) + 1.0) * env))
+        keys.append((f1, base))
+        CH._segment(arm, CH._ROT, 1, keys, "BEZIER")
+
+
+def _bob_between(p, f0, f1, swings, seed=0):
+    """_bob on every still stretch of f0..f1 of BOB_MIN frames or more between the use swings requested on `swings`
+    (each is done 7.2 frames after its request: fx.arm_swings), one clock for the whole shot. Call it after every
+    other key of p (the swings included): it writes only the arms' rot 1 inside those stretches."""
+    busy = sorted((int(math.floor(f)), int(math.ceil(f + 7.2)) + 1) for f in swings)
+    a = f0
+    for b0, b1 in busy + [(f1 + 1, f1 + 1)]:
+        b = min(b0 - 1, f1)
+        if b - a >= BOB_MIN:
+            _bob(p, a, b, seed=seed, clock=f0)
+        a = max(a, b1)
 
 
 def _keyed_empty(s, what, keys):
@@ -236,6 +296,8 @@ def sl08_seeds(st, s, C, nar):
       finds them (BORDER) from the first frame: y1 / y2 at the glass of slabs 2 and 3 (out of the frame at its
       sides), the narrator at slab 4's front, turning to BORDER's yaw from 576; Gary (fed at slab 2's back, behind the
       lens) walks back toward slab 1 from 574, unseen. No chick is in the frame: the farmer IS the shot, seen by them.
+      The game's idle arm bob (_bob_between) sways his arms between the swings (520-571; probe: arm_r's sideways
+      channel 2.9 -> 6.9 -> 2.9 degrees), the swings' own keys untouched.
     MEASURED (out/test/lavachicken_sl_final_sl08_seeds_504.png, _515, _576 (+_zones); palette 511): on "farmer" his
       eyes x 50 / y 41 %, 2.14 from the lens, the beard and both eyes under the lava's edge and the glass's top bar;
       palette 511: hero farmer x 35-67 / y 28-46 % (100 % inside), shirt hue 175, trousers min 68, planks 0.60, stone
@@ -276,6 +338,7 @@ def sl08_seeds(st, s, C, nar):
     g0 = gary.pos_at(faster + 2)
     back = gary.walk(faster + 2, [tuple(g0), home], speed=SL08_GARY_SPEED)
     gary.turn(back, yaw)
+    _bob_between(me, f0, f1, [throws, faster], seed=1)            # his arms sway between the swings, as in the game
     C.cam(s, None, **dict(SL08_CAM, focus=me.head))
     st.hero(s, "farmer", me)
     C.lights(s, "under")
@@ -324,22 +387,35 @@ def sl12_back(st, s, C, nar):
       the drumstick is in his hanging right hand ON "back", the lid is shut from 803, asserted before "Smaller"); 35 mm
       f/2 inside slab 4's front half (SL12_CAM_POS, 0.3 west of the set's b12, a slight drift); the aim is a keyed
       empty: on his face to "back", tilting down to SL12_HAND_ABOVE over the drumstick, landing ON "Smaller" 807 with
-      the rack (his head -> the held item, focus_land 807), then drifting down SL12_DRIFT_DOWN to the cut. He looks up
-      at the slot (at us) from 792; on the second "He" (843) he lowers his eyes to rm13's first look, and from
-      "amazing" + 2 turns his body into rm13's EAT yaw over 12 frames: his pose on 870 is rm13's on 871. heroes: the
-      drumstick (t["item"]) and the farmer. FALLBACK (story risk 2, kept): an insert of the drumstick in the open
+      the rack (his head -> the held item, focus_land 807), then drifting down SL12_DRIFT_DOWN and west SL12_DRIFT_WEST
+      to the cut. He looks up at the slot (at us) from 792; a use swing (fx.arm_swings) ON "Smaller" 807 and ON "Tan"
+      825: the hanging drumstick shows the lens only its shaded underside (a dark-brown disc), the swing turns its lit
+      tan face and its pale bone past his face (SL12_SWINGS). On the second "He" (843) he lowers his eyes onto the
+      drumstick, straight ahead of him (SL12_LOOK_SNIFF), his face to the lens through "He smelled amazing"; from
+      "amazing" + 6 (857, the word's tail) he turns his body into rm13's EAT yaw over 10 frames and his head onto
+      rm13's first look (SL12_LOOK_END = the room's DRUMSTICK) by 867: his pose on 870 is rm13's on 871. The game's idle
+      arm bob (_bob_between: the arms' sideways channel) sways his arms on the still stretches 790-806 and 834-870 and
+      is back to the base on 870, as rm13's own bob starts from it. heroes: the drumstick (t["item"]) and the farmer.
+      FALLBACK (story risk 2, kept): an insert of the drumstick in the open
       chest from above before he lifts it. A split at b12b ("Smaller", the checks' offer) is not possible: "Then he
       was back." alone is 781-804, 24 frames = 1.0 s, under MIN_SHOT.
-    MEASURED (out/test/lavachicken_sl_final_sl12_back_790.png, _807, _830, _852 (+_zones); geo; probe; palette 807): on
-      "Smaller" and "Tan" the drumstick x 34-55 / y 54-60 % (100 % inside the safe area), sharp (the rack lands on
-      807), his face x 52-80 / y 28-44 %, 142 px, both eyes to the lens (1 degree off); the lid -89 degrees on 790 (a
-      white edge at his feet, y 83-87 %, under the caption band), shut (0) from 803; palette 807: stone 0.94, shirt 175,
-      trousers 42, planks 0.61. On 790-800 the drumstick is still in the caption band (y 62-70 %) until the tilt lifts
+    MEASURED (the review pass, Dec 3: out/test/lavachicken_sl_final_sl12_back_807.png, _810, _828, _830, _850, _866
+      (+_zones); geo; probe; palette 810): on "Smaller" 807 the drumstick still hangs (x 20-40 / y 51-60 %, a dark
+      disc, median RGB 60/37/18); the swing lifts it 809-812 and 827-830: its lit face median RGB 140/92/61 (tan, the
+      bone pale), beside and then in front of his face, motion-blurred at the top of the swing; palette 810: hero
+      drumstick x 34-52 / y 27-38 % and farmer x 53-80 / y 28-43 % (both 100 % inside), stone 0.94, shirt 175,
+      trousers 42, planks 0.62. His face 142 px; 1 degree off the lens to 840, 23 degrees on "He smelled amazing" (850:
+      his face to the lens, eyes on the drumstick; with the westward drift its front is at x 53-81 %), 51 degrees on
+      866-870 (three-quarter, both eyes still show). Probe 870 | 871 (farmer_sl | farmer_rm): body yaw -154.2, head yaw
+      -125.5 / pitch 35.0, arm_r (-18.0, 2.9, 0.0), arm_l (0.0, -2.9, 0.0) degrees on both: nothing moves at the cut.
+      The arm bob: arm_r's sideways channel 2.9 -> 8.6 -> 2.9 degrees over 834-870. EARLIER (807 / 830 before the
+      swings): the drumstick x 34-55 / y 54-60 % on "Smaller" and "Tan", his face x 52-80 / y 28-44 %; the lid -89
+      degrees on 790 (a white edge at his feet, y 83-87 %, under the caption band), shut (0) from 803. On 790-800 the drumstick is still in the caption band (y 62-70 %) until the tilt lifts
       it. NOT HAD: "the chicks crowd the glass, soft at the frame's edges" on "amazing": at 35 mm the frame is 32
       degrees wide and a chick at the glass is 0.2 from the lens: it covers the whole frame or nothing (geo: the
-      narrator at (-17.5, -17.22) projects behind the lens); no chick is in this shot's frame. The cut to rm13
-      (scratch probe of the built scene): on 870 | 871 his body yaw -154.2 and head yaw -125.5 / pitch 35.0 degrees on
-      both instances (farmer_sl, farmer_rm): nothing moves at the cut.
+      narrator at (-17.5, -17.22) projects behind the lens); no chick is in this shot's frame. NOT HAD: his face to the
+      lens on the last 10 frames: rm13 opens on the room's DRUMSTICK, 0.5 west of the held item, and the cut must
+      match (common_requests: one shared point (-17.75, -20.29, F + 0.88) for rm13 and SL12_LOOK_END).
     """
     f0, f1 = s.frame_start, s.frame_end
     back, smaller, amazing = C.at(s, "back"), C.at(s, "Smaller"), C.at(s, "amazing")
@@ -354,16 +430,21 @@ def sl12_back(st, s, C, nar):
     t = C.ck.take(me, f0 + SL12_TAKE_AT, hold_at=back, close_at=back + SL12_CLOSE_AFTER)
     assert t["shut"] <= smaller, (t, smaller)
     me.look_at(back + 2, SL12_LOOK_US, ease=8)                     # he looks up at the slot: at us
-    # "HE smelled amazing" (843; the first "he" is 786): he lowers his eyes to rm13's first look (SL12_LOOK_DRUMSTICK,
-    # the room's (-17.85, -20.55, F + 0.95)) and on "amazing" turns his body into rm13's EAT yaw under it: the cut to
-    # rm13 then changes nothing in his pose
+    # "Smaller." "Tan.": a use swing on each word turns the drumstick's lit tan face and its bone to the lens
+    swings = [C.at(s, w) for w in SL12_SWINGS]
+    fx.arm_swings(me, swings)
+    # "HE smelled amazing" (843; the first "he" is 786): he lowers his eyes to the drumstick in his hands, his face
+    # to the lens; after the word he turns his body into rm13's EAT yaw and his head onto rm13's first look
+    # (SL12_LOOK_END): the cut to rm13 then changes nothing in his pose
     he = C.at(s, "He", 1)
-    me.look_at(he - SL12_SNIFF_BEFORE, SL12_LOOK_DRUMSTICK, ease=10)
-    eat_yaw = C.yaw(LC.EAT["place"]) + LC.EAT["turn"]               # "He smelled amazing": he turns to rm13's pose
-    me.turn(amazing + SL12_TURN_AFTER, eat_yaw, ease=SL12_TURN_FRAMES)
+    me.look_at(he - SL12_SNIFF_BEFORE, SL12_LOOK_SNIFF, ease=10)
+    eat_yaw = C.yaw(LC.EAT["place"]) + LC.EAT["turn"]
+    turn = amazing + SL12_TURN_AFTER
+    me.turn(turn, eat_yaw, ease=SL12_TURN_FRAMES)
     # re-aimed after the turn's key (look_at keys the head relative to the body yaw at its end frame): on the cut his
-    # head is on SL12_LOOK_DRUMSTICK in the EAT yaw, exactly as rm13's look_at(f0, ..., ease=0) puts it on 871
-    me.look_at(amazing + SL12_TURN_AFTER + 2, SL12_LOOK_DRUMSTICK, ease=SL12_TURN_FRAMES - 2)
+    # head is on SL12_LOOK_END in the EAT yaw, exactly as rm13's look_at(f0, ..., ease=0) puts it on 871
+    me.look_at(turn + 2, SL12_LOOK_END, ease=SL12_TURN_FRAMES - 2)
+    _bob_between(me, f0, f1, [f0 + SL12_TAKE_AT] + swings, seed=1)   # back to the base on 870 = rm13's 871
     st.use(s, me)
     C.slot(s)
     hand = tuple(me.item_point("right", smaller))
@@ -373,7 +454,7 @@ def sl12_back(st, s, C, nar):
     # too); then a slow drift down onto the drumstick to the cut
     a0 = (eye[0] + 0.05, eye[1], eye[2] - 0.12)
     a1 = (hand[0] + SL12_AIM_X, hand[1], hand[2] + SL12_HAND_ABOVE)
-    a2 = (a1[0], a1[1], a1[2] - SL12_DRIFT_DOWN)
+    a2 = (a1[0] - SL12_DRIFT_WEST, a1[1], a1[2] - SL12_DRIFT_DOWN)
     aim = _keyed_empty(s, "aim", [(f0, a0), (back, a0), (smaller, a1), (f1 + 1, a2)])
     C.cam(s, None, **dict(SL12_CAM_POS, target=aim, focus=me.head, focus1=t["item"], focus_land=smaller,
                           rack_s=0.4, lens=SL12_LENS, fstop=2.0), ease="linear")
@@ -419,11 +500,16 @@ def sl14_hug(st, s, C, nar):
       inside the slot's BACK half at the east end, lens 0.1 above the slab: he eats at x 50 / y 46 under the lava edge
       (his face 24 % of the width), the narrator a soft yellow block in the LEFT third. (The set's still had him at
       the chest stand's yaw; the film's EAT pose turns him EAT_TURN west: re-check his face from here.)
-    NOW: 35 mm f/2.8 inside slab 3's BACK half, WEST of his face line (SL14_CAM; a slow push 0.06 toward the glass);
+    NOW: 45 mm f/2.8 inside slab 3's BACK half, WEST of his face line (SL14_CAM; a slow push 0.06 toward the glass);
       the farmer in the EAT pose (C.eat_pose), the drumstick in his hand from 948, C.eat (in phase with rm13: the bob,
       the crumbs, the last bite 968, the hand empty from 969); the narrator a soft yellow block at the glass on the
       LEFT (SL14_ME, 0.5-0.7 from the lens), its back to the lens, turned to him.
-    MEASURED (out/test/lavachicken_sl_final_sl14_hug_958.png, _972 (+_zones); geo; palette 962): his face 124 px at
+    MEASURED (the review pass, 45 mm: out/test/lavachicken_sl_final_sl14_hug_958.png, _972 (+_zones); geo; palette
+      962): his face 157-160 px (geo) at x 32-64 / y 36-54 %, 6 degrees off the lens; palette 962: hero farmer x 33-63
+      / y 36-46 % (100 % inside), stone 0.94, shirt 175, trousers 50, planks 0.57; the lava's warm edge and the glass's
+      bar at the top; the narrator a soft yellow block at the left, x 0-18 % (it reads as the chick in front of the
+      lens, out of focus); 958: the drumstick at his mouth (tan, sharp) with his right eye and the beard beside it;
+      972: his whole face with the last bite's crumbs falling over the beard. EARLIER at 35 mm: his face 124 px at
       x 36-61 / y 39-53 %, 6 degrees off the lens (from the set's east-end lens it was 25 degrees, with the drumstick
       across the middle of his face and the narrator over half the frame); while he eats (948-964) his raised right
       arm and the drumstick still cover the frame-left half of his face (his hair, his left eye, the beard and the
@@ -470,16 +556,22 @@ def sl18_eating(st, s, C, nar):
       (his hand at x 6 %, outside the safe area). A 50-60 mm lens cannot hold the window from the end column (the
       window is 30-40 degrees off the slot's axis there). The director decides: the story's 50-60 mm with only the
       narrator and the sparkle (the hand off frame), or this 20 mm with the hand at the edge.
-    NOW: 18 mm f/2.8 from inside the end wall's column (SL18_CAM: the set's b18 aim at 18 mm, a slow push 0.07): the
+    NOW: 18 mm f/2.8 from inside the end wall's column's BACK half (SL18_CAM: 0.33 north of the set's b18, a slow push
+      0.07; the review's test position, aimed 1.2 degrees further north): the
       narrator on slab 3 (SL18_ME, on its middle) placed turned toward the lens, turning to the farmer from 1142
       (TemptGoal: seeds), fed ON "eating" 1147 (C.ck.feed from window_2: the swing; the sparkles from 1148, most of
       them inside the lava), turning back to sl19's yaw from "seeds" + 3 (done by 1173: the cut to sl19 matches); the
       farmer pre-rolled down sl08's path (farmer_sl is not in rm17), at window_2 by "eating" - 4, at the left edge,
-      his eyes on the narrator.
-    MEASURED (out/test/lavachicken_sl_final_sl18_eating_1151.png, _1162 (+_zones); geo; palette 1153): the narrator x
-      61-80 / y 45-54 % (75 px), sharp; the farmer's head x -15..17 % (his eyes on the left edge), the seeds of the
-      swing x 3-16 % (1150-1153); a sparkle's tip under the ceiling at x 86 % from 1151; palette 1153: hero me 100 %
-      inside, stone 0.97, trousers 56. At 20 mm the narrator and his hand are 41 degrees apart from this column: the
+      his eyes on the narrator: from here his head is above the lava's edge and his body, arm and the seeds in his
+      hand show (the story's "Steve's hand with seeds"). The seeds leave his hand ON "seeds" + 3 (1163), when the
+      narrator turns away from him (TemptGoal holds a chicken's look on a player holding its food; the switch is
+      instant in the game: his arm drops the 18-degree item pose). The arm bob on the still stretch after the swing.
+    MEASURED (the review pass: out/test/lavachicken_sl_final_sl18_eating_1151.png, _1162 (+_zones); geo; palette
+      1153): the narrator 75 px, sharp; palette 1153: hero me x 62-80 / y 46-54 % (100 % inside), stone 0.97, shirt
+      174, trousers 57; the farmer's head behind the lava's edge (geo: blocked by the lava), his arm and hand x 0-25 %
+      on the swing (1151), the green seeds in his hand at x 5-20 / y 46-50 % on 1162; a sparkle's tip under the
+      ceiling at x 83 %. EARLIER (the set's b18 position): the farmer's head x -15..17 % (his eyes on the left edge,
+      a face sliced by the frame), the seeds of the swing x 3-16 %. At 20 mm the narrator and his hand are 41 degrees apart from this column: the
       narrator at x 78 % with its body past 82 % (the stub); the story's 50-60 mm cannot hold the hand at all.
     """
     f0, f1 = s.frame_start, s.frame_end
@@ -496,13 +588,16 @@ def sl18_eating(st, s, C, nar):
     path = list(C.v.paths["lc_ladder_to_window"])
     fs = eating - SL18_ARRIVE_BEFORE - C.memo.get("sl_walk_frames", 27)
     me.place(fs, path[0], LC.yaw_to(path[0], path[1]))
-    animals.hand_item(me, "wheat_seeds", fs, f1 + 1)
+    # the seeds leave his hand (a hotbar switch: instant in the game) when the narrator turns away from him: a chicken's
+    # TemptGoal keeps it looking at a player within 10 blocks who holds its food
+    animals.hand_item(me, "wheat_seeds", fs, seeds + SL18_TURN_AFTER)
     arrive = me.walk(fs, path + [win])
     me.turn(arrive, C.yaw("window_2"), ease=6)
     me.look_at(arrive - 6, (SL18_ME[0], SL18_ME[1], F + 0.7), ease=6)
     st.use(s, me)
     C.slot(s)
     C.ck.feed(me, kid, eating, camera=s)
+    _bob_between(me, f0, f1, [eating], seed=2)
     C.cam(s, None, **dict(SL18_CAM, focus=kid.head))
     st.hero(s, "me", kid)
     C.lights(s, "under")
@@ -528,16 +623,24 @@ def sl19_tall(st, s, C, nar):
       lens at x 50 / y 49, the underside right over its back. Stone 0.97: ok.
     NOW: 50 mm f/2.8 from inside the end wall's column at F + 0.95, BETWEEN the chick's top (F + 0.875) and the lava
       (F + 1.0) (SL19_CAM; the set's b19 is at F + 0.74, under the chick's top, where its head seems to touch the far
-      ceiling line and the gap does not show), a very slow push (0.08) and a 0.002 handheld; the narrator where sl18
-      left it (SL18_ME, SL19_YAW: turned 25 degrees from the room toward the lens). The last sparkles of sl18's feed
-      (to about 1196) show their tips under the lava.
-    MEASURED (out/test/lavachicken_sl_final_sl19_tall_1192(_zones).png, _1179; geo; palette 1192): the narrator x
+      ceiling line and the gap does not show), aimed at F + 0.70 (the chick at y 35-58 %, the gap at about y 28-35 %),
+      a slow LINEAR push (0.2: it creeps to the cut) and a 0.002 handheld; the narrator where sl18 left it (SL18_ME,
+      SL19_YAW: turned 25 degrees from the room toward the lens), turning SL19_TURN (12 degrees) more toward the lens
+      ON "now" 1198 (life in the last second; into nu20's frontal close-up). The last sparkles of sl18's feed (to about
+      1196) show their tips under the lava.
+    MEASURED (the review pass: out/test/lavachicken_sl_final_sl19_tall_1192.png, _1215 (+_zones); geo; palette 1192):
+      the chick 177 px on 1177 growing to 199 px on 1223 (geo; it was 116 -> 120 px, still from 1200), x 17-68 % ->
+      12-71 %, y 36-57 % -> 34-59 %, 67 degrees off the lens, 55 after the turn on "now"; the gap between its head and
+      the lava at about y 28-35 %, the far end dark grey in it; palette 1192: hero me x 20-69 / y 36-57 % (100 %
+      inside, was 75 %), stone 0.97; its legs in the caption band, its body above it. EARLIER (aimed at F + 0.82,
+      _1179): the narrator x
       17-69 / y 45-67 %, its eye x 38 / y 55 %, 67 degrees off the lens (its eye and beak to it); between its head (y
       44 %) and the lava's underside (y 37 %) the far end of the slot shows as a dark grey band: the gap, sharp at 1.84
       (the focus); palette 1192: stone 0.97, hero 75 % inside (its feet under the caption band).
     """
     kid = C.home(s, "sl", who=("me",), me=(SL18_ME, SL19_YAW))["me"]   # where and how sl18 left it
+    kid.turn(C.at(s, "now"), SL19_YAW + SL19_TURN, ease=10)           # "now": a little more toward us
     C.slot(s)
-    C.cam(s, None, **dict(SL19_CAM, focus=kid.head), handheld=0.002)
+    C.cam(s, None, **dict(SL19_CAM, focus=kid.head), handheld=0.002, ease="linear")
     st.hero(s, "me", kid)
     C.lights(s, "under")
