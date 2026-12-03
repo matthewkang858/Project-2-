@@ -53,11 +53,28 @@ SPOTS = LC.BORDER["sl08_seeds|ga09_touch"]
 # grown hen's beak front lies exactly in the plane y -18 of the lava's and the slab's south faces, and drew a brown
 # sliver in the lava's front face on the growth (725-726) and a dark block hanging under the slab's edge while she
 # lay (742-750: the game's death tip sinks her left side 0.25 into the slab); 0.1 back both are inside the blocks.
-# y1 at slab 2's back, clear of the lying hen (her head reaches x -19.56 at y -17.9..-17.6; y1's box y -17.35..-17.05)
+# y1 at slab 2's back, west part, RIGHT BEHIND where the hen comes to lie: lying on her side she is as tall as a
+# chick (0.375) and nearer the lens, which is lower than both tops, so from 743 to the puff y1 is hidden by her body
+# and is there again, unbothered, as the puff clears. At (-19.45, -17.2) (the first take) her lying head landed in
+# front of y1's lower half: a yellow head poking out of the red hen at x 60-80 % on "and went" (stills 738 / 746).
+# Clear of her mesh (head x -19.9..-19.56 at y -17.9..-17.6; y1's mesh y -17.255..-17.005, the back wall y -17.0)
 GARY_SPOT = (-20.5, -17.4, LC.F + 0.5)
-GARY_SPOTS = dict(SPOTS, gary=(GARY_SPOT, 0.0), y1=((-19.45, -17.2, LC.F + 0.5), 0.25))
+GARY_SPOTS = dict(SPOTS, gary=(GARY_SPOT, 0.0), y1=((-19.7, -17.13, LC.F + 0.5), 0.25))
 GA09_Y1_WALK = 630          # y1 walks back from the glass once ga09's lens has left it
 GARY_TO_GA09 = 0.45         # ga09's end: Gary turns this much from the room toward its lens (to the south-east)
+# THE CAMERA OF ga10 / ga11 (a work-around inside this file, reported in the result): the shared CAMS["gary"] (the
+# set's b10, at x -21.0: the west edge of slab 1's glass, 0.6 off it, aimed 22 degrees east of north) looks at Gary's
+# head through the vanilla glass texture's top-left streak (block/glass.png texels (2, 4) (3, 3) (4, 2), 60 px each
+# from 0.6 off the glass): three pale squares stood on his head through all of ga10 and on the hen through ga11, and
+# no spot on slab 1 clears them (the line to his head crosses that glass at columns 1-4.5 from any of them). This is
+# the same camera 0.4 east, 0.02 lower, aimed 13 degrees east of north: the line to his head crosses glass 1 at
+# column 6-7, clear of the streak and of both side bars (tools/lavachicken_gary_probe: at 709 the nearest glass
+# element 15 % from him, at the push start 645 the streak 0.6-7 % beside his upper left, leaving the frame as the
+# lens pushes in). ONE definition for both shots: ga10 pushes into it (GARY_PUSH back along its axis, LC's), ga11
+# holds it locked, both with LC.GARY_HANDHELD: the cut ga10 | ga11 moves nothing, as the lead planned. CAMS["gary"]
+# is used by no other sequence (only by the gary stand-in): the request is to set it to these values.
+GARY_CAM = dict({k: v for k, v in LC.CAMS["gary"].items() if k != "focus"},
+                pos=(-20.6, -19.6, LC.F + 0.58), target=(-19.585, -15.94, LC.F + 0.62))
 GA10_TURN = 10              # ga10: frames of his turn back to the room (tip_yaw('end')), from frame 1
 GA10_Y1_FROM, GA10_Y1_TURN = 0.5, 662    # ga10: y1 opens turned 0.5 further east and turns back on this frame
 GA11_Y1_TURN, GA11_Y1_BACK = 0.6, 762    # ga11: y1 turns from frame 1, and back a little after the puff
@@ -198,7 +215,7 @@ def ga10_gary(st, s, C, nar):
     gary.turn(f0, C.ck.tip_yaw("end"), ease=GA10_TURN)       # frame 1: he turns back to the room, to us, on "Gary"
     kids["y1"].turn(GA10_Y1_TURN, y1_yaw, ease=12)          # the chick behind him settles where ga11 finds it
     C.slot(s)
-    spec = C.camera_spec("gary")
+    spec = dict(GARY_CAM)                            # this file's stand-in for CAMS["gary"] (see GARY_CAM)
     amount, seed = LC.GARY_HANDHELD                  # the same pair as ga11: the cut moves nothing
     cam = dict(spec, pos=C.on_axis(spec, -LC.GARY_PUSH)["pos"], pos1=spec["pos"], focus=gary.head)
     C.cam(s, None, ease="ease_out", handheld=amount, seed=seed, **cam)
@@ -278,6 +295,6 @@ def ga11_poof(st, s, C, nar):
     g = CF.grow_up(gary, big, C.at(s, "poof") - GROW_BEFORE_POOF, since=f0)
     C.ck.cook(big, CF.next_tick(g), camera=s, feathers=0, village=C.v, stage=st, shot=s)
     amount, seed = LC.GARY_HANDHELD                  # ga10's pair: ga10 ended exactly here
-    C.cam(s, "gary", move=False, focus=gary.head, handheld=amount, seed=seed)
+    C.cam(s, None, move=False, focus=gary.head, handheld=amount, seed=seed, **GARY_CAM)    # ga10's end, locked
     st.hero(s, "gary", big)
     C.lights(s, "under")
