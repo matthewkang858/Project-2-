@@ -8,7 +8,10 @@ is built in every build).
 Checks: the repeats frame for frame, cameras and the climbers' head turns included, over the shorter shot of each
 pair (since the re-voice: cl22 = cl11 over 49 frames, cl23 = cl12 over 37: every climber, not only Steve and Kai);
 the legs (swing 50 degrees or more, a step every 7 frames or more); no climber inside a solid block (every frame);
-every climber's feet ON a tread (the root's world z = the game's half step under it, within 0.01) on every frame;
+every climber's feet ON a tread as the game DRAWS them (the root's world z = the trailing mean over STEP_LERP
+frames of the game's half-step height under him, within 0.01: the game interpolates an observed player's step-up
+over 2 ticks; the preview review, Dec 3; it was the half step itself, a one-frame pop) on every frame, at most 1/3
+block below the real tread; no climber inside a solid block measured from his game position (the tread height);
 nobody tops out; THE STRIDE ON THE WORDS of cl12 / cl23: each legger's leg swing on "leg" and "day" as a share of
 his full swing (at least 0.85; printed for every word of the shot). Exit 1 on a failure.
 """
@@ -37,6 +40,7 @@ def main(argv):
     args = ap.parse_args(argv)
     import render
     ses = render.Session("legday", sky=args.sky)
+    from films import legday_climb as LCL
     from films import legday_set as LS
     scene, st, C = ses.scene, ses.result["stage"], ses.result["context"]
     T = C.T
@@ -53,7 +57,7 @@ def main(argv):
 
     # one pass over every frame of the four shots: positions, cameras, legs, blocks, treads
     rec = {}
-    inside, off_tread, worst_tread = {}, {}, 0.0
+    inside, off_tread, worst_tread, worst_sink, worst_rise = {}, {}, 0.0, 0.0, 0.0
     for shot in SHOTS:
         r = T[shot]
         names = climbers(shot)
@@ -67,13 +71,26 @@ def main(argv):
                 p = c.root.matrix_world.translation.copy()
                 row[n.rsplit("_", 1)[0]] = (p, math.degrees(c.parts["leg_r"].rotation_euler[0]),
                                             c.head.matrix_world.to_3x3().copy())     # the look (LOOK_SIDE)
+                on_stair = LS.STAIR_Y0 <= p.y <= LS.STAIR_Y0 + LS.STEPS
+                # the body in the game is at its SERVER position: on the stair the tread's own height (the drawn
+                # feet lag up to 1/3 block below it for 2 frames after a step-up: the game's interpolation)
+                base = max(p.z, LS.stair_z(p.y)) if on_stair else p.z
                 for h in (0.15, 0.9, 1.5):
-                    if LS._solid_at(W, p.x, p.y, p.z + h):
+                    if LS._solid_at(W, p.x, p.y, base + h):
                         inside.setdefault((shot, n), []).append(f)
                         break
-                if LS.STAIR_Y0 <= p.y <= LS.STAIR_Y0 + LS.STEPS:
-                    d = abs(p.z - LS.stair_z(p.y))
+                if on_stair:
+                    # THE PREVIEW REVIEW (Dec 3): the feet are DRAWN at the game's interpolated step height, the
+                    # trailing mean of the stepped tread height over STEP_LERP frames (recomputed here from the
+                    # keyed walk, not from the film's helper); the depth below the real tread is printed
+                    hs = []
+                    for k in range(LCL.STEP_LERP):
+                        q = c.pos_at(f - k)
+                        hs.append(LS.stair_z(q.y) if LS.STAIR_Y0 <= q.y <= LS.STAIR_Y0 + LS.STEPS else q.z)
+                    d = abs(p.z - sum(hs) / len(hs))
                     worst_tread = max(worst_tread, d)
+                    worst_sink = max(worst_sink, LS.stair_z(p.y) - p.z)
+                    worst_rise = max(worst_rise, p.z - LS.stair_z(p.y))
                     if d > 0.01:
                         off_tread.setdefault((shot, n), []).append((f, round(d, 3)))
             rec[shot].append(row)
@@ -83,7 +100,11 @@ def main(argv):
     check(not inside, "no climber inside a solid block (every frame of the four shots)")
     for (shot, n), fs in sorted(off_tread.items()):
         check(False, "%s: %s's feet off the treads: %s" % (shot, n, fs[:6]))
-    check(not off_tread, "every climber's feet on a tread on every frame (largest gap %.4f)" % worst_tread)
+    check(not off_tread, "every climber's feet at the game's drawn step height on every frame (the trailing mean "
+          "of the tread height over %d frames; largest gap %.4f)" % (LCL.STEP_LERP, worst_tread))
+    check(worst_sink <= 1.0 / 3.0 + 0.01 and worst_rise <= 0.01, "the drawn feet at most 1/3 block below the real "
+          "tread (the 2 frames after a step-up, the game's interpolation; deepest %.3f) and never above it (highest "
+          "%.3f)" % (worst_sink, worst_rise))
     for shot in SHOTS:
         r = T[shot]
         for n in climbers(shot):

@@ -144,6 +144,32 @@ confirmed on renders, each fixed):
      tools.legday_state check 3 checks the plank's place on 560 / 581 / 584 / 606.
   3. The insert's docstrings named the 30 mm framing as INSERT_CAM and the wrong size: corrected (27 mm, box 90-120
      px at 540); the 27 mm palette passes.
+THE PREVIEW REVIEW (Dec 3: the whole film rendered at 360x640 / 8 samples, watched with the voice and the music by
+two reviewers, viewer and motion; 3 majors, 4 minors; each checked on the preview frames and the build first):
+  1. tp13 (MAJOR): the integration check's plank in front of the gap (2. above) hid the slime-green face for the
+     whole shot: "I put a sticky piston" showed a plank lurching at the lens. Back to the lead's re-stage: the green
+     face bare at the arm's end from "put" to the cut, the plank on its arm from tp14's first frame (the story's
+     fallback "cut the plank placing"; rd19 shows the planks on their arms). LegDay.__init__ no longer moves it.
+  2. tp18 (MAJOR): from the north-west the twelve anvils stood armed in plain view for 24 frames after the lever
+     went off (the game drops them within 2 ticks; the film drops them in rd19 on "pulled", the overlapping action
+     of the cut): a dud lever. TP18_CAM is now from the west: his face, his thin arm, the lever, the dust leaving the
+     pier going dark, and no part of the row (tools.legday_state check 13, every frame of tp18).
+  3. The climb (MAJOR, both lenses): the half-block step-ups popped in one frame under the smooth tracking cameras,
+     a 6 Hz judder of the hero and his anvil in the inserts and the legs shots (9.6 % of the frame per pop). Now
+     drawn as the game draws an observed player, a 2-frame ramp (films/legday_climb.py STEP_LERP): 2.7 % at worst.
+  4. sq09 (minor): the tilt now leaves 3 frames later ("twelve" 418), so the piston's 2-tick push plays in the
+     still low frame; the same top by 435.
+  5. Accepted as they are, with the measurements in the shots' docstrings: tp24's small face (60 px cannot be had
+     with the last anvils inside the safe area; rd21's acceptance no longer cites tp24), the dusk close shots' light
+     (a game-true lantern at tread height has no place to stand; lanterns are not boosted).
+THE SECOND PREVIEW REVIEW (Dec 3: the whole film again, viewer and sync lenses; 3 minors, two of them the same tp13
+finding; each checked on the preview frames and the build first; the last pass before the final render):
+  1. tp13 (minor): the bare green face's lower rim sat on the caption band (green to y 62.8 %, "sticky" / "piston"
+     from 62.7 %). TP13_CAM aimed 0.4 lower (TP13_CAM_R2, target z 16.55): the green y 46-59 %, the twelfth 100 %
+     inside the safe area @590 (was 90 %), his head still under the top icons (y 19.7 % at its highest).
+  2. tp18 (minor): after the flip the lens saw the crown of his head (his face 75-79 degrees off the lens, pitch
+     included, 794-821). No glance down the handle now: his eyes come up to a point just below the lens over
+     799-807 and hold: his face 29 degrees off on "lever" 805, 22 from 807 to the cut. The camera is unchanged.
 THE END: the last image holds 1.75 s after "reloading" (its sound ends on 1122, black from 1165; the story: "hold
 one second after the last word, then cut to black"; the brief: about two), then the last 6 frames are black
 (END_BLACK); the Reel loops to frame 1.

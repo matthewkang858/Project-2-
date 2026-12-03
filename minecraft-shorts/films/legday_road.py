@@ -634,8 +634,11 @@ def rd21_still(st, s, C, nar):
       under RD21_CAM); a bigger narrator needs another shot design (a reverse from the wall top), which needs a cut.
       DECIDED BY THE LEAD (Dec 3): ACCEPTED as the story's own picture ("High above him on the wall top, SMALL
       AGAINST THE SKY, the narrator stands by the lever"): a whole figure against clear sky, his torch swinging twice;
-      no cut is added (the narrator's face is big in tp18 and tp24, and Steve's turn to the lens carries the line).
-      The set's narrator_edge anchor was moved to RD21_NARRATOR (one name, one point).
+      no cut is added (the narrator's face is big in tp18, and Steve's turn to the lens carries the line).
+      The set's narrator_edge anchor was moved to RD21_NARRATOR (one name, one point). THE PREVIEW REVIEW (Dec 3):
+      "big in tp24" was not true (his face there is 36-42 px at 540, eyes in the top third) and is dropped from this
+      reasoning; after tp18 (now 95-105 px, from the west) his face is never bigger than tp24's. The acceptance
+      stands on the story's "small against the sky" and Steve's turn.
     NOW: RD21_CAM, 24 mm f/4 low (0.22) 3.4 blocks south-south-east of steve_among_anvils, looking up the face at 26
       degrees, a slow push in. steve_rd2 (a twin not in rd20) walks in from the lens's left at walking speed from
       959 (placed at speed) and lets go of the key so that he stands at steve_among_anvils (z 0: the road beside the

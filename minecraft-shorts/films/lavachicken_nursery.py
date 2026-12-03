@@ -60,6 +60,8 @@ NU05_POP_CAM = dict(pos=POP_POS0, target=_aim(POP_POS0, -16.0, F + 0.64), pos1=P
 POP_FIRST = dict(spread="game", hatch=0, seed=0)    # "throws": the first egg, a game spread that falls short of the
 #                                                   wall on slab 4 (tick 4: on 309; 80 % of the eggs hit the floor)
 HERO_LAUNCH_BEFORE = 5      # the hero egg reaches the end wall in tick 4: its burst shows on launch + 5 (chickenfarm)
+HERO_SEED = 9               # spread "hero" ignores the seed (the flight, "pop" and the hatch spot are the same for any
+#                             seed): it draws the eight crumbs and the puff; 9 leaves no crumb in nu05_me's frame
 Y2_LOOK_AFTER = 4           # y2 (slab 3, nearest the wall) turns its body to the newborn this many frames after "pop"
 
 # nu05_me: the set's b05c (50 mm f/2 through slab 4's glass), aimed 0.05 higher (eyes y 40 -> 44 %), a 0.2 push
@@ -69,9 +71,11 @@ ME_TURN = 10                # the newborn's body turn to the lens, landing ON "m
 # nu06_kids: 22 mm from the room's east side at chick height, aimed WNW along the slot, a slow pull back with the pan
 # easing toward the slot's middle: the four chicks spread x 14 / 34 / 52 / 76 % on "kids"
 KIDS_POS0, KIDS_POS1 = (-17.35, -21.3, F + 0.65), (-17.5, -21.9, F + 0.65)
-NU06_CAM = dict(pos=KIDS_POS0, target=_aim(KIDS_POS0, -17.5, F + 0.6), pos1=KIDS_POS1,
-                target1=_aim(KIDS_POS1, -15.0, F + 0.6), lens=22.0, fstop=4.0, focus=(-18.6, -17.6, F + 0.65))
-KIDS_WALK_SPEED = 2.4       # blocks / s: the newborn toddles 0.5 block west to its place among the kids
+KIDS_AIM0, KIDS_AIM1 = -12.5, -15.5   # the pan WEST with the walk (degrees west of north)
+NU06_CAM = dict(pos=KIDS_POS0, target=_aim(KIDS_POS0, KIDS_AIM0, F + 0.6), pos1=KIDS_POS1,
+                target1=_aim(KIDS_POS1, KIDS_AIM1, F + 0.6), lens=22.0, fstop=4.0, focus=(-18.6, -17.6, F + 0.65))
+KIDS_WALK_SPEED = 2.75      # blocks / s: the game's stroll (CHICKEN_WALK 2.753): the newborn walks to its place
+KIDS_VIA = (-17.32, -17.64)   # ... by way of a point nearer the glass: the walk is seen three-quarter, not edge-on
 KIDS_TURN = 10              # ... and turns to BORDER's yaw (toward the end column: sl07's lens) before the cut
 
 NU20_CAM = "set:b20"      # 100 mm f/2 through slab 4's glass at the narrator's eye height
@@ -135,7 +139,7 @@ def nu05_pop(st, s, C, nar):
     C.slot(s)
     others = list(kids.values())
     C.ck.fire(f0, others=others, camera=s, stage=st, shot=s, **POP_FIRST)          # ON "throws": the floor egg
-    r = C.ck.fire(pop - HERO_LAUNCH_BEFORE, chick=me, others=others, camera=s, stage=st, shot=s, seed=5)
+    r = C.ck.fire(pop - HERO_LAUNCH_BEFORE, chick=me, others=others, camera=s, stage=st, shot=s, seed=HERO_SEED)
     C.memo["nu_hatch"] = r
     kids["y2"].turn(pop + Y2_LOOK_AFTER, LC.TO_EAST)          # the nearest kid turns to the newborn (BORDER's yaw)
     C.cam(s, None, ease="linear", **NU05_POP_CAM)
@@ -240,8 +244,10 @@ def nu06_kids(st, s, C, nar):
     st.use(s, me)
     kids = C.home(s, "nu", who=("gary", "y1", "y2"), gary=spots["gary"], y1=spots["y1"], y2=spots["y2"])
     dest, yaw_end = C.border_spots(s, side="last")["me"]
-    C.memo["nu_kids_walk"] = me.walk(f0 + 1, [start, dest], speed=KIDS_WALK_SPEED)   # turns first, then toddles
-    me.turn(C.at(s, "live"), yaw_end, ease=KIDS_TURN)          # on BORDER's spot and yaw well before 417
+    via = (KIDS_VIA[0], KIDS_VIA[1], start[2])
+    end = me.walk(f0 + 1, [start, via, dest], speed=KIDS_WALK_SPEED)    # turns first, then walks a rounded corner
+    C.memo["nu_kids_walk"] = end
+    me.turn(max(C.at(s, "live"), end), yaw_end, ease=KIDS_TURN)  # on BORDER's spot and yaw well before 417
     C.slot(s)
     C.cam(s, None, **NU06_CAM)
     st.hero(s, "kids", me, kids["gary"])

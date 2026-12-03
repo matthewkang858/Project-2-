@@ -140,8 +140,15 @@ COLUMN_STEVE = (-5.0, 8.6)    # sq09: at the column's SOUTH-WEST foot (column_st
 #                               from any camera that sees the lever beside it), facing the piston
 LEVER_NARRATOR = (-3.5, 11.6)  # sq09 / sq10: on the north side of the lever's pier, facing south onto the handle (1.1
 #                               in front of him: the plain swing meets a floor lever on a pier), his face to SQ09_CAM
-SQ09_KEYS = [("start", 0, 0.0), ("said", 1, 0.06), ("said", 5, 0.14), ("twelve", 5, 0.30), ("blocks", 3, 0.52),
-             ("blocks", 7, 0.78), ("blocks", 11, 0.95), ("end", 0, 1.0)]
+SQ09_KEYS = [("start", 0, 0.0), ("twelve", 0, 0.06), ("twelve", 3, 0.14), ("blocks", 1, 0.30), ("blocks", 4, 0.52),
+             ("blocks", 8, 0.78), ("blocks", 11, 0.95), ("end", 0, 1.0)]
+#   THE PREVIEW REVIEW (Dec 3, minor): the tilt started on "said" + 1 = 415, the frame the piston began its 2-tick
+#   push (415-417), so the one block it lifts was only seen through the tilt's motion blur. Now the low frame holds
+#   (the drift only) through the push and the tilt leaves on "twelve" 418, 3 frames later, reaching the same top by
+#   the same frame ("blocks" + 11 = 435, 95 %) in 17 frames instead of 20 (the old keys' fractions on the old
+#   frames, scaled 17/20 from 418: 421 0.14, 425 0.30, 428 0.52, 432 0.78). Was: [("start", 0, 0.0), ("said", 1,
+#   0.06), ("said", 5, 0.14), ("twelve", 5, 0.30), ("blocks", 3, 0.52), ("blocks", 7, 0.78), ("blocks", 11, 0.95),
+#   ("end", 0, 1.0)]
 SQ10_CAM = dict(pos=(-0.8, 3.4, 0.6), target=(-3.7, 7.8, 2.3), pos1=(-0.98, 3.68, 0.6),
                 target1=(-3.75, 7.85, 2.3), lens=16.0, fstop=4.0)
 KAI_LAP = [(3.38, -1.3), (3.45, 0.6), (3.25, 2.95), (1.4, 3.95), (-2.6, 3.95), (-4.5, 1.6), (-4.55, -3.0),
@@ -657,7 +664,8 @@ def sq09_lifts(st, s, C, nar):
     NOW: SQ09_CAM 18 mm f/4 low from the east-south-east (0.6, 7.2, 0.5), timed by SQ09_KEYS (_ease, on the
       words): a slow drift to "said" + 1 = 415 (6 %: the flip in the low frame), the tilt up the column from the
       lever's change, through "twelve" (30 % by 423) and "blocks" (52 % by 427), 95 % by "blocks" + 11 = 435,
-      settled on the top against the sky by the cut (peak 92 degrees a second at 421; the old film's 79). RE-VOICED:
+      settled on the top against the sky by the cut (peak 92 degrees a second at 421; the old film's 79) [SINCE THE
+      PREVIEW REVIEW the drift runs to "twelve" 418 and the tilt leaves there: see below]. RE-VOICED:
       the old keys were absolute frames (520..627): on the new frames the camera was dead still and the column's top
       never came in; the tilt has 20 frames now, not 27. Steve at COLUMN_STEVE (the south-west foot) facing the
       piston; the narrator at LEVER_NARRATOR behind the lever's pier facing south onto it (his face to the lens).
@@ -681,6 +689,18 @@ def sq09_lifts(st, s, C, nar):
       (The old film's: legday_sq_sq09_lifts_557 / _610_zones.png.)
       FIX PASS: out/test/legday_sqfx_sq09_lifts_402_zones.png (the idle stretch): Steve x 20-31 %, the narrator x
       72-80 %, both y 46-51 %; palette all ok. Motion (step 2): as before, with the arm bob in 369-413.
+    THE PREVIEW REVIEW (Dec 3, motion lens, minor, CONFIRMED on the preview: out/test/check_legday_review_motion/
+      sq09_push.png, frames 413-419): the tilt left on "said" + 1 = 415, the frame the piston began its 2-tick push
+      (415-417), so the one block it lifts was seen only through the tilt's blur (frame difference 6.9 -> 11-16.5 on
+      416-422). FIXED (SQ09_KEYS): the low frame holds (6 % drift) through the push, the tilt leaves on "twelve" 418
+      and reaches the same 95 % by "blocks" + 11 = 435 in 17 frames (was 20; the old fractions scaled 17/20: 421
+      0.14, 425 0.30, 428 0.52, 432 0.78; the peak tilt speed about 1.25 x the old 92 degrees a second). NOW: the
+      flip 414-415, the column rising with the piston's shaft under it 416-417 in the still frame, the tilt 418-435,
+      the top against the sky 432-438. MEASURED: stills (540x960, 16 samples, looked at) out/test/legday_review_fix_
+      sq09_lifts_417 / _435[_zones].png (the shaft under the risen column, both heroes in frame; the top against the
+      sky); palette_check @417: stone G/R 0.93, planks s 0.50, Steve x 19-31 % and the narrator x 70-80 %, y 49-54 %,
+      both 100 % inside: all pass. Previews: render.py 360x640_8spp 369-438 re-rendered (all 70: the curve moves
+      every frame slightly); in the new preview mp4 (looked at, 413-439) the push is sharp on 416-417.
     """
     f0, f1 = s.frame_start, s.frame_end
     piston = (-3.5, 9.5, 0.7)

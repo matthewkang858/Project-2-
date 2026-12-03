@@ -31,6 +31,8 @@ OUT = os.path.join(ROOT, "out", "test")
 def _session(sky, sets):
     """Build the film with `sky`, after applying the overrides to films.lavachicken_farm."""
     import importlib
+
+    import bpy  # noqa: F401  (mathutils, which the film's modules import, comes with bpy)
     mod = importlib.import_module("films.lavachicken_farm")
     for spec in sets or ():
         name, expr = spec.split("=", 1)

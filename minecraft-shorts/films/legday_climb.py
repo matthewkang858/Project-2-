@@ -49,7 +49,8 @@ game's half-step heights (front half k + 0.5, back half k + 1). WALKING UP: Play
 speed along the 3D line, so half-step nodes either float the feet between treads (the set's paths "stair_climb" /
 "stair_ramp": up to a quarter or half block) or stall at every riser. The stubs walk the straight ramp (slope 1,
 within a quarter block of every tread) and key the root's delta_location z per frame to put the feet exactly ON the
-treads (_on_treads: a half-block pop in one frame at each riser, as the game steps up). Keep it or do better.
+treads (_on_treads: the game's half-block step-up at each riser, DRAWN as the game draws an observed player: a
+2-frame ramp, STEP_LERP; until the preview review a pop in one frame). Keep it or do better.
 Anchors stair_foot (-0.5, 26.3), stair_top (-0.5, 44.75, 18), wall_top_south.
 The shelf: planks at (0, 46..57, 17) two blocks out from the face, anvils on them at (0, y, 18): the lead's SHELF
 puts eight of the day set (planks 3..10) on it in cl11 / cl12 and eight of the DUSK set in cl22 / cl23 (do not st.use
@@ -218,6 +219,38 @@ THE INTEGRATION CHECK (Dec 3, the independent check of the lead's pass, score 8.
   stride behind (a 40-px figure; his place is continuous: feet y 35.94 -> 36.06).
   (2) tp13 (films/legday_top.py). (3) these docstrings: the 30 mm framing is now named a step that was tried, the
   insert's docstrings say 27 mm and the measured box.
+THE PREVIEW REVIEW (Dec 3, after the whole-film preview at 360x640 / 8 samples was watched at speed with the music;
+  motion lens major, viewer lens minor; CONFIRMED on the code and the build): _on_treads keyed the root's
+  delta_location z CONSTANT, so each half-block step-up happened between two frames while INSERT_CAM / LEGS_CAM move
+  linearly: in the frame the climber slid down for 3 frames and snapped up in 1, a 6 Hz sawtooth (the reviewer's
+  track of Kai's hair on the preview: -63 to -69 px of 640 in one frame on 478, 482 ... 502; the build: 9.6 % of the
+  frame's height for Kai in cl11_anvil, 6.5 % Kai / 5.9 % Steve in cl12), the most visible motion of the inserts,
+  right on "carry twelve anvils" and both "They call it leg day". THE GAME never draws a step-up as a jump: an
+  observed player is interpolated (LivingEntity's SteppedInterpolationHandler, EntityType.updateInterval = 2 ticks
+  for players). FIXED (every climber of the six shots: one function, so the repeats stay exact): the feet are keyed
+  per frame at tread_height(p, f), the trailing mean of the stepped height over STEP_LERP = 3 frames (a 2-frame ramp
+  per half step: 1/3, 2/3, all), LINEAR between the keys (the motion blur sees the ramp). The drawn feet lag up to
+  1/3 block (then 1/6) under the new tread on the 2 frames after each step, as the game shows; tools/legday_climb_check
+  now checks the feet at that drawn height (largest gap 0.0000, at most 0.333 under the real tread, never above it)
+  and both checks measure "inside a block" from the game position (the tread). MEASURED (the reviewer's probe
+  tools/check_legday_review_motion_steps on the new build, worst frame-to-frame jump of the head in the frame):
+  cl11_anvil Kai 9.6 -> 2.7 %, cl12 Kai 6.5 -> 1.9 %, Steve 5.9 -> 1.8 %, cl11_climb 0.9-1.4 % (was 1.4-2.0).
+  tools/legday_climb_check and tools.legday_state: 0 failures on both skies; the repeats 0.00001. Previews of all
+  six shots re-rendered at 360x640 / 8 (render.py: 474-559, 1011-1098); stills (540x960, 16 samples, looked at)
+  out/test/legday_review_fix_cl11_anvil_487 / _499, cl12_legday_536, cl22_anvil_1024, cl23_legday_1075[_zones].png.
+  palette_check: cl11_anvil @487 the anvil 97 %, 'kai' 100 % inside; cl22_anvil @1024 (dusk, G/R 0.96) the anvil
+  94 %, 'kai' 100 %; cl12 @534 / @539 ("leg" / "day") 'legs' 100 %, @536 84 % (Kai's back foot at y 64 %, as before
+  the change: 62-65 % on 536); cl23 @1075 'legs' 84 %: all pass. On the new preview mp4 (Kai's hair tracked on every
+  frame, scratchpad rvfix/bob.py): the largest frame-to-frame jump is 2.8 % of the height in cl11_anvil (was 5.2-7.7
+  % up in one frame every 4) and 2.1 % in cl22_anvil (was 9.8-10.9 %), apart from the fade in from the dip (1015).
+  THE DUSK LOOK (viewer lens minor: the dusk inserts read as the gold ones underexposed, no lantern light): ACCEPTED
+  AS IT IS. The fix asked for a wall lantern at tread height just outside the frame; in the game a lantern only
+  stands on a block or hangs under one (no wall mount: the face lanterns hang under corbels, FACE_LANTERNS), the stair
+  is one block wide with open air on its east side and a lantern on a tread would block the climb, so a game-true
+  one would need a new corbel in the frame of the wides and of the road shots; the two face lanterns over the
+  insert's stretch, (-1, 31, 9) and (-1, 37, 14), already burn at the dusk level DUSK_LIGHTS 1.4, which is not
+  raised (lit stone beside a lantern sits on palette_check's limit). The wides on both sides (cl22_dusk, tp24) carry
+  the indigo / pink dusk; the close shots are readable (luma about 80 on the preview).
 THE ANVILS IN HAND: whole in the morning (C.carry_anvil(p)), CHIPPED at dusk (C.carry_anvil(p, dusk=True)): the
   dusk anvils are the same ones that fell (legday_common THE CHIPPED ANVILS); the shelf's dusk set is chipped too.
 TAGS (twins): steve / kai / zuri / ari _cl (cl11), _cl2 (cl12), _cl3 (cl22), _cl4 (cl23); kai_cl5 (cl11_anvil),
@@ -323,7 +356,8 @@ LEGS_TRIM = 4                 # THE RE-VOICE: cl12 / cl23 are the legs take's fr
 # this lens), the lit treads and the wall face behind him. Its path is a straight line along the anvil's mean path
 # (a fit over 474-505: from (-0.12, 32.45, 6.25), 0.1185 north and 0.111 up a frame) at a fixed offset (2.55 east,
 # 1.15 north, 1.15 up: 3.0 blocks; aim 0.1 west, 0.05 south, 0.05 above the anvil), 27 mm: the stair's half-block
-# step-ups (the game's) bob him 20 % of the frame's height, so head and anvil cannot both stay clear of the top
+# step-ups (the game's; drawn as a 2-frame ramp since the preview review, STEP_LERP, not a one-frame pop: the head
+# jumps 2.7 % of the frame at worst, was 9.6) bob him 20 % of the frame's height, so head and anvil cannot both stay clear of the top
 # icons and the caption band on every frame at a bigger scale: at 30 mm (aim 0.05 below) the top of his hair reached
 # y 3.6 % and palette_check found 'kai' 60 % inside on 499; at 27 mm the hair's top is at 9.4 % at worst (4 frames
 # under 13 %), the anvil's foot at 65.7 % at worst (4 frames over 62 %, none on a word), the anvil 19-27 % of the
@@ -359,22 +393,42 @@ def _ramp_z(y):
     return (y - LS.STAIR_Y0) + 0.25
 
 
+STEP_LERP = 3                 # THE PREVIEW REVIEW (Dec 3): the game DRAWS an observed player's half-block step-up
+#                               interpolated, never as a jump: LivingEntity's SteppedInterpolationHandler over
+#                               EntityType.updateInterval = 2 ticks for players (2.4 frames at 24 fps). Modelled as
+#                               the trailing mean of the stepped height over STEP_LERP frames (f, f - 1, f - 2): each
+#                               half-block step is a 2-frame ramp (1/3, 2/3, all of it), the feet up to 1/3 block
+#                               (then 1/6) below the new tread on the two frames after it, as the game shows. 1 = the
+#                               old one-frame pop (a 6 Hz sawtooth of the head under a smooth tracking camera).
+
+
+def tread_height(p, f, lerp=None):
+    """The height the game DRAWS a stair climber's feet at on frame f: the trailing mean over `lerp` (STEP_LERP)
+    frames of the stepped height (LS.stair_z on the stair's treads; the walk's own z off it)."""
+    n = STEP_LERP if lerp is None else int(lerp)
+    hs = []
+    for k in range(max(1, n)):
+        pos = p.pos_at(f - k)
+        hs.append(LS.stair_z(pos.y) if LS.STAIR_Y0 <= pos.y <= LS.STAIR_Y0 + LS.STEPS else pos.z)
+    return sum(hs) / len(hs)
+
+
 def _on_treads(p, f0, f1):
-    """Put the feet of a player walking the straight ramp exactly ON the treads: the root's delta_location z
-    (unused by the engine) keyed CONSTANT on every frame to LS.stair_z(y) - the ramp's z. The step up is a pop of
-    half a block in one frame, as the game's step-up (the player's position, not his legs). Back to 0 after f1."""
+    """Put the feet of a player walking the straight ramp ON the treads as the game draws him: the root's
+    delta_location z (unused by the engine) keyed on every frame to tread_height(p, f) - the ramp's z, LINEAR
+    between the per-frame keys (the motion blur sees the ramp too). The game's step-up (the player's position, not
+    his legs) is a half-block jump of the server position, drawn over 2 ticks (STEP_LERP; until the preview review a
+    pop in one frame, keyed CONSTANT). Back to 0 after f1."""
     root = p.root
     for f in range(int(f0), int(f1) + 1):
-        pos = p.pos_at(f)
-        dz = LS.stair_z(pos.y) - pos.z if LS.STAIR_Y0 <= pos.y <= LS.STAIR_Y0 + LS.STEPS else 0.0
-        root.delta_location[2] = dz
+        root.delta_location[2] = tread_height(p, f) - p.pos_at(f).z
         root.keyframe_insert("delta_location", index=2, frame=f)
     root.delta_location[2] = 0.0
     root.keyframe_insert("delta_location", index=2, frame=int(f1) + 1)
     for fc in shots.fcurves_of(root):
         if fc.data_path == "delta_location":
             for kp in fc.keyframe_points:
-                kp.interpolation = "CONSTANT"
+                kp.interpolation = "LINEAR"
 
 
 def _climbers(C, s, tag, cast, frames, trim, dusk, side=None):

@@ -2,14 +2,14 @@
 
     $BPY -m tools.legday_state [--sky gold]          # every check of THE WORLD STATE (films/legday_common.py); exit
                                                      # 1 when one fails. One build (about 7 s).
-    $BPY -m tools.legday_state --only 1,8,11 [--step 6]   # only these checks (numbered 1-12 in the code: 10, the
+    $BPY -m tools.legday_state --only 1,8,11 [--step 6]   # only these checks (numbered 1-13 in the code: 10, the
                                                      # bodies inside blocks, and 11, the repeats, take the time on a
                                                      # loaded machine); --step: check 10's sampling (default 3)
 What it checks: the crush of rd19 (all five struck and killed, the captain's feet on the landing frame inside the
 march window), the drops within the game's 1.35-block toss of the captain's feet and Steve's rd21 place out of
 pick-up reach, the planks out / in / out again (armed, after rd19's retraction, after the lead's re-arm inside the
-dip), the twelfth piston invisible before tp13, its plank seen from tp13's first frame in front of the gap and
-pushed out onto the arm on "put", the twelfth anvils (day and dusk) appearing ON their frames and staying, the
+dip), the twelfth piston invisible before tp13, its plank hidden to tp13's end and on its arm from tp14's first
+frame (pulled back by rd19 like the others), the twelfth anvils (day and dusk) appearing ON their frames and staying, the
 dust power (15 by the lever) and the lever's state across the film, the shelf per shot (which anvils each shot
 shows); THE CHIPPED ANVILS (the landed day set = CHIPPED = the dusk set's chipped_anvils; every anvil in hand
 whole in the morning, chipped at dusk); THE PATROL CLOCK (every patrol twin at
@@ -19,7 +19,8 @@ frames; the landed anvils' cells count as empty before the landing); the story's
 frontal (sq08: both bodies within 20 degrees of the lens from "arms" to "four"), the leg-day legs (swing 50 degrees
 or more, a stair step every 7 frames or more), cl22 = cl11 and cl23 = cl12 frame for frame (and the lead's inserts
 cl22_anvil = cl11_anvil, 3 frames later in their take: aligned at their ends); the square's stones
-(stone 1 on the game's clock, stone 2 begun and never broken). Prefix with
+(stone 1 on the game's clock, stone 2 begun and never broken); tp18 shows no part of the row (13: the preview review,
+Dec 3: after the lever the game would drop the anvils at once; the film drops them in rd19). Prefix with
 `nice -n 15 timeout 290`.
 """
 import math
@@ -36,7 +37,7 @@ def main(argv):
     import argparse
     ap = argparse.ArgumentParser(prog="tools.legday_state")
     ap.add_argument("--sky", default="gold")
-    ap.add_argument("--only", default="", help="comma-separated check numbers (1-12) to run; default: all")
+    ap.add_argument("--only", default="", help="comma-separated check numbers (1-13) to run; default: all")
     ap.add_argument("--step", type=int, default=3, help="check 10 samples every STEP frames (default 3)")
     args = ap.parse_args(argv)
     only = {int(x) for x in args.only.split(",") if x.strip()}
@@ -115,21 +116,21 @@ def main(argv):
               % (not seen_before, seen_after))
         pl12 = C.row.blocks[11]
         pobs = pl12.objects if isinstance(pl12.objects, list) else pl12.objects()
-        t14 = T["tp14_why"]                           # (the integration check, Dec 3: the story's fallback "show
-        #                                               the twelfth piston already carrying its plank": the plank in
-        #                                               front of the gap from tp13's first frame, pushed out to its
-        #                                               spot on the arm by the twelfth piston's extension on "put")
-        f_put = [f for w, f in t13.words if w.strip(".,!?").lower() == "put"][0]
-        check(hidden(pobs[0], t13.frame_start - 1) and not hidden(pobs[0], t13.frame_start)
-              and not hidden(pobs[0], t13.frame_end) and not hidden(pobs[0], t14.frame_start),
-              "the twelfth plank: hidden before tp13, seen from its first frame (%d) on" % t13.frame_start)
-        for f, x_want, why in ((t13.frame_start, -1.0, "in front of the gap (the head's cell) on tp13's first frame"),
-                               (f_put, -1.0, "still in front of the gap on 'put' (%d), the piston placed behind it"
-                                % f_put),
-                               (f_put + 3, 0.0, "pushed out to its spot on the arm by 'put' + 3"),
-                               (t14.frame_start, 0.0, "on its arm on tp14's first frame")):
-            x = pos(pobs[0], f)[0]
-            check(abs(x - x_want) < 0.02, "the twelfth plank at x %.2f on frame %d: %s" % (x, f, why))
+        t14 = T["tp14_why"]                           # (THE PREVIEW REVIEW, Dec 3: back to the lead's re-stage: the
+        #                                               green face of the twelfth piston bare at the arm's end from
+        #                                               "put" to the cut; its plank goes on between tp13 and tp14, the
+        #                                               story's fallback "cut the plank placing")
+        check(hidden(pobs[0], t13.frame_start) and hidden(pobs[0], t13.frame_end)
+              and not hidden(pobs[0], t14.frame_start),
+              "the twelfth plank: hidden to tp13's last frame (%d), there from tp14's first (%d)"
+              % (t13.frame_end, t14.frame_start))
+        x = pos(pobs[0], t14.frame_start)[0]
+        check(abs(x - 0.0) < 0.02, "the twelfth plank at x %.2f on tp14's first frame %d: on its arm (x 0)"
+              % (x, t14.frame_start))
+        f_rel = C.release_frame()
+        x1 = pos(pobs[0], f_rel + 4)[0]
+        check(abs(x1 + 1.0) < 0.02, "the twelfth plank at x %.2f on %d: pulled back by rd19's retraction (x -1)"
+              % (x1, f_rel + 4))
     if run(4):
         # 4. the twelfth anvils appear ON their frames and stay
         for shot, anvil, nxt in (("tp14_why", C.anvils[11], "rd15_pillagers"),
@@ -229,8 +230,13 @@ def main(argv):
                     if crush and name in crush["struck"] and f >= land:   # crushed: the body lies under its anvil (the
                         continue                                          # game draws the dying mob through the block)
                     p = root.matrix_world.translation
+                    base = p.z                                # the game position: on the wall's stair the tread
+                    if (LS.STAIR_X <= p.x < LS.STAIR_X + 1 and LS.STAIR_Y0 <= p.y <= LS.STAIR_Y0 + LS.STEPS):
+                        base = max(p.z, LS.stair_z(p.y))      # (the climbers' DRAWN feet lag up to 1/3 block under it
+                        #                                       for 2 frames after a step-up: the game's interpolation
+                        #                                       of an observed player, legday_climb STEP_LERP)
                     for h in (0.15, 0.9, 1.5):
-                        q = (p.x, p.y, p.z + h)
+                        q = (p.x, p.y, base + h)
                         cell = tuple(int(math.floor(v)) for v in q)
                         if cell in strip and f < land:
                             continue
@@ -315,6 +321,38 @@ def main(argv):
         check(s2.stage_at(r2.frame_end) >= 0 and s2.stage_at(r2.frame_end + 1) == -1 and s2.there_at(T["tp24_reloading"]
               .frame_end), "sq02: stone 2 begun (stage %d on %d), its cracks cleared on %d, never broken"
               % (s2.stage_at(r2.frame_end), r2.frame_end, r2.frame_end + 1))
+    if run(13):
+        # 13. THE PREVIEW REVIEW (Dec 3): tp18 must not show the row. In the game the sticky pistons retract within 2
+        # ticks of the dust going dark (795) and the anvils fall at once; the film retracts them in rd19 on "pulled"
+        # 836 (the overlapping action of the cut), so no anvil, plank or piston of C.row may be inside tp18's frame
+        # (its camera as rendered, every frame, every corner of every visible row mesh, both sets of anvils)
+        from bpy_extras.object_utils import world_to_camera_view
+        from mathutils import Vector
+        r18 = T["tp18_lever"]
+        row = []
+        for i in range(12):
+            for part, label in ((C.row.pistons[i], "piston"), (C.row.blocks[i], "plank")):
+                obs = part.objects if isinstance(part.objects, list) else part.objects()
+                row += [("%s %d" % (label, i + 1), o) for o in obs if o.type == "MESH"]
+            for a in (C.anvils[i], C.anvils_dusk[i]):
+                row += [("anvil %d" % (i + 1), o) for o in a.objects() if o.type == "MESH"]
+        seen = {}
+        for f in range(r18.frame_start, r18.frame_end + 1):
+            scene.frame_set(f)
+            cam = scene.camera
+            for label, o in row:
+                if o.hide_render:
+                    continue
+                for corner in o.bound_box:
+                    v = world_to_camera_view(scene, cam, o.matrix_world @ Vector(corner))
+                    if v.z > 0.0 and 0.0 <= v.x <= 1.0 and 0.0 <= v.y <= 1.0:
+                        seen.setdefault(label, []).append(f)
+                        break
+        for label, fs in sorted(seen.items()):
+            check(False, "tp18: %s inside the frame on %s (the row must not be seen after the lever: the game would "
+                  "drop it at once)" % (label, _ranges(fs)))
+        check(not seen, "tp18_lever: no anvil, plank or piston of the row inside the frame on %d-%d (%d row meshes, "
+              "every frame)" % (r18.frame_start, r18.frame_end, len(row)))
     print("[legday_state] %d failure(s)" % len(bad))
     return 1 if bad else 0
 

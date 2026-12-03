@@ -25,26 +25,49 @@ the build, and each shot's docstring has a THE REVIEW (fix pass) section:
   tp24  minor fixed: both heads move from frame 1 (Steve's eyes down to the plank 1099-1103, the narrator's from
         Steve to the plank 1099-1106); everything from "call" on is unchanged
   tp14  no finding, no change.
+THE PREVIEW REVIEW (Dec 3, the whole film watched at 360x640 / 8 samples with the voice and the music; each finding
+confirmed on the preview frames and the build; each shot's docstring has a THE PREVIEW REVIEW section):
+  tp13  viewer MAJOR fixed: the integration check's plank in front of the gap hid the green face for the whole shot
+        (0 slime-green pixels in the hand and gap region of the preview, 3142 on the lead's bare-arm still at 590):
+        "I put a sticky piston" showed a plank lurching at the lens. Back to the lead's re-stage: TP13_CAM =
+        TP13_CAM_PRE_PLANK, the green face bare at the arm's end from "put" to the cut; the plank goes on between
+        tp13 and tp14 (tp14 shows it from its first frame: the story's fallback "cut the plank placing"); rd19 shows
+        the planks held out on their arms
+  tp18  motion MAJOR fixed: TP18_CAM from the WEST (32 mm): the narrator's face and thin arm, the lever, the dust
+        leaving the pier going dark on 795, and NO part of the row in the frame (tools.legday_state check 13): the
+        north-west camera showed the twelve anvils still armed for 24 frames after the lever went off (a dud lever
+        to anyone who plays: the game drops them within 2 ticks; the film drops them in rd19 on "pulled")
+  tp24  viewer minor: ACCEPTED AS IT IS (measured: his face cannot reach 60 px with the last anvils inside the
+        safe area; see tp24's docstring); rd21's acceptance no longer leans on "his face is big in tp24".
+THE SECOND PREVIEW REVIEW (Dec 3, the whole film again with the music; viewer and sync lenses, both minor,
+confirmed on the preview frames and the build; tp13's and tp18's docstrings have a THE SECOND PREVIEW REVIEW section):
+  tp13  the bare green face sat on the caption band (green to y 62.8 %, "sticky" / "piston" from 62.7 %): TP13_CAM =
+        TP13_CAM_R2, aimed 0.4 lower (target z 16.55): the green y 46-59 %, the twelfth 100 % inside @590
+  tp18  after the flip the lens saw the crown of his head (face 75-79 degrees off the lens, pitch included, 794-821):
+        no glance down the handle; his eyes come UP to a point just below the lens over 799-807 (TP18_LOOK_OUT), his
+        face 22 degrees off the lens from 807 to the cut ("lever" 805: 29)
 
 THE SEQUENCE NOW
   tp13  from east of the twelfth gap, out over the road: the narrator CROUCHED ON PISTON 11'S HEAD east of the gap
         (the lead's re-stage, Minecraft truth), placing the twelfth sticky piston on "put" (581) looking west into
-        the gap, BEHIND the twelfth plank that stands in front of the gap from frame 1; its arm shoots out beside
-        him TOWARD the lens and pushes the plank out onto its spot over the road (581-583: the story's fallback "show
-        the twelfth piston already carrying its plank; he only places the green-faced piston behind it"); he turns
-        out over the road and looks back along the row; a slow push and pan, aimed 0.6 lower since the plank is in it
+        the gap; its arm shoots out beside him TOWARD the lens, its slime-green face bare at the arm's end to the cut
+        (THE PREVIEW REVIEW: back to the lead's re-stage; the plank goes on between tp13 and tp14, the story's
+        fallback); he turns out over the road and looks back along the row; a slow push and pan
   tp14  from the east over the road, above the shelf: the eleven anvils on their planks across the frame, Steve
         walking in along the wall top, setting the twelfth on the bare plank ON "why" (622) and walking back; the
         narrator at the lever watching him all shot (tp24 repeats this angle and this action at dusk)
-  tp18  the lever big, from past the wall top's north-west corner, aimed down the wall top: the narrator
-        three-quarter at the left, his thin arm on the handle, the click on "flipped" (794), the lever's swap and the
-        WHOLE lit dust line dark on 795, the line running up the middle of the frame with the lanterns beside it; NO
-        patrol in the frame (the clock cannot be shown here truthfully above the caption band: see tp18's docstring)
+  tp18  the lever big, from the WEST over the wall top's back edge (THE PREVIEW REVIEW): the narrator's face to the
+        lens behind the lever, his thin right arm on the handle, the click on "flipped" (794), the lever's swap and
+        the lit dust leaving the pier dark on 795 (the whole line goes dark in the game; the frame holds its first
+        blocks, running out at the right edge above the caption band); NO part of the row in the frame (it is still
+        armed until rd19's "pulled": the overlapping action of the cut) and NO patrol (see tp18's docstring); his
+        eyes on the handle through the click, then UP to just below the lens on "one lever" (799-807, held)
   tp24  the lead's east camera with a longer push: the chipped row on its planks, Steve setting the twelfth on
         "call" (1104) and walking off, the narrator's right hand rising to the lever on "reloading" (1110) and staying
         there, his torch-lit face, a last look down at the empty road; hold, then black (1165-1170)
   Screen direction: tp13 and tp14 both from the road side (east), 45-60 degrees apart; tp18 from the back (west)
-  side of the wall top, after the cows (pn17) and before the road (rd19); tp24 from the east, the angle of tp14.
+  side of the wall top (since the preview review straight from the west, facing him), after the cows (pn17) and
+  before the road (rd19); tp24 from the east, the angle of tp14.
 TOOLS: tools/legday_top_probe.py (one build: every head in the frame with face px and angle, the lever's handle and
   the hands' distance to it, st.hero's boxes, the wall's named points, static camera variants and quick stills into
   the scratchpad); tools/legday_top_palette.py (palette_check on a still already rendered at 540x960 / 16 samples,
@@ -145,15 +168,24 @@ WALK_TAIL = 0.26          # blocks a walking player slides after the input is re
 # (THE RE-VOICE: the shot is 46 frames, was 69; the approved push and pan (0.52 block, 0.72 of aim) over 46 frames
 # would run 1.5 x the approved speed per frame, so the move is 0.8 of it: 1.2 x the approved speed, the framings on
 # "put" and on the plank within about 0.1 block of the approved ones)
-TP13_CAM = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.03, 16.35), pos1=(3.42, 60.12, 20.18),
-                target1=(-1.876, 56.526, 16.35), lens=26.0, fstop=4.0)    # (the lead's re-stage: aimed 0.6 further
+TP13_CAM_PLANK = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.03, 16.35), pos1=(3.42, 60.12, 20.18),
+                      target1=(-1.876, 56.526, 16.35), lens=26.0, fstop=4.0)    # (the lead's re-stage: aimed 0.6 further
 #                                                                            south, the narrator now east of the gap;
 #   the integration check (Dec 3): aimed 0.6 lower (z 16.95 -> 16.35, a 4.5 degree tilt down) since the twelfth plank
 #   is in the shot (in front of the gap, then pushed out on its arm): at 16.95 its front face reached y 73 % on 590
 #   (the caption band 62-72 %); scouted 16.95 / 16.5 / 16.2 and a camera 0.5 higher (out/test/legday_chkfix_tilt_
 #   tp13_sticky_569 / _590 _v0.._v3[_zones].png): 16.35 keeps the narrator's head under the top icons)
+#   (TP13_CAM_PLANK is that camera, kept: THE PREVIEW REVIEW (Dec 3) went back to the bare green face, so the shot
+#   is TP13_CAM again = the lead's re-stage, TP13_CAM_PRE_PLANK)
 TP13_CAM_PRE_PLANK = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.03, 16.95), pos1=(3.42, 60.12, 20.18),
                           target1=(-1.876, 56.526, 16.95), lens=26.0, fstop=4.0)   # the lead's re-stage (bare arm)
+# THE SECOND PREVIEW REVIEW (Dec 3, viewer + sync, minor): with the bare face back, its lower rim sat ON the caption
+# band (the green to y 62.8 %, the tops of "sticky" / "piston" at 62.7 %) on 586-605; the narrator's hair had 10 %
+# of headroom above the top icons. Aimed 0.4 lower (target z 16.95 -> 16.55, a 2.7 degree tilt down; pos, pos1,
+# the lens and the push unchanged): the picture rises about 4 % (see tp13's docstring, THE SECOND PREVIEW REVIEW)
+TP13_CAM_R2 = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.03, 16.55), pos1=(3.42, 60.12, 20.18),
+                   target1=(-1.876, 56.526, 16.55), lens=26.0, fstop=4.0)
+TP13_CAM = TP13_CAM_R2     # the green face bare from "put" to the cut, above the caption band
 TP13_CAM_DIRECTOR = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.63, 16.95), pos1=(3.42, 60.12, 20.18),
                          target1=(-1.876, 57.126, 16.95), lens=26.0, fstop=4.0)   # the top director's (place_12th)
 TP13_CAM_APPROVED_END = dict(pos1=(3.35, 60.05, 20.15), target1=(-1.95, 57.25, 16.95))   # the old voice's end
@@ -186,11 +218,31 @@ TP18_CAM_FIRST = dict(pos=(-3.75, 63.4, 20.5), target=(-1.3, 58.0, 18.0), pos1=(
 # (THE REVIEW, the fix pass: aimed 24 degrees east of south, the dust's vanishing point fell off the right edge and 53 %
 # of the lit dust lay at x > 82 %. Now a little further north and higher, aimed down the wall top, 24 mm: the line runs
 # up the middle of the frame from the pier, the lanterns along it; the same push (0.2, -0.4, -0.15))
-TP18_CAM = dict(pos=(-3.4, 63.8, 21.0), target=(-1.8, 57.9, 17.9), pos1=(-3.2, 63.4, 20.85),
-                target1=(-1.85, 57.9, 17.9), lens=24.0, fstop=2.8)
+TP18_CAM_FIX = dict(pos=(-3.4, 63.8, 21.0), target=(-1.8, 57.9, 17.9), pos1=(-3.2, 63.4, 20.85),
+                    target1=(-1.85, 57.9, 17.9), lens=24.0, fstop=2.8)   # the fix pass's (the line up the middle)
+# THE PREVIEW REVIEW (Dec 3, major): from the north-west the shelf stood beyond him on the left, twelve anvils on
+# their planks in plain view for the 24 frames after the lever went off (797-821): in the game the sticky pistons
+# retract within 2 ticks of the dust going dark and the anvils drop at once, so the lever read as a dud; the row
+# answers only in rd19 ("pulled" 836, the overlapping action of the cut), so the row must not be in this frame.
+# From the WEST, over the wall top's back edge, 3.6 above the walkway, looking east and down at the lever and his
+# face (he stands east of it facing west: the lens is in front of him; his right arm on the handle seen beside his
+# body), 32 mm: the shelf lies 3-5 blocks behind his right shoulder and out of the frame's right edge on every
+# frame (tools.legday_state check 13); the dust leaves the pier toward the right edge above the caption band (lit
+# 15 .. dark on 795); a slow push of 0.3 block along the look (ease_out). Scouted: scratchpad rvfix/t18a-d.
+TP18_CAM = dict(pos=(-5.2, 59.2, 22.5), target=(-2.3, 60.0, 18.35), pos1=(-5.03, 59.247, 22.257),
+                target1=(-2.3, 60.0, 18.35), lens=32.0, fstop=2.8)
 TP18_CAM_LEVER = dict(LC._set_cam("b18"), pos1=(-3.55, 58.05, 20.25))   # the set's b18: the lever big, NO patrol
 TP18_PREROLL = 2          # efe_tp3 placed 2 frames before the cut: "flipped" is only 4 frames into the shot now
-TP18_DROP_EASE = 16       # the glance down the handle after the flip: t + 5 .. t + 21 (over "one lever")
+TP18_DROP_EASE = 16       # (UNUSED since THE SECOND PREVIEW REVIEW: the glance down the handle, t + 5 .. t + 21)
+# THE SECOND PREVIEW REVIEW (Dec 3, viewer, minor): the glance down the handle pitched his head 28-33.5 degrees down
+# under a lens 37 degrees above his eyes: from 794 to the cut his face was 75-79 degrees off the lens (pitch
+# included; the probe's 33-45 was the yaw alone) and "one lever" showed the crown of his purple head. NOW his eyes
+# stay on the handle through the click and the dust going dark (794-798), then come UP to a point just below the
+# lens (TP18_LOOK_OUT: west, 1 block above his eyes; the lens is 2.6 above): t + 4 .. t + 12 (799-807), held to
+# the cut: his face 20-25 degrees off the lens on "lever" and after (not into the lens: no wink at the viewer)
+TP18_LOOK_OUT = (-5.2, 59.2, 20.6)
+TP18_LIFT_AT = 4          # frames after the lever's swap (t = 795): the lift starts on 799
+TP18_LIFT_EASE = 8        # ... and arrives on 807 ("lever" 805 spoken to about 813)
 # tp24: from the EAST, over the road, looking back WNW and down at the row: every anvil of the re-armed row reads as
 # standing on its plank, receding to the narrator at the lever (out/test/legday_scout_tp24_*): the row is the hero
 TP24_CAM = dict(pos=(5.9, 50.6, 20.6), target=(-1.6, 58.4, 16.7), pos1=(5.1, 52.0, 20.7),
@@ -286,8 +338,8 @@ def tp13_sticky(st, s, C, nar):
       "put" 581       the twelfth sticky piston placed (the green slime face toward the lens for an instant), its arm
                       shooting out at once, BARE (the dust is lit)
       "piston" 590 .. ~599   he sets one oak plank on the end of the arm (C.row.blocks[11].show(f, True), a swing)
-                      (SINCE THE INTEGRATION CHECK: the story's fallback, the plank in front of the gap from frame 1,
-                      pushed out onto the arm by the piston on "put": see THE INTEGRATION CHECK below)
+                      (SINCE THE LEAD'S RE-STAGE, again since THE PREVIEW REVIEW: the story's fallback "cut the plank
+                      placing": the green face bare to the cut, the plank on its arm from tp14's first frame)
       the dust        lit, bright by the lever, duller toward the far end (power 15 .. 2: the set does it)
     SHARED: place_12th. THE WORLD STATE: you key C.row.pistons[11].place / extend and C.row.blocks[11].show here.
     NEIGHBOURS: before, cl12_legday (the legs on the stair); after, tp14_why (Steve brings the twelfth anvil).
@@ -409,6 +461,42 @@ def tp13_sticky(st, s, C, nar):
       palette_check @590: stone G/R 0.94, planks s 0.49, narrator 100 % inside, the twelfth 85 %; @583: the twelfth
       91 %. Previews: render.py 270x480_9spp 560-605 re-rendered (46 frames); strips scratchpad chk_fix/
       strip_tp13_plank.png (576-591, the push) and strip_tp13_ends.png.
+      [REVERTED by THE PREVIEW REVIEW below.]
+    THE PREVIEW REVIEW (Dec 3, the whole film at 360x640 / 8 samples with the voice and the music; viewer lens,
+      MAJOR, CONFIRMED): with the plank in front of the gap the green face was never seen: on the preview "put" shows
+      the twelfth plank lurching toward the lens, motion-blurred (581-584), then a plank with anvil 11 behind it; the
+      held item reads as a small beige-and-grey cube at preview size; the reviewer counted 0 slime-green pixels (G >
+      R + 25, G > B + 25, G > 110) in the hand and gap region on 566-602 against 3142 on the lead's bare-arm still at
+      590 (out/test/check_legday_review_viewer/tp13_green_face_compare.png, which I looked at: the green face square
+      to the lens just above the caption band). It was the only picture of a sticky piston in the film, on "I put a
+      sticky piston", the set-up of the trap; "a plank held out by a piston arm" is shown by rd19 (the planks on
+      their arms with sky between them, 826-836, snapped back on "pulled"). FIXED: back to THE LEAD'S RE-STAGE above:
+      TP13_CAM = TP13_CAM_PRE_PLANK (the integration check's lower aim kept as TP13_CAM_PLANK), no pl12.show here, no
+      pre-film move of C.row.blocks[11] (LegDay.__init__), tp14 shows the plank on its arm from its first frame (the
+      story's fallback "cut the plank placing"; the cut and "Nobody asked why" cover the time); the hero "the twelfth"
+      is the piston. tools.legday_state check 3: the plank hidden on 560 and 605, at x 0 on tp14's 606, pulled back to
+      x -1 by rd19's retraction (840). Stills (540x960, 16 samples, looked at): out/test/legday_review_fix_
+      tp13_sticky_583 / _590[_zones].png (the green face bare at the arm's end from 583, above the caption band).
+      palette_check @590: stone G/R 0.94, planks s 0.49, the narrator x 22-37 % y 25-34 % 100 % inside, the twelfth
+      x 35-77 % y 41-64 % 90 % inside: all pass (as the lead's first run of this framing). Previews: render.py
+      360x640_8spp 560-605 re-rendered (46 frames); in the new preview mp4 (looked at, 558-607) the green face reads
+      from "put" 581 to the cut, and tp14 opens on the plank on its arm.
+      [the camera aimed 0.4 lower by THE SECOND PREVIEW REVIEW below; the numbers above are of TP13_CAM_PRE_PLANK]
+    THE SECOND PREVIEW REVIEW (Dec 3, the whole film again at 360x640 / 8 samples with the music; viewer and sync
+      lenses, minor, CONFIRMED): the bare green face, the film's only sticky piston, sat ON the caption band: on the
+      preview frames the slime green (G > R + 25, G > B + 25, G > 110) ran to y 62.7-62.8 % on 590-605 (my count on
+      the source PNGs 590 / 596 / 600 / 605: y 49.8-62.8 %), the tops of "sticky" / "piston" at 62.7 %, and its wood
+      and pale rim about 1 % lower, behind the tall strokes; palette_check @590 had the twelfth only 90 % inside. The
+      narrator's hair had 10 % of headroom above the top icons. FIXED: TP13_CAM = TP13_CAM_R2, TP13_CAM_PRE_PLANK aimed
+      0.4 lower (target and target1 z 16.95 -> 16.55, a 2.7 degree tilt; pos, pos1, the lens, the focus and the push
+      unchanged; between the two reviewers' 16.7 and 16.55, the lower one so the rim clears the band too).
+      MEASURED (540x960, 16 samples, looked at: out/test/legday_review_fix_tp13_sticky_562 / _580 / _583 / _590 /
+      _600[_zones].png): the green y 46.2-59.1 % on 590 and 46.4-59.2 % on 600 (was 49.8-62.7), its rim to about
+      60 %, the caption band's top 62 % clear of it; the narrator's head box y 19.7-31.0 % over 560-605 (every 3
+      frames, scratchpad r2fix/face3d.py; was 23.8-34.7), the top icons end at 14 %; anvil 11's plank foot at about
+      61 % on 562 (not a hero). palette_check @590: stone G/R 0.94, planks s 0.48, the narrator x 20-37 % y 21-30 %
+      100 % inside, the twelfth x 35-77 % y 37-61 % 100 % inside (was 90 %); @583: the twelfth 100 %, the narrator
+      100 %: all pass. Previews: render.py 360x640_8spp 560-605 re-rendered (46 frames) and the preview re-encoded.
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.actor("efe", "tp")
@@ -424,26 +512,22 @@ def tp13_sticky(st, s, C, nar):
     efe.look_at(f0, (0.5, 49.5, 18.6), ease=f_anvil - 1 - f0)   # ... along it from frame 1, at the far end by "anvil"
     efe.look_at(f_put - 10, GAP12_WEST_FACE, ease=7)       # back into the gap at his side, there before the swing
     p12 = C.row.pistons[11]
-    pl12 = C.row.blocks[11]
-    pl12.show(f0, True)                                    # its plank, in front of the gap since before the film
-    p12.place(f_put, player=efe)                           # his swing on f_put - 1; there ON f_put, behind the plank
-    p12.extend(f_put)                                      # ... and it fires at once (the dust is lit), pushing the
-    #                                                        plank out over the road beside his feet
-    #                                                        THE PLANK (the integration check: the story's
-    #                                                        fallback "show the twelfth piston already carrying its
-    #                                                        plank; he only places the green-faced piston behind
-    #                                                        it"): set before the film in front of the gap (the
-    #                                                        twelfth head's cell, LegDay.__init__), seen from frame
-    #                                                        1; the extension pushes it out to its spot on the arm
-    #                                                        (0, 57, 17) over 581-583.4 (Piston.extend, push "auto")
+    p12.place(f_put, player=efe)                           # his swing on f_put - 1; there ON f_put
+    p12.extend(f_put)                                      # ... and it fires at once (the dust is lit): the arm
+    #                                                        shoots out beside his feet toward the lens, its
+    #                                                        slime-green face BARE at the arm's end to the cut
+    #                                                        (THE PREVIEW REVIEW, Dec 3: the plank in front of it,
+    #                                                        the integration check's version, hid the only sticky
+    #                                                        piston of the film; its plank goes on between tp13
+    #                                                        and tp14: tp14 shows it, the story's fallback)
     efe.hold(None, frame=f_put)                            # the last piston of the stack: his hand empty
-    efe.look_at(f_put + 1, ARM12_END, ease=4)              # following the arm and its plank out (toward the lens)
+    efe.look_at(f_put + 1, ARM12_END, ease=4)              # following the arm out (toward the lens)
     efe.face(f_put + 5, (3.0, 58.6), ease=8)               # turning on the plate to face out over the road (ENE) ...
     efe.look_at(f_put + 12, (2.5, 50.5, 18.6), ease=8)     # ... and back along the row, out over the road: twelve
     st.use(s, efe)
     C.cam(s, None, focus=(-1.0, 57.6, 18.3), **TP13_CAM)   # between the arm's end (5.2) and his face (7.0)
     st.hero(s, "narrator", efe)
-    st.hero(s, "the twelfth", *(list(p12.objects) + list(pl12.objects)))   # the piston and its plank
+    st.hero(s, "the twelfth", *p12.objects)                # the piston, its green face
     C.lights(s, "gold", near=(-1.0, 54.0, 18.0), radius=12.0)
 
 
@@ -467,8 +551,9 @@ def tp14_why(st, s, C, nar):
       to 645          he walks on, never once looking down; the narrator soft in the background, watching him go
     SHARED: set_anvil_12th (= tp24's), the lever.
     THE WORLD STATE: you key the twelfth anvil's appearance (C.appear); SHELF "eleven" shows the other eleven. SINCE
-      THE INTEGRATION CHECK (Dec 3): the twelfth plank is shown from tp13's first frame and pushed onto its arm there
-      on "put" (tp13 keys it; this shot no longer does). (Before, THE LEAD'S RE-STAGE OF tp13 (Dec 3): the twelfth
+      THE PREVIEW REVIEW (Dec 3), again as after THE LEAD'S RE-STAGE: this shot shows the twelfth plank on its arm
+      from its first frame (C.row.blocks[11].show(f0)); tp13 ends on the bare green face. (After THE INTEGRATION
+      CHECK the plank was shown from tp13's first frame and pushed onto its arm there on "put".) (Before, THE LEAD'S RE-STAGE OF tp13 (Dec 3): the twelfth
       plank (C.row.blocks[11]) was shown from this shot's first frame; before that it was on the arm from tp13's 594.)
       Every frame of this shot shows the same picture in all three versions.
     NEIGHBOURS: before, tp13_sticky; after, rd15_pillagers (the meadow: the patrol).
@@ -511,7 +596,10 @@ def tp14_why(st, s, C, nar):
       THE EVIDENCE.
     """
     f0, f1 = s.frame_start, s.frame_end
-    # (the twelfth plank is on its arm since tp13's "put": tp13 shows it and the twelfth piston pushed it out)
+    # the twelfth plank on its arm from this shot's first frame (THE PREVIEW REVIEW, Dec 3: back to the lead's
+    # re-stage of tp13: the green face bare at the arm's end there; the plank goes on between the two shots, the
+    # story's fallback "cut the plank placing"; the cut and "Nobody asked why" cover the time)
+    C.row.blocks[11].show(f0, True)
     steve = C.actor("steve", "tp")
     e = C.P("set_anvil_12th")
     f_set = C.at(s, "why")
@@ -564,7 +652,7 @@ def tp18_lever(st, s, C, nar):
                       the wall's north end, walking toward the trap (legday_common THE PATROL CLOCK; rd19's 822: 54.0)
     SHARED: lever_narrator; THE PATROL CLOCK. THE WORLD STATE: you key the lever off and the dust dark; NOT the row:
       the pistons snap back IN rd19 (the overlapping action of the cut: the row is not in this frame, the lever not
-      in rd19's). TIME RUNS STRAIGHT THROUGH THE CUT (never compressed): the lever goes off on 795, the patrol walks
+      in rd19's; true since THE PREVIEW REVIEW below, checked by tools.legday_state check 13 on every frame). TIME RUNS STRAIGHT THROUGH THE CUT (never compressed): the lever goes off on 795, the patrol walks
       on, the row answers on "pulled" 836 in rd19 (legday_common RELEASE since the re-voice; the edit's overlap: rd19
       replays the moment from the road).
     NEIGHBOURS: before, pn17_cows; after, rd19_drop (the money shot from the road).
@@ -592,7 +680,8 @@ def tp18_lever(st, s, C, nar):
       rd15 and rd19, which show it on the same frames, and nothing here contradicts it); rd19 (the next shot, from the
       road) shows the file under the shelf. What carries the line: his thin arm, the lever, and the whole lit line
       going dark along its length.
-    NOW (since the fix pass): TP18_CAM, 24 mm f/2.8, from past the wall top's NORTH-WEST corner, 3.0 above the walkway
+    THE FIX PASS'S CAMERA (NOW: see THE PREVIEW REVIEW at the end): TP18_CAM_FIX (it was TP18_CAM), 24 mm f/2.8, from
+      past the wall top's NORTH-WEST corner, 3.0 above the walkway
       (-3.4, 63.8, 21.0), aimed down the wall top at (-1.8, 57.9, 17.9), a slow push in (0.2, -0.4, -0.15; ease_out):
       the narrator three-quarter at the left (his face to the lens: he stands east of the lever facing west), his
       thin right arm reaching to the handle, the lever in the middle, the lit dust line running away south up the
@@ -646,6 +735,54 @@ def tp18_lever(st, s, C, nar):
       by the pier x 56 % y 58 %. Camera 0.029 block on 791 to 0.002 on 821 (the same push length, 0.47 block).
       Palette @790 (G/R 0.97) and @795 (G/R 0.96) pass, lever and narrator 100 % inside the safe area. The pier's
       lower half and the near lantern sit in the caption band (y 62-72 %): nothing essential.
+      [SUPERSEDED by THE PREVIEW REVIEW below: TP18_CAM_FIX is that camera, kept.]
+    THE PREVIEW REVIEW (Dec 3, motion lens, MAJOR, CONFIRMED on the preview and the build): from the north-west the
+      shelf stood beyond him on the left, twelve anvils on their planks, sharp enough to count, from the flip to the
+      cut (preview 797-821; out/test/check_legday_review_motion/tp18_row.png, my sheet scratchpad rvfix/tp18_prev.png;
+      my probe of that camera: all 12 anvils, planks and pistons inside the frame on every frame). In the game the
+      sticky pistons lose power with the dust and retract within 2 ticks, the anvils fall at once: the lever read as
+      a dud, and the docstring's "the row is not in this frame" (the premise of the cut 821|822, an overlapping
+      action) was not true. The other cure (retract on the flip and re-time rd19 and RELEASE) would move the money
+      shot. FIXED: THE ROW OUT OF THE FRAME. The narrator stands east of the lever facing west (Lever.stand()), his
+      right arm on his north side, the row south-east of him: from the north (his arm) the row is behind him, from the
+      south-west (b18) his arm is hidden behind his body (scouted: scratchpad rvfix/t18a.png). From the WEST, over the
+      wall top's back edge, he faces the lens and both arms show: TP18_CAM (-5.2, 59.2, 22.5) -> (-2.3, 60.0, 18.35),
+      32 mm f/2.8, a 0.3-block push along the look (ease_out); the shelf is 3-5 blocks behind his right shoulder,
+      off the right edge (scouted 12 variants with a row-in-frame probe and 270x480 stills: scratchpad rvfix/
+      tp18_scout.py, t18a-e.png; higher cameras brought piston 12 and plank 12 in at the lower right). What it costs:
+      the frame holds only the first blocks of the dust line (from the pier to the right edge, just above the
+      caption band, lit 15 to 794, dark from 795), not the whole line running away; the game darkens the whole line
+      in the same tick, as before. NOW: 788-794 his head turns to the handle, the click on "flipped" 794, the swap
+      and the dust dark on 795, his eyes down the handle (toward the lens) 800-816, held to the cut.
+      MEASURED (tools.legday_top_probe on the built shot): face 95 px on 790 (22 degrees off the lens), 97 on 795
+      (38), 100 on 805 (45), 102 on 821 (33); eyes x 45.6-46.2 %, y 23-25 %; head box y 15.9-33.5 %; the lever (hero)
+      x 18-40 %, y 29-51 %; the dust's first block (-2.5, 59.5) at x 63 %, y 58 %. tools.legday_state check 13: no
+      anvil, plank or piston of the row inside the frame on 790-821 (94 row meshes, every frame), both skies.
+      Stills (540x960, 16 samples, looked at): out/test/legday_review_fix_tp18_lever_790 / _797 / _816[_zones].png
+      (his thin arm on the handle and the lit dust on 790; the dust dark on 797; his eyes down the handle on 816).
+      palette_check @797: stone G/R 0.96, plants 0.83, lever 100 % and narrator 100 % inside: all pass. Previews:
+      render.py 360x640_8spp 790-821 re-rendered; in the new preview mp4 (looked at, 788-836): the cut from the cows
+      to his face, the lever's swap and the dust stub dark under "flipped", the cut to the road with the planks out.
+      [his look after the flip changed by THE SECOND PREVIEW REVIEW below; the camera and everything to 798 kept]
+    THE SECOND PREVIEW REVIEW (Dec 3, viewer lens, minor, CONFIRMED): from the glance down the handle (800-816, held
+      to 821) the lens, 3 blocks above his eyes, looked onto the crown of his head: on the preview (the reviewer's 2x
+      crops 790 / 800 / 810 / 821, which I looked at) "one lever" showed a purple square with a sliver of face at its
+      lower edge. The probe's "39-49 degrees off" was the yaw alone: measured with the pitch (scratchpad r2fix/
+      face3d.py, the head's forward axis against the line to the lens) his face was 75 degrees off from the click 794,
+      77-79 over 801-821 (head pitch -28 to -33.5, the lens 37 degrees above his eyes). It matters because after tp13
+      his face reads nowhere else big (rd21 13-18 px, tp24 36-42 px). FIXED: no glance down the handle (his eyes are
+      on the handle from 794 through the click and the dust going dark, 795); on swap + 4 (799) they come UP, west,
+      to TP18_LOOK_OUT (-5.2, 59.2, 20.6), a point 1 block above his eyes and just below the lens (ease 8: there on
+      807), held to the cut. Not into the lens: a look out over the village, not a wink at the viewer. One move, one
+      hold (a 4-frame glance down before it, as suggested, was a 5 degree twitch before a 43 degree move).
+      MEASURED (face3d.py, gold, every frame): head pitch -27.9 on 794-799, -6.4 on 803, +8.8 on 805, +15.1 from 807;
+      face off the lens (pitch included) 74.6 on 799, 49.6 on 803, 29.4 on "lever" 805, 24.0 on 806, 22.1-22.3 on
+      807-821 (the pitch at most 8.2 degrees a frame, 802-804); eyes x 45.6-46.2 %, y 23.1-24.9 %; head box y 15.1-17.3 % at
+      its top (the top icons end at 14 %). The camera is unchanged, so tools.legday_state check 13 (no part of the
+      row in the frame) is unaffected; re-run: 0 failures on both skies. Stills (540x960, 16 samples, looked at):
+      out/test/legday_review_fix_tp18_lever_797 / _803 / _805 / _816[_zones].png (eyes and mouth to the lens from
+      805). palette_check @805: stone G/R 0.96, plants 0.83, the lever 100 % and the narrator 100 % inside: all pass.
+      Previews: render.py 360x640_8spp 790-821 re-rendered (32 frames) and the preview re-encoded.
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.actor("efe", "tp3")                            # empty-handed: his right hand is for the lever
@@ -654,9 +791,9 @@ def tp18_lever(st, s, C, nar):
     C.put(efe, f0 - TP18_PREROLL, "lever_narrator")        # facing west, the lever in front of him
     t = redstone.flip_by(efe, C.lever, C.at(s, "flipped"), look=True, reach=True)   # head to the handle, 6 frames
     C.wire.unpower(t)                                      # the WHOLE line dark on the frame the lever goes off
-    # his eyes drop down the handle he has just pulled to its pivot on the pier (where the line goes dark): west and
-    # down, his face kept toward the lens (THE REVIEW: the look at the dust south of him turned his back to us 806-821)
-    efe.look_at(t + 5, C.lever.hand_point(t + 5, 0.0), ease=TP18_DROP_EASE)
+    # his eyes stay on the handle through the click and the dust going dark, then come UP, west, to a point just
+    # below the lens (THE SECOND PREVIEW REVIEW: the glance down the handle showed the crown of his head 800-821)
+    efe.look_at(t + TP18_LIFT_AT, TP18_LOOK_OUT, ease=TP18_LIFT_EASE)
     st.use(s, efe)
     C.cam(s, None, focus=C.lever.hand_point(f0), **TP18_CAM)
     st.hero(s, "lever", *C.lever.objects)                  # (a property of the kit parts)
@@ -767,6 +904,15 @@ def tp24_reloading(st, s, C, nar):
         (tools/legday_top_retime: anvil on 1104, hand 0.62 -> 0.23 over 1110-1117, look out 1108-1118, look down
         1141-1156). Stills out/test/legday_topfix_tp24_reloading_1101 / _1104[_zones].png; palette @1104 passes
         (G/R 0.95; row x 8-76 % y 35-56 %, 100 % inside; narrator 100 %).
+    THE PREVIEW REVIEW (Dec 3, viewer lens, minor: the punchline's speaker is a small figure in the top third; the
+      film never shows his face big after tp18): CONFIRMED (his face 42 px at 540 on 1156, eyes y 21.5 %) and
+      ACCEPTED AS IT IS after measuring the docstring's own TO FIX (a second push after Steve has gone): on the built
+      camera of 1156 (tools.legday_top_probe, static variants) a zoom to 38 mm gives 50 px but puts the top of his
+      head at y 12.6 % (under the Reels icons); 40 mm re-aimed 0.34 higher, 52 px with his head at 14.3 % and the row
+      to y 68 %; 42 mm re-aimed, 54 px with the row's planks to y 72 %. The head-to-planks span is 43 % of the frame
+      at 32 mm and grows with the lens, so about 60 px (the review's aim) cannot be had with the last anvils inside y
+      14-60 %, and the best gain (52 px, +24 %) would sit his head on the icons' edge in the film's last image. The
+      row stays the hero; rd21's acceptance no longer cites his face in tp24 (films/legday_road.py rd21).
     """
     f0, f1 = s.frame_start, s.frame_end
     f_set, f_rel = C.at(s, "call"), C.at(s, "reloading")

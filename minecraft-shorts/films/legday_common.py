@@ -5,7 +5,10 @@ REPEATS; THE WORLD STATE of tp13 / tp14 (the twelfth piston placed from east of 
 check its plank stands in front of the gap from tp13's first frame and the piston pushes it onto the arm) and REARM
 (before cl22_anvil); PLACES "narrator_edge" (the set's anchor moved to rd21's corner spot); comment fixes
 (RELEASE's word frames, the poofs 901-906 with the kill on the landing, the patrol clock on "flipped"). See
-films/legday.py, THE LEAD'S FINAL PASS and THE INTEGRATION CHECK.
+films/legday.py, THE LEAD'S FINAL PASS and THE INTEGRATION CHECK. THE PREVIEW REVIEW (Dec 3) changed here: the
+twelfth plank is no longer moved in front of the gap before the film (LegDay.__init__): tp13 ends on the bare green
+face again and tp14 shows the plank on its arm from its first frame (THE WORLD STATE below; films/legday.py THE
+PREVIEW REVIEW).
 
     films/legday.py          the narration, the skies, the shot plan, the shelf per shot, the re-arm, build()  (lead)
     films/legday_common.py   THIS FILE: the set, the parts, the places, the cameras, the cast, the helpers, the contract
@@ -92,13 +95,12 @@ object each for the whole film, so every key on them is placed ONCE, by the one 
   tp13_sticky       (top) the narrator places it: C.row.pistons[11].place(f, player=efe); .extend(f) (it fires at
                     once: the dust is lit). SINCE THE LEAD'S FINAL PASS (Dec 3, Minecraft truth): he places it from
                     EAST of the gap, crouched on piston 11's head looking west (a piston faces its placer's look,
-                    reversed: from the walkway it would have faced UP). ITS PLANK (the integration check, Dec 3:
-                    the story's fallback "show the twelfth piston already carrying its plank; he only places the
-                    green-faced piston behind it"): set before the film in front of the gap, in the twelfth head's
-                    cell (-1, 57, 17) (LegDay.__init__ moves it there), shown from tp13's first frame
-                    (C.row.blocks[11].show(560)); the piston's extension pushes it out to (0, 57, 17) on "put"
-                    (581-583): the arm shooting out carries the plank out over the road
-  tp14_why          (top) the twelfth plank on its arm from the first frame (606); Steve sets the twelfth anvil:
+                    reversed: from the walkway it would have faced UP); its green face bare at the arm's end to
+                    the cut. ITS PLANK (THE PREVIEW REVIEW, Dec 3; the integration check's plank in front of the
+                    gap, pushed out on "put", hid the green face and was removed): hidden through tp13, at its
+                    armed spot (0, 57, 17)
+  tp14_why          (top) the twelfth plank on its arm from the first frame (606: C.row.blocks[11].show(606), the
+                    story's fallback "cut the plank placing"); Steve sets the twelfth anvil:
                     C.appear(s, C.anvils[11], f_set)
   tp18_lever        (top) the narrator flips the lever OFF: t = C.lever.flip(f) (or redstone.flip_by(efe, C.lever,
                     f, ...)); C.wire.unpower(t) (the whole line dark in one frame). NOT the row (see rd19)
@@ -391,12 +393,10 @@ class LegDay:
         # placed (Piston.place in tp13 makes it appear); its plank hidden until he sets it (tp13)
         self.row.pistons[11].retract(-3.0, pull=None)
         self.row.blocks[11].show(1, False)
-        # ... and its plank (THE INTEGRATION CHECK, Dec 3: the story's fallback "show the twelfth piston already
-        # carrying its plank; he only places the green-faced piston behind it"): set before the film in front of the
-        # empty gap, in the twelfth head's cell (-1, 57, 17), against piston 11's head (its only solid neighbour);
-        # the twelfth piston placed behind it in tp13 pushes it out to its spot on the arm (0, 57, 17) as it fires
-        # (Piston.extend, push "auto"). Shown from tp13's first frame (tp13 keys it); a move over before frame 1
-        self.row.blocks[11].move(-3.0, "west")
+        # (THE INTEGRATION CHECK, Dec 3, had moved this plank before the film into the twelfth head's cell, in front
+        # of the gap, for tp13's piston to push out on "put": it hid the green face, the only picture of a sticky
+        # piston in the film. THE PREVIEW REVIEW, Dec 3: removed; the plank stays at its armed spot (0, 57, 17),
+        # hidden until tp14's first frame shows it on its arm: the story's fallback "cut the plank placing")
 
     # ------------------------------------------------------------------ the world state (the lead's)
     def shelf(self, s, state):
