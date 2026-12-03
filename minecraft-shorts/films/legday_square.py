@@ -109,9 +109,12 @@ from films import legday_common as LC
 # ---------------------------------------------------------------------------------------------------------------
 # this sequence's own cameras (C.cam(s, None, **CAM)); a move's timing per shot: _ease (KEYS)
 # ---------------------------------------------------------------------------------------------------------------
-SQ01_CAM = dict(pos=(-0.43, -10.3, 0.945), target=(-0.55, -6.6, 0.42), pos1=(-0.47, -9.85, 0.93),
-                target1=(-0.55, -6.6, 0.42), lens=18.0, fstop=2.8)    # re-voiced: the push starts 0.15 nearer (0.45
-#                               block over 49 frames: the old 0.6-over-72 speed on frame 1, the same end)
+SQ01_CAM = dict(pos=(-0.43, -10.3, 1.645), target=(-0.55, -6.6, 0.17), pos1=(-0.47, -9.85, 1.63),
+                target1=(-0.55, -6.6, 0.17), lens=18.0, fstop=2.8)    # re-voiced: the push starts 0.15 nearer (0.45
+#                               block over 49 frames: the old 0.6-over-72 speed on frame 1, the same end). FINAL QC:
+#                               0.7 higher (was z 0.945 / 0.93), aimed 0.25 lower (was z 0.42): from chest height the
+#                               well roof's underside sat on Steve's standing head (4-9 % of the frame deep); from here
+#                               it clears it by 7.5-8 %, and the lower aim keeps the crouched anvils above the band
 SQUATS = {"steve": (-0.55, -7.5), "zuri": (-1.72, -5.85), "ari": (0.6, -5.8)}   # a wedge: Steve forward
 NARRATOR_FAR = (4.6, 2.6)     # sq01: at the square's east edge beyond the well: the one spot of the far square the
 #                               trio does not cover from SQ01_CAM (narrator_far (-6.0, 3.2) is behind Zuri's anvil)
@@ -284,7 +287,8 @@ def sq01_squats(st, s, C, nar):
       lower the trio in the frame or come closer; the bell lamps stand behind the squatters' heads (tangents).
       THE LEAD'S SCOUT of the stub: out/test/legday_scout_sq01_squats_36[_zones].png (the same: faces y 38-42 %,
       the anvils at y 48 %, the lower 45 % empty path).
-    NOW: SQ01_CAM, 18 mm f/2.8 at chest height (z 0.95) from 3 blocks south of Steve, tilted a little down, a slow
+    NOW: SQ01_CAM, 18 mm f/2.8 at a player's eye height (z 1.645; FINAL QC: it was chest height, z 0.945) from 3
+      blocks south of Steve, tilted down onto the target (-0.55, -6.6, 0.17) (FINAL QC: was z 0.42), a slow
       push (0.45 block over the 49 frames, ease_out: at speed on frame 1; RE-VOICED: it was 0.6 over 72, the start
       now 0.15 nearer: the same speed on frame 1, the same end). THE WEDGE (SQUATS): Steve forward in the middle
       (-0.55, -7.5), Zuri (-1.72, -5.85) and Ari (0.6, -5.8) behind him on either side, all three facing south, whole
@@ -294,10 +298,18 @@ def sq01_squats(st, s, C, nar):
       the left edge by the cut. The narrator at NARRATOR_FAR, placed only (no idle: the only one not moving), his
       torch glowing.
       Heroes: the three squatters. WHY: three players side by side in a 9:16 frame stay a small band with half the
-      frame empty path (the stub); the wedge lets Steve fill the frame from y 26 to 65 % and puts the path under the
-      caption. The lanterns of the bell sat behind Zuri's and Ari's heads in every frontal low view; from here they
-      stand beside them (x 9-13 % and 66 %, y 31 %), the fixed line their heads drop against.
-    MEASURED (RE-VOICED; legday_square_probe --sweep, out/test/legday_sqrv_sq01_squats_21_zones.png / _1_zones.png):
+      frame empty path (the stub); the wedge lets Steve fill the frame from y 26 to 65 % (FINAL QC: 22-61 %) and puts
+      the path under the caption. The lanterns of the bell sat behind Zuri's and Ari's heads in every frontal low
+      view; from here they stand beside them (FINAL QC: x 5-13 % and 64-71 %, y 18-28 %, up and left of Ari's head;
+      was y 31 %), the fixed line their heads drop against. WHY THE HEIGHT (FINAL QC): from chest height the well's
+      cobblestone roof (its underside: the band at z 4, y -2..2, x 28-80 % of the frame) sat on Steve's standing
+      head, 4.4 % of the frame deep on frame 1 (the thumbnail) and 8.6 % on 44-49 (the roof's front edge on his hair
+      to the cut), and his head bobbed into it and out 4 times. A near head falls against a far roof as the lens
+      rises: lowering, aiming or a 0.5 sideways slide made it worse or left it (QC skeptic, legday_geo); 0.4 higher
+      left a 0.8 % gap (a new tangent); 0.7 clears it by about half a head on every frame. The set builder's note
+      ("the crouch reads weakly from the front: a camera a little higher") is met on the way.
+    MEASURED (RE-VOICED, from chest height: superseded by the FINAL QC lines below; legday_square_probe --sweep,
+      out/test/legday_sqrv_sq01_squats_21_zones.png / _1_zones.png):
       "everyone" 21 (standing): Steve's eyes x 49 %, y 29 %, face 111 px; Zuri x 25 %, Ari x 76 %, y 35 %, faces 64-65
       px; crouched (16, 28) Steve's eyes y 37-38 %; the anvils above the caption band (the old measures: anvil y 42-51
       % standing, 50-62 % crouched); the feet in the band, the bottom 30 % grass. Kai (legday_geo, 18-38 px, a
@@ -307,6 +319,20 @@ def sq01_squats(st, s, C, nar):
       palette (tools.legday_square_palette on the frame-1 still): all ok, hero x 22-78 %, y 26-38 %, 100 % inside.
       Motion (render.py preview, every frame): down 2-7, 14-19, 26-31, 38-43, standing 44-49. (The old film's:
       legday_sq_sq01_squats_32_zones.png, Steve's face 109 px, Zuri's and Ari's 64, the narrator's 22.)
+    MEASURED (FINAL QC, legday_geo sq01_squats:1/16/21/28/41/49 and stills out/test/legday_0[_zones|_cap].png,
+      legday_0.8333, legday_1.125, legday_1.6667, legday_2.0 at final quality; pixels of the re-rendered mp4 agree:
+      hair top 500 / 422 px, underside bottom 347 / 277 px of 1920 on 1 / 49): Steve's head top 26.0 % on frame 1, 23.4
+      on 21, 21.9 on 49 against the roof underside's lower edge at 18.1 / 15.7 / 14.4 %: 7.9 / 7.7 / 7.5 % clear (his
+      head is 13 % tall); crouched (16, 28, 41) his head top 32-33 %. Steve's eyes x 49 %, y 32 % (1), 30 % (21), 29.5
+      % (49), crouched 38 %; face 91-110 px. Zuri and Ari eyes x 22-26 % and 75-78 %, y 29-31 % standing, 34-35 %
+      crouched, faces 59-67 px. The anvils: Steve's 45-60 % standing, its crouched bottom 61 % (41, the nearest
+      crouch), above the caption band; the feet 59-61 %. The roof now sits in the top 18 % (its top edge 2 % under
+      the frame top on frame 1, out of the frame from about 16: under the Reels header). The bell under the roof
+      shows beside Steve's left ear standing and above his head crouched (background, small). The narrator x 91-92 %,
+      y 28-30 % (above the icon column, his head inside the 95 % line), now his head AND chest clear above the
+      cobblestone block (was a head over it at x 89 %, y 40 %), the torch's glow at his hand. Kai: as before, behind
+      the trio between (behind Steve's head about 21). palette (tools.legday_square_palette 1, 41, 49): all ok, hero
+      x 20-80 % / 17-83 % / 16-85 %, 100 / 98 / 95 % inside (Ari's head edge at 85.7 % on 49; it was 83.6 %).
     FIX PASS (the review's minor: the narrator, the hook's still figure with the torch, is a 21 px head at x 89 %,
       his torch hidden): not changed (the lead's call). legday_geo sq01_squats:21 --spots: every place behind the
       trio where he would be inside the safe area is blocked: (1.8, 3.7) x 67 % by Steve's left arm and Ari's arm,
@@ -423,6 +449,15 @@ def sq02_reps(st, s, C, nar):
       % inside); 101 all ok but "hero pickaxe visible" (it is not in the frame before about 121: by design).
       Motion (render.py preview, step 2): the camera still 93-104 over the burst, the crumbs and the bare strip in
       front of stone 2, the pull 106-131, punching stone 2 from about 128; nothing new in 140-142.
+    FINAL QC (the viewer's note: the stone row sits under the Reels like/comment column on 127-142): kept as
+      delivered. What is under the icons (x 84-93 %, y 45 %+) is the flat south face of stone 2, the nearest stone
+      (x 84-106 %, past the frame edge; the rest of the row recedes behind Steve's own body, its far end at x 70 %):
+      about 40 % of the stone's pixels from about 115 to the cut. Steve (x 65-74 %), his fist on the row's west face
+      (x 77-81 %), the pickaxe (x 13-20 %) and the caption stay clear, and at phone size the block still reads as a
+      stone block beside him. The notes' fixes do not fit this 22 mm end pose: panning 6-8 degrees right puts the
+      pickaxe at x 1-5 % (out of the safe area) and leaves the face at x 70-94 %; moving the end point 0.7 west
+      changes nothing (or, re-aimed, puts Steve at x 83 %); pickaxe to stone 2's far edge is 4.75 blocks at about 6
+      deep, 86 % of the frame width against a 74 % safe width. Any end-pose change re-renders 51-142 (the lerp).
     """
     f0, f1 = s.frame_start, s.frame_end
     steve = C.actor("steve", "sq2")
