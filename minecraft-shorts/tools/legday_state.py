@@ -8,15 +8,16 @@
 What it checks: the crush of rd19 (all five struck and killed, the captain's feet on the landing frame inside the
 march window), the drops within the game's 1.35-block toss of the captain's feet and Steve's rd21 place out of
 pick-up reach, the planks out / in / out again (armed, after rd19's retraction, after the lead's re-arm inside the
-dip), the twelfth piston invisible before tp13, its plank hidden until it is set, the twelfth anvils (day and dusk)
-appearing ON their frames and staying, the dust power (15 by the lever) and the lever's state across the film, the
-shelf per shot (which anvils each shot shows); THE CHIPPED ANVILS (the landed day set = CHIPPED = the dusk set's
+dip), the twelfth piston invisible before tp13, its plank seen from tp13's first frame in front of the gap and
+pushed out onto the arm on "put", the twelfth anvils (day and dusk) appearing ON their frames and staying, the
+dust power (15 by the lever) and the lever's state across the film, the shelf per shot (which anvils each shot shows); THE CHIPPED ANVILS (the landed day set = CHIPPED = the dusk set's
 chipped_anvils; every anvil in hand whole in the morning, chipped at dusk); THE PATROL CLOCK (every patrol twin at
 rd19's twin's place on the same frames; the captain's feet at the key frames printed); Steve in rd21 two blocks or
 more from the drops' REAL positions over the whole shot; no character inside a solid block in its shots (every 3
 frames; the landed anvils' cells count as empty before the landing); the story's hard numbers: the arms two-shot
 frontal (sq08: both bodies within 20 degrees of the lens from "arms" to "four"), the leg-day legs (swing 50 degrees
-or more, a stair step every 7 frames or more), cl22 = cl11 and cl23 = cl12 frame for frame; the square's stones
+or more, a stair step every 7 frames or more), cl22 = cl11 and cl23 = cl12 frame for frame (and the lead's inserts
+cl22_anvil = cl11_anvil, 3 frames later in their take: aligned at their ends); the square's stones
 (stone 1 on the game's clock, stone 2 begun and never broken). Prefix with
 `nice -n 15 timeout 290`.
 """
@@ -63,6 +64,10 @@ def main(argv):
         scene.frame_set(f)
         return tuple(ob.matrix_world.translation)
 
+    from films import legday as LD
+    r22 = T[LD.REARM].frame_start                     # (checks 2 and 6) the first shot after the dip: the re-arm
+    #                                                   (cl22_anvil since the lead's insert; set here so that --only 6
+    #                                                   runs alone: the square director's report)
     crush = C.memo.get("rd_crush")                    # (checks 1 and 10)
     clock = C.patrol_clock()                          # (checks 8 and 10)
     if run(1):
@@ -90,7 +95,6 @@ def main(argv):
         # 2. the planks: out (armed), in after rd19's retraction, out again after the re-arm inside the dip
         plank = C.row.blocks[0]
         ob = plank.objects[0] if isinstance(plank.objects, list) else plank.objects()[0]
-        r22 = T["cl22_dusk"].frame_start
         f_rel = C.release_frame()                     # (legday_common RELEASE: "pulled" since the re-voice)
         for f, x_want, why in ((T["sq01_squats"].frame_start, 0.0, "armed at the start"),
                                (f_rel - 1, 0.0, "out just before rd19's retraction"),
@@ -110,8 +114,21 @@ def main(argv):
               % (not seen_before, seen_after))
         pl12 = C.row.blocks[11]
         pobs = pl12.objects if isinstance(pl12.objects, list) else pl12.objects()
-        check(hidden(pobs[0], t13.frame_start) and not hidden(pobs[0], t13.frame_end),
-              "the twelfth plank: hidden at tp13's start, there at its end")
+        t14 = T["tp14_why"]                           # (the integration check, Dec 3: the story's fallback "show
+        #                                               the twelfth piston already carrying its plank": the plank in
+        #                                               front of the gap from tp13's first frame, pushed out to its
+        #                                               spot on the arm by the twelfth piston's extension on "put")
+        f_put = [f for w, f in t13.words if w.strip(".,!?").lower() == "put"][0]
+        check(hidden(pobs[0], t13.frame_start - 1) and not hidden(pobs[0], t13.frame_start)
+              and not hidden(pobs[0], t13.frame_end) and not hidden(pobs[0], t14.frame_start),
+              "the twelfth plank: hidden before tp13, seen from its first frame (%d) on" % t13.frame_start)
+        for f, x_want, why in ((t13.frame_start, -1.0, "in front of the gap (the head's cell) on tp13's first frame"),
+                               (f_put, -1.0, "still in front of the gap on 'put' (%d), the piston placed behind it"
+                                % f_put),
+                               (f_put + 3, 0.0, "pushed out to its spot on the arm by 'put' + 3"),
+                               (t14.frame_start, 0.0, "on its arm on tp14's first frame")):
+            x = pos(pobs[0], f)[0]
+            check(abs(x - x_want) < 0.02, "the twelfth plank at x %.2f on frame %d: %s" % (x, f, why))
     if run(4):
         # 4. the twelfth anvils appear ON their frames and stay
         for shot, anvil, nxt in (("tp14_why", C.anvils[11], "rd15_pillagers"),
@@ -240,8 +257,8 @@ def main(argv):
             check(worst <= 20.0, "sq08: %s's body within %.0f degrees of facing the lens from 'arms' to 'four' (20 at "
                   "most: frontal, never side-on)" % (name, worst))
         del cam8
-        for shot, who in (("cl11_climb", "steve_cl"), ("cl12_legday", "steve_cl2"), ("cl22_dusk", "steve_cl3"),
-                          ("cl23_legday", "steve_cl4")):
+        for shot, who in (("cl11_anvil", "kai_cl5"), ("cl11_climb", "steve_cl"), ("cl12_legday", "steve_cl2"),
+                          ("cl22_anvil", "kai_cl6"), ("cl22_dusk", "steve_cl3"), ("cl23_legday", "steve_cl4")):
             r, c = T[shot], st.cast[who]
             swing = []
             for f in range(r.frame_start + 6, r.frame_end + 1):
@@ -251,9 +268,12 @@ def main(argv):
             per_step = (r.frame_end - r.frame_start) / max(abs(p1.y - p0.y), 1e-6)
             check(max(swing) >= 50.0 and per_step >= 7.0, "%s: %s's legs swing up to %.0f degrees (50 or more), a stair "
                   "step every %.1f frames (7 or more)" % (shot, who, max(swing), per_step))
-        for a_, b_ in (("cl11_climb", "cl22_dusk"), ("cl12_legday", "cl23_legday")):
+        # (the lead's inserts, Dec 3: cl22_anvil is cl11_anvil's take entered (frames difference) later, both ending
+        #  on the take's frame before their wide: aligned at their ENDS; the wides and the legs at their starts)
+        for a_, b_ in (("cl11_anvil", "cl22_anvil"), ("cl11_climb", "cl22_dusk"), ("cl12_legday", "cl23_legday")):
             ra, rb = T[a_], T[b_]
-            n = min(ra.frames, rb.frames)                 # the shorter shot's length: every frame both shots have
+            off = max(0, ra.frames - rb.frames) if a_ == "cl11_anvil" else 0     # b's frame k = a's frame k + off
+            n = min(ra.frames - off, rb.frames)           # every frame both shots have
             if a_ == "cl12_legday":
                 same = ra.frames == rb.frames and [f - ra.frame_start for _w, f in ra.words] == \
                     [f - rb.frame_start for _w, f in rb.words]
@@ -263,14 +283,16 @@ def main(argv):
             dev = 0.0
             for k in range(0, n):
                 for role in ("steve", "kai"):
-                    ta = [nm for nm in st.in_shot.get(a_, ()) if nm.startswith(role + "_cl")][0]
-                    tb = [nm for nm in st.in_shot.get(b_, ()) if nm.startswith(role + "_cl")][0]
-                    scene.frame_set(ra.frame_start + k)
-                    pa = st.cast[ta].root.matrix_world.translation.copy()
+                    ta = [nm for nm in st.in_shot.get(a_, ()) if nm.startswith(role + "_cl")]
+                    tb = [nm for nm in st.in_shot.get(b_, ()) if nm.startswith(role + "_cl")]
+                    if not ta and not tb:                 # (the inserts show Kai only)
+                        continue
+                    scene.frame_set(ra.frame_start + k + off)
+                    pa = st.cast[ta[0]].root.matrix_world.translation.copy()
                     scene.frame_set(rb.frame_start + k)
-                    pb = st.cast[tb].root.matrix_world.translation.copy()
+                    pb = st.cast[tb[0]].root.matrix_world.translation.copy()
                     dev = max(dev, (pa - pb).length)
-                scene.frame_set(ra.frame_start + k)
+                scene.frame_set(ra.frame_start + k + off)
                 ca = scene.camera.matrix_world.copy()
                 la = scene.camera.data.lens
                 scene.frame_set(rb.frame_start + k)
@@ -278,8 +300,8 @@ def main(argv):
                 dev = max(dev, (ca.translation - cb.translation).length,
                           max(abs(ca[i][j] - cb[i][j]) for i in range(3) for j in range(3)),
                           abs(la - scene.camera.data.lens) / 100.0)
-            check(dev < 1e-3, "%s repeats %s frame for frame over %d frames, the camera included (largest difference "
-                  "%.4f)" % (b_, a_, n, dev))
+            check(dev < 1e-3, "%s repeats %s frame for frame over %d frames%s, the camera included (largest "
+                  "difference %.4f)" % (b_, a_, n, (" (%d frames later in its take)" % off) if off else "", dev))
     if run(12):
         # 12. the square's stones: stone 1 on the game's clock (stage 6 of 10 on sq02's first frame, gone on "drops"),
         #     stone 2 only begun in sq02 (cracked by its end, the cracks cleared on the next frame, never broken)

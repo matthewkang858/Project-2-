@@ -124,6 +124,11 @@ BENCH_NARRATOR = (-7.25, 6.25)  # sq07: bench_narrator (-7.3, 6.6) 0.35 south: n
 #                                 and face share the frame from the north-east; the torch spot is 2.9 away (in reach)
 SQ07_CAM = dict(pos=(-3.12, 8.29, 1.68), target=(-6.4, 5.6, 0.45), pos1=(-3.35, 8.1, 1.62),
                 target1=(-6.4, 5.6, 0.45), lens=18.0, fstop=2.4)
+SQ08_APART = 0.06      # THE LEAD'S FINAL PASS (the square reviewer's last minor): the narrator 0.06 west of
+#                        arms_narrator (Steve stays on arms_steve: moving him 0.03 east put his eyes at x 81.5 %). At
+#                        rest the slim arm's outer edge and Steve's inner edge were 0.02 block apart and the idle arm
+#                        bob (+-0.037 at the hand) swung them into each other on "and theirs are four" (342-363):
+#                        0.08 apart now, more than the two bobs together
 SQ08_CAM = dict(pos=(-5.5, -1.66, 1.12), target=(-5.5, 3.15, 1.12), pos1=(-5.485, -0.76, 0.955),
                 target1=(-5.485, 3.15, 0.955), lens=50.0, fstop=2.8)   # re-voiced: the push ends 0.9 block in (was
 #                               1.35): the slim arm still over the eighth, both faces inside the safe area; 0.015 east
@@ -588,10 +593,19 @@ def sq08_arms(st, s, C, nar):
       the skin alone is under the eighth (68 at 540, 41 against 45 at 360) as it was before the fix pass; with the
       sleeve and the outer layer (the mesh box) it is over. Motion (every frame): the end is no longer frozen: the
       arms bob and settle over 359-368 (frame-to-frame change in the arms 0.6-1.6 against 0.45 at 358).
+    THE LEAD'S FINAL PASS (Dec 3; the square reviewer's last minor, confirmed: the idle bobs pressed the two near
+      arms together on "and theirs are four", overlapping 1.8 % of the width at 342-363): the narrator stands
+      SQ08_APART (0.06) west of arms_narrator. MEASURED (tools.legday_square_probe --sweep sq08_arms:321-368:3): the
+      slim arm ends at x 42.2-44.1 %, the wide one starts at 46.0-48.6 %: a gap of 1.9-6.1 % (10-33 px at 540) on
+      every frame (the smallest on 357, the bob's peak); the arms gate unchanged (slim 73-78 px, wide 90-104 px at
+      540, ratio 1.23-1.34, 1/8 ok), bodies 6.5-8.1 degrees off the lens, eyes x 15.2 % (the narrator, was 17) and
+      79.6 % (Steve, unchanged). Still out/test/legday_lead_sq08_arms_353[_zones].png (the two arms apart on
+      "four"); the preview 309-368 re-rendered at 5 spp. (Moving Steve 0.03 east as well put his eyes at 81.5 %.)
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.narrator("sq")
-    C.put(efe, f0, "arms_narrator")
+    pn = C.P("arms_narrator")                            # THE LEAD'S FINAL PASS: the two stand SQ08_APART further
+    C.put(efe, f0, (pn[0] - SQ08_APART, pn[1], pn[2]), yaw=C.yaw("arms_narrator"))   # from Steve (SQ08_APART)
     steve = C.actor("steve", "sq3")
     b = C.P("arms_steve")
     a = (b[0] + 0.8, b[1] + 0.2, b[2])

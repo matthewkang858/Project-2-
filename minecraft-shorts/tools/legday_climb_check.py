@@ -1,7 +1,8 @@
 """Leg Day, the climb sequence's own state check: the tools.legday_state checks that concern cl11 / cl12 / cl22 /
 cl23, alone (the whole of legday_state needs more than the 300 s a command may take on the loaded machine), plus the
-feet on the treads, and the keyed lens of cl11 / cl22 on every word (printed). One build (any sky: every shot is built
-in every build).
+feet on the treads, and the keyed lens of cl11 / cl22 on every word (printed); since the lead's inserts (Dec 3) also
+cl11_anvil / cl22_anvil (Kai alone: his walk, the repeat aligned at the shots' ends). One build (any sky: every shot
+is built in every build).
 
     $BPY -m tools.legday_climb_check [--sky gold]
 Checks: the repeats frame for frame, cameras and the climbers' head turns included, over the shorter shot of each
@@ -19,8 +20,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-SHOTS = ("cl11_climb", "cl12_legday", "cl22_dusk", "cl23_legday")
-REPEATS = (("cl11_climb", "cl22_dusk"), ("cl12_legday", "cl23_legday"))     # compared over the shorter shot
+SHOTS = ("cl11_anvil", "cl11_climb", "cl12_legday", "cl22_anvil", "cl22_dusk", "cl23_legday")
+# compared over every frame both have; "end": aligned at their last frames (the lead's inserts, Dec 3: cl22_anvil is
+# cl11_anvil's take entered 3 frames later, both ending on the take's frame before their wide), "start": at their first
+REPEATS = (("cl11_anvil", "cl22_anvil", "end"), ("cl11_climb", "cl22_dusk", "start"),
+           ("cl12_legday", "cl23_legday", "start"))
 STRIDE_WORDS = ("leg", "day")      # cl12 / cl23: both leggers at >= STRIDE_MIN of full swing on these words
 STRIDE_MIN = 0.85
 
@@ -111,22 +115,24 @@ def main(argv):
         print("[climb_check] %s: the lens per word (+frame mm): %s" % (shot, ", ".join(
             "%s %d %.1f" % (w.strip(".,"), wf - r.frame_start, rec[shot][wf - r.frame_start]["lens"])
             for w, wf in r.words)))
-    for a, b in REPEATS:
-        n = min(len(rec[a]), len(rec[b]))
+    for a, b, align in REPEATS:
+        off = max(0, len(rec[a]) - len(rec[b])) if align == "end" else 0     # b's frame k = a's frame k + off
+        n = min(len(rec[a]) - off, len(rec[b]))
         dev = 0.0
         roles = [k for k in rec[a][0] if k not in ("cam", "lens")]
         check(sorted(roles) == sorted(k for k in rec[b][0] if k not in ("cam", "lens")),
               "%s has the same climbers as %s (%s)" % (b, a, ", ".join(sorted(roles))))
         for k in range(n):
-            ra, rb = rec[a][k], rec[b][k]
+            ra, rb = rec[a][k + off], rec[b][k]
             for role in roles:
                 dev = max(dev, (ra[role][0] - rb[role][0]).length, abs(ra[role][1] - rb[role][1]) / 100.0,
                           max(abs(ra[role][2][i][j] - rb[role][2][i][j]) for i in range(3) for j in range(3)))
             ca, cb = ra["cam"], rb["cam"]
             dev = max(dev, (ca.translation - cb.translation).length,
                       max(abs(ca[i][j] - cb[i][j]) for i in range(3) for j in range(3)), abs(ra["lens"] - rb["lens"]))
-        check(dev < 1e-3, "%s repeats %s frame for frame over %d frames, every climber (his head's turn included) and "
-              "the camera (largest difference %.5f)" % (b, a, n, dev))
+        check(dev < 1e-3, "%s repeats %s frame for frame over %d frames%s, every climber (his head's turn included) "
+              "and the camera (largest difference %.5f)" % (b, a, n, (" (%d frames later in its take)" % off) if off
+                                                           else "", dev))
     print("[climb_check] %d failure(s)" % len(bad))
     return 1 if bad else 0
 

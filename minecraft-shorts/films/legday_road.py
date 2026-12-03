@@ -127,7 +127,20 @@ RD16_CAM = dict(pos=(2.3, 41.7, 0.3), target=(1.8, 32.1, 1.1), pos1=(2.4, 45.4, 
 # legday_geo), while "road" is on screen to 890.8: about 5 frames of the word over the red bodies (was about 8 with
 # the kill on 874), caption-free from 891, the poofs (901) too. (2) the plank snap on "pulled" and the anvils' hang
 # lie in y 0-24 %, half under the Reels top icons. A lower lens (0.8, the reviewer's test) put the heads at y 64-85 %
-# and the walking file's eyes at 60-63 %; tilting down loses the snap: no cheap reframe exists
+# and the walking file's eyes at 60-63 %; tilting down loses the snap: no cheap reframe exists.
+# SIGNED OFF BY THE LEAD (Dec 3, the final pass), both: (1) the red flash and the start of the tip read above the
+# band (877-885) and the poofs after it (901); the word sits on the falling bodies for 5 of its 16 frames, as a
+# caption sits on the bed in reference 3. (2) the snap is the row's 2.4-frame move at the top edge; what carries
+# "pulled back" is the anvils' fall down the face from 838 into the frame and the captain's look up, all below the
+# icons from about 856; the next shot's subject (the drop) is the frame's middle. THE RED FLASH BEFORE THE LANDING
+# is gone (the fix pass: at="land", red from 877, checked by the road reviewer on the previews). KNOCK-BACK stays off
+# (knockback=False, the director's question, decided by the lead): the game's (falling_anvil is not in no_knockback)
+# hops each body about 2 blocks NORTH, over and behind its own landed anvil (measured with the game's knock-back on
+# a build: the captain from y 49.62 to 51.61, up 0.92 on 884, all five landing behind the row by 893), and from
+# this knee-height lens the landed row then hides the five for the red tip-over and the poofs (a body lying 2
+# blocks behind a 1-block anvil 2 blocks from the lens is hidden below 1.9 blocks). The drops are unaffected either
+# way (the game spawns them where the mob dies, before the knock-back moves it). A declared departure, kept for the
+# payoff: the flash, the tip-over and the poof are the game's own
 RD19_CAM = dict(pos=(1.9, 47.5, 0.15), target=(0.16, 57.35, 4.5), lens=14.0, fstop=5.6)
 RD20_CAM = dict(pos=(3.7, 45.3, 0.6), target=(1.45, 49.65, 0.3), pos1=(2.75, 47.65, 0.42), target1=(1.45, 49.65, 0.3),
                 lens=35.0, fstop=2.8)            # a push in to the banner and the bottle (the set's b20, re-aimed on the
@@ -156,7 +169,8 @@ RD21_CAM = dict(pos=(3.15, 43.96, 0.22), target=(-0.68, 53.2, 5.21), pos1=(3.07,
 # Dec 2, its major). At the corner the whole figure, shins to the top of the head, has nothing before it and only sky
 # beyond it (the same measurement), 2 % right of and below the old spot. narrator_edge is shared (legday_set,
 # legday_common PLACES) and no other shot uses it: reported to the lead (common_requests)
-RD21_NARRATOR = (-1.05, 60.95, 18.0)
+RD21_NARRATOR = (-1.05, 60.95, 18.0)     # = the set's narrator_edge since the lead's final pass (the anchor moved
+#                                          here: one name, one point)
 # the release word ("pulled" 836 since the re-voice) and the captain's landing y (49.6) are the LEAD'S: RELEASE /
 # CAPTAIN_LAND_Y (the patrol clock of rd15 and rd19 hangs on them): C.release_frame(), C.land_frame()
 
@@ -177,7 +191,12 @@ SLIDE = SPRINT_TICK * 0.546 / (1.0 - 0.546)       # the slide to a halt after th
 # 0.1 east) and Zuri's 0.2 east (was 0.05 west), toward the frame's middle: with Kai's wider lane and the new aim
 # they were at x 7-8 % and 81-82 % on 712; now x 18 / 56 / 74 % (legday_geo, 706-716)
 ARROWS_16 = ((-0.1, 1.15, -2), (-0.35, 1.1, 0), (0.2, 1.15, 1))
-ARROW_DOWN = (0.05, -0.55, -0.83)                         # from the patrol to the north, down into the road
+ARROW_DOWN = (0.05, -0.83, -0.55)                         # from the patrol to the north, down into the road:
+#   33 degrees down (THE LEAD'S FINAL PASS, the road reviewer's last minor: at (0.05, -0.55, -0.83), 56 degrees, and
+#   scale 1.25 the three stood nearly upright at the runners' hips like canes; a pillager's crossbow bolt from 22-30
+#   blocks up the road arrives about 20-25 degrees down, so 33 is the game's flight a little steeper, kept readable
+#   from this low lens) and at the game's own size (ARROW_SCALE 1.0: was 1.25)
+ARROW_SCALE = 1.0
 
 
 def rd15_pillagers(st, s, C, nar):
@@ -286,8 +305,11 @@ def rd16_punch(st, s, C, nar):
       in False), staggered 1.85 / 1.45 sideways and 1.1 / 2.1 back. Steve's attack swings (the game has no
       raised-fist pose: a player who wants to punch clicks) on 683, 692 and ON "punch" 700; Kai swings once on 701.
       On "them": an arrow thuds into the road 1.1-1.15 in front of each (704 Steve's, 706 Kai's 0.35 to his west,
-      707 Zuri's 0.2 to his east; C.stuck_arrow, quivering 7 ticks, 56 degrees down from the patrol up the road,
-      scale 1.25); each lets go of the sprint a frame later (705, 707, 708) and the game's ground friction stops him
+      707 Zuri's 0.2 to his east; C.stuck_arrow, quivering 7 ticks, 33 degrees down from the patrol up the road,
+      the game's size (THE LEAD'S FINAL PASS: were 56 degrees at scale 1.25, canes at the runners' hips; now their
+      fletching at knee height, the shafts pointing back up the road at the lens: out/test/legday_lead_rd16_punch_712
+      [_zones].png, beside the reviewer's check_legday_road_revoice_rd16_punch_712.png in scratchpad lead_final/
+      rd16_arrows.png; the preview frames 704-716 re-rendered at 10 spp)); each lets go of the sprint a frame later (705, 707, 708) and the game's ground friction stops him
       dead within 3 ticks (0.34 block, by about 710 / 711 / 713); each looks down at his arrow the frame after it
       lands (over 3 frames: done by 708 / 710 / 711) and holds it to the cut (nothing new in 714-716). Heroes:
       Steve; Kai and Zuri. Lights gold near (0.5, 36). The anchor runners_stop (0.55, 39.2) is not used (no other
@@ -333,7 +355,7 @@ def rd16_punch(st, s, C, nar):
     for p, (b, release), (dx, dy, df) in zip(runners, stops, ARROWS_16):
         hit = them + df
         point = (b[0] + dx, b[1] + dy, 0.0)
-        C.stuck_arrow(s, point, ARROW_DOWN, frame=hit, scale=1.25)
+        C.stuck_arrow(s, point, ARROW_DOWN, frame=hit, scale=ARROW_SCALE)
         p.look_at(hit + 1, (point[0], point[1], 0.2), ease=3)
     st.use(s, *runners)
     C.cam(s, None, focus=steve.head, **RD16_CAM)
@@ -610,6 +632,10 @@ def rd21_still(st, s, C, nar):
       limit of the geometry, for the lead): his size, face 13 px: from the road, with Steve in the frame and his
       head out of the caption band, the narrator 18 blocks up cannot be bigger than about 13-18 px (the scouting
       under RD21_CAM); a bigger narrator needs another shot design (a reverse from the wall top), which needs a cut.
+      DECIDED BY THE LEAD (Dec 3): ACCEPTED as the story's own picture ("High above him on the wall top, SMALL
+      AGAINST THE SKY, the narrator stands by the lever"): a whole figure against clear sky, his torch swinging twice;
+      no cut is added (the narrator's face is big in tp18 and tp24, and Steve's turn to the lens carries the line).
+      The set's narrator_edge anchor was moved to RD21_NARRATOR (one name, one point).
     NOW: RD21_CAM, 24 mm f/4 low (0.22) 3.4 blocks south-south-east of steve_among_anvils, looking up the face at 26
       degrees, a slow push in. steve_rd2 (a twin not in rd20) walks in from the lens's left at walking speed from
       959 (placed at speed) and lets go of the key so that he stands at steve_among_anvils (z 0: the road beside the

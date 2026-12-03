@@ -1,12 +1,20 @@
 """Leg Day: everything the film (films/legday.py) and its five sequence files share.
 
+THE LEAD'S FINAL PASS (Dec 3) changed here: the climb's shot list (the inserts cl11_anvil / cl22_anvil) and THE
+REPEATS; THE WORLD STATE of tp13 / tp14 (the twelfth piston placed from east of the gap, its plank set between the two
+shots) and REARM (before cl22_anvil); PLACES "narrator_edge" (the set's anchor moved to rd21's corner spot); comment
+fixes (RELEASE's word frames, the poofs 901-906 with the kill on the landing, the patrol clock on "flipped"). See
+films/legday.py, THE LEAD'S FINAL PASS.
+
     films/legday.py          the narration, the skies, the shot plan, the shelf per shot, the re-arm, build()  (lead)
     films/legday_common.py   THIS FILE: the set, the parts, the places, the cameras, the cast, the helpers, the contract
     films/legday_set.py      the set (the set builder's: anvil wall, pens, bench, column, stone row; anchors, paths,
                              one suggested camera per beat LS.CAMERAS["b01"..."b24"] with its proof still)
     films/legday_square.py   sq01 sq02 sq07 sq08 sq09 sq10    the square: squats, stone row, bench, arms, column
     films/legday_pens.py     pn04 pn05 pn06 pn17              the chicken and cow pens
-    films/legday_climb.py    cl11 cl12 cl22 cl23              the wall from the road and the stair (gold and dusk)
+    films/legday_climb.py    cl11_anvil cl11 cl12             the wall from the road and the stair (gold and dusk);
+                             cl22_anvil cl22 cl23             the _anvil shots: the lead's insert (Dec 3), the
+                                                              held anvil big before each wide
     films/legday_top.py      tp13 tp14 tp18 tp24              the wall top: the twelfth piston, the dust, the lever
     films/legday_road.py     rd15 rd16 rd19 rd20 rd21         the road and the meadow: patrol, charge, drop, drops
 
@@ -81,8 +89,16 @@ object each for the whole film, so every key on them is placed ONCE, by the one 
                     (C.row.pistons[11], the north one beside the lever): retracted before frame 1 and not placed
                     (it is invisible until its place() call), its plank C.row.blocks[11] hidden from frame 1
   tp13_sticky       (top) the narrator places it: C.row.pistons[11].place(f, player=efe); .extend(f) (it fires at
-                    once: the dust is lit); he sets its plank: C.row.blocks[11].show(f_set, True)
-  tp14_why          (top) Steve sets the twelfth anvil: C.appear(s, C.anvils[11], f_set)
+                    once: the dust is lit). SINCE THE LEAD'S FINAL PASS (Dec 3, Minecraft truth): he places it from
+                    EAST of the gap, crouched on piston 11's head looking west (a piston faces its placer's look,
+                    reversed: from the walkway it would have faced UP). ITS PLANK (the integration check, Dec 3:
+                    the story's fallback "show the twelfth piston already carrying its plank; he only places the
+                    green-faced piston behind it"): set before the film in front of the gap, in the twelfth head's
+                    cell (-1, 57, 17) (LegDay.__init__ moves it there), shown from tp13's first frame
+                    (C.row.blocks[11].show(560)); the piston's extension pushes it out to (0, 57, 17) on "put"
+                    (581-583): the arm shooting out carries the plank out over the road
+  tp14_why          (top) the twelfth plank on its arm from the first frame (606); Steve sets the twelfth anvil:
+                    C.appear(s, C.anvils[11], f_set)
   tp18_lever        (top) the narrator flips the lever OFF: t = C.lever.flip(f) (or redstone.flip_by(efe, C.lever,
                     f, ...)); C.wire.unpower(t) (the whole line dark in one frame). NOT the row (see rd19)
   rd19_drop         (road) the overlapping action of the edit: the row snaps back IN THIS SHOT (the lever was seen
@@ -90,13 +106,15 @@ object each for the whole film, so every key on them is placed ONCE, by the one 
                     (FIXED: "pulled" 836 since the re-voice, RELEASE below); C.row.retract(f); drops =
                     fixtures.release(C.anvils, f, world=C.v, chip=list(CHIPPED)); illagers.crush_patrol(...). The
                     anvils land 41 frames after the release: C.land_frame() = 877 (ON "road" 875; "fell" 867 sees
-                    them falling); the poofs about 898-903, inside rd19 (to 916: b19's pause is 1.5 s for them)
+                    them falling); the kill ON the landing (at="land", the game's causeFallDamage: red from 877), the poofs
+                    901-906, inside rd19 (to 916: b19's pause is 1.5 s for them)
   rd20 / rd21       (road) the day set lies on the road (the release's keys carry on); the banner and the bottle.
                     NOTE: fixtures.release writes the landed anvils into the World (cells (0, 46..57, 0)), which has
                     no time: after rd19's function has run, C.stand() / v.ground() on the strip x 0..1, y 46..57 gives
                     z 1 (on an anvil) in EVERY shot, and a World-based check sees anvils there before 877 too. On the
                     strip give z explicitly (0.0: the cobblestone) and treat those cells as empty before the landing
-  REARM             (films/legday.py, before cl22_dusk) C.rearm(1011): the row extends at 1010.5 (inside the dip's
+  REARM             (films/legday.py, before cl22_anvil, the first shot after the dip since the lead's insert)
+                    C.rearm(1011): the row extends at 1010.5 (inside the dip's
                     black frames 1011-1012), the lever on and the dust lit from 1011
   tp24_reloading    (top) Steve sets the twelfth anvil of the dusk set: C.appear(s, C.anvils_dusk[11], f_set); the
                     narrator's free arm lifts to the lever (no flip)
@@ -119,14 +137,18 @@ THE PATROL CLOCK (one timetable for every shot that shows the patrol: rd15 and r
   CAPTAIN_LAND_Y (49.6) when the anvils land (C.land_frame(), 877): the same pillagers at the same place on the same
   frame in every shot. Where the captain is (feet y, from the clock, measured on the build, tools.legday_state):
   rd15 646 -> 67.5, 679 -> 64.8 (with am_michael 72.9 -> 70.2: the patrol is 5 blocks nearer the wall in rd15 now,
-  because rd15 is 231 frames before the landing, not 307); "flipped" 794 -> 56.2 (just short of the shelf's north
-  end, plank 12 is y 57-58; its followers past the wall's north end, on the open road); rd19 822 -> 54.0, the release
+  because rd15 is 231 frames before the landing, not 307); "flipped" 794 -> 56.2 (under planks 10-11, y 56-57:
+  1.5 blocks short of the shelf's north end, plank 12 is y 57-58; its followers past the wall's north end, on the
+  open road); rd19 822 -> 54.0, the release
   ("pulled") 836 -> 52.9, landing 877 -> 49.9. Time runs straight through the cuts tp18 -> rd19 (an overlapping action,
   never compressed): the lever goes off on 794 and the row answers on 836 in the edit. Do not march a patrol any
   other way.
 
 SHARED (decided once, used by two shots or two sequences)
-  THE REPEATS     cl11_climb and cl22_dusk, EXACTLY (position, aim, lens, f-stop, move; NO handheld: engine.shots
+  THE REPEATS     (since the lead's final pass also cl11_anvil and cl22_anvil, the insert: one camera, INSERT_CAM,
+                  cl22_anvil = cl11_anvil 3 frames later in their take, aligned at their ends: both cut to their
+                  wide on the take's frame 32; the wides cl11_climb / cl22_dusk enter the take there)
+                  cl11_climb and cl22_dusk, EXACTLY (position, aim, lens, f-stop, move; NO handheld: engine.shots
                   draws the drift from film time, so no seed repeats it 500 frames later): the second is the
                   first at dusk (the story: "the low angle of the first wall shot, now at dusk"); cl12_legday and
                   cl23_legday, EXACTLY: "same lens, height and step count" (the story). Both pairs are the climb
@@ -185,8 +207,10 @@ PLACES = {
     "set_anvil_12th": "set_anvil_12th",       # tp14, tp24: Steve setting the twelfth anvil on plank 12 (on the dust)
     "place_12th": "place_12th",               # tp13: the narrator setting the twelfth piston (beside its gap)
     # ---- the road (road)
-    "narrator_edge": "narrator_edge",         # rd21: at the wall top's front edge by the lever (seen from below;
-    #                                           0.7 further back the edge hides him)
+    "narrator_edge": "narrator_edge",         # rd21: at the wall top's NORTH-EAST CORNER (-1.05, 60.95) since the
+    #                                           lead's final pass (the set's anchor moved there: the road director's
+    #                                           RD21_NARRATOR; at (-1.25, 60.5) the edge hid him to the chest and the
+    #                                           plank row's end sat on his head; 0.7 further back the edge hides him)
     # THE DROPS (the lead's, measured on the build): the captain dies with his feet at (0.5, 49.6) (legday_road
     # CAPTAIN_LAND_Y, inside LAND_WINDOW) and the game tosses a dying mob's drops at most 1.35 blocks
     # (engine.illagers prints a line beyond it): the banner and the bottle land 1.0 block east of his feet, on the
@@ -208,7 +232,7 @@ LAND_WINDOW = LS.march_window()       # (lowest, highest) y of the captain's fee
 LAND_AFTER = 41                       # frames from fixtures.release(...) to the anvils' landing (fall of 18)
 RELEASE = ("rd19_drop", "pulled")     # the row snaps back and the anvils are released on this word: they land 41
 #                                       frames later. RE-VOICED (Dec 2, the client's narrator): "pulled" 836 -> they
-#                                       land on 877, ON "road" (876; "fell" 868 sees them falling). With am_michael it
+#                                       land on 877, ON "road" (875; "fell" 867 sees them falling). With am_michael it
 #                                       was "back" 1169 -> 1210 on "fell" 1209; at x1.35 "back" -> "fell" is 27 frames,
 #                                       not 40, and "back" would land them 6 frames into "road", the poofs after the
 #                                       cut. FIXED: the patrol clock of rd15 and rd19 hangs on it
@@ -366,6 +390,12 @@ class LegDay:
         # placed (Piston.place in tp13 makes it appear); its plank hidden until he sets it (tp13)
         self.row.pistons[11].retract(-3.0, pull=None)
         self.row.blocks[11].show(1, False)
+        # ... and its plank (THE INTEGRATION CHECK, Dec 3: the story's fallback "show the twelfth piston already
+        # carrying its plank; he only places the green-faced piston behind it"): set before the film in front of the
+        # empty gap, in the twelfth head's cell (-1, 57, 17), against piston 11's head (its only solid neighbour);
+        # the twelfth piston placed behind it in tp13 pushes it out to its spot on the arm (0, 57, 17) as it fires
+        # (Piston.extend, push "auto"). Shown from tp13's first frame (tp13 keys it); a move over before frame 1
+        self.row.blocks[11].move(-3.0, "west")
 
     # ------------------------------------------------------------------ the world state (the lead's)
     def shelf(self, s, state):

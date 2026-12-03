@@ -15,7 +15,8 @@ the build, and each shot's docstring has a THE REVIEW (fix pass) section:
   tp13  BLOCKER fixed: the held sticky piston was the BLOCK model at scale 1 (a cube wider than his head, stone side
         and oak back to us); it is now the game's item model block/sticky_piston_inventory with block/block's hand
         transform (scale 0.375, the green top up): _hold_item_model. The piston's facing (Minecraft truth: placed
-        from the walkway it would face UP) is NOT re-staged: documented, and left to the lead
+        from the walkway it would face UP) was left to the lead: RE-STAGED BY THE LEAD (Dec 3, see tp13's docstring,
+        THE LEAD'S RE-STAGE): placed from east of the gap, the plank between tp13 and tp14
   tp18  MAJOR fixed: TP18_CAM moved (24 mm, further north and higher, aimed down the wall top): the lit line runs up
         the middle of the frame (x 60-72 %, nothing past x 82 %; it was 21-53 % outside); the look after the flip is
         now a glance down the handle to its pivot (800-816), his face toward the lens to the cut (was the back of his
@@ -25,9 +26,11 @@ the build, and each shot's docstring has a THE REVIEW (fix pass) section:
   tp14  no finding, no change.
 
 THE SEQUENCE NOW
-  tp13  from east of the twelfth gap, out over the road: the twelfth sticky piston placed on "put" (581) and its arm
-        shooting out TOWARD the lens (the slime-green face square to us, bare until the plank goes on at 594); the
-        narrator above it in the top third, anvil 11 on its plank and arm at the left; a slow push and pan
+  tp13  from east of the twelfth gap, out over the road: the narrator CROUCHED ON PISTON 11'S HEAD east of the gap
+        (the lead's re-stage, Minecraft truth), placing the twelfth sticky piston on "put" (581) looking west into
+        the gap; its arm shoots out beside him TOWARD the lens (the slime-green face square to us, bare to the cut);
+        he turns out over the road and looks back along the row; a slow push and pan. The plank goes on between tp13
+        and tp14 (the story's own fallback: "cut the plank placing")
   tp14  from the east over the road, above the shelf: the eleven anvils on their planks across the frame, Steve
         walking in along the wall top, setting the twelfth on the bare plank ON "why" (622) and walking back; the
         narrator at the lever watching him all shot (tp24 repeats this angle and this action at dusk)
@@ -140,12 +143,31 @@ WALK_TAIL = 0.26          # blocks a walking player slides after the input is re
 # (THE RE-VOICE: the shot is 46 frames, was 69; the approved push and pan (0.52 block, 0.72 of aim) over 46 frames
 # would run 1.5 x the approved speed per frame, so the move is 0.8 of it: 1.2 x the approved speed, the framings on
 # "put" and on the plank within about 0.1 block of the approved ones)
-TP13_CAM = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.63, 16.95), pos1=(3.42, 60.12, 20.18),
-                target1=(-1.876, 57.126, 16.95), lens=26.0, fstop=4.0)
+TP13_CAM = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.03, 16.35), pos1=(3.42, 60.12, 20.18),
+                target1=(-1.876, 56.526, 16.35), lens=26.0, fstop=4.0)    # (the lead's re-stage: aimed 0.6 further
+#                                                                            south, the narrator now east of the gap;
+#   the integration check (Dec 3): aimed 0.6 lower (z 16.95 -> 16.35, a 4.5 degree tilt down) since the twelfth plank
+#   is in the shot (in front of the gap, then pushed out on its arm): at 16.95 its front face reached y 73 % on 590
+#   (the caption band 62-72 %); scouted 16.95 / 16.5 / 16.2 and a camera 0.5 higher (out/test/legday_chkfix_tilt_
+#   tp13_sticky_569 / _590 _v0.._v3[_zones].png): 16.35 keeps the narrator's head under the top icons)
+TP13_CAM_PRE_PLANK = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.03, 16.95), pos1=(3.42, 60.12, 20.18),
+                          target1=(-1.876, 56.526, 16.95), lens=26.0, fstop=4.0)   # the lead's re-stage (bare arm)
+TP13_CAM_DIRECTOR = dict(pos=(3.7, 60.4, 20.3), target=(-1.58, 56.63, 16.95), pos1=(3.42, 60.12, 20.18),
+                         target1=(-1.876, 57.126, 16.95), lens=26.0, fstop=4.0)   # the top director's (place_12th)
 TP13_CAM_APPROVED_END = dict(pos1=(3.35, 60.05, 20.15), target1=(-1.95, 57.25, 16.95))   # the old voice's end
-TP13_PLANK_AFTER = 4      # the plank goes on the arm this many frames after "piston" (the green face bare ~10 frames)
+TP13_PLANK_AFTER = 4      # (UNUSED since the lead's re-stage: the in-shot plank placing of the re-voice, "piston" + 4)
 GAP12 = (-1.5, 57.5, 17.5)         # the twelfth gap (-2, 57, 17) in the top course, at the narrator's feet
 ARM12_END = (0.0, 57.5, 17.5)      # the end of the twelfth arm, extended: its green face (the plank goes on it)
+# THE LEAD'S RE-STAGE (Dec 3): where the narrator places the twelfth piston from, truthfully (PistonBaseBlock faces
+# a placed piston opposite to the placer's nearest LOOKING direction): crouched on the head plate of piston 11
+# (block (-1, 56, 17), its east 4 px; the hitbox clear of anvil 11 and of the twelfth arm's cell), facing west, his
+# eyes (sneaking, 1.27) at (-0.32, 56.42, 19.27). Aimed at the gap's west inner face (GAP12_WEST_FACE) the look is
+# (-1.68, 0.88, -1.37): WEST is its largest component (35.8 degrees down), so the piston faces EAST; the ray enters
+# the gap through its top at (-1.88, 57.16, 18) and the face is 2.3 blocks away (reach 4.5). From place_12th (on the
+# walkway, west of the gap: the stub's staging) every look into the gap is DOWN (64 degrees): the game would have
+# faced it UP; an east-facing piston can only be placed by a player east of the gap looking west.
+TP13_STAND = (-0.32, 56.42, 18.0)
+GAP12_WEST_FACE = (-2.0, 57.3, 17.9)
 # tp14: from the EAST over the road, above the shelf (the angle tp24 repeats at dusk: the same action, the twelfth
 # anvil set from set_anvil_12th, morning and evening): Steve walks in along the wall top with his anvil, stops at the
 # last bare plank, sets it (in front of him, toward the lens) and walks back the way he came; the narrator by the
@@ -310,6 +332,32 @@ def tp13_sticky(st, s, C, nar):
       touches the caption band's top edge, as in the approved shot).
       Light: the sun (az 0) is 150 degrees off the lens axis (front light, as the face of the wall is lit; short
       shadows). Stills and palette: see the module docstring, THE EVIDENCE.
+    THE LEAD'S RE-STAGE (Dec 3, the lead's final pass; the facing question the top director and his reviewer left to
+      the lead): A PISTON FACES OPPOSITE TO ITS PLACER'S NEAREST LOOKING DIRECTION (PistonBaseBlock.
+      getStateForPlacement: context.getNearestLookingDirection().getOpposite()). From place_12th (on the walkway,
+      west of and 2.1 above the gap) every look into the gap is mostly DOWN (64 degrees), so the game would place it
+      facing UP; a flatter look east would face it WEST, toward him. NOT DEFENSIBLE: an east-facing piston can only be
+      placed by a player EAST of the gap looking WEST, more across than down. CHANGED: the narrator is crouched
+      (sneak: at the edge of the 18-block drop, as players stand there) on the head plate of piston 11 (TP13_STAND
+      (-0.32, 56.42, 18), the east 4 px of block (-1, 56, 17); his hitbox clear of anvil 11 and of the twelfth arm's
+      cell), facing west; aimed at the gap's west inner face (GAP12_WEST_FACE) his look from his eyes (sneaking
+      1.27: z 19.27) is (-1.68, 0.88, -1.37): WEST largest, 35.8 degrees down: the piston faces EAST, and the ray
+      enters the gap through its top (reach 2.3 of 4.5). The arm then shoots out beside his feet toward the lens,
+      green face bare. THE PLANK: from that spot neither face a plank can be set against (the arm's east face, anvil
+      11's plank's north face) is in his sight, so it goes on between tp13 and tp14 (the story's own fallback: "cut
+      the plank placing and show the twelfth piston already carrying its plank"): C.row.blocks[11] shown from tp14's
+      first frame (606; tools.legday_state check 3). His look along the row on "Under each anvil" is from the row's
+      side now (the back of his head to the lens), down into the gap at his side before "put", the swing, the hand
+      empty (the last piston of his stack), then (586-594) he turns on the plate to face out over the road (ENE: his
+      face to the lens, 17 degrees off on 594) and looks back along the row to the cut. TP13_CAM aimed 0.6 further
+      south (the director's camera kept as TP13_CAM_DIRECTOR) so he stays inside the safe area.
+      MEASURED (tools.legday_geo; the stills out/test/legday_lead_tp13_sticky_569 / _580 / _583 / _590 / _602[_zones]
+      .png, 540x960, 16 samples, and the 360x640 strip scratchpad lead_final/tp13_360.png; the preview 270x480_9spp
+      560-605 re-rendered, strip lead_final/strip_tp13.png): his head x 17-43 %, y 24-35 % all shot (inside), face
+      63-72 px; 177 degrees off on 562 (along the row), 108 on "put" 581, 48 on 586, 17 on 594, 81 on 605; the
+      green face bare at the arm's end from 583, beside anvil 11's plank. palette_check @590: stone G/R 0.94, planks
+      s 0.49, the narrator 100 % inside, the twelfth 90 % inside: all pass. NOT DONE: no viewer or motion review of
+      the re-stage; he is partly behind anvil 11 on 560-580 (head and shoulders seen).
     THE REVIEW (fix pass, Dec 3):
       - BLOCKER, confirmed and fixed: THE HELD STICKY PISTON. players.hold("sticky_piston") builds the BLOCK model
         block/sticky_piston (parent template_piston: no display), so the hand transform was identity at scale 1: a
@@ -321,7 +369,8 @@ def tp13_sticky(st, s, C, nar):
         (out/test/legday_topfix_tp13_sticky_569, crop scratchpad/topfix_tp13_hand.png); the same size through the
         swing (582, 584); the planks from 585 as before. The engine's _build_item is left to the lead (common
         request: it should use the model named by items/<id>.json; piston, fences, walls, buttons break the same way).
-      - Minor, confirmed, NOT re-staged (the lead's call): a piston faces away from where its placer LOOKS
+      - Minor, confirmed, NOT re-staged by the director (the lead's call; RE-STAGED BY THE LEAD, see above): a
+        piston faces away from where its placer LOOKS
         (PistonBaseBlock: the nearest looking direction, opposite). From place_12th (west of and 2.1 above the gap)
         the look down into the gap is about 64 degrees below level, so the game would face it UP; an east-facing
         piston needs a westward look, which only a placer on the arm side of the gap has (for example sneaking on
@@ -333,28 +382,38 @@ def tp13_sticky(st, s, C, nar):
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.actor("efe", "tp")
-    C.put(efe, f0, "place_12th")                           # facing east, the gap at his feet
+    # THE LEAD'S RE-STAGE (Dec 3, Minecraft truth: a piston faces the way its placer LOOKS, reversed; see the
+    # docstring): crouched on the head of piston 11 (out over the road, east of the gap), facing back WEST into the
+    # gap; aimed at the gap's west inner face his look is west (1.7) more than down (1.4): the piston faces EAST
+    efe.place(f0, TP13_STAND, LC.yaw_to(TP13_STAND, GAP12_WEST_FACE))
+    efe.sneak(f0)                                          # crouched at the edge of the 18-block drop, as players do
     _hold_item_model(efe, "sticky_piston", "block/sticky_piston_inventory")   # the game's item model and size
     f_anvil = C.at(s, "anvil")
     f_put = C.at(s, "put")
-    f_set = C.at(s, "piston") + TP13_PLANK_AFTER
-    efe.look_at(f0, (0.5, 54.5, 18.6), ease=0)             # "Under each anvil": his eyes on the row ...
+    efe.look_at(f0, (0.5, 53.5, 18.6), ease=0)             # "Under each anvil": his eyes on the row beside him ...
     efe.look_at(f0, (0.5, 49.5, 18.6), ease=f_anvil - 1 - f0)   # ... along it from frame 1, at the far end by "anvil"
-    efe.look_at(f_put - 10, GAP12, ease=7)                 # down to the gap at his feet, there before the swing
+    efe.look_at(f_put - 10, GAP12_WEST_FACE, ease=7)       # back into the gap at his side, there before the swing
     p12 = C.row.pistons[11]
-    p12.place(f_put, player=efe)                           # his swing on f_put - 1; there ON f_put ...
-    p12.extend(f_put)                                      # ... and it fires at once (the dust is lit): bare
-    efe.look_at(f_put + 1, ARM12_END, ease=4)              # following the arm out
-    _hold(efe, "oak_planks", frame=f_put + 4)              # the hotbar: the planks
-    efe.attack(f_set - 1)                                  # one oak plank on the end of the arm
-    C.row.blocks[11].show(f_set, True)
-    efe.look_at(f_set + 3, (0.5, 51.5, 18.6), ease=5)      # and back along the row: twelve, settled 3 frames before
-    #                                                        the cut (it starts in the swing's last frames: the swing's
-    #                                                        head counter-turn after f_set + 3 gives way to the turn)
+    pl12 = C.row.blocks[11]
+    pl12.show(f0, True)                                    # its plank, in front of the gap since before the film
+    p12.place(f_put, player=efe)                           # his swing on f_put - 1; there ON f_put, behind the plank
+    p12.extend(f_put)                                      # ... and it fires at once (the dust is lit), pushing the
+    #                                                        plank out over the road beside his feet
+    #                                                        THE PLANK (the integration check: the story's
+    #                                                        fallback "show the twelfth piston already carrying its
+    #                                                        plank; he only places the green-faced piston behind
+    #                                                        it"): set before the film in front of the gap (the
+    #                                                        twelfth head's cell, LegDay.__init__), seen from frame
+    #                                                        1; the extension pushes it out to its spot on the arm
+    #                                                        (0, 57, 17) over 581-583.4 (Piston.extend, push "auto")
+    efe.hold(None, frame=f_put)                            # the last piston of the stack: his hand empty
+    efe.look_at(f_put + 1, ARM12_END, ease=4)              # following the arm and its plank out (toward the lens)
+    efe.face(f_put + 5, (3.0, 58.6), ease=8)               # turning on the plate to face out over the road (ENE) ...
+    efe.look_at(f_put + 12, (2.5, 50.5, 18.6), ease=8)     # ... and back along the row, out over the road: twelve
     st.use(s, efe)
     C.cam(s, None, focus=(-1.0, 57.6, 18.3), **TP13_CAM)   # between the arm's end (5.2) and his face (7.0)
     st.hero(s, "narrator", efe)
-    st.hero(s, "the twelfth", *p12.objects)        # (a property)
+    st.hero(s, "the twelfth", *(list(p12.objects) + list(pl12.objects)))   # the piston and its plank
     C.lights(s, "gold", near=(-1.0, 54.0, 18.0), radius=12.0)
 
 
@@ -377,7 +436,9 @@ def tp14_why(st, s, C, nar):
                       C.anvils[11], f) with his swing on f - 1 and his hand empty from f (hold(None, frame=f))
       to 645          he walks on, never once looking down; the narrator soft in the background, watching him go
     SHARED: set_anvil_12th (= tp24's), the lever.
-    THE WORLD STATE: you key the twelfth anvil's appearance (C.appear); SHELF "eleven" shows the other eleven.
+    THE WORLD STATE: you key the twelfth anvil's appearance (C.appear); SHELF "eleven" shows the other eleven. SINCE
+      THE LEAD'S RE-STAGE OF tp13 (Dec 3): the twelfth plank (C.row.blocks[11]) is shown from this shot's first frame
+      (it was on the arm from tp13's 594 before: the same picture in every frame of this shot).
     NEIGHBOURS: before, tp13_sticky; after, rd15_pillagers (the meadow: the patrol).
     BEFORE (the set's b14 / the stub): on the walkway by the lever looking south, Steve walking toward the lens; the
       anvil's set happened OUT of the frame (plank 12 at x -114 %, Steve's face 82 px at 1.2 blocks from the lens).
@@ -418,6 +479,7 @@ def tp14_why(st, s, C, nar):
       THE EVIDENCE.
     """
     f0, f1 = s.frame_start, s.frame_end
+    # (the twelfth plank is on its arm since tp13's "put": tp13 shows it and the twelfth piston pushed it out)
     steve = C.actor("steve", "tp")
     e = C.P("set_anvil_12th")
     f_set = C.at(s, "why")

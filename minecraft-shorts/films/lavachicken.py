@@ -1,0 +1,457 @@
+"""Lava Chicken: 54.62 narrated seconds (1311 frames), 33 sentences in 20 beats, 23 shots, two skies. Told by a chick.
+
+    "I was born on a farm. ... I'm almost tall enough now. Tomorrow, I get to be lava chicken."
+    (stories/lavachicken.json: the client's script word for word, the picture of every beat, the risks, the
+     fallbacks; SHOTLISTS.md section 7 has the same as a table; SCRIPTS.md section 7 the text)
+
+This file is the lead director's: the narration (the clock of the film), the music, the skies, the shot plan and
+build(). The pictures are made by five sequence files, one place or chapter each, one function per shot (the
+contract, the set, the places, the shared cameras, the cast, the light and the helpers: films/lavachicken_common.py;
+the set itself: films/lavachicken_set.py on engine/chickenfarm.py):
+
+    films/lavachicken_farm.py     fa01_born fa02_barn fa02_farmer fa03_under fa04_mom fa05_tube
+                                  the farm at dawn, the barn, the crane down through the ground (dawn -> under),
+                                  the coop, the tube                                       sky dawn (fa03 -> under)
+    films/lavachicken_nursery.py  nu05_pop nu05_me nu06_kids nu20_tomorrow
+                                  the slot from the ROOM, its east end: the egg thrown at the wall and the newborn,
+                                  the nursery whole, the last close-up                     sky under
+    films/lavachicken_gary.py     ga09_touch ga10_gary ga11_poof
+                                  the slot from the ROOM, its west end: the push to Gary, Gary, the growth and the
+                                  poof                                                     sky under
+    films/lavachicken_slot.py     sl07_ceiling sl08_seeds sl12_back sl14_hug sl18_eating sl19_tall
+                                  INSIDE the slot, the chicks' view: the ceiling, the feeding, the chest, the "hug",
+                                  the narrator fed, the gap over its back                  sky under
+    films/lavachicken_room.py     rm13_face rm15_inside rm16_name rm17_sign
+                                  the basement room: the farmer lifts Gary to his face, the stomach, the ladder and
+                                  the sign, the sign insert                                sky under
+
+    $TTS tools/narrate.py lavachicken --check            # the voice is spoken and committed: narration/lavachicken.*
+    $BPY -m tools.lavachicken_timeline [--check|--json]  # the shot plan with frames and words; caption proof
+    $BPY -m tools.music_mix film lavachicken             # the narration with its MUSIC, measured (no frames)
+    $BPY -m tools.lavachicken_shots render --shots ga11_poof --frame 730 --zones    # stills of single shots (one
+                                                         #   build per sky; 540x960, 16 samples by default)
+    $BPY -m tools.lavachicken_shots tiles --sky under; ... sheet   # one tile per shot -> lavachicken_shots_sheet.png
+    $BPY -m tools.lavachicken_geo --sky under ga11_poof:730   # heads, face pixels, angle to the lens, what blocks
+    $BPY -m tools.lavachicken_palette --sky under 730    # tools/palette_check on one frame at final quality
+    $BPY -m render lavachicken --still 30.5 --zones      # one frame through render.py
+    $BPY -m render lavachicken --frames ga11_poof --res 270x480 --samples 7 --threads 2    # one shot as a preview
+                                                         #   (each sequence its own sample count: _common)
+    $BPY -m render lavachicken --frames all --max-seconds 240   # FINAL frames: this film's final quality is 540x960
+                                                         #   at 16 samples (set in build(); never pass --res/--samples)
+
+THE VOICE IS COMMITTED (Dec 3, re-spoken after the checks: see the fifth take below). The client's narrator: Kokoro's am_adam at speed 1.0 played 1.35 x faster with the
+pitch rising ("tape_speed": the reels' ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE
+SPEED), exactly as films/hello.py. The text is the client's approved script, 178 words, word for word (the story file
+and SCRIPTS.md section 7), one entry per SENTENCE: 33 sentences, ids b01 .. b20 by beat with a letter where a beat has
+several (b02a "Wheat.", b02b "A barn.", b02c "A farmer who ..."). No line is a question: no "lift". The FIRST and the
+LAST line are a tenth slower (speed 0.9: the storyteller opens calmly and slows for the punchline). Pronunciation
+(tools/narrate.py --phonemes): the phonemiser read "Mom lives upstairs" and "where the kids live" as the adjective
+(/laɪvz/, /laɪv/, as in "live music"): "say": {"live": "liv"} gives /lɪvz/ and /lɪv/ (the caption keeps the script);
+"ooh" is /uː/, "Gary" /ɡæɹi/, "lava" /lɑːvə/, "Technically" /tɛknɪkli/: kept. Spoken five times: (1) the storyteller's
+pauses as planned, 55.75 s (1338 frames: over the series' 50-55 s); (2) 21 pauses inside the beats 0.05-0.1 s shorter
+and the tail 2.3 -> 2.0 s, 54.21 s; (3) the first line at speed 0.9: at 1.0 "on a" lasted 1.8 and 0.9 frames and the
+caption "a" was on for ONE frame (engine.narration captions() cannot lengthen two short words in a row), at 0.9 they
+are 2.2 and 1.3; (4) the lead 0.3 -> 0.3245 s and b04b's pause 0.45 -> 0.4385 s (+24.5 ms, -11.5 ms: inaudible), the
+middles of the windows in which every caption of the film is on for two frames or more (simulated on the spoken json
+before speaking: "on a" of b01 needs the lead +17.6 .. +31.4 ms, "them at a wall" of b05a a total shift of +7 .. +19
+ms); (5) AFTER THE CHECKS: "That's how you get a me." was 6 words in 0.79 s (7.6 words a second, the series'
+fastest line; its "a" 37 ms) with only a secondary stress on "me" (/ɐ mˌiː/), and the recogniser heard "get to me":
+"say" "me" -> "mee" (/ɐ mˈiː/; "me" is in the script once) and b05b at speed 0.95 (0.87 s, "a" 56 ms; tested on
+narrate's own engines: at 1.0 with "mee" heard "a me" 0.96 / 0.56, at 0.95 0.96 / 0.59); its pause 0.4945 = 0.5
+minus the +0.089 s plus exactly 2 frames, and b15a's pause 0.4 -> 0.608333 (+ exactly 5 frames: "On the inside."
+had the shortest pause of any turn): so every later word moved by EXACTLY +2 frames (from b06) and +7 (from b15b),
+verified word by word against the old take, and the docstrings were shifted by that (tools/lavachicken_timeline
+--docs checks them). 54.62 s = 1311 frames: speech 36.4 s at 4.88 words a second, lead 0.32 s, tail 2.0 s.
+narrate.py's "LENGTH: ... SHORT of one minute" is expected for this voice (the client accepted about 50 s). Timing by
+the voice model, no word estimated; the delivered-audio onset check: 37 words after a silence, all within one frame
+(median 2 ms). tools/lavachicken_timeline --check: every caption on 2 frames or more, none across a cut,
+engine.narration.prove passes on the shots. The recogniser (--hear on the committed take 5) hears 175 of 178 words
+exactly ("That's how you get a me." as written) and "ooh, warm" as written; it writes "Wheat. A barn." as "Wait, a
+barn's?" (the voice's isolated "Wheat." /wiːt/ is short; the caption shows "Wheat" over the ripe ears) and "Tan." as
+"tanned": language-model guesses on one-word sentences, not the voice's words (its phonemes are the script's).
+Nobody has listened with ears (no playback here).
+
+THE MUSIC (MUSIC below): the client's track under the voice from 8.15 s into it. tools/music_track.py suggest
+lavachicken (take 5) ranks the beat-grid start 8.403 (beat 13): its loop turnaround (the loudest sub hit and the riser)
+falls in the 1.0 s pause after "... and went poof." (31.59-32.59 s), but at 31.98 s the music is up only 1.2 dB there
+(it is still rising). Measured with the engine's own duck curve on take 5 (scratch lc_music.py): start 8.35 +1.6,
+8.30 +1.9, 8.25 +2.1, 8.20 +2.3, 8.15 +2.5, 8.117 +2.5, 8.10 +2.5 dB: 8.15 puts the hit at 32.24 s (frame 774), 0.65 s
+into that pause with the music up 2.5 dB: the story's turn (Gary is cooked); the next loop starts 0.62 s later, under
+"Then he was back." (the dip to black, the next morning). (Take 4 had 8.2 for the same place: the voice after b05b
+moved 2 frames later.) Its first turnaround (11.78 s) falls under "The eggs roll down a tube", ducked; the third would
+be after the music. Frame 1 is 0.25 s before a beat. (The suggester also offers 13.517, beat 21, whose hit falls +3.6
+dB in the 1.1 s hold after "Lava chicken.", the title drop, but its other two hits land under speech (b03a, b10):
+kept the poof.) It DRAINS: "end": "b20", "fade_out": 1.0 = it fades over the last word of "I'm almost tall enough
+now." and the 0.9 s pause after it and stops at 50.96 s, nu20's cut: "Tomorrow, I get to be lava chicken." and the
+close-up play dry, as The Hello's and Two Apples' endings do. The Reel's loop brings it back on frame 1. Measured
+before any frame (tools/music_mix.py film lavachicken, the exact stems, take 5): voice over music in speech 16.2 LU
+median / 12.8 the worst tenth (400 ms windows), 14.2 / 13.2 (3 s), phone 16.0 / 12.3 (400 ms), 13.8 / 12.8 (3 s); 1-4
+kHz bands >= 14.0 dB; the music -31.3 LUFS under speech, up +2.6 dB in the pauses (max +3.9); programme -16.00 LUFS,
+-2.02 dBTP, limiter 0.24 dB (out/test/music_film_lavachicken.m4a). (The Hello's default level: 15.3 / 12.8, 13.7 /
+11.7.)
+
+THE EDIT
+  * ONE SHOT PER BEAT, except beats 2 and 5 (the story's two-shot beats) and beats 10 / 11 (one camera, two
+    shots): 23 shots. The cut is two frames before a sentence's first word (Sentence.cut), or before a word inside a
+    sentence (nar.cut_before: never inside the word before it).
+  * Beat 2: "Wheat. A barn." (fa02_barn) | "A farmer who visits every single morning." (fa02_farmer).
+  * Beat 5: "The eggs roll down a tube, a machine" (fa05_tube, the tilt down the column ends above the dispenser on
+    "machine") | "throws them at a wall, and pop." (nu05_pop: the dispenser throws ON "throws", the hero egg's burst
+    and the newborn ON "pop") | "That's how you get a me." (nu05_me: the newborn turns to the lens on "me"). The
+    story wanted the second and third as ONE 3.7 s push; the set builder measured that no camera holds both: the
+    flight needs the whole slot (20 mm from the room's south-west, more than 3.5 blocks from the mouth), the newborn
+    "in the middle of the frame" needs 50 mm through slab 4's glass, and the room has no east-end position beyond
+    the end wall (films/lavachicken_set.py b05b / b05c). So a cut-in on the newborn, on "That's". The cut fa05|nu05
+    is before "throws", not before "a machine": "The eggs roll down a tube," alone is 1.13 s, under the 1.2 s floor.
+  * Beats 10 and 11: ga10_gary pushes IN to CAMS["gary"] (from 0.45 back along its axis); ga11_poof is CAMS["gary"]
+    LOCKED with ga10's handheld pair: the cut between them does not move the picture (the story's "the same camera,
+    locked off": the growth is the only change). (Until the checks ga10 pushed in FROM it and ga11 cut back: an axial
+    jump 15 frames before the growth.)
+  * Gary's growth is pinned to the voice: the poof ON "poof" (751), the growth 26 frames before (725, 6 frames after
+    "straight", 1 before "said"), the lava tick on 727: red and flames 3 frames before "ooh" (730) (chickenfarm:
+    grow_up, cook on next_tick, gone + 24).
+  * THE EATING spans three shots in two sequences (rm13 | sl14 | rm15): it starts ON "face" (930: EAT_FRAME), the
+    last bite (16 crumbs) at 968, 6 frames after "hug" begins (962), the hand empty from 969
+    (lavachicken_common EAT, C.eat: one pose, one clock; the crumbs emitted once and crossing the two cuts, which
+    are exempt from the particle stop at sequence changes: NO_TIME_JUMP).
+  * A DIP TO BLACK on sl12_back (DIPS): the night that passed between the poof and "Then he was back." (the story's
+    "the next morning"); the music's next loop starts there.
+  * THE SIGN (SIGN_FROM): the east board is BLANK until rm16's first frame (1059), then reads "Lava / Chicken"
+    (films/lavachicken_set.py sign_written: a player can write on a sign at any time). The story's default kept the
+    words in the set and "soft or out of frame until beat 16"; MEASURED, that cannot be had for nu05_pop: its framing
+    must hold the whole slot (the egg's flight) and the newborn at the end wall right UNDER the board, which is then
+    126 px wide at 540 and 0.6 blocks off the focus at f/2.8, READABLE (out/test/lavachicken_scout_nu05_pop_326.png,
+    the stub with the words; the set builder's b05b the same); the crane's end shows it 56 px wide at f/8. So the
+    farmer writes the name after he has eaten Gary: "He even gave Gary a new name" is literally true in the chick's
+    world, and the reveal is unspoilable. Between ga11 and rm16 no shot sees the board's face (the slot shots see its
+    blank back; rm13 / rm15 look away from it: C.sign_check), so the words appear unseen.
+  * THE END: "Tomorrow, I get to be lava chicken." on the close-up, the caption "chicken" held 0.5 s, the image about
+    1.5 s more, the last 6 frames black (END_BLACK: the story's "then cut to black").
+
+THE SHOT LENGTHS: every shot is 1.33 to 3.75 s (sl14_hug 1.33 s, the shortest: the last bite on "hug"; nu05_me 1.38
+s, ONE action, the newborn's turn on "me"; sl12_back 3.75 s, the longest: four short sentences on one framing, the
+take from the chest). MIN_SHOT 1.2, MAX_SHOT 5.0; no shot outside them (LENGTH_REASONS empty).
+
+THE LIGHT PLAN (SKIES below; the recipes are films/lavachicken_common.py LIGHTS / FILLS; the set's scouting stills
+out/test/lavachicken_set_*.png and the lead's out/test/lavachicken_scout_*.png)
+  dawn   the farm (fa01, fa02), the barn (fa04), the tube (fa05) and the crane's start (fa03): the series' golden sun
+         at azimuth 62, elevation 27 (compass bearing 28, north-north-east), played as MORNING as The Hello plays it
+         (story risk 16: the game's sun rises due east; with it low house_g's shadow would cover the barn). LIGHTS
+         "farm" (the barn's lantern near the door) / "barn" (inside); FILLS "tube" (fa05: the soil's slot).
+  under  everything below the ground (fa03 from "Technically", nu, ga, sl, rm): Two Apples' "under" (the dusk preset
+         with no key, no ambient, no haze; grade neutral, bloom 1.3): no sky light reaches the room; the lava's four
+         lights (engine/chickenfarm.py, the game's block-light colours of levels 12-14) and the room's lantern
+         (LIGHTS "under") are the only light. Down there it is never day or night: "every morning" is when the
+         farmer comes down the ladder (story risk 7).
+  THE SKY CHANGE inside fa03_under (SKY_CHANGE): ON "Technically" (168). RE-PLANNED after the checks (the drop was
+  front-loaded, 26 blocks/s on frame 134, then 30 frames dead still with the switch inside that hold, where its step
+  shows most): the crane is now 28 mm (the grass edge leaves the top of a 28 mm frame 0.53 above the end, at 165;
+  24 mm: only 0.1 above it) and eases into "Technically" + 4 (172): on 168 the lens is 0.18 above its end and still
+  creeping down when the sky changes. From 168 to the shot's end the lead keys FILLS "section" (lavachicken_common:
+  RE-TUNED for this framing, 150 W, 8 x 3, at (-20, -27.8, -6), shadowless), the stand-in of dawn's ground-bounce
+  lamps that the under build has not got (without a fill the section drops from grey to black on the switch frame).
+  MEASURED at 540x960 / 16 spp, 167 (dawn) | 168 (under), mean grey of the frame / the top fifth (dirt) / the left
+  eighth / the middle (the room) / the bottom fifth (stone): 71.9 / 22.8 / 43.7 / 94.4 / 116.4 | 73.4 / 25.4 / 50.9 /
+  96.9 / 115.1 (out/test/lavachicken_scout_crane_switch.png; the previous fill on this framing: 72.9 / 32.7 / 50.0 /
+  98.1 / 105.6). The black lower band of the mid-descent frames (the checks: 150, grey 16 in the bottom fifth) is
+  still there: the farm director judges it in motion (fa03's docstring has the remedies). The story's fallback stays
+  available: a hard cut on "Technically" (Sentence.cut 166: 133-165 dawn | 166-194 under, 1.38 s and 1.21 s).
+
+GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below): a
+broken file or shot prints "[lavachicken] !!! ..." and gets a stand-in; LAVACHICKEN_STRICT=1 makes every error fatal.
+"""
+import importlib
+import os
+import sys
+import traceback
+import types
+
+from engine import narration, shots
+from films import lavachicken_common as LC
+from films import lookdev as L
+
+FPS = 24
+
+# FIVE DIRECTORS EDIT FIVE FILES AT THE SAME TIME: a half-written sequence file must not stop the other four from
+# building and scouting. So each sequence module is imported, and each shot function called, inside a guard: an
+# error is printed loudly (module, shot, traceback) and that shot gets a plain stand-in (its location's camera,
+# its light levels, nobody in it); the rest of the film builds. LAVACHICKEN_STRICT=1 in the environment turns the
+# guard off (the orchestrator's merge, the final render and the contact sheets of record run strict).
+STRICT = os.environ.get("LAVACHICKEN_STRICT", "") not in ("", "0")
+SEQUENCE_FILES = {"farm": "films.lavachicken_farm", "nursery": "films.lavachicken_nursery",
+                  "gary": "films.lavachicken_gary", "slot": "films.lavachicken_slot",
+                  "room": "films.lavachicken_room"}
+BROKEN = {}        # sequence or shot name -> the error text (filled by build(); empty when everything built)
+
+
+def _import(seq):
+    """The module of one sequence (None, and the error in BROKEN, when it does not import and STRICT is off)."""
+    try:
+        return importlib.import_module(SEQUENCE_FILES[seq])
+    except Exception:                                         # SyntaxError, ImportError, anything at import time
+        if STRICT:
+            raise
+        BROKEN[seq] = traceback.format_exc()
+        # render.py lists a film's sources from sys.modules: keep the broken file in that list under a stand-in
+        # module, so that the edit which repairs it is seen as a change of the film
+        stand = types.ModuleType(SEQUENCE_FILES[seq] + "_broken")
+        stand.__file__ = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                      SEQUENCE_FILES[seq].split(".")[-1] + ".py")
+        sys.modules[stand.__name__] = stand
+        print("[lavachicken] !!! SEQUENCE %s DOES NOT IMPORT: its shots get stand-ins\n%s" % (seq, BROKEN[seq]),
+              file=sys.stderr)
+        return None
+
+
+# The narration: stories/lavachicken.json word for word, one entry per SENTENCE (178 words, 33 sentences in 20
+# beats; ids by beat). Pauses are after the sentence, voice to voice, in FILM seconds (the tape speed never shortens
+# them); default 0.35 s. Longer where the story turns (comments).
+NARRATION = {
+    "voice": "am_adam", "speed": 1.0, "tape_speed": 1.35,
+    "lead": 0.3245,                                 # 0.3 + 24.5 ms (inaudible): the middle of the window (17.6-31.4
+    #                                                 ms) in which "on" and "a" of the first line each own two frames
+    #                                                 (tools.lavachicken_timeline --check; see b01, b04b)
+    "tail": 2.0,                                    # after "chicken": its caption holds 0.5 s (engine.narration
+    #                                                 LAST_HOLD), the close-up about 1.5 s more ("hold 1.5 s after
+    #                                                 'chicken'"), the last 6 frames black (END_BLACK)
+    "say": {"live": "liv", "me": "mee"},           # "Mom lives upstairs", "where the kids live": the phonemiser read
+    #                                                 the adjective (/laɪvz/, /laɪv/); "liv" gives the verb (/lɪvz/,
+    #                                                 /lɪv/). "a me" (b05b, the only "me" of the script) had only a
+    #                                                 secondary stress (/ɐ mˌiː/) and was heard "get to me"; "mee"
+    #                                                 gives /ɐ mˈiː/, heard "a me". The caption keeps the script
+    "lines": [
+        # the first line a tenth slower (speed 0.9), like the last: the storyteller opens calmly, and "on a" (2.2 and
+        # 1.3 frames at 0.9; 1.8 and 0.9 at 1.0) can each hold its caption for two frames (at 1.0 "a" was on ONE
+        # frame: engine.narration captions() cannot lengthen two short words in a row; tools.lavachicken_timeline)
+        {"text": "I was born on a farm.", "id": "b01", "pause": 0.5, "speed": 0.9},   # the hook's postcard
+        {"text": "Wheat.", "id": "b02a", "pause": 0.3},
+        {"text": "A barn.", "id": "b02b", "pause": 0.35},                        # the cut to the farmer
+        {"text": "A farmer who visits every single morning.", "id": "b02c", "pause": 0.6},   # before the correction
+        {"text": "Okay, under the farm.", "id": "b03a", "pause": 0.4},          # the crane drops
+        {"text": "Technically.", "id": "b03b", "pause": 0.7},                    # the slot glows: the joke lands
+        {"text": "Mom lives upstairs.", "id": "b04a", "pause": 0.35},
+        # 0.4385, not 0.45 (-11.5 ms, inaudible, with the lead's +24.5 ms: b05a starts 13 ms later than at 0.3 /
+        # 0.45): the middle of the window (7-19 ms) in which the fast "them at a wall" puts every caption on two
+        # frames ("at" was on ONE frame: tools.lavachicken_timeline --check); the egg's 9 frames after "eggs"
+        {"text": "Her whole job is laying eggs.", "id": "b04b", "pause": 0.4385},
+        {"text": "The eggs roll down a tube, a machine throws them at a wall, and pop.", "id": "b05a", "pause": 0.5},
+        #                                                                          the burst and the newborn settle
+        # 0.95 (and "mee" above): at 1.0 it was 6 words in 0.79 s, the fastest line of the series, its "a" 37 ms;
+        # at 0.95 it is 0.87 s, "a" 56 ms. The pause is 0.5 minus that +0.089 s plus exactly 2 frames, so every
+        # later word moves by exactly +2 frames (the docstrings were shifted by that, not re-estimated)
+        {"text": "That's how you get a me.", "id": "b05b", "pause": 0.4945, "speed": 0.95},
+        {"text": "Downstairs is where the kids live.", "id": "b06", "pause": 0.4},
+        {"text": "Our ceiling is orange.", "id": "b07a", "pause": 0.35},
+        {"text": "It glows.", "id": "b07b", "pause": 0.35},
+        {"text": "It's always warm.", "id": "b07c", "pause": 0.5},
+        {"text": "The farmer throws us seeds every morning.", "id": "b08a", "pause": 0.35},
+        {"text": "He says they help us grow up faster.", "id": "b08b", "pause": 0.4},
+        {"text": "And when you grow up, you get to touch the ceiling.", "id": "b09", "pause": 0.6},   # the turn
+        {"text": "Gary went first.", "id": "b10a", "pause": 0.35},
+        {"text": "Gary was always the tallest.", "id": "b10b", "pause": 0.45},
+        # THE TURN: Gary grows, burns, tips over; the poof ON "poof" and a second of it after (the music's
+        # turnaround in this pause), then the dip to black (the night)
+        {"text": "He stood up straight, said \"ooh, warm,\" and went poof.", "id": "b11", "pause": 1.0},
+        {"text": "Then he was back.", "id": "b12a", "pause": 0.35},
+        {"text": "Smaller.", "id": "b12b", "pause": 0.3},
+        {"text": "Tan.", "id": "b12c", "pause": 0.35},
+        {"text": "He smelled amazing.", "id": "b12d", "pause": 0.45},
+        # 0.5 s: the eating starts on "face" and its last bite (38 frames later) falls just after "hug"
+        {"text": "The farmer was so happy to see him, he held him right up to his face.", "id": "b13", "pause": 0.5},
+        {"text": "I think that's a hug.", "id": "b14", "pause": 0.5},
+        # 0.4 + exactly 5 frames: the darkest punchline gets a beat before it, like the other turns (0.6-1.1 s)
+        {"text": "Then Gary went to live with the farmer.", "id": "b15a", "pause": 0.608333},
+        {"text": "On the inside.", "id": "b15b", "pause": 0.6},                 # the hold on his stomach
+        {"text": "He even gave Gary a new name.", "id": "b16", "pause": 0.4},
+        {"text": "Lava chicken.", "id": "b17", "pause": 1.1},                    # the insert: hold a full second
+        {"text": "I've been eating all my seeds.", "id": "b18", "pause": 0.4},
+        {"text": "I'm almost tall enough now.", "id": "b19", "pause": 0.9},     # before the last line
+        # the last line a tenth slower: the storyteller slows down for the punchline (the series' endings)
+        {"text": "Tomorrow, I get to be lava chicken.", "id": "b20", "speed": 0.9},
+    ],
+}
+
+# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 8.2 s
+# into the track: its loop turnaround lands at 32.19 s, in the middle of the 1.0 s pause after "... and went poof."
+# (up 2.5 dB: Gary is cooked) and the next loop starts under "Then he was back."; it drains over 1.0 s into nu20's cut:
+# the last line and the close-up play dry. Measured: the docstring, THE MUSIC.
+MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 8.15, "end": "b20", "fade_out": 1.0}
+
+# The skies (films.lookdev.Stage: arguments of look.set_time / look.setup_compositor). render.py builds the film
+# once per sky that has work. az = where the sun stands, degrees counter-clockwise from east. TWO entries, each for a
+# reason (each costs one more build per render command that has work in it):
+SKIES = {
+    # the farm, the barn and the crane's start (fa01-fa05): the series' golden sun, played as morning (The Hello's
+    # dawn shots and the look-dev golden film use it): from the north-north-east, elevation 27. Every scouting still
+    # of the set's farm and barn was made under exactly this sky (films/lavachicken_set.py SKIES "dawn"): house_g's
+    # shadow falls south-west of it and does not reach the barn; the barn's north wall and its door are in full sun
+    "dawn": dict(preset="golden", az=62.0, el=27.0, bloom=1.0, grade="warm"),
+    # everything below the ground (fa03 from "Technically", then every nu, ga, sl and rm shot): Two Apples' "under",
+    # = engine/chickenfarm.py UNDER: the dusk preset with NO sun, no sky fill, no haze and a neutral grade. Under
+    # "dawn" its four shadowless ground-bounce lamps would light the room and the chicks' bellies through the soil.
+    # It does not read as another time of day: no sky is ever seen from below
+    "under": dict(preset="dusk", az=187.0, el=5.0, key=0.0, ambient=0.0, bloom=1.3, grade="neutral", haze=0.0),
+}
+
+# The shot plan: (shot = the function's name, beat, sequence file, sky, where it starts). A start is a sentence id
+# (the cut is Sentence.cut: two frames before its first word) or (sentence id, word[, n]): a cut inside the sentence
+# before its n-th such word (nar.cut_before: never inside the word before it).
+SHOTS = [
+    ("fa01_born", 1, "farm", "dawn", "b01"),               # the hook: the wheat, the barn, nobody
+    ("fa02_barn", 2, "farm", "dawn", "b02a"),              # "Wheat. A barn."
+    ("fa02_farmer", 2, "farm", "dawn", "b02c"),            # "A farmer who visits every single morning."
+    ("fa03_under", 3, "farm", "dawn", "b03a"),             # the crane down; under from "Technically" (SKY_CHANGE)
+    ("fa04_mom", 4, "farm", "dawn", "b04a"),               # the coop, Mom lays on "eggs"
+    ("fa05_tube", 5, "farm", "dawn", "b05a"),              # "The eggs roll down a tube, a machine"
+    ("nu05_pop", 5, "nursery", "under", ("b05a", "throws")),   # "throws them at a wall, and pop."
+    ("nu05_me", 5, "nursery", "under", "b05b"),            # "That's how you get a me."
+    ("nu06_kids", 6, "nursery", "under", "b06"),
+    ("sl07_ceiling", 7, "slot", "under", "b07a"),
+    ("sl08_seeds", 8, "slot", "under", "b08a"),
+    ("ga09_touch", 9, "gary", "under", "b09"),
+    ("ga10_gary", 10, "gary", "under", "b10a"),            # pushes in from CAMS["gary"]
+    ("ga11_poof", 11, "gary", "under", "b11"),             # CAMS["gary"] locked: the growth, the poof ON "poof"
+    ("sl12_back", 12, "slot", "under", "b12a"),            # after a dip to black (DIPS): the next morning
+    ("rm13_face", 13, "room", "under", "b13"),             # CAMS["eat_side"]; the eating starts ON "face"
+    ("sl14_hug", 14, "slot", "under", "b14"),              # the last bite just after "hug"
+    ("rm15_inside", 15, "room", "under", "b15a"),          # on CAMS["eat_side"]'s axis, tighter
+    ("rm16_name", 16, "room", "under", "b16"),             # the ladder, then the sign: its words in focus
+    ("rm17_sign", 17, "room", "under", "b17"),             # the insert
+    ("sl18_eating", 18, "slot", "under", "b18"),
+    ("sl19_tall", 19, "slot", "under", "b19"),
+    ("nu20_tomorrow", 20, "nursery", "under", "b20"),      # the close-up; the last 6 frames black (END_BLACK)
+]
+SKY_CHANGE = {"fa03_under": ("Technically", "under")}     # inside this shot the sky changes ON this word
+DIPS = {"sl12_back": dict(out=4, hold=1, back=4)}         # the night between the poof and "Then he was back."
+END_BLACK = 6      # the story's "then cut to black": the last 6 frames (0.25 s) are black (an encoder dip with no
+#                    way back), after the close-up's hold; the Reel then loops
+SIGN_FROM = "rm16_name"     # THE SIGN: the east board is BLANK until this shot's first frame, then reads "Lava /
+#                            Chicken" (films/lavachicken_set.py sign_written; the docstring, THE SIGN)
+NO_TIME_JUMP = {"sl14_hug", "rm15_inside"}                # sequence changes that keep the particles (the eating's
+#                                                           crumbs cross rm13 | sl14 | rm15: one moment)
+EAT_WORD = ("face", "b13")                                # THE EATING starts on this word (lavachicken_common EAT)
+MIN_SHOT, MAX_SHOT = 1.2, 5.0                             # seconds: a shot outside needs its reason here
+LENGTH_REASONS = {}
+
+
+def timeline(nar):
+    """The shot plan with its frames, from the spoken narration: [lavachicken_common.ShotInfo] in film order."""
+    cuts = []
+    for name, _beat, _seq, _sky, start in SHOTS:
+        if isinstance(start, str):
+            sent, cut = nar.sentence(start), nar.sentence(start).cut
+        else:
+            sent = nar.sentence(start[0])
+            n = start[2] if len(start) > 2 else 0
+            cut = nar.cut_before(nar.word(start[1], n=n, sentence=sent))
+        cuts.append((sent, cut))
+    assert cuts[0][1] == 1, "the first shot starts the film"
+    ends = [c - 1 for _s, c in cuts[1:]] + [nar.frames]
+    rows = []
+    for (name, beat, seq, sky, _start), (sent, a), b in zip(SHOTS, cuts, ends):
+        assert b >= a, "shot %s is empty" % name
+        mine = [w for w in nar.words if a <= w.frame <= b]
+        words = [(w.caption, w.frame) for w in mine]
+        # no word across a cut: a word ends inside its shot, or (running speech: "a machine | throws") in the very
+        # frame the next word starts in, which is then the first frame of the next shot and shows that next word
+        if mine:
+            last = mine[-1]
+            assert last.frame_end <= b or (last.frame_end == b + 1 and nar.words[last.index + 1].frame == b + 1), \
+                "a word straddles the end of %s" % name
+        row = LC.ShotInfo(name=name, beat=beat, sequence=seq, sky=sky, sentence=sent, frame_start=a, frame_end=b,
+                          frames=b - a + 1, seconds=(b - a + 1) / float(nar.fps), words=words)
+        if name in SKY_CHANGE:
+            word, sky_after = SKY_CHANGE[name]
+            row.change, row.sky_after = nar.at(word), sky_after
+            assert a < row.change <= b
+        row.dip = name in DIPS
+        sec = row.seconds
+        assert MIN_SHOT <= sec <= MAX_SHOT or name in LENGTH_REASONS, "%s is %.2f s: give a reason" % (name, sec)
+        rows.append(row)
+    for prev, nxt in zip(rows, rows[1:]):
+        prev.next, nxt.prev = nxt.name, prev.name
+    return rows
+
+
+def eat_frame(nar):
+    """The frame the eating starts on (EAT_WORD): the farmer's hand rises with the drumstick on it."""
+    return nar.at(EAT_WORD[0], sentence=EAT_WORD[1])
+
+
+def build(scene, sky=None):
+    """Build the film with `sky` active (None: the first of SKIES):
+    {"film", "captions", "narration", "stage", "context"}."""
+    # 1. the voice: stops here (NarrationError) if narration/lavachicken.json was not spoken from NARRATION
+    nar = narration.load(__name__, NARRATION, fps=FPS)
+    print(nar.summary())
+    rows = timeline(nar)
+
+    # 2. the set, the stage (it builds the active sky), the shared context
+    v, ck = LC.build_set(scene)
+    film = shots.Film(scene, fps=FPS)
+    st = L.Stage(scene, film, v, skies=SKIES, sky=sky)
+    ck.register(st)
+    C = LC.LavaChicken(st, ck, nar, {r.name: r for r in rows}, eat_frame=eat_frame(nar))
+
+    # 3. every shot of the plan, in order, tagged with its sky
+    for r in rows:
+        s = st.shot(r.name, nar.seconds(r.frames), sky=r.sky)
+        assert (s.frame_start, s.frame_end) == (r.frame_start, r.frame_end), (r, s.frame_start, s.frame_end)
+        if r.change is not None:
+            st.sky_change(r.change, r.sky_after)             # fa03: "Okay, under the farm. TECHNICALLY."
+        C.shots[r.name] = s
+    assert film.shots[-1].frame_end == nar.frames
+
+    # 4. the pictures: each shot's function from its sequence file, IN TIMELINE ORDER (characters are keyed in
+    #    frame order); particles never live across a change of place (but the eating's crumbs: NO_TIME_JUMP). A
+    #    sequence that does not import, or a shot function that raises, gets the stand-in (see STRICT above).
+    BROKEN.clear()
+    modules = {seq: _import(seq) for seq in SEQUENCE_FILES}
+    before = None
+    for r in rows:
+        if before is not None and r.sequence != before and r.name not in NO_TIME_JUMP:
+            C.time_jump(r.frame_start)
+        s = C.shots[r.name]
+        fn = getattr(modules[r.sequence], r.name, None) if modules[r.sequence] is not None else None
+        try:
+            if fn is None:
+                raise AttributeError("films/lavachicken_%s.py has no function %s" % (r.sequence, r.name))
+            fn(st, s, C, nar)
+        except Exception:
+            if STRICT:
+                raise
+            BROKEN[r.name] = traceback.format_exc()
+            print("[lavachicken] !!! SHOT %s (%s) FAILED: it gets a stand-in\n%s" % (r.name, r.sequence,
+                                                                                     BROKEN[r.name]),
+                  file=sys.stderr)
+            cam, light, machine = LC.STAND_IN[r.sequence]
+            C.cam(s, cam, handheld=0.004)
+            C.lights(s, light)
+            if r.change is not None:
+                C.lights(s, r.sky_after if r.sky_after in LC.LIGHTS else "under", at=r.change)
+            if machine:
+                C.slot(s)
+        before = r.sequence
+    if BROKEN:
+        print("[lavachicken] !!! %d part(s) built as stand-ins: %s" % (len(BROKEN), ", ".join(BROKEN)),
+              file=sys.stderr)
+    # the lead's light of the sky change: the crane's section keeps its light after the switch to "under"
+    for r in rows:
+        if r.change is not None:
+            C.section_fill(C.shots[r.name], r.change)
+    # the lead's sign: blank until rm16, then "Lava / Chicken" (he gave Gary a new name)
+    C.write_sign(C.T[SIGN_FROM].frame_start)
+
+    # 5. the dips to black (the encoder's), the end in black, then hide everybody outside their shots
+    for name, kw in DIPS.items():
+        st.dip(C.T[name].frame_start, **kw)
+    st.dip(nar.frames - END_BLACK + 1, out=0, hold=END_BLACK, back=0)
+    st.finish()
+
+    # 6. this film's final quality (a measured study): 540x960 at 16 samples, upscaled to 1080x1920 at encode
+    scene.render.resolution_x, scene.render.resolution_y = LC.FINAL_RES
+    scene.cycles.samples = LC.FINAL_SAMPLES
+
+    # 7. the captions: one word at a time; a word never stays on past ANY cut
+    caps = nar.captions(cuts=[r.frame_start for r in rows[1:]])
+    return {"film": film, "captions": caps, "narration": nar, "stage": st, "context": C}

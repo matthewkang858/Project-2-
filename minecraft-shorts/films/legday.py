@@ -1,4 +1,4 @@
-"""Leg Day: 48.75 narrated seconds (1170 frames), 24 sentences, 23 shots, two skies. Told by the town's one redstoner.
+"""Leg Day: 48.75 narrated seconds (1170 frames), 24 sentences, 25 shots, two skies. Told by the town's one redstoner.
 
     "In this town, everyone wants to get ripped. ... They call it leg day. I call it reloading."
                  (stories/redstoner.json: the story, the picture of every beat, the risks and their fallbacks;
@@ -13,9 +13,10 @@ films/legday_common.py; the set itself: films/legday_set.py):
                                                                  stone row (beats 2 AND 3, one take), the bench,
                                                                  the arms, the piston column
     films/legday_pens.py    pn04 pn05 pn06 pn17                  the chicken and cow pens (milk loop, hiding)
-    films/legday_climb.py   cl11 cl12 cl22 cl23                  the anvil wall from the road and the stair: the
-                                                                 climb and the legs, in gold AND their exact
-                                                                 repeats at dusk (one hand makes both)
+    films/legday_climb.py   cl11_anvil cl11 cl12                 the anvil wall from the road and the stair: the
+                            cl22_anvil cl22 cl23                 held anvil big (the lead's insert), the climb and
+                                                                 the legs, in gold AND their exact repeats at dusk
+                                                                 (one hand makes both)
     films/legday_top.py     tp13 tp14 tp18 tp24                  the wall top: the twelfth sticky piston, the
                                                                  dust, the lever, "reloading" (gold and dusk)
     films/legday_road.py    rd15 rd16 rd19 rd20 rd21             the road at the wall's foot and the meadow: the
@@ -81,7 +82,9 @@ GUARDED BUILD: each sequence file is imported, and each shot function called, in
 a broken file or shot prints "[legday] !!! ..." and gets a stand-in; LEGDAY_STRICT=1 makes every error fatal.
 
 THE SHOT LENGTHS (the client's narrator): every shot is 1.29 to 3.96 s (sq07_bench 1.29 s and tp18_lever 1.33 s
-the shortest, rd19_drop 3.96 s the longest; with am_michael 1.6 to 4.5 s). sq02_reps (3.88 s) carries beats 2 AND 3
+the shortest, rd19_drop 3.96 s the longest; with am_michael 1.6 to 4.5 s), EXCEPT the two wides the lead's insert cut
+(the final pass, below): cl11_climb 0.71 s ("up the wall") and cl22_dusk 0.92 s ("up before dark"), each the reveal
+of a take already running (one action: the crane and the zoom out to the shelf), after its insert (1.33 / 1.21 s). sq02_reps (3.88 s) carries beats 2 AND 3
 in ONE take, as the story asks ("The same take carries on and drifts back"): the stone bursts on "drops", nothing
 drops, the empty grass is held, Steve steps to the next stone, the pull-back shows the row and the pickaxe; a cut at
 "It drops nothing" (89) would sit four frames before the burst (93) and hide the one thing the line is about.
@@ -92,9 +95,40 @@ the walk out, rd15 the captain's look, rd16 the charge stopped dead by the arrow
 head turned away). No cut moved to another word and no shot was merged in the re-voice: every action the story asks
 of a shot still fits it (the sequence notes in the lead's re-voice report give each shot's new word frames and
 every keyed frame that must move).
-THE DIP: the cut from rd21 (gold, the road after the drop) to cl22 (dusk, the climb again) dips to black (DIPS):
+THE DIP: the cut from rd21 (gold, the road after the drop) to cl22_anvil (dusk, the climb again: the insert since the
+lead's final pass) dips to black (DIPS):
 the day passes ("before dark"), and the twelve pistons push their planks out again INSIDE the two black frames
 (REARM: the trap is reloaded where nobody sees it, which is the story's point).
+THE LEAD'S FINAL PASS (Dec 3, after the five sequence shoots, their reviews and fixes; the scratchpad reports
+legday_shoot_pens_square.json / legday_shoot_road_climb_top.json):
+  1. THE OPEN MAJOR, the held anvils on "carry ... twelve ... anvils" (cl11 / cl22: 246-907 px2 visible, 16-30 px
+     dark blobs from the crane behind the four): AN INSERT. cl11_anvil (474-505, "Every day they carry twelve anvils")
+     and cl22_anvil (1011-1039, "But they carried all twelve back"), each cut to its wide on the narrator's own cut
+     before "up" (506 / 1040: no word and no existing cut moved). A tracking camera ahead of Kai on the stair's open
+     side, 1 block above his anvil, looking back down at his front: the game's held block sits in FRONT of the hand,
+     so from behind (the crane, and every insert tried from behind or beside) it is hidden; from the front and above
+     it stands whole against his dark clothes: 8.5-9.7k px2 visible on the three anvil words (10-40 x the crane's),
+     60-80 px at 360x640, his face to the lens. The wides keep the crane's take from its frame 32 (cl11_climb = the
+     old cl11's 506-522 exactly), the dip and the re-arm moved to cl22_anvil (DIPS, REARM), the repeats hold
+     (tools.legday_state, tools.legday_climb_check). films/legday_climb.py, THE LEAD'S INSERT.
+  2. tp13's PISTON FACING (left to the lead): NOT defensible from the walkway (a piston faces opposite to its
+     placer's nearest looking direction: placed from place_12th it would face UP). RE-STAGED: the narrator crouches on
+     piston 11's head east of the gap and places it looking west (35.8 degrees down: west is the larger component):
+     it faces east, its arm out beside him toward the lens; the plank goes on between tp13 and tp14 (the story's own
+     fallback). films/legday_top.py, tp13 THE LEAD'S RE-STAGE; legday_state check 3 follows.
+  3. rd19's two limits SIGNED OFF (the "road" caption over the falling bodies for 5 frames; the plank snap under the
+     top icons); the red flash before the landing is gone (at="land", the road's fix pass); the game's knock-back
+     stays off (measured: it would hop the five 2 blocks north behind their own anvils, hidden from the knee-height
+     lens). rd21's small narrator ACCEPTED as the story's "small against the sky"; the set's narrator_edge anchor
+     moved to his corner spot (one name, one point). films/legday_road.py RD19_CAM and rd21.
+  4. Reviewers' last minors applied: rd16's arrows at 33 degrees and the game's size (were 56 degrees at 1.25: canes);
+     sq08's narrator 0.06 further from Steve (the idle bobs had pressed the two arms together on "four": 1.9-6.1 %
+     apart now). Comment fixes (RELEASE word frames, the poofs 901-906, the patrol clock's "short of the shelf"),
+     tools.legday_state check 6 runnable alone.
+  5. THE CUTS BETWEEN SEQUENCES (142|143, 277|278, 473|474, 559|560, 645|646, 716|717, 789|790, 821|822, 1010|1011,
+     1098|1099, and the two new insert cuts 505|506, 1039|1040), last and first frames side by side from render.py's
+     270x480 previews (scratchpad lead_final/cuts_a.png, cuts_b.png): changes of place with consistent screen direction
+     and light; nothing to fix.
 THE END: the last image holds 1.75 s after "reloading" (its sound ends on 1122, black from 1165; the story: "hold
 one second after the last word, then cut to black"; the brief: about two), then the last 6 frames are black
 (END_BLACK); the Reel loops to frame 1.
@@ -198,7 +232,8 @@ NARRATION = {
 # legday ranks it first): the loop's turnaround (its loudest sub-bass hit and the riser) lands twice on the story:
 # at 17.28 s (frame 415), ducked under "...and I SAID twelve blocks", as the column rises on the lever (sq09: "said"
 # 414), and at 37.74 s (frame 906) in the 1.5 s silence after "...fell on the road." (the music up 5 dB there, the
-# film's one full rise): after the anvils land (877) and the poofs (about 898-903), with the next loop starting under
+# film's one full rise): after the anvils land (877) and on the last of the poofs (901-906: the kill on the landing
+# since the road's fix pass), with the next loop starting under
 # "That left a banner and a bottle.". THE END: the music drains over 0.8 s from "...leg DAY." (b23) and is silent
 # on the cut before "I call it reloading." (b24's cut, 1099 = 45.75 s): the punchline, the trap reloaded by their
 # workout, and the 2 s hold on the re-armed row play dry, as The Hello's twist does; the Reel's loop brings the music
@@ -251,7 +286,8 @@ SHOTS = [
     ("sq08_arms", 8, "square", "gold", "b08"),
     ("sq09_lifts", 9, "square", "gold", "b09"),
     ("sq10_cheating", 10, "square", "gold", "b10"),
-    ("cl11_climb", 11, "climb", "gold", "b11"),
+    ("cl11_anvil", 11, "climb", "gold", "b11"),              # the lead's insert (Dec 3): the held anvil big
+    ("cl11_climb", 11, "climb", "gold", ("b11", "up")),      # the wide from "up": the take entered 32 frames in
     ("cl12_legday", 12, "climb", "gold", "b12"),
     ("tp13_sticky", 13, "top", "gold", "b13"),
     ("tp14_why", 14, "top", "gold", "b14"),
@@ -262,13 +298,14 @@ SHOTS = [
     ("rd19_drop", 19, "road", "gold", "b19"),
     ("rd20_banner", 20, "road", "gold", "b20"),
     ("rd21_still", 21, "road", "gold", "b21"),
-    ("cl22_dusk", 22, "climb", "dusk", "b22"),               # after a dip to black (DIPS); the row re-armed in it
+    ("cl22_anvil", 22, "climb", "dusk", "b22"),              # after a dip to black (DIPS); the row re-armed in it
+    ("cl22_dusk", 22, "climb", "dusk", ("b22", "up")),       # the wide from "up" (= cl11_climb frame for frame)
     ("cl23_legday", 23, "climb", "dusk", "b23"),
     ("tp24_reloading", 24, "top", "dusk", "b24"),
 ]
 BEATS = {"sq02_reps": (2, 3)}                  # a shot that carries more than one beat (default: its own beat)
 SKY_CHANGE = {}                                # no sky changes inside a shot
-DIPS = {"cl22_dusk": dict(out=3, hold=1, back=3)}    # the day passes: black on the cut and one frame more (1011,
+DIPS = {"cl22_anvil": dict(out=3, hold=1, back=3)}    # the day passes: black on the cut and one frame more (1011,
 #                                                      1012), fading out from 1008, back by 1016 ("But" is on 1013:
 #                                                      its caption is drawn over the dip at full strength)
 END_BLACK = 6      # the story's "then cut to black": the last 6 frames (0.25 s, 1165-1170) are black (an encoder dip
@@ -287,16 +324,16 @@ END_BLACK = 6      # the story's "then cut to black": the last 6 frames (0.25 s,
 SHELF = {
     "sq01_squats": "eight", "sq02_reps": "eight", "pn04_farms": "eight", "pn05_milk": "eight",
     "pn06_told": "eight", "sq07_bench": "eight", "sq08_arms": "eight", "sq09_lifts": "eight",
-    "sq10_cheating": "eight", "cl11_climb": "eight", "cl12_legday": "eight", "tp13_sticky": "eleven",
+    "sq10_cheating": "eight", "cl11_anvil": "eight", "cl11_climb": "eight", "cl12_legday": "eight", "tp13_sticky": "eleven",
     "tp14_why": "eleven", "rd15_pillagers": "twelve", "rd16_punch": "twelve", "pn17_cows": "twelve",
     "tp18_lever": "twelve", "rd19_drop": "twelve", "rd20_banner": "twelve", "rd21_still": "twelve",
-    "cl22_dusk": "dusk_eight", "cl23_legday": "dusk_eight", "tp24_reloading": "dusk_eleven",
+    "cl22_anvil": "dusk_eight", "cl22_dusk": "dusk_eight", "cl23_legday": "dusk_eight", "tp24_reloading": "dusk_eleven",
 }
 # THE RE-ARM (the lead's, keyed by build() just before cl22_dusk's function): the twelve sticky pistons push their
 # planks out again starting half a frame before cl22's first frame (the move takes 2.4 frames: [1010.5, 1012.9],
 # entirely inside the dip's two black frames 1011-1012; frame 1010, at a third of the picture, still shows them in),
 # the lever is on and the dust lit again from 1011. See legday_common.LegDay.rearm.
-REARM = "cl22_dusk"
+REARM = "cl22_anvil"
 
 
 def timeline(nar):

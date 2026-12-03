@@ -1,14 +1,20 @@
 """Leg Day, sequence CLIMB: the anvil wall seen from the road and from its stair: the daily climb with the anvils
-(beats 11, 12, golden) and its exact repeat before dark (beats 22, 23, dusk). Shots cl11_climb, cl12_legday,
-cl22_dusk, cl23_legday. One function per shot; the contract is in films/legday_common.py (tags "cl...", C.actor,
-C.cam, C.lights, st.use / st.hero).
+(beats 11, 12, golden) and its exact repeat before dark (beats 22, 23, dusk). Shots cl11_anvil, cl11_climb,
+cl12_legday, cl22_anvil, cl22_dusk, cl23_legday. One function per shot; the contract is in films/legday_common.py
+(tags "cl...", C.actor, C.cam, C.lights, st.use / st.hero).
 
 STATUS: SHOT by the climb director (after the lead's stubs), RE-TIMED for the client's narrator (Dec 2; see THE
 RE-VOICE below), FIXED after the re-voice review (Dec 2; see THE FIX PASS below), then THE FINAL PASS after the
-second review (Dec 3, 7: one major, one minor; see below). ONE DECISION IS LEFT TO THE LEAD: in cl11 / cl22 the
-held anvils read as small dark-grey items in the right hands, not as anvils (THE FINAL PASS 1). The four shots
-are two set-ups, each made once and repeated at dusk frame for frame:
-  cl11 / cl22  CLIMB_CAM, a crane rising behind the four from the road south-east of the stair's foot, with a KEYED
+second review (Dec 3, 7: one major, one minor; see below). THE LEAD'S DECISION on the one open major (the held
+anvils did not read on "carry ... twelve ... anvils"): AN INSERT, cl11_anvil / cl22_anvil, cut into the first two
+thirds of the climb on the narrator's cut before "up" (see THE LEAD'S INSERT below). The six shots are three
+set-ups, each made once and repeated at dusk frame for frame:
+  cl11_anvil / cl22_anvil   INSERT_CAM, tracking up the stair with Kai from ahead of him on the open side and above
+               his anvil, looking back down at his front: the whole held anvil big in his right hand against his dark
+               clothes, his face; ends on the climb take's frame before the wide's first (_wide_in: one stretch of
+               time with the wide).
+  cl11 / cl22  (cl11_climb / cl22_dusk: since the insert the take's frames from _wide_in = 32 on, from "up")
+               CLIMB_CAM, a crane rising behind the four from the road south-east of the stair's foot, with a KEYED
                LENS (CLIMB_LENS): 38 mm on the four and the anvils in their hands through "anvils", then a 13-frame
                zoom out to 26 mm while the crane rises, landing on "wall" / "dark" (the stair's top and the shelf
                with its planks and anvils at the right, against the sky). The four staggered 1.6 steps apart in a
@@ -147,9 +153,52 @@ THE FINAL PASS (Dec 3, after the second review, 7: one major, one minor; both co
      a sliver at its edge. 4.0 blocks (34 degrees, 104 off the lens) still showed the bow as two dots (looked at on
      474 and 1024). cl22 the same (the repeat: tools/legday_climb_check 0.00001, the heads included). LEGGERS (cl12 /
      cl23) unchanged.
+THE LEAD'S INSERT (Dec 3, the lead's final pass; the open major of THE FINAL PASS 1, decided on stills):
+  WHAT WAS TRIED. (1) The climb director's searches (THE FINAL PASS 1: stride leads, the four nearer the open edge, a
+  higher crane, a closer start, crane / aim / lens hill-climbs): no camera of the crane set-up shows a held anvil
+  bigger than about 30 px. (2) Insert cameras on cl11's own frames (tools/legday_climb_still --cam, the build's real
+  climbers; out/test/legday_leadins_* / _leadind_* / _leadinf_* / _leading_* / _leadini_* / _leadinh_*, scratchpad
+  lead_final/ins_*.png): from BEHIND or BESIDE-AND-BEHIND Kai (2.0 east, 0.9-2.0 south, at the anvil's height) the
+  anvil is NOT IN THE PICTURE AT ALL (out/test/legday_leadine_cl11_climb_487_v0.png: his right hand empty to the
+  eye): the game holds a block in front of the hand (thirdperson_righthand), and from behind his arm and body hide
+  it; from AHEAD at the anvil's height it shows (ins_f) but the stair's treads ahead of him (rising with the
+  stair) cut its foot and fill the lower frame with blurred blocks; from ahead and 0.8-1.4 ABOVE it, looking back
+  down at his front (ins_g, ins_i), the anvil stands whole against his dark purple shirt and trousers. Framed at 2.6
+  blocks, 35 mm, aimed 0.2 above it, the anvil sat in the caption band on 476 (out/test/legday_lead_cl11_anvil_476_
+  zones.png); at 3.0 blocks, 30 mm, aimed 0.05 below it (INSERT_CAM) it is above the band on every word.
+  ADOPTED: cl11_anvil 474-505 ("Every day they carry twelve anvils") and cl22_anvil 1011-1039 ("But they carried all
+  twelve back"), each cut to its wide on the narrator's cut before "up" (506 / 1040: no word moved, no cut moved:
+  two cuts added). Kai alone in the insert, on his own walk (the same take as the wide, _wide_in); the wides enter
+  the take 32 frames in, so cl11_climb is the old cl11's frames 506-522 exactly (render.py kept 16 of its 17 preview
+  frames as current) and cl22_dusk repeats it frame for frame; cl22_anvil is cl11_anvil's take entered 3 frames in
+  (it is 3 frames shorter), so its last frame is also the take's frame before the wide's. The dip, the re-arm and
+  the "dusk_eight" shelf moved to cl22_anvil (films/legday.py DIPS, REARM, SHELF).
+  MEASURED (INSERT_CAM at 27 mm; 540x960, 16 samples: out/test/legday_lead_cl11_anvil_477 / _487 / _493 / _499
+  [_zones].png and legday_lead_cl22_anvil_1017 / _1024 / _1028 / _1036.png; 360x640 strips scratchpad lead_final/
+  ins27_gold_360.png, ins27_gold_zones_360.png, ins_dusk_360.png; the 30 mm first framing: legday_lead_cl11_anvil_476
+  / _505, ins_gold_360.png): tools/legday_climb_anvil (the visible silhouette, hands and treads in front of it
+  counted): Kai's anvil 9644 / 8468 / 9660 px2 on "carry" 487 / "twelve" 493 / "anvils" 499 (box 108x114, 94x124,
+  120x124 px; the crane's best was 907, cl12's 1499-3131; at 30 mm 11852 / 10444 / 12036), about 60-80 px across
+  at 360x640; at dusk 8604 / 8816 / 10496 on "carried" 1017 / "all" 1024 / "twelve" 1028. Its contrast with what
+  surrounds it is low (0.01-0.12: it is grey on his dark shirt AND on the lit wall), its SHAPE (top, waist, foot)
+  carries it; it reads best on 477-489 (in front of his legs), least on "twelve" 493 (its top behind his hand, its
+  foot on the tread's edge: out/test/legday_leadanv_cl11_anvil_493_crop.png) and on 499 (beside his hip against the
+  wall, motion-blurred). His stride lead does not change that (INSERT_LEAD 0 / 4 / 8: 8.0-10.3k px2 alike).
+  tools/legday_climb_probe on every frame: the anvil's foot over the caption band's top on 4 frames (at worst
+  65.7 %, on no word), the top of his hair under the Reels top icons on 4 frames (at worst 9.4 %): the step-ups
+  (the game's half-block pops) bob him 20 % of the frame; his face 120-130 px, 18-20 degrees off the lens (his
+  LOOK_SIDE glance out over the road comes to the lens). tools.legday_palette 499 (30 mm, before the 27 mm move):
+  stone G/R 0.94, the anvil 100 % inside, 'kai' 60 % inside (his hair): the reason for 27 mm. Previews: render.py
+  270x480_7spp, cl11_anvil 474-505 and cl22_anvil 1011-1039 every frame, cl22_dusk 1040-1061 re-rendered (its
+  frames moved 3 take frames), cl11_climb current (scratchpad lead_final/strip_cl11.png, the 30 mm version: the
+  insert and the cut into the wide). tools/legday_climb_check: 0 failures (cl22_anvil repeats cl11_anvil over 29
+  frames, 3 frames later in its take, 0.00001; cl22_dusk repeats cl11_climb over 17 frames, 0.00001).
+  NOT DONE: the wide is now 17 / 22 frames (0.71 / 0.92 s): it carries "up the wall" (the reveal) only; nobody has
+  watched the pair at full speed with the voice.
 THE ANVILS IN HAND: whole in the morning (C.carry_anvil(p)), CHIPPED at dusk (C.carry_anvil(p, dusk=True)): the
   dusk anvils are the same ones that fell (legday_common THE CHIPPED ANVILS); the shelf's dusk set is chipped too.
-TAGS (twins): steve / kai / zuri / ari _cl (cl11), _cl2 (cl12), _cl3 (cl22), _cl4 (cl23): each holds an anvil
+TAGS (twins): steve / kai / zuri / ari _cl (cl11), _cl2 (cl12), _cl3 (cl22), _cl4 (cl23); kai_cl5 (cl11_anvil),
+  kai_cl6 (cl22_anvil): each holds an anvil
   (C.carry_anvil), placed where its walk starts: trim + lead frames before its shot's first frame (17-26 frames in
   cl11 / cl22, 10 and 30 in cl12 / cl23: a pre-roll, allowed, since no twin of this sequence is in any other shot).
 LIGHT: C.lights(s, "gold" | "dusk", near=(-1.0, 40.0, 8.0), radius=26.0) (the stair's lanterns and the face's).
@@ -243,6 +292,43 @@ LEGGERS = (("steve", 5.6, 6), ("kai", 4.4, 26))     # cl12 / cl23: (role, step o
 LEGS_FRAMES = 48              # the length of the legs walk (>= LEGS_TRIM + 37 = 41)
 LEGS_TRIM = 4                 # THE RE-VOICE: cl12 / cl23 are the legs take's frames +4 .. +40 (its first frames had
 #                               Kai's back foot lowest, y 66-67 %)
+# THE INSERT (the lead, Dec 3: see the module docstring, THE LEAD'S INSERT): cl11_anvil / cl22_anvil, the held anvil
+# big. ONE camera for both, planned over the gold insert's frames (its take: cl11_anvil 474-505, 32 frames = _wide_in):
+# it tracks Kai's held anvil up the stair from AHEAD of him on the stair's open (east) side, 1.0 above the anvil (above
+# the treads ahead of him, which hid the anvil's foot from a level camera), looking back down at his front: the anvil
+# in his right hand against his dark shirt and trousers, his face (he glances out over the road, LOOK_SIDE: toward
+# this lens), the lit treads and the wall face behind him. Its path is a straight line along the anvil's mean path
+# (a fit over 474-505: from (-0.12, 32.45, 6.25), 0.1185 north and 0.111 up a frame) at a fixed offset (2.55 east,
+# 1.15 north, 1.15 up: 3.0 blocks; aim 0.1 west, 0.05 south, 0.05 above the anvil), 27 mm: the stair's half-block
+# step-ups (the game's) bob him 20 % of the frame's height, so head and anvil cannot both stay clear of the top
+# icons and the caption band on every frame at a bigger scale: at 30 mm (aim 0.05 below) the top of his hair reached
+# y 3.6 % and palette_check found 'kai' 60 % inside on 499; at 27 mm the hair's top is at 9.4 % at worst (4 frames
+# under 13 %), the anvil's foot at 65.7 % at worst (4 frames over 62 %, none on a word), the anvil 19-27 % of the
+# frame's width. f/2.8: the wall and the treads soft, the anvil and his face sharp (focus on the anvil). (Scouted
+# first at 2.6 blocks, 35 mm, aimed 0.2 above the anvil: the anvil in the caption band on 476,
+# out/test/legday_lead_cl11_anvil_476_zones.png.)
+INSERT_CAM = dict(pos=(2.43, 33.60, 7.40), target=(-0.22, 32.40, 6.30), pos1=(2.43, 37.392, 10.952),
+                  target1=(-0.22, 36.192, 9.852), lens=27.0, fstop=2.8)
+INSERT_WHO = "kai"            # the climber whose anvil the insert shows: the lowest of the four, the first the wide
+#                               shows at its lower left (the same walk as in the wide: CLIMBERS, LOOK_SIDE)
+INSERT_LEAD = 2               # his stride lead in the insert (frames before the take; None: his CLIMBERS lead, 0). A
+#                               lead changes only WHERE IN THE LEG CYCLE he is on a frame, never where he is on the
+#                               stair (the walk is planned from the take's first frame): his twin in the wide keeps
+#                               CLIMBERS' (0; 2 there would put him one frame off Zuri's 3, in step). CHOSEN BY WHAT
+#                               IS BEHIND THE ANVIL, not by its area (the integration check, Dec 3): the anvil reads
+#                               as an anvil on about 5 frames of each 13.3-frame stride, when it hangs in front of
+#                               his dark trousers and legs; on the rest it is beside his arm against the grey wall or
+#                               half behind a tread edge (same area, no outline). "carry" 487 and "anvils" 499 are 12
+#                               frames apart (0.9 of a stride), "twelve" 493 half a stride off both, so no lead gives
+#                               all three. 0 (the first version): good on 487-491 and 502-505, a smear on 493-500
+#                               (behind the tread edge on "twelve", beside his hip on "anvils"). 2 (adopted): good on
+#                               "carry" 487-489 and on "anvils" 499-503, "twelve" 493 beside his hand against the
+#                               wall with its top plate showing; dusk: good 1020-1023 and on "back" 1034-1037, fair on
+#                               "carried" / "twelve", weak on "all" 1024. 3: "anvils" good from 499 but the insert's
+#                               last frames 502-505 a smear going into the cut. Sheets: scratchpad chk_fix/gold_d2.png,
+#                               gold_d3.png, gold_lead0b.png, dusk_d2.png, dusk_d0.png (270x480, 7 samples); 540x960 /
+#                               16: out/test/legday_lead2_anv2_cl11_anvil_487 / _493 / _499.png (and _crop.png). At the
+#                               cut 505|506 his limbs in the wide are 1 frame behind (phase 33 -> 32) on a 40-px figure
 
 
 def _ramp_z(y):
@@ -294,7 +380,7 @@ def _climbers(C, s, tag, cast, frames, trim, dusk, side=None):
         a, b = (-0.5, ys, _ramp_z(ys)), (-0.5, y1, _ramp_z(y1))
         fs = f0 - int(trim) - int(lead)
         p.place(fs, a, LC.yaw_to(a, b))
-        C.carry_anvil(p, dusk=dusk)
+        p._legday_anvil = C.carry_anvil(p, dusk=dusk)          # the held item (the insert focuses on it)
         eye = LS.stair_z(ys) + p.eye_height
         dx = (side or {}).get(role, 0.0)
         p.look_at(fs, (-0.5 + dx, ys + LOOK_AHEAD[0], eye + LOOK_AHEAD[1]), ease=0)    # up the stair, held
@@ -343,15 +429,44 @@ def _repeat_cam(C, s, spec, frames, trim=0, focus=None, lens=None):
     return out
 
 
+def _wide_in(C):
+    """Frames from the insert's first frame to the wide's in the gold pair (cl11_anvil 474 -> cl11_climb 506, the
+    cut before "up": 32). THE TAKE of the climb is cut there in BOTH pairs: each wide enters its take (crane, lens,
+    walks) this many frames in, and each insert ends on the take's frame before it (cl11_anvil enters 0 frames in,
+    cl22_anvil, 29 frames long, 3 frames in): time runs straight through both cuts, and the two wides are one take
+    frame for frame (the same for the two inserts, 3 frames apart)."""
+    return C.T["cl11_climb"].frame_start - C.T["cl11_anvil"].frame_start
+
+
 def _climb(st, s, C, tag, sky):
-    """cl11 and cl22: CLIMB_CAM, the four climbers, the lights of the sky."""
-    cl = _climbers(C, s, tag, CLIMBERS, CLIMB_FRAMES, CLIMB_TRIM, dusk=(sky == "dusk"), side=LOOK_SIDE)
+    """cl11 and cl22 (the wides, since the lead's insert): CLIMB_CAM, the four climbers, the lights of the sky; the
+    take entered _wide_in frames in (the frames before it are the insert's)."""
+    k = _wide_in(C)
+    cl = _climbers(C, s, tag, CLIMBERS, CLIMB_FRAMES, CLIMB_TRIM + k, dusk=(sky == "dusk"), side=LOOK_SIDE)
     st.use(s, *cl)
     focus = [p for p, (role, _step, _lead) in zip(cl, CLIMBERS) if role == CLIMB_FOCUS][0]
-    _repeat_cam(C, s, CLIMB_CAM, CLIMB_CAM_FRAMES, 0, focus=focus.head, lens=CLIMB_LENS)
+    _repeat_cam(C, s, CLIMB_CAM, CLIMB_CAM_FRAMES, k, focus=focus.head, lens=CLIMB_LENS)
     st.hero(s, "climbers", *cl)
     C.lights(s, sky, near=(-1.0, 40.0, 8.0), radius=26.0)
     return cl
+
+
+def _insert(st, s, C, tag, sky):
+    """cl11_anvil and cl22_anvil: INSERT_CAM on Kai's held anvil (whole in the morning, chipped at dusk), the same
+    walk as in the wide (CLIMBERS, CLIMB_TRIM, LOOK_SIDE); the shot ends on the take's frame before the wide's first
+    (_wide_in), so the insert and the wide are one stretch of time."""
+    k = _wide_in(C)
+    t = k - (s.frame_end - s.frame_start + 1)          # where this insert enters the take: cl11 0, cl22 3
+    if t < 0:
+        raise ValueError("%s is longer than the gold insert (%d frames)" % (s.name, k))
+    cast = [(r, st_, lead if INSERT_LEAD is None else INSERT_LEAD) for r, st_, lead in CLIMBERS if r == INSERT_WHO]
+    (p,) = _climbers(C, s, tag, cast, CLIMB_FRAMES, CLIMB_TRIM + t, dusk=(sky == "dusk"), side=LOOK_SIDE)
+    st.use(s, p)
+    _repeat_cam(C, s, INSERT_CAM, k, t, focus=p._legday_anvil)
+    st.hero(s, "the anvil", p._legday_anvil)
+    st.hero(s, INSERT_WHO, p)
+    C.lights(s, sky, near=(-1.0, 34.0, 7.0), radius=16.0)
+    return p
 
 
 def _legs(st, s, C, tag, sky):
@@ -364,9 +479,31 @@ def _legs(st, s, C, tag, sky):
     return cl
 
 
+def cl11_anvil(st, s, C, nar):
+    """BEAT 11 (first half, THE LEAD'S INSERT)  "Every day they carry twelve anvils"   frames 474-505 (32 f, 1.33 s),
+    sky gold. Words: Every 476, day 481, they 485, carry 487, twelve 493, anvils 499 (spoken to 505); the cut to
+    cl11_climb is the narrator's cut before "up" (506).
+    WHY (the open major of the climb's last review, decided by the lead): from the crane behind the four the held
+    anvils were 16-30 px dark blobs hidden by the hands and legs (tools/legday_climb_anvil: 246-907 px2 visible);
+    no camera of that set-up shows one. The game's held block is 0.375 of a block in the hand, IN FRONT of the hand:
+    from behind, the arm hides it; from the front and a little above it stands against the player's dark clothes.
+    NOW: INSERT_CAM, 35 mm f/2.8, tracking up the stair with Kai from ahead of him on the open side, 1.0 above his
+    anvil, looking back down at his front: the whole anvil in his right hand at his hip (about 120-130 px across at
+    540), his face (he glances out over the road: toward the lens), the lit treads and the wall behind him, soft. Kai
+    is the climber the wide then shows lowest at its lower left, on the same walk (the same take: _wide_in).
+    MEASURED: see the module docstring, THE LEAD'S INSERT."""
+    _insert(st, s, C, "cl5", "gold")
+
+
 def cl11_climb(st, s, C, nar):
     """BEAT 11  "Every day they carry twelve anvils up the wall."   frames 474-522 (49 f, 2.04 s), sky gold.
     Words: Every 476, day 481, they 485, carry 487, twelve 493, anvils 499, up 506, the 509, wall 511.
+    SINCE THE LEAD'S INSERT (Dec 3): THIS SHOT IS 506-522 (17 f, 0.71 s): "up 506, the 509, wall 511"; 474-505 are
+    cl11_anvil's (the held anvil big). Its take is entered _wide_in = 32 frames in (the crane, the keyed lens and the
+    four walks), so its 17 frames are EXACTLY the frames 506-522 of the shot described below (render.py kept 16 of the
+    17 preview frames current): on 506 the zoom is at 30 mm and closing, on "wall" 511 26 mm with the shelf and its
+    anvils at the right against the sky. Everything below about 474-505 now describes cl11_anvil's stretch of the
+    take, which the film no longer shows from this camera.
     (With the first voice: 669-738, 70 frames, "wall" on 723 = +54.)
 
     STORY: About 3.0 s. Low angle from the road: a tall stone wall beside the road into the village with a long stair
@@ -505,9 +642,29 @@ def cl12_legday(st, s, C, nar):
     _legs(st, s, C, "cl2", "gold")
 
 
+def cl22_anvil(st, s, C, nar):
+    """BEAT 22 (first half, THE LEAD'S INSERT, the repeat of cl11_anvil at dusk)  "But they carried all twelve back"
+    frames 1011-1039 (29 f, 1.21 s), sky DUSK. Words: But 1013, they 1014, carried 1017, all 1024, twelve 1028, back
+    1036 (spoken to 1039); the cut to cl22_dusk is the narrator's cut before "up" (1040).
+    THE DIP (films/legday.py DIPS, moved here from cl22_dusk): black on 1011 and 1012 (fading out over rd21's
+    1008-1010), back by 1016; the lead's C.rearm (REARM, now this shot) pushes the twelve planks out inside the black.
+    NOW: cl11_anvil's set-up exactly (INSERT_CAM, Kai's walk) under the dusk lights, the anvil in his hand CHIPPED
+    (the same anvils that fell: C.carry_anvil(p, dusk=True)); the take entered 3 frames in, so that its last frame
+    (1039) is the take's frame before cl22_dusk's first, as in gold (cl22_anvil frame k = cl11_anvil frame k + 3:
+    tools.legday_state and tools.legday_climb_check compare them so).
+    MEASURED: see the module docstring, THE LEAD'S INSERT."""
+    _insert(st, s, C, "cl6", "dusk")
+
+
 def cl22_dusk(st, s, C, nar):
     """BEAT 22  "But they carried all twelve back up before dark."   frames 1011-1061 (51 f, 2.12 s), sky DUSK.
     Words: But 1013, they 1014, carried 1017, all 1024, twelve 1028, back 1036, up 1040, before 1043, dark 1048.
+    SINCE THE LEAD'S INSERT (Dec 3): THIS SHOT IS 1040-1061 (22 f, 0.92 s): "up 1040, before 1043, dark 1048"; 1011-
+    1039 are cl22_anvil's (the chipped anvil big; THE DIP and the lead's re-arm moved there). It enters the take 32
+    frames in like cl11_climb, so its first 17 frames are cl11_climb's frame for frame (tools/legday_climb_check,
+    tools.legday_state) and its last 5 continue the crane at the same rate; "dark" 1048 is the take's +40 (26 mm, the
+    shelf with the eight chipped dusk anvils against the indigo sky). The preview frames 1040-1061 were re-rendered
+    (270x480_7spp). Everything below about 1011-1039 now describes cl22_anvil's stretch of the take.
     THE DIP: black on 1011 and 1012 (fading out over rd21's 1008-1010), back by 1016 (DIPS); the lead's C.rearm
     pushes the twelve planks out again inside the black (from 1010.5; out from 1013) and lights the dust.
     (With the first voice: 1373-1445, 73 frames, "dark" on 1429 = +56.)

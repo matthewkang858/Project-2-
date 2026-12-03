@@ -125,7 +125,8 @@ ANCHORS (v.anchors[name] = (x, y, z); v.yaws[name] = the facing; 2D entries were
              (-10.45,23.3) (-10.3,24.75) (-11.45,23.95) facing E, behind hide_cow_1..3_target (-8.7, 21.65 / 23.3 /
              24.95) (three cows end to end along the east fence); arrow_post_target (-6.55,22.45) (east fence post)
     wall     stair_foot (-0.5,26.3) N; stair_top (-0.5,44.75,18) W; wall_top_south (-1.5,44.6,18); lever_narrator
-             (-1.7,60.28,18) W; narrator_edge (-1.25,60.5,18) (at the front edge: seen from the road, beat 21);
+             (-1.7,60.28,18) W; narrator_edge (-1.05,60.95,18) (the wall top's NE corner: seen from the road, beat
+             21; the lead moved it there from (-1.25,60.5) in the final pass: rd21's RD21_NARRATOR);
              place_12th (-2.55,57.55,18) E (beside the twelfth gap (-2,57,17)); set_anvil_12th (-2.6,58.45,18) SE;
              wall_top_north (-2.5,59.4,18); wall_top_lever_cam (camera spot, beat 14); plank_1..12_target (0.5, y+0.5,
              18) where each anvil stands; land_1..12_target (0.5, y+0.5, 0) where it lands
@@ -501,8 +502,11 @@ ANCHORS = {
     "steve_among_anvils": ((1.45, 46.9), "north"),              # beat 21: 2.35 blocks short of the banner (the
     #                                                             lead's, after review: was (1.45, 48.15), 1.1 from
     #                                                             the banner's real spot, inside pick-up reach)
-    "narrator_edge": ((-1.25, 60.5, WALK_Z), "southeast"),      # beat 21: at the front edge by the lever, looking
-    #                                                             down (0.7 further back the edge hides him from below)
+    "narrator_edge": ((-1.05, 60.95, WALK_Z), "southeast"),     # beat 21: the wall top's NORTH-EAST CORNER (the
+    #                                                             lead's final pass: the road director's rd21 spot,
+    #                                                             RD21_NARRATOR; at (-1.25, 60.5) the edge hid him to
+    #                                                             the chest from the road and the plank row's end sat
+    #                                                             on his head; 0.7 further back the edge hides him)
     # the drops of rd19 (the lead's, measured): 1.0 block east of the captain's feet at y 49.6 on the landing frame,
     # inside the game's 1.35-block toss (were (1.5, 50.7) / (1.5, 51.5): 3.6 / 4.4 blocks from a captain at y 47)
     "banner_spot_target": ((1.45, 49.25), None), "bottle_spot_target": ((1.45, 50.05), None),
