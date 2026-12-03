@@ -8,9 +8,12 @@ camera model as engine.shots: Track To with world Z up, sensor 36 mm on the fram
     python3 tools/legday_climb_lens.py --plan "dict(pos=..., target=..., pos1=..., target1=..., frames=76, trim=17,
             lens=((0, 36.0), (42, 36.0), (54, 23.0)))" [--every 1] [--frames 474,487]
             a camera plan as _repeat_cam makes it: pos / target linear over the TAKE (`frames` long, the shot entering
-            it `trim` frames in); lens keyed in take frames, smoothstep between keys (CLIMB_LENS)
+            it `trim` frames in); lens keyed in take frames, smoothstep between keys (CLIMB_LENS); optional
+            swoop=((a, b, (dx, dy, dz), (tx, ty, tz)), ...): an eased move added on top of the linear drift
+            between take frames a and b (CLIMB_SWOOP)
     python3 tools/legday_climb_lens.py --own        the model against the dumped camera (validation)
-Per frame: each climber's head box, face px, legs box, anvil px (w x h at 540x960) and box, the union of the heads
+Per frame: each climber's head box, face px, legs box, anvil px (w x h at 540x960) and box, the anvil's "side"
+angle (the horizontal angle between the line of sight to it and the stair's axis: 0 from behind, 90 square), the union of the heads
 (st.hero "climbers") and its share inside the safe area x 8-82 %, y 14-60 %, the lowest foot (y %), and the shelf's
 anvils' x centres. Nothing but the dump is written.
 """
@@ -149,12 +152,25 @@ def lens_at(keys, t):
     return keys[-1][1]
 
 
+def swoop_at(swoop, t):
+    """The eased part of a move on take frame t: the sum of dpos / dtarget * smoothstep over each (a, b, dpos,
+    dtarget) of `swoop` (zero before a, whole after b): added to the linear drift, so the move keeps its speed at
+    the ends of a swoop (films/legday_climb.py CLIMB_SWOOP)."""
+    dp, dt = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+    for a, b, dpos, dtgt in swoop or ():
+        e = _smooth((t - a) / float(b - a))
+        dp = [dp[i] + dpos[i] * e for i in range(3)]
+        dt = [dt[i] + dtgt[i] * e for i in range(3)]
+    return dp, dt
+
+
 def plan_cam(spec, k):
     """The camera on shot frame k (0 = the shot's first frame): the take's frame trim + k."""
     t = spec.get("trim", 0) + k
     u = t / float(spec["frames"])
-    pos = [a + (b - a) * u for a, b in zip(spec["pos"], spec.get("pos1", spec["pos"]))]
-    tgt = [a + (b - a) * u for a, b in zip(spec["target"], spec.get("target1", spec["target"]))]
+    dp, dt = swoop_at(spec.get("swoop"), t)
+    pos = [a + (b - a) * u + e for a, b, e in zip(spec["pos"], spec.get("pos1", spec["pos"]), dp)]
+    tgt = [a + (b - a) * u + e for a, b, e in zip(spec["target"], spec.get("target1", spec["target"]), dt)]
     lk = spec.get("lens", 24.0)
     lens = lens_at(lk, t) if isinstance(lk, (tuple, list)) else float(lk)
     return Cam(pos, tgt, lens)
@@ -182,8 +198,13 @@ def report(d, camfn, frames, brief=False):
             lowfoot = max(lowfoot, lb[3] if lb else 0)
             minface = min(minface, face)
             minanv = min(minanv, max(apx))
-            lines.append("   %-9s head %s face %3.0f | legs %s | anvil %2.0fx%2.0f px %s" % (
-                name, _fmt(hb), face, _fmt(lb), apx[0], apx[1], _fmt(ab)))
+            side = 0.0
+            if c["anvil"]:
+                ac = [sum(q[i] for q in c["anvil"]) / len(c["anvil"]) for i in range(3)]
+                v = _sub(ac, cam.p)
+                side = math.degrees(math.atan2(abs(v[0]), v[1]))     # 0 = from behind, 90 = square from the side
+            lines.append("   %-9s head %s face %3.0f | legs %s | anvil %2.0fx%2.0f px %s side %3.0f" % (
+                name, _fmt(hb), face, _fmt(lb), apx[0], apx[1], _fmt(ab), side))
         u = (min(b[0] for b in heads), max(b[1] for b in heads), min(b[2] for b in heads), max(b[3] for b in heads))
         allb = [cam.box(fr["cast"][n][k]) for n in fr["cast"] for k in ("head", "legs", "anvil")]
         allb = [b for b in allb if b]

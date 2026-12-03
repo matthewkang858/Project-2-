@@ -8,12 +8,14 @@ engine.animals / engine.players / engine.fx, which this module imports and never
 1.2 frames, TICK). Frames are film frames.
 
 THE MACHINE (cooker): the common slab-over-hopper design (Minecraft Wiki, Tutorial: Chicken farming). Seen from the
-room in front of it (the front), with the dispenser at the left end (local u = along `facing`, v = toward the back):
+room in front of it (the front) with facing="east", front="south", the dispenser is at the LEFT end and the eggs fly
+left to right; from behind the slot (a back camera) the dispenser is on the RIGHT and they fly right to left (local
+u = along `facing`, v = toward the back):
 
       z+3   hopper (Mom's: the coop's middle bowl, flush with the barn floor; `coop` more on each side point into it)
       z+2   hopper  | stone cap over the lava and over the signs
       z+1   hopper  | LAVA x length   (the ceiling)     front: standing oak signs (they hold the lava in)
-      z 0   DISPENSER -> smooth_stone_slab (bottom) x length    front: GLASS (module-drawn, see bug 1)
+      z 0   DISPENSER -> smooth_stone_slab (bottom) x length    front: GLASS (module-drawn: back faces culled)
       z-1   stone   | hopper -> hopper -> ... -> hopper (the last points to the front) -> hopper under the glass
       z-2                                                         -> CHEST sunk in the room's floor (top 1/8 below it)
       the back wall (stone bricks) and the end wall (stone) close it; the tube = the hoppers above the dispenser.
@@ -25,21 +27,30 @@ room in front of it (the front), with the dispenser at the left end (local u = a
 PUBLIC API
   cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coop=1, name="cooker", signs=True,
          sign_lines=("", "Lava", "Chicken", ""), sign_at=None, chest=True, wall="stone", back="stone_bricks",
-         ceiling_watts=CEILING_WATTS, front_watts=FRONT_WATTS, board_watts=BOARD_WATTS, color=None,
-         bounce=True) -> dict
+         ceiling_watts=CEILING_WATTS, front_watts=FRONT_WATTS, board_watts=BOARD_WATTS, glass_watts=GLASS_WATTS,
+         back_watts=BACK_WATTS, color=None, bounce=False) -> dict
       THE MACHINE, built into the World of `where` = the village builder b INSIDE village.build_village(scene,
       edit=hook) (or a fixtures.site). `dispenser` = its cell; the slot runs `length` cells along `facing`; `front`
       (at right angles) is the side of the room. CALL IT LAST IN THE HOOK (after the set's earth, room, ladder):
       it pops its cutaway cells out of the World and then builds the glass and the lava, which read the World.
-      Its result is also v.sets[name]. Lights: the lava's own Fluid lights are the module's three (down onto the
-      slot, toward the room, on the sign boards) in the game's light colour at their level (color= overrides);
-      bounce=True lets the full-bright lava texture also light its surroundings diffusely (the warm, orange-topped
-      chicks of the story; lit stone under the lava then measures G/R 0.84 in palette_check); bounce=False only the
-      lights (0.97). Anchors the set has not dug free are kept in the result only ("unregistered").
+      Its result is also v.sets[name]. Lights (in the game's block-light colour at the level each stands in for,
+      block_light_color; color= overrides): the lava's Fluid lights are the module's four - down onto the slot
+      (shadowless: block light casts no entity shadows), toward the room, on the sign boards, and on the glass row's
+      room faces (shadowless, plain falloff, 0.05 in front of them: the game lights them at the room cell's level
+      12; the front light stands behind them) - plus the BACK FILL (shadowless, in the back cutaway facing the slot,
+      level 13), off until Cooker.from_behind() keys it on for a shot. bounce=False (default): only these lights
+      light the slot, as block light does in the game (lit stone under the lava G/R 0.97 in palette_check);
+      bounce=True also lets the full-bright lava texture light its surroundings diffusely (a salmon-pink slab and
+      poof: G/R 0.85, fails the stone rule). Anchors the set has not dug free are kept in the result only
+      ("unregistered").
       Registers anchors (Village.anchors / yaws) and cutaways (meshed by finish()):
-        <name>_back   the back wall (cameras behind the slot, at chick height: beats 5, 6, 8)
-        <name>_end    the end wall's column on the slot's line (a camera looking back along the slot: beat 7)
-        <name>_west   the shell behind the dispenser and beside the tube (beat 5's tilt down the tube)
+        <name>_back   the back wall (cameras behind the slot: use Cooker.from_behind(st, shot), which also turns the
+                      back fill on; without it the slab, hopper and floor backs it reveals render black). A back
+                      camera sees the lava's BACK face (an orange wall over the slot), not its underside.
+        <name>_end    the end wall's column on the slot's line (a camera looking back along the slot: the ceiling
+                      straight over the chicks, beats 7 and 19)
+        <name>_west   the shell behind the dispenser and beside the tube (a tilt down the tube: it also bares the
+                      dispenser's back, with no redstone behind it: end the tilt above it or frame it out)
         <name>_glass  the module's glass blocks
       Anchors (world points; yaw in Village.yaws where a facing makes sense):
         <name>_chick_<u> / _chick_<u>_front / _chick_<u>_back   on slab u (1 = the dispenser end): middle, 0.22
@@ -57,8 +68,9 @@ PUBLIC API
   Cooker (the built machine)
       .frame (local axes) .length .tube .cells {role: [cells]} .hoppers {name: fixtures.Hopper} (collect_1 ..
       collect_<L>, feed, tube_1 .. tube_<tube> (tube_<tube> = Mom's), coop_<j>) .chest (fixtures.Chest) .lava
-      (fixtures.Fluid; its .lights are the module's three lava lights) .glass .sign .anchors .yaws .cutaways
-      .floor_z (slab top) .ceiling_z (lava underside) .hen_z (bowl floor) .egg_start
+      (fixtures.Fluid; its .lights are the module's four lava lights) .back_fill (the from_behind() light) .glass
+      .sign .anchors .yaws .cutaways .floor_z (slab top) .ceiling_z (lava underside) .hen_z (bowl floor)
+      .egg_start .cooked (cook() records)
       register(st)                         chest and lava into st.cast: st.use(s, ck.chest, ck.lava) in every shot
                                            that sees them (a registered fixture is hidden in the others)
       lay(hen, frame, hopper=None, busy_since=None, item="egg", seed=0, stage=None, shot=None) -> DroppedItem | None
@@ -75,26 +87,41 @@ PUBLIC API
           blocks a tick, gravity 0.03, drag 0.99), hidden from the hit on; 8 egg ITEM particles at the hit point;
           10 dark smoke puffs at the mouth (smoke=False: none; at this size a wisp, hardly seen in the proofs);
           `hatch` chicks (0, 1, 4 or "game" = drawn from seed: 1 in 8, then 1 in 32 four) = `chick` (an Animal, or a
-          list) placed ON the hit frame at the egg's position, pushed out of the wall by half its width, facing back
-          the way the egg came, and falling the last bit onto the slab. spread: "hero" (the game's spread that reaches
-          the end wall lowest: the chick clears the lava), None (no spread: in a slot longer than 2 the egg breaks on
-          the FLOOR), "game" (drawn from seed) or (su, sv, sz) within +-EGG_SPREAD. others = the chicks in the slot:
-          an egg that meets one breaks on it (ThrownEgg.onHitEntity). strict raises if the newborn's box would touch
-          the lava (the game would burn it at once) or if a chick in `others` is hit. The chick is hidden from `since`
-          (default: the first frame of `shot`, else the whole film before) until it hatches. near=None: hidden for its
-          first 2 ticks when the camera is within 3.5 blocks (ThrowableProjectile.shouldRenderAtSqrDistance), from the
-          shot's camera.
+          list) placed ON the hit frame where the game puts it (hatch_spot: its centre at the egg point, out of the
+          wall by half its width, its feet at max(0.5, egg z - 0.2): on the slab at once; only an egg that hit the
+          wall above 0.7 leaves it 0.0-0.05 up, and it drops that), facing back the way the egg came. spread: "hero"
+          (the game's spread that reaches the end wall lowest), None (no spread: in a slot longer than 2 the egg
+          breaks on the FLOOR), "game" (drawn from seed) or (su, sv, sz) within +-EGG_SPREAD. others = the chicks in
+          the slot: an egg that meets one breaks on it (ThrownEgg.onHitEntity). strict raises if a chick in `others`
+          is hit, or if a newborn's box would touch the lava (no egg of the game does that in this slot: newborns'
+          tops reach 0.95 at most). No free place (hatch_spot None): no chick, as in the game. The chick is hidden
+          from `since` (default: the first frame of `shot`, else the whole film before) until it hatches. near=None:
+          hidden for its first 2 ticks when the camera is within 3.5 blocks (ThrowableProjectile
+          .shouldRenderAtSqrDistance), from the shot's camera. The egg is drawn one tick late (the client draws the
+          position of the tick before, lerped): from a camera more than 3.5 blocks off the mouth on the 5 frames
+          launch .. +4 at u 1.2, 1.2, 1.93, 2.83, 3.73 (the mouth is at 1.2, the end wall of a 4-long slot at 5.0),
+          from a nearer camera on +3 and +4 only; it is gone on +5 with the burst at the wall, 1.28 blocks past its
+          last drawn place. Frame the flight wide enough to hold u 2.8-3.7; a close shot of the wall alone sees the
+          crumbs and the chick appear from nothing.
           streak=False: the egg has no motion blur (the game draws a crisp egg every frame; at 0.9 block a frame the
           film's half-frame shutter smears it into a faint haze, measured); streak=True keeps the film's blur.
           Returns dict(frame_launch, frame_hit (first frame the burst shows and the egg is gone), time_hit, hit
           ('wall' | 'floor' | 'front' | 'back' | 'chick:<name>'), point, spread, egg (holder object), burst (fx),
           smoke (fx or None), chicks [Animal], hatched, track [world points per tick]).
       flight(spread=(0, 0, 0), others=(), frame=None) -> dict      the numbers only (local + world)
+      hatch_spot(p) -> local feet | None   Entity.fudgePositionAfterSizeChange for a newborn at the local egg point p
       hero_spread(z=0.56) -> (0, 0, sz)    the spread whose egg hits the end wall at local height z (a slab top is
-                                           0.5, the lava 1.0; a newborn's top is z + 0.4)
+                                           0.5, the lava 1.0; a newborn stands at max(0.5, z - 0.2), top + 0.4)
       wall_chance(n=20000, seed=1) -> share of the game's eggs that reach the end wall (length 4: about 0.21)
-      cook(adult, frame, camera=None, feathers=0, seed=0, stage=None, shot=None, village=None) -> dict
-          cook() below with the collection hopper under the chicken and the lava's underside as the ceiling.
+      cook(adult, frame, camera=None, feathers=0, seed=0, stage=None, shot=None, village=None, strict=True) -> dict
+          cook() below with the collection hopper under the chicken and the lava's underside as the ceiling; adds
+          'tip' ((du, dv), side) and 'head'. strict raises when the dying body tips into a cutaway a camera sees
+          through while it lies there (checked again by from_behind()): turn it first with tip_yaw().
+      tip_side(adult, frame) -> ((du, dv), 'end' | 'dispenser' | 'front' | 'back', head, cells)   where it tips
+          (animals' die(): to its LEFT); tip_yaw(toward="end") -> the yaw that tips it that way ('end' / 'dispenser'
+          keep it in the slot: it faces the room or the back wall)
+      from_behind(st, shot)                st.see_through(shot, '<name>_back') and the back fill on for that shot
+                                           only (and the tip check above)
       reach(player, chick, frame) -> dict(ok, distance, blocked)       Player.isWithinEntityInteractionRange (3.0
                                            from the eye to the box) and the pick ray against the machine's outlines
                                            (glass full, sign = its 8-px post column, slab, stone): the lava does not
@@ -112,15 +139,24 @@ PUBLIC API
   grow_up(chick, adult, frame, since=None) -> frame
                                            AgeableMob.setAge crossing 0: on `frame` the chick is gone and the adult
                                            (a separate Animal, built beforehand; hidden from `since`, default the
-                                           film's start) stands on its spot with its yaw. No
-                                           particles, no scaling: instant. Under a lava ceiling it burns the same tick:
-                                           cook(adult, frame) (or frame + 1).
+                                           film's start) stands on its spot with its yaw. No particles, no scaling:
+                                           instant. Under a lava ceiling it burns ONE TICK LATER (AgeableMob.aiStep
+                                           runs LivingEntity.aiStep - applyEffectsFromBlocks, with the baby's box -
+                                           before it ages): cook(adult, next_tick(frame)); it stands upright and
+                                           unburnt on the frames between (frame, frame + 1). Growing to poof: 26
+                                           frames (2 + 24).
+  next_tick(frame, ticks=1) -> frame       the first frame that shows the game `ticks` ticks later (frame + 2 for 1)
   feed(player, chick, frame, camera=None, seed=0, glow=None, reach=None) -> [Burst]
       Animal.mobInteract on a baby with chicken food: the player's arm swings (fx.arm_swings: the use swing) and 10
-      happy_villager sparkles follow, one every 4 ticks from the next tick (AgeableMob.aiStep forcedAgeTimer 40), at
-      getRandomY() + 0.5. UNDER THE LAVA CEILING THEY ARE INSIDE THE LAVA: drawn, and hidden by its faces, as in the
-      game. The seeds in his hand: animals.hand_item(player, "wheat_seeds", f0, f1). reach = a Cooker.reach() dict
-      (Cooker.feed passes it): raises ValueError when the game would not let him reach.
+      happy_villager sparkles follow, one every 4 ticks from the next tick (AgeableMob.aiStep forcedAgeTimer 40; in
+      26.3 the server sends them, ServerLevel.sendParticles, count 1, no spread), at getRandomX(1), getRandomY()
+      + 0.5. Under the lava ceiling their centres are inside the lava block (0.0-0.4 over its underside): most are
+      hidden by its faces, but a sparkle quad is 0.1-0.44 wide, so about 3 in 10 show their LOWER TIPS under the
+      ceiling (the self-test's feed: 4 of 10), and a chick at the front of the slot (v 0.22) puts about 1 in 8
+      into the sign row, in front of the lava's face, whole. All as in the game. The seeds in his hand:
+      animals.hand_item(player, "wheat_seeds", f0, f1). reach = a Cooker.reach() dict (Cooker.feed passes it):
+      raises ValueError when the game would not let him reach. From a window anchor he reaches EVERY chick on the
+      two slabs beside the gap (front, middle and back: 1.67-2.18 from his eye), none on the slabs beyond.
 
   FIRE, DEATH AND THE COOKED DROP
   burn(target, frame_start, frame_end, camera=None, size=None) -> Flames
@@ -154,7 +190,9 @@ PUBLIC API
   eat_crumbs(player, frame_start, item="cooked_chicken", camera=None, village=None, seed=0, glow=0.2) -> [Burst]
       Consumable (1.6 s = 32 ticks): 5 item particles at use ticks 8, 12, 16, 20, 24, 28 and 16 when the last bite
       is taken (tick 32), from 0.6 in front of his eyes and 0.3-0.9 below them (LivingEntity.spawnItemParticles).
-      Pair with player.hold(item, frame=...) and player.eat(frame_start, frame_start + 38) (players' gesture).
+  consume(player, frame_start, item="cooked_chicken", camera=None, village=None, seed=0) -> dict(bursts, last_bite,
+      empty)      the whole eating: players' eat gesture, eat_crumbs, and the hand empty from the frame after the
+                  last bite (frame_start + 39): the item is used up. Use it rather than eat() + eat_crumbs().
 
   THE FARMER (Steve with a short beard)
   beard_cells(style="short") -> {"base": [(u, v)], ...}   beard_sheet(style="short", seed=7, layer="base") -> sheet
@@ -194,15 +232,18 @@ room, the ladder and the earth; this module owns the machine)
     gary = CF.add_chicken(st, "gary", baby=True, variant="warm")
     gary_big = CF.add_chicken(st, "gary_big", variant="warm")
     me = CF.add_chicken(st, "me", baby=True); farmer = CF.add_farmer(st, "farmer")
-    # beat 5: the egg (in a shot from behind the slot: st.see_through(s, "cooker_back"); never the film's first shot)
+    # beat 5: the egg, from the room through the glass (a shot from behind the slot: ck.from_behind(st, s), never the
+    # film's first shot; the egg then flies right to left)
     gary.place(f0, ck.anchors["cooker_chick_1_back"], ck.yaws["cooker_chick_1_back"])
-    r = ck.fire(f0 + 10, chick=me, others=[gary], camera=s, stage=st, shot=s)   # streak, smoke, crumbs, the chick
+    r = ck.fire(f0 + 10, chick=me, others=[gary], camera=s, stage=st, shot=s)   # egg, smoke, crumbs, the chick
     st.use(s, gary, me, ck.lava, ck.chest)
-    # beats 10-11: Gary grows up and cooks (camera locked: the snap is the only change)
-    CF.grow_up(gary, gary_big, f); c = ck.cook(gary_big, f, camera=s)       # feathers=0: nothing at his feet
+    # beats 10-11: Gary grows up and cooks one tick later (camera locked: the snap is the only change); turned to face
+    # the room he tips along the slot, never into the back wall
+    gary.place(f1, ck.anchors["cooker_chick_1"], ck.tip_yaw("end"))
+    g = CF.grow_up(gary, gary_big, f); c = ck.cook(gary_big, CF.next_tick(g), camera=s)   # feathers=0: nothing drops
     # beats 12-13: the chest and the "hug"
-    t = ck.take(farmer, g); farmer.eat(t["hold"] + 4, t["hold"] + 42)
-    CF.eat_crumbs(farmer, t["hold"] + 4, camera=s)
+    t = ck.take(farmer, g)                                   # beat 12: the drumstick in his hanging hand
+    e = CF.consume(farmer, t["hold"] + 30, camera=s)         # beats 13-15: to the mouth, crumbs, last bite, hand empty
     fx.stop_particles(next_shot.frame_start)                     # at every cut that jumps in time
     st.use(s2, farmer, ck.chest, ck.lava)
 
@@ -217,14 +258,21 @@ WHAT THE GAME DOES (read from the 26.3 classes; FACTS has the short list)
     axis) x 1.1. DefaultDispenseItemBehavior.playAnimation: level event 2000 (smoke). ThrowableProjectile.tick:
     gravity 0.03, x 0.99, then a ray from the entity's position along the movement (ClipContext COLLIDER, fluids
     NONE: lava does not stop it); ProjectileUtil.computeMargin = clamp((tickCount - 2) / 20, 0, 0.3) around the
-    entities it can hit. ThrownEgg: onHitEntity hurt 0; onHit: nextInt(8) == 0 -> 1 chick (nextInt(32) == 0 -> 4),
-    setAge(-24000), snapTo the egg's position and yRot (so it faces where the egg came from),
-    fudgePositionAfterSizeChange (out of the wall); entity event 3 = 8 ITEM particles, velocity (r - 0.5) x 0.08.
+    entities it can hit (tickCount is already k on flight tick k: Entity.commonTick adds 1 before
+    ServerLevel.tickNonPassenger calls tick(); tick 4: 0.1). ThrownEgg: onHitEntity hurt 0; onHit: nextInt(8) == 0
+    -> 1 chick (nextInt(32) == 0 -> 4), setAge(-24000), snapTo the egg's position and yRot (so it faces where the egg
+    came from), then fudgePositionAfterSizeChange(ZERO_SIZED): CollisionGetter.findFreePosition puts the chick's
+    CENTRE as close to the egg point as the block collisions (inflated by half the chick) allow, within a box of
+    the chick's own size around it; none -> no chick and the loop stops. Entity event 3 = 8 ITEM particles,
+    velocity (r - 0.5) x 0.08.
   - ThrowableProjectile.shouldRenderAtSqrDistance: hidden while tickCount < 2 within 3.5 blocks of the camera.
     ThrownItemRenderer: the item, GROUND display (item/generated: up 2/16, x 0.5), turned to face the camera.
-  - AgeableMob: babies start at -24000 (one game day); setAge crossing 0 swaps the model the next frame.
-    Animal.mobInteract (baby + chicken_food) on BOTH sides: ageUp(getSpeedUpSecondsWhenFeeding(-age) = a tenth of
-    what is left, forced): forcedAgeTimer 40, one HAPPY_VILLAGER every 4 ticks at getRandomX(1), getRandomY() + 0.5.
+  - AgeableMob: babies start at -24000 (one game day); setAge crossing 0 swaps the model the next frame. aiStep
+    runs PathfinderMob / LivingEntity.aiStep (travel, then applyEffectsFromBlocks: LAVA_IGNITE, lavaHurt) BEFORE it
+    ages: the tick the age crosses 0 met the lava with the baby's 0.9-high box; the grown box meets it next tick.
+    Animal.mobInteract (baby + chicken_food): ageUp(getSpeedUpSecondsWhenFeeding(-age) = a tenth of what is left,
+    forced): forcedAgeTimer 40, and AgeableMob.aiStep on the server sends one HAPPY_VILLAGER every 4 ticks
+    (ServerLevel.sendParticles, count 1, no spread or speed) at getRandomX(1), getRandomY() + 0.5.
     Attributes.ENTITY_INTERACTION_RANGE 3.0; the pick ray stops at block OUTLINES (SignBlock.SHAPE =
     column(8, 0, 16): the post, not the board), never at fluids.
   - LavaFluid / Entity.lavaIgnite (15 s) then lavaHurt (4): a chicken (MAX_HEALTH 4) dies on fire; damage type
@@ -239,80 +287,135 @@ WHAT THE GAME DOES (read from the 26.3 classes; FACTS has the short list)
     colour random x 0.3, quad x 0.75, lifetime 8 / (r x 0.8 + 0.2), gravity -0.1, friction 0.96).
   - ChickenVariants: temperate and warm NORMAL models (chicken_warm.png / chicken_warm_baby.png), cold COLD.
 
-MEASURED (self-test `$BPY -m engine.chickenfarm`: 45 numeric checks; proof stills out/test/chickenfarm_*.png at
+MEASURED (self-test `$BPY -m engine.chickenfarm`: 55 numeric checks; proof stills out/test/chickenfarm_*.png at
 540 x 960, 16 spp, through films.lookdev.Stage, each looked at)
   - Box heights (local, slab cell bottom = 0): chick top 0.9 (clear of the lava at 1.0), grown chicken 1.2 (0.2 in
     it), a chick in a hopper bowl 1.0875 (in it: the brief's design kills chicks).
   - Egg flight, no spread: a 2-long slot -> the end wall in tick 2 at z 0.531; length 3 or 4 -> the FLOOR at
     local u 3.50 (2.50 past the dispenser's face) in tick 3. Length 4 (the story's slot): 20-21 % of the game's
-    eggs reach the end wall (z 0.50-0.75); the hero spread sz 0.0525 hits it at z 0.56 in tick 4 (frame + 5),
-    the newborn's top 0.96, clear of the lava; it drops 0.06 onto the slab. Of the eggs that reach the wall, those
-    above z 0.6 (about a third) would hatch a chick that touches the lava (strict=True refuses them).
+    eggs reach the end wall (z 0.50-0.75); the hero spread sz 0.0525 hits it at z 0.56 in tick 4 (frame + 5).
+  - Hatching (hatch_spot, the game's fudgePositionAfterSizeChange): the hero egg's newborn stands ON the slab (feet
+    0.50, top 0.90) from the hit frame, 0.15 off the wall; the highest wall hit of the game's spread (sz 0.1, z
+    0.74) gives feet 0.54, top 0.94, and a 0.04 drop. 3000 game spreads: no newborn's top above 0.94; no egg of
+    the game hatches a chick into the lava in this slot.
+  - Margin: on flight tick 4 an egg breaks on a chick whose centre is 0.23 off its line (margin 0.1); the _front /
+    _back anchors (0.28 off) stay clear.
   - lay(): busy since one tick before, the egg is drawn 9 frames (7 ticks), rising 0.38, taken in the air.
+  - Growing and burning: grow_up on frame f, the lava tick on next_tick(f) = f + 2, gone (poof) on f + 26.
   - The cooked drop (feathers 1): its box top passes the lava's underside on tick 2, it is gone on tick 3. Its
     SPRITE is drawn 0.31-0.51 above its entity position (ItemEntityRenderer hover + bob, engine.mobs): on the
     death tick it is already half inside the lava and behind the hen's own flames (0.16 toward the camera).
   - reach(): from <name>_window_<u> (0.4 off the glass, between two posts) a chick at the back of the slot behind
     the gap is in reach (2.15); one step further back the glass stops the pick ray to a chick right behind it.
-  - Lights (palette_check): the room through the glass, lit stone G/R 0.93 (passes); the slot under the lava
-    with its diffuse bounce (bounce=True, the default) 0.84 (fails the stone rule: warm, not magenta), with
-    bounce=False 0.97; the farmer in daylight: shirt hue 179-180, trousers min channel 51-54; eating under the
-    lava light: shirt hue 174, trousers 33 (pass). With the plain #FFD88C tint: stone 0.80-0.89, shirt 168 (fail).
+  - Feeding: 4 of the self-test's 10 sparkle quads reach under the lava's underside (their lower tips show).
+  - Lights (palette_check, default bounce=False): lit stone G/R 0.96 (room, through the glass), 0.97 (below,
+    inside the slot), 0.96 (hatch, from behind with the back fill), 0.97 (burn); bounce=True 0.85 (below_bounce:
+    fails, salmon). The farmer in daylight: shirt hue 179-180, trousers min channel 51-54; eating under the lava
+    light: shirt hue 175, trousers 38; feeding from the slot: shirt 174, trousers 66 (all pass). The glass border
+    (texture 208,234,233 / 139,193,205) renders about (150,160,140) on the top bar and (105-122,139-144,132) on the
+    side bars, 0.5-0.6 of its texture (level 12); before the glass light it was (31-94, 43-99, 41-90). With the
+    plain #FFD88C tint: stone 0.80-0.89, shirt 168 (fail).
   - Egg motion: at 0.9 block a frame the 0.5-frame shutter smears the egg into a faint haze (measured on a
     still); streak=False (default) draws it crisp.
   - Proof stills: room (from the room at chick height: the sign row with "Lava / Chicken", the lava glowing
-    between the posts, the orange underside over three chicks, the chest sunk in the floor; no black glass edge),
-    below (inside the slot: the ceiling fills the top half, chicks lit from above), below_flat (the same,
-    bounce=False), fire (down the slot from the end wall: the egg in flight between the chicks parked off its
-    line), hatch (the newborn at the end wall facing back, an egg crumb at its feet), burn (Gary's adult tipping
-    out of the lava, red, the fire overlay where he stood; its upper part inside the lava), drop (the hen with a
-    feather in her loot: flames and the tipping body; the cooked chicken itself is not seen, see above), eat (the
-    bearded farmer three-quarter, drumstick at his mouth, tan crumbs falling), farmer (close / medium / wide at
-    phone size 360 x 640: Steve at once, a short dark-brown beard on jaw and chin, mouth showing).
+    between the posts, the orange underside over three chicks, ONE pale glass border per block, the chest sunk in
+    the floor; no black texels), below (inside the slot from the end cutaway: the ceiling fills the top half,
+    neutral stone, yellow chicks), below_bounce (the same with bounce=True: a salmon slab), fire (down the slot
+    from the end wall: the egg in flight between the chicks parked off its line), hatch (from behind with
+    from_behind(): the newborn on the slab at the end wall, facing back, an egg crumb at its feet, the slab and
+    hopper backs lit grey, no black), burn (Gary's adult, turned with tip_yaw("end"), tipping along the slot, red,
+    the fire overlay where he stood), drop (the hen with a feather in her loot: flames and the tipping body; the
+    cooked chicken itself is not seen), eat (the bearded farmer three-quarter, drumstick at his mouth, crumbs),
+    feed (beat 8's camera, see CAMERAS: his bearded face through the glass under the lava's edge, the seeds in his
+    hand, a sign post at the side), farmer (close / medium / wide at phone size 360 x 640: Steve at once, a short
+    dark-brown beard on jaw and chin, mouth showing).
+
+CAMERAS THAT WORK (proof set: dispenser at the origin facing east, front south; local u, v, z)
+  - The farmer's face from the chicks' side (beat 8): INSIDE the slot, in its FRONT half, at slab height (u 3.25,
+    v 0.45, z 0.56), 24 mm f/5.6, looking up and out at his face at the window (target z 1.5): the lava's front
+    edge (z 1.0 at v 0) hides everything at his face plane above z 2.1 from there, so his head is whole, seen
+    through the glass with its top bar ABOVE his head; keep the lens off the window's centre (u 3.0 is the seam
+    between two glass blocks: a double border bar) by 0.2-0.3. From the back half of the slot the edge cuts him at
+    the chest; from v 0.22 (a front anchor) it clears up to z 3. Chicks at the glass beside the lens are out of a
+    tall frame.
+  - Down the slot from inside the end wall (see_through <name>_end) 18-24 mm at z 0.66-0.74: the ceiling straight
+    over the chicks (below, fire); a profile of a chick under the ceiling with no glass in between (beat 19).
+  - From the room at chick height z 0.62, 24 mm, 3.5 in front of the glass: sign row, lava between the posts,
+    chicks, chest (room). The east sign's "Lava / Chicken" is legible from here: keep it out of frame or soft in
+    every shot before the reveal.
+  - Through the glass at slab height, 35-50 mm, for the burn (the hen turned with tip_yaw: she tips along the slot).
+  - From behind (from_behind) 30 mm at z 0.7 in the back cutaway: the end wall and the newborn (hatch). Screen
+    direction is mirrored there (dispenser on the right).
+  - The farmer eating: 45 mm three-quarter front from his left, he faces the slot (the lava's front light is his
+    key). Seen from INSIDE the slot (the chest, beat 12): only the glass's slot-side top bar (z 0.94-1.0 at v 0)
+    is drawn now (the room-side one is a culled back face); from the slot's front half, low, it runs above the
+    head of a farmer at the chest stand. Before the culling the room-side bar (at v -1) crossed his eyes.
 
 NOT THE GAME (film choices)
   - The lava lights: an area light under the lava's underside facing down onto the slot (fixtures.lava_light only
-    faces up), one in the plane of its front face toward the room, and a weak one on the sign boards' fronts (the
-    game lights a face by the cell in front of it), at CEILING_WATTS / FRONT_WATTS / BOARD_WATTS per block, smoothed
-    falloff, in the game's block-light colour AT THE LEVEL each stands in for (block_light_color: 14 under the
-    lava, 13 in the room: #FFD88C mixed toward white as lightmap.fsh does; color= overrides). With the plain tint
-    #FFD88C (fixtures' default) lit stone measured G/R 0.80-0.89 and Steve's shirt hue 168: palette_check failed.
+    faces up; shadowless), one in the plane of its front face toward the room, a weak one on the sign boards'
+    fronts and one on the glass row's room faces (the game lights a face by the cell in front of it), at
+    CEILING_WATTS / FRONT_WATTS / BOARD_WATTS / GLASS_WATTS per block, in the game's block-light colour AT THE
+    LEVEL each stands in for (block_light_color: 14 under the lava, 13 in the room at the sign row, 12 in front of
+    the glass: #FFD88C mixed toward white as lightmap.fsh does; color= overrides). With the plain tint #FFD88C
+    (fixtures' default) lit stone measured G/R 0.80-0.89 and Steve's shirt hue 168: palette_check failed. The back
+    fill (BACK_WATTS per block, level 13) stands in for the light the back cutaway's cells would have if they were
+    air; it is on only in from_behind() shots.
   - The hero egg is ONE of the game's eggs (its spread is inside the game's range) chosen to reach the end wall;
     most of the game's eggs in a 4-long slot break on the floor.
   - Smoke and item particles are drawn with a small self-light (glow) so that they read in the dark slot.
-  - A chick hatched against the wall "falls" with engine.animals' fall (a chicken's slow sink); the drop is 0.06.
-  - Glass faces against slabs, the hopper and the sign post are moved 0.002 into the glass block (bug 1).
+  - A newborn left above the slab (an egg above z 0.7) "falls" with engine.animals' fall; the drop is 0-0.05.
+  - Glass faces against slabs, the hopper and the sign post are moved 0.002 into the glass block (bug 1), the glass
+    culls its back faces (a Backfacing -> Transparent copy of the block material: Cycles draws both sides) and is
+    invisible to shadow and diffuse rays (its slot-side face shadowed the slab fronts 0.002 behind it into a black
+    mirror of its texels; the game draws no shadows from block light).
+  - Four chicks of one egg get small made-up offsets (the game stacks them and Entity.push separates them).
 
 GOTCHAS
   - cooker() LAST in the hook; cut() before it for cells that touch the glass or the lava. Never open a film on a
     see-through shot (films/lookdev.py Stage.see_through re-keys the cutaway on the film's first frame).
+  - Shots from behind the slot: ck.from_behind(st, s), not st.see_through(s, "<name>_back") (no back fill: the
+    lower third black). Prefer the room side through the glass where the story allows: it keeps the dispenser on
+    the left and needs no cheat.
   - Chicks in the slot must stand OFF the egg's line (anchors _front / _back) while an egg flies: the middle of the
-    slot is its line, and an egg that meets a chick breaks on it.
+    slot is its line, and an egg that meets a chick breaks on it (from tick 4 on, anything 0.25 or less off it).
   - fire()'s chick is HIDDEN from the start of `shot` (or, without shot=, from the film's start) to the hit frame:
     it does not exist before it hatches. place() it again only after.
-  - grow_up(): the adult is hidden before `frame` (also any earlier place()); cook() the same frame or the next.
+  - grow_up(): the adult is hidden before `frame` (also any earlier place()); cook() it on next_tick(frame). A
+    dying chicken tips to its LEFT: turn the chick with tip_yaw("end") or tip_yaw("dispenser") before it grows, or
+    a body that tips into the back wall shows from behind as an unlit silhouette (cook / from_behind refuse it).
   - Particles outlive cuts: fx.stop_particles(first frame) at a cut that jumps in time.
-  - The cooked chicken is never seen at the chicks' feet (feathers=0); "back, smaller, tan" is the chest: take().
+  - The cooked chicken is never seen at the chicks' feet (feathers=0); "back, smaller, tan" is the chest: take()
+    puts it in his hanging right hand (a third-person player does not hold items up).
   - Feeding through the glass is impossible (reach); over the glass through the sign row it is possible within 3
-    blocks of the eye (Cooker.reach), and the sparkles are inside the lava.
+    blocks of the eye (Cooker.reach): every chick on the two slabs beside the window. Most sparkles are inside the
+    lava; about a third show their lower tips under it.
+  - Eating is 1.6 s (32 ticks): eat_crumbs puts 5 crumbs at use ticks 8-28 and the 16 of the last bite at tick 32.
   - The farmer's beard is in the base layer: a hat (equip helmet) hides nothing of it, an overlay beard would be
     hidden by a helmet.
 
 SELF-TEST
-    $BPY -m engine.chickenfarm                    numbers only (about 20 s): box heights, egg flight, hero spread,
-                                                  loot, flame quads, grow_up visibility, crumb timing, item_burst
-                                                  ranges, the beard keeps every other texel of steve.png, no
-                                                  flammable block next to the lava, the glass nudge, lay(), reach.
+    $BPY -m engine.chickenfarm                    numbers only (about 3 s): box heights, the machine, lights and
+                                                  glass flags, egg flight, hero spread, hatch placement and the
+                                                  game's spreads, margin, loot, flame quads, grow_up and the lava
+                                                  tick, tip side and from_behind, crumb timing, item_burst ranges,
+                                                  sparkles under the ceiling, the beard keeps every other texel of
+                                                  steve.png, no flammable block next to the lava, the glass nudge,
+                                                  lay(), reach.
     $BPY -m engine.chickenfarm stills NAME ...    proof stills out/test/chickenfarm_<name>.png at 540x960, 16 spp,
                                                   2 threads (at most 3 per call under `timeout 290`), built through
                                                   films.lookdev.Stage on a stand-alone set (fixtures.site) under
                                                   Two Apples' "under" sky: room (from the room, the side) below
                                                   (inside the slot, the ceiling) fire (the egg in flight, smoke)
-                                                  hatch (the burst and the newborn) burn (a grown chicken burning)
-                                                  drop (feathers=1: the drop is not seen) eat (the farmer eating,
-                                                  crumbs) below_flat (cooker(bounce=False)); farmer (golden sky:
-                                                  the face at three sizes, shown at phone size).
+                                                  hatch (from behind: the burst and the newborn) burn (a grown
+                                                  chicken burning) drop (feathers=1: the drop is not seen) eat (the
+                                                  farmer eating, crumbs) feed (beat 8's camera) below_bounce
+                                                  (cooker(bounce=True)); farmer (golden sky: the face at three
+                                                  sizes, shown at phone size).
     $BPY -m engine.chickenfarm palette NAME ...   tools.palette_check on stills already rendered (no rendering).
+    $BPY -m tools.check_chickenfarm               engine.stamp on the proof film (no rendering, about 10 s): the egg,
+                                                  the back fill, the one upright tick before the flames change the
+                                                  fingerprints of exactly their frames; order- and process-stable.
 """
 import math
 
@@ -328,6 +431,7 @@ from . import fx
 from . import mcassets as mc
 from . import mobs
 from . import players
+from . import shots
 
 FPS = 24
 TICK = FPS / 20.0                    # film frames per game tick
@@ -347,7 +451,9 @@ EGG_GRAVITY, EGG_DRAG = 0.03, 0.99           # ThrowableProjectile.getDefaultGra
 DISPENSE_OFFSET, DISPENSE_LIFT = 0.7, 0.1    # DispenserBlock.getDispensePosition(source, 0.7, (0, 0.1, 0))
 DISPENSER_DELAY_TICKS = 4                    # DispenserBlock.TRIGGER_DURATION
 NEAR_HIDE = (2, 3.5)                         # shouldRenderAtSqrDistance: tickCount < 2 and d^2 < 12.25
-MARGIN = (2, 20.0, 0.3)                      # ProjectileUtil.computeMargin: clamp((tickCount - 2) / 20, 0, 0.3)
+MARGIN = (2, 20.0, 0.3)                      # ProjectileUtil.computeMargin: clamp((tickCount - 2) / 20, 0, 0.3); on
+#                                              flight tick k tickCount is already k (Entity.commonTick adds 1 before
+#                                              ServerLevel.tickNonPassenger calls tick()): margin (k - 2) / 20
 HATCH_CHANCE, QUAD_CHANCE = 1.0 / 8.0, 1.0 / 32.0    # ThrownEgg.onHit: nextInt(8) == 0, then nextInt(32) == 0 -> 4
 EGG_BURST = (8, 0.08)                        # ThrownEgg.handleEntityEvent(3): 8 ITEM particles, (r - 0.5) x 0.08
 # ---- AgeableMob, Animal
@@ -392,9 +498,16 @@ FRONT_WATTS = 30.0                           # per block: the lava's front betwe
 BOARD_WATTS = 6.0                            # per block: the sign boards' fronts (the game lights a face by the cell in
 #                                              front of it: level 13-14 next to lava; the front light only reaches
 #                                              the boards' backs)
+GLASS_WATTS = 1.5                            # per block: the glass row's room-facing faces (and the slab fronts seen
+#                                              through them): the room cell in front of the glass is at level 12; the
+#                                              front light stands in the lava's front plane, above and behind them
+BACK_WATTS = 5.0                             # per block: the back fill (Cooker.from_behind only): the faces the back
+#                                              cutaway reveals (slab, hopper and floor backs) at the level the empty
+#                                              cells behind them would have (13)
 GLASS_NUDGE = 0.002                          # glass faces against partial neighbours move this far in (bug 1)
-LIGHT_LEVELS = dict(down=14, front=13, boards=13)    # the game's block light the module's lava lights stand in for:
-#                                              the slot under the lava (14), the room cells in front of it (13)
+LIGHT_LEVELS = dict(down=14, front=13, boards=13, glass=12, back=13)   # the game's block light the module's lights
+#                                              stand in for: the slot under the lava (14), the room cells in front of
+#                                              it (13 at the sign row, 12 at the glass), the cells behind the slot (13)
 
 
 def block_light_color(level, tint=fixtures.LAVA_LIGHT_COLOR):
@@ -412,9 +525,11 @@ FACTS = {
     "laying": "Chicken.aiStep: every 6000 + nextInt(6000) ticks, gameplay/chicken_lay (warm: brown_egg), spawnAtLocation",
     "hopper": "Hopper.SUCK_AABB column(16, 11, 32); one item entity, then MOVE_ITEM_SPEED 8 ticks; block entities tick last",
     "dispenser": "TRIGGER_DURATION 4; getDispensePosition(0.7, (0, 0.1, 0)); power 1.1, uncertainty 6; level event 2000",
-    "flight": "ThrowableProjectile.tick: gravity 0.03, x 0.99, ray (COLLIDER, fluids NONE); margin clamp((t - 2) / 20, 0, 0.3)",
+    "flight": "ThrowableProjectile.tick: gravity 0.03, x 0.99, ray (COLLIDER, fluids NONE); margin clamp((k - 2) / 20, 0, 0.3) on tick k",
     "egg": "ThrownEgg: 1 in 8 hatches (1 in 32 of those: four), age -24000, egg's yRot; event 3 = 8 ITEM particles",
+    "hatch": "fudgePositionAfterSizeChange: the chick's centre at the egg point, out of block boxes: feet max(0.5, z - 0.2)",
     "growing": "AgeableMob: -24000 ticks = one day; seeds take a tenth of what is left; 10 sparkles at getRandomY() + 0.5",
+    "grown": "AgeableMob.aiStep: block effects (lava) run before the age step: a grown chicken burns the NEXT tick",
     "lava": "LavaFluid: lavaIgnite 15 s, then lavaHurt 4 vs Chicken MAX_HEALTH 4; damage_type lava in #no_knockback",
     "loot": "entities/chicken: feather x 0-2, then chicken with furnace_smelt when is_on_fire -> cooked_chicken",
     "death": "LivingEntity.tickDeath: 20 ticks, then event 60: 20 poof particles",
@@ -572,12 +687,44 @@ def cut(where, name, cells):
     return sorted(got)
 
 
+def _culled(mat):
+    """A copy of a block material whose BACK faces are fully transparent (cached as '<name> culled'): the game draws
+    block faces with back-face culling, Cycles draws both sides. Seen through a glass block the far face's border and
+    streaks would otherwise frame a second, perspective-shifted box inside the first."""
+    name = mat.name + " culled"
+    got = bpy.data.materials.get(name)
+    if got is not None:
+        return got
+    c = mat.copy()
+    c.name = name
+    nt = c.node_tree
+    outs = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"]
+    out = next((n for n in outs if n.is_active_output), outs[0])
+    src = out.inputs["Surface"].links[0].from_socket
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(geo.outputs["Backfacing"], mix.inputs[0])
+    nt.links.new(src, mix.inputs[1])
+    nt.links.new(clear.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    c["mc_backface_culled"] = True
+    return c
+
+
 def _glass_objects(world, coll, cells, name):
     """The machine's glass blocks as objects (fixtures' connected-glass faces), every face that lies on a partial
     neighbour's boundary (slab side, hopper rim, sign post) moved GLASS_NUDGE into the glass block: coplanar with
-    that neighbour's face it renders black (bug 1). Returns {cell: Object}."""
+    that neighbour's face it renders black (bug 1); their material culls back faces as the game does (_culled), and
+    they are invisible to shadow and diffuse rays (no contact shadow of the texels on the slab fronts behind them).
+    Returns {cell: Object}."""
     own = set(cells)
-    mat_for = fixtures._material_for("glass")
+    base_for = fixtures._material_for("glass")
+
+    def mat_for(q):
+        """fixtures' glass material for this quad, as its back-face-culled copy."""
+        return _culled(base_for(q))
+
     out = {}
     for c in cells:
         quads = []
@@ -598,23 +745,31 @@ def _glass_objects(world, coll, cells, name):
         ob = mc.quads_object("%s_glass_%d_%d_%d" % ((name,) + c), quads, mat_for, coll, origin=(0.0, 0.0, 16.0))
         ob.location = (float(c[0]), float(c[1]), float(c[2]))
         ob["mc_block"] = "glass"
-        out[c] = ob
+        ob.visible_shadow = False                    # block light casts no shadows; the slot-side face, 0.002 off
+        ob.visible_diffuse = False                   # the slab's front, shadowed it and darkened its occlusion into
+        out[c] = ob                                  # a black mirror of the glass texture (seen from the room)
     return out
 
 
-def _area_light(coll, name, centre, normal, along, size_along, size_across, watts, color):
+def _area_light(coll, name, centre, normal, along, size_along, size_across, watts, color, shadow=True,
+                smooth=fixtures.LAVA_SMOOTH):
     """An AREA light (rectangle size_along x size_across, its first side along `along`) at `centre` shining along
-    `normal`, invisible to camera and glossy rays, smoothed falloff as fixtures' lava light."""
+    `normal`, invisible to camera and glossy rays, smoothed falloff as fixtures' lava light (smooth=0: the plain
+    physical falloff, for a panel that lights the faces right in front of it: the smoothed falloff scales the
+    light by d^2 / (d^2 + smooth), nothing at 0.05). shadow=False: it casts no shadow (the game's block light casts
+    none from entities; a light that stands in for a cell's light level)."""
     data = bpy.data.lights.new(name, "AREA")
     data.shape = "RECTANGLE"
     data.size, data.size_y = float(size_along), float(size_across)
     data.color = color
     data.energy = float(watts)
+    data.use_shadow = bool(shadow)
     try:
         data.spread = math.pi
     except (AttributeError, TypeError):
         pass
-    fixtures._smooth_falloff(data, fixtures.LAVA_SMOOTH)
+    if smooth > 0:
+        fixtures._smooth_falloff(data, smooth)
     ob = bpy.data.objects.new(_unique(name), data)
     z = -Vector(normal).normalized()                     # an area light shines along its local -Z
     x = Vector(along).normalized()
@@ -631,7 +786,8 @@ def _area_light(coll, name, centre, normal, along, size_along, size_across, watt
 
 def cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coop=1, name="cooker", signs=True,
            sign_lines=("", "Lava", "Chicken", ""), sign_at=None, chest=True, wall="stone", back="stone_bricks",
-           ceiling_watts=CEILING_WATTS, front_watts=FRONT_WATTS, board_watts=BOARD_WATTS, color=None, bounce=True):
+           ceiling_watts=CEILING_WATTS, front_watts=FRONT_WATTS, board_watts=BOARD_WATTS, glass_watts=GLASS_WATTS,
+           back_watts=BACK_WATTS, color=None, bounce=False):
     """Build the slab-over-hopper chicken cooker into the World of `where` (the village builder inside the edit
     hook, or a fixtures.site): see the module docstring. Call it LAST in the hook. Returns its dict (v.sets[name])."""
     world, coll, v, b = fixtures._where(where)
@@ -719,7 +875,7 @@ def cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coo
             ob.visible_diffuse = False
     tones = {k: (block_light_color(lv) if color is None else color) for k, lv in LIGHT_LEVELS.items()}
     down = _area_light(coll, name + "_lava_down", F.point(1.0 + L / 2.0, 0.5, 1.0 - 0.004), (0.0, 0.0, -1.0),
-                       F.vec(1, 0), L, 1.0, ceiling_watts * L, tones["down"])
+                       F.vec(1, 0), L, 1.0, ceiling_watts * L, tones["down"], shadow=False)   # no entity shadows
     out = _area_light(coll, name + "_lava_front", F.point(1.0 + L / 2.0, -0.004, 1.5), F.vec(0, -1), F.vec(1, 0),
                       L, 1.0, front_watts * L, tones["front"])
     lava.lights.extend([down, out])
@@ -727,6 +883,16 @@ def cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coo
         board = _area_light(coll, name + "_lava_boards", F.point(1.0 + L / 2.0, -1.35, 1.75), F.vec(0, 1),
                             F.vec(1, 0), L, 0.6, board_watts * L, tones["boards"])
         lava.lights.append(board)
+    if glass_watts > 0:                               # the glass row's room faces, from just in front of them (a
+        glass_light = _area_light(coll, name + "_lava_glass", F.point(1.0 + L / 2.0, -1.05, 0.5), F.vec(0, 1),
+                                  F.vec(1, 0), L, 1.0, glass_watts * L, tones["glass"], shadow=False, smooth=0.0)
+        lava.lights.append(glass_light)               # player at a window, 0.4 off the glass, is behind it: unlit)
+    back_fill = None
+    if back_watts > 0:                                # the back cutaway's faces (Cooker.from_behind keys it on)
+        back_fill = _area_light(coll, name + "_back_fill", F.point(0.5 + (L + 2) / 2.0, 1.98, 1.0), F.vec(0, -1),
+                                F.vec(1, 0), L + 2.0, 4.0, back_watts * (L + 2), tones["back"], shadow=False)
+        back_fill["mc_light"] = "lava_back_fill"
+        back_fill.hide_render = back_fill.hide_viewport = True   # off until a from_behind() shot
     sign_ob = None
     if signs and sign_lines and any(sign_lines):
         su = L if sign_at is None else int(sign_at)
@@ -770,7 +936,8 @@ def cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coo
             if v_yaws is not None and k in yaws:
                 v_yaws[k] = yaws[k]
     res = dict(name=name, frame=F, length=L, tube=tube, coop=coop, cells=cells, hoppers=hop, chest=chest_ob,
-               lava=lava, lights=list(lava.lights), glass=glass, sign=sign_ob, anchors=anchors, yaws=yaws,
+               lava=lava, lights=list(lava.lights), back_fill=back_fill, glass=glass, sign=sign_ob, anchors=anchors,
+               yaws=yaws,
                cutaways=cut_names, unregistered=unregistered, floor_z=F.o[2] + SLAB_TOP, ceiling_z=F.o[2] + 1.0,
                hen_z=F.o[2] + tube + HOPPER_BOWL, egg_start=F.point(0.5 + DISPENSE_OFFSET, 0.5, 0.5 + DISPENSE_LIFT))
     v.sets[name] = res
@@ -821,6 +988,9 @@ class Cooker:
         self.length, self.tube, self.coop = res["length"], res["tube"], res["coop"]
         self.cells, self.hoppers, self.chest, self.lava = res["cells"], res["hoppers"], res["chest"], res["lava"]
         self.lights, self.glass, self.sign = res["lights"], res["glass"], res["sign"]
+        self.back_fill = res.get("back_fill")
+        self._behind = []                    # [(first, last)] frames of the from_behind() shots
+        self.cooked = []                     # cook() records: dict(name, frame, gone, tip, head)
         self.anchors, self.yaws, self.cutaways = res["anchors"], res["yaws"], res["cutaways"]
         self.floor_z, self.ceiling_z, self.hen_z = res["floor_z"], res["ceiling_z"], res["hen_z"]
         self.egg_start = res["egg_start"]
@@ -951,7 +1121,7 @@ class Cooker:
             if v.z > 0 and q.z >= 2.0:
                 hits.append(((2.0 - p.z) / v.z, "cap"))
             if frame is not None and others:
-                margin = max(0.0, min(MARGIN[2], (k - 1 - MARGIN[0]) / MARGIN[1]))
+                margin = max(0.0, min(MARGIN[2], (k - MARGIN[0]) / MARGIN[1]))      # tickCount = k (MARGIN)
                 for c in others:
                     t = self._ray_box(p, v, c, frame + k * TICK, margin)
                     if t is not None:
@@ -1018,6 +1188,26 @@ class Cooker:
                 hit += 1
         return hit / float(n)
 
+    def hatch_spot(self, p, size=CHICK_BOX):
+        """Where a newborn hatched at the local egg point p stands (its FEET, local), or None when the game finds no
+        free place and spawns no chick. ThrownEgg.onHit snapTo()s the chick to the egg's position, then
+        Entity.fudgePositionAfterSizeChange(ZERO_SIZED_DIMENSIONS) looks for its CENTRE (CollisionGetter
+        .findFreePosition) inside a box of the chick's size (+1e-6) around the egg point, outside every block
+        collision box inflated by half the chick, closest to the egg point; feet = centre - height / 2. In this slot
+        the boxes are the end wall and the dispenser (u), the glass and the back wall (v), the slab and the stone cap
+        (z); lava, signs and the slot's air have none. So: feet z = max(0.5, egg z - 0.2), 0.15 off the wall."""
+        w, h = size
+        half = (w / 2.0 + 5e-7, w / 2.0 + 5e-7, h / 2.0 + 5e-7)
+        lo = (1.0 + w / 2.0, w / 2.0, SLAB_TOP + h / 2.0)
+        hi = (self.wall_u - w / 2.0, 1.0 - w / 2.0, 2.0 - h / 2.0)
+        c = []
+        for i in range(3):
+            x = min(max(float(p[i]), lo[i]), hi[i])
+            if abs(x - float(p[i])) > half[i] + 1e-9:
+                return None
+            c.append(x)
+        return Vector((c[0], c[1], c[2] - h / 2.0))
+
     def fire(self, frame, item="egg", spread="hero", hatch=1, chick=None, others=(), camera=None, seed=0, smoke=True,
              near=None, strict=True, stage=None, shot=None, glow=0.3, since=None, streak=False):
         """The dispenser throws an egg ON `frame`: see the module docstring. Returns the dict described there."""
@@ -1078,17 +1268,17 @@ class Cooker:
             raise ValueError("hatch=%d needs that many chicks (chick=...): built with make_chicken(baby=True)" % hatch)
         hl = fl["point_local"]
         vel = fl["velocity"]
-        spot = Vector((hl.x, hl.y, hl.z))
-        half = CHICK_BOX[0] / 2.0
-        if fl["hit"] == "wall":
-            spot.x = self.wall_u - half                     # fudgePositionAfterSizeChange: out of the wall
-        spot.y = min(max(spot.y, half), 1.0 - half)
-        spot.z = max(spot.z, SLAB_TOP)
-        top = spot.z + CHICK_BOX[1]
-        burns = top > 1.0 + 1e-9
-        if hatch and burns and strict:
-            raise ValueError("this egg hatches its chick %.3f into the lava (box top %.3f > 1.0): it would burn at "
-                             "once; use another spread (hero_spread(z <= 0.6)) or strict=False" % (top - 1.0, top))
+        spot = self.hatch_spot(hl)                           # the newborn's FEET (local), or None: no free place
+        burns = False
+        if spot is None:                                     # ThrownEgg.onHit: the loop stops, no chick
+            hatch = 0
+        else:
+            top = spot.z + CHICK_BOX[1]
+            burns = top > 1.0 + 1e-9
+            if hatch and burns and strict:
+                raise ValueError("this egg hatches its chick %.3f into the lava (box top %.3f > 1.0): it would burn "
+                                 "at once (no egg of the game does that in a slot with its lava 0.5 above the slab); "
+                                 "use strict=False to show it anyway" % (top - 1.0, top))
         fwd = F.vec(vel.x, vel.y)
         yaw = math.atan2(-fwd.x, fwd.y) if fwd.length > 1e-9 else F.yaw(-1, 0)   # yRot of the egg: facing back
         placed = []
@@ -1100,23 +1290,117 @@ class Cooker:
             c._gone.append((int(hide), True))                # not there before it hatches
             c._sync()
             c.place(frame_hit, pos, yaw)
-            if spot.z > SLAB_TOP + 1e-6:
+            if spot.z > SLAB_TOP + 1e-6:                     # an egg that hit the wall above 0.7: a short fall
                 c.fall(frame_hit, (pos.x, pos.y, self.floor_z))
             placed.append(c)
         out = dict(frame_launch=f0, frame_hit=frame_hit, time_hit=time_hit, hit=fl["hit"], point=hp, spread=sp,
                    egg=holder, sprite=sprite, burst=burst, smoke=puff, chicks=placed, hatched=hatch, track=world_pts,
-                   burns=burns and bool(hatch), first_visible=first, item=item)
+                   burns=burns and bool(hatch), first_visible=first, item=item,
+                   feet=None if spot is None else F.point(spot.x, spot.y, spot.z))
         self.fired.append(out)
         return out
 
     # ------------------------------------------------------------------ the lava tick
-    def cook(self, adult, frame, camera=None, feathers=0, seed=0, stage=None, shot=None, village=None):
-        """cook() with this machine's collection hopper under the chicken and the lava's underside as ceiling."""
-        u = int(math.floor(self.frame.local(adult.pos_at(int(round(frame)))).x))
+    def cook(self, adult, frame, camera=None, feathers=0, seed=0, stage=None, shot=None, village=None, strict=True):
+        """cook() with this machine's collection hopper under the chicken and the lava's underside as ceiling.
+        The dying body tips over to its LEFT (engine.animals die(): Cooker.tip_side); strict raises when it would
+        tip into a cutaway that a camera sees through while it lies there (the game's wall would hide it: drawn
+        there it is an unlit silhouette over the lava's revealed face). The result adds 'tip' (local (du, dv) and
+        the side's name) and 'head' (where the top of the box lands, world)."""
+        f = int(round(frame))
+        u = int(math.floor(self.frame.local(adult.pos_at(f)).x))
         u = min(max(u, 1), self.length)
-        return cook(adult, frame, camera=camera, feathers=feathers, seed=seed, hopper=self.hoppers["collect_%d" % u],
-                    ceiling=self.ceiling_z, village=self.v if village is None else village, stage=stage, shot=shot,
-                    slot=self)
+        tip, side, head, cells = self.tip_side(adult, f)
+        res = cook(adult, frame, camera=camera, feathers=feathers, seed=seed, hopper=self.hoppers["collect_%d" % u],
+                   ceiling=self.ceiling_z, village=self.v if village is None else village, stage=stage, shot=shot,
+                   slot=self)
+        rec = dict(name=adult.name, frame=f, gone=res["gone"], tip=tip, side=side, head=head, cells=cells)
+        self.cooked.append(rec)
+        res["tip"], res["head"] = (tip, side), head
+        if strict:
+            self._check_tip(rec)
+        return res
+
+    def tip_side(self, adult, frame):
+        """Where a chicken dying on `frame` tips over (animals' die(): to its LEFT about its feet, 90 degrees):
+        (local (du, dv), side name 'end' | 'dispenser' | 'front' | 'back', head (world point where the top of its
+        0.7 box lands), [world cells the lying body reaches into])."""
+        F = self.frame
+        yaw = adult.yaw_at(int(round(frame)))
+        left = Vector((math.cos(yaw), math.sin(yaw), 0.0))
+        du = left.x * F.eu[0] + left.y * F.eu[1]
+        dv = left.x * F.ev[0] + left.y * F.ev[1]
+        if abs(du) >= abs(dv):
+            side = "end" if du > 0 else "dispenser"
+        else:
+            side = "back" if dv > 0 else "front"
+        feet = adult.pos_at(int(round(frame)))
+        h = getattr(adult, "size", HEN_BOX)[1]
+        cells = []
+        for k in (0.35, 0.55, h + 0.05):                    # the lying body, 0.2 over the slab
+            p = F.local(feet + left * k)
+            c = F.cell(int(math.floor(p.x)), int(math.floor(p.y)), int(math.floor(p.z + 0.2)))
+            if c not in cells:
+                cells.append(c)
+        return (du, dv), side, feet + left * h, cells
+
+    def tip_yaw(self, toward="end"):
+        """The yaw at which a dying chicken tips toward `toward` ('end' | 'dispenser' | 'front' | 'back', or a local
+        (du, dv)): it tips to its left, so it faces 90 degrees to the right of that side. 'end' / 'dispenser' keep
+        the body in the slot; 'back' lays it in the back wall (hidden there in the game: never with a camera behind
+        the slot); 'front' against the glass."""
+        d = {"end": (1, 0), "dispenser": (-1, 0), "front": (0, -1), "back": (0, 1)}.get(toward, toward)
+        w = self.frame.vec(float(d[0]), float(d[1]))
+        return math.atan2(w.y, w.x)
+
+    def _cut_seen(self, cutaway, frame):
+        """Is the module's cutaway `cutaway` invisible to the camera (from_behind, Stage.see_through / remove) at
+        `frame`?"""
+        if cutaway == self.name + "_back" and any(a <= frame <= b for a, b in self._behind):
+            return True
+        for ob in (self.v.cutaways.get(cutaway) or [])[:1]:
+            for fc in shots.fcurves_of(ob):
+                if fc.data_path in ("visible_camera", "hide_render"):
+                    v = fc.evaluate(frame)
+                    if (fc.data_path == "visible_camera" and v < 0.5) or (fc.data_path == "hide_render" and v > 0.5):
+                        return True
+        return False
+
+    def _check_tip(self, rec):
+        """Raise when a cooked chicken's body lies in a cutaway seen through by a camera while it is drawn."""
+        for role in ("back", "end", "west"):
+            cut_cells = set(self.cells.get(role, ()))
+            hit = [c for c in rec["cells"] if c in cut_cells]
+            if not hit:
+                continue
+            name = "%s_%s" % (self.name, role)
+            seen = [f for f in range(rec["frame"], rec["gone"] + 1) if self._cut_seen(name, f)]
+            if seen:
+                raise ValueError(
+                    "%s dies on frame %d and tips to its left into the %s wall (cells %s), which a camera sees "
+                    "through on frames %d-%d (%s): the game's wall would hide the body; drawn it is an unlit "
+                    "silhouette. Turn it first (yaw=ck.tip_yaw('end') or 'dispenser': it tips along the slot), film it "
+                    "from the room through the glass, or pass strict=False" % (
+                        rec["name"], rec["frame"], role, hit, seen[0], seen[-1], name))
+
+    def from_behind(self, st, shot):
+        """A shot from behind the slot: st.see_through(shot, '<name>_back') and the back fill on for that shot (a
+        shadowless area light in the back cutaway facing the slot, level-13 colour: the slab, hopper and floor backs
+        the cutaway reveals are lit as the empty cells behind them would light them; without it they render black).
+        A back camera sees the lava's BACK face (a wall of lava over the slot), not its underside. Raises if a chicken
+        cooked in this shot tips into the back wall (see cook())."""
+        st.see_through(shot, self.name + "_back")
+        a, b = int(shot.frame_start), int(shot.frame_end)
+        if (a, b) not in self._behind:
+            self._behind.append((a, b))
+        if self.back_fill is not None:
+            events = []
+            for f0, f1 in sorted(self._behind):
+                events += [(f0, True), (f1 + 1, False)]
+            mobs._visibility_curve(self.back_fill, events, before=False)
+        for rec in self.cooked:
+            self._check_tip(rec)
+        return shot
 
     def inside_slot(self, p, half=ITEM_BOX / 2.0):
         """Clamp a world point into the slot's air (its sides), keeping a box of half-width `half` clear of them."""
@@ -1245,9 +1529,17 @@ def add_chicken(st, name="chicken", baby=False, variant="temperate"):
     return c
 
 
+def next_tick(frame, ticks=1):
+    """The first film frame that shows the game `ticks` ticks after a tick drawn first on `frame` (1 tick = 1.2
+    frames; the module draws an event on the first frame at or after its time): frame + 2 for one tick."""
+    return int(math.ceil(float(frame) + ticks * TICK - 1e-6))
+
+
 def grow_up(chick, adult, frame, since=None):
     """The chick becomes the adult ON `frame` (AgeableMob.setAge crossing 0): the chick is gone, the adult (hidden
-    from `since`, default the film's start) stands on its spot with its yaw. Returns the frame."""
+    from `since`, default the film's start) stands on its spot with its yaw. Returns the frame. Under a lava ceiling
+    it burns ONE TICK LATER (AgeableMob.aiStep runs LivingEntity.aiStep, whose applyEffectsFromBlocks met the lava
+    with the baby's box, before it ages): cook(adult, next_tick(frame)); it stands unburnt on the frames between."""
     f = int(round(frame))
     pos, yaw = chick.pos_at(f), chick.yaw_at(f)
     adult._gone.append((-10 ** 6 if since is None else int(since), True))
@@ -1626,6 +1918,19 @@ def eat_crumbs(player, frame_start, item="cooked_chicken", camera=None, ticks=EA
     return out
 
 
+def consume(player, frame_start, item="cooked_chicken", camera=None, village=None, seed=0, glow=0.2):
+    """The player eats the item in his right hand from frame_start (Consumable: 32 ticks = 38.4 frames): players'
+    eat gesture, eat_crumbs (5 at use ticks 8-28, 16 on the last bite) and the hand EMPTY from the first frame after
+    the last bite (player.hold(None, frame=...): the item is used up; without it a held item stays in his hand, and
+    shows again at the next shot's start). Returns dict(bursts, last_bite (frame of the 16 crumbs), empty)."""
+    f0 = int(round(frame_start))
+    empty = int(math.ceil(f0 + EAT_TICKS * TICK - 1e-6))
+    player.eat(f0)
+    bursts = eat_crumbs(player, f0, item=item, camera=camera, village=village, seed=seed, glow=glow)
+    player.hold(None, frame=empty)
+    return dict(bursts=bursts, last_bite=bursts[-1].frame, empty=empty)
+
+
 # ----------------------------------------------------------------------------------------------------
 # THE FARMER: Steve with a short beard
 # ----------------------------------------------------------------------------------------------------
@@ -1766,7 +2071,7 @@ def sign_text(where, cell, facing="south", lines=("", "Lava", "Chicken", ""), na
 # ----------------------------------------------------------------------------------------------------
 # self-test: numbers
 # ----------------------------------------------------------------------------------------------------
-def _proof_site(scene, length=4, tube=3, room=True, bounce=True):
+def _proof_site(scene, length=4, tube=3, room=True, bounce=False):
     """A stand-alone set (fixtures.site) with the cooker, a room in front of it and a lantern: what the proof
     stills and the numeric checks use. Returns (site, Cooker)."""
     from . import props
@@ -1872,9 +2177,22 @@ def _check():
     ok("the lava draws its underside (the chicks' ceiling)", any(
         any(abs((o.matrix_world @ v_.co).z - (F.o[2] + 1.001)) < 2e-3 for v_ in o.data.vertices)
         for o in ck.lava.objects if o.type == "MESH"))
-    ok("the lava's lights: one down onto the slot, one toward the room, one on the sign boards",
-       len(ck.lava.lights) == 3 and abs((ck.lava.lights[0].rotation_euler.to_matrix() @ Vector((0, 0, -1))).z + 1) < 1e-6
-       and abs((ck.lava.lights[1].rotation_euler.to_matrix() @ Vector((0, 0, -1))).y + 1) < 1e-6)
+    ok("the lava's lights: one down onto the slot (no shadows), one toward the room, one on the sign boards, one on "
+       "the glass row's room faces (no shadows)",
+       len(ck.lava.lights) == 4 and abs((ck.lava.lights[0].rotation_euler.to_matrix() @ Vector((0, 0, -1))).z + 1) < 1e-6
+       and abs((ck.lava.lights[1].rotation_euler.to_matrix() @ Vector((0, 0, -1))).y + 1) < 1e-6
+       and abs((ck.lava.lights[3].rotation_euler.to_matrix() @ Vector((0, 0, -1))).y - 1) < 1e-6
+       and not ck.lava.lights[0].data.use_shadow and not ck.lava.lights[3].data.use_shadow)
+    ok("bounce=False is the default: the lava's own texture lights nothing diffusely",
+       all(not o.visible_diffuse for o in ck.lava.objects if o.type == "MESH"))
+    ok("the glass culls its back faces as the game does (every glass material is the 'culled' copy) and casts no "
+       "shadow or occlusion (no black texel mirror on the slab fronts)",
+       all(sl.material is not None and sl.material.get("mc_backface_culled") for ob in ck.glass.values()
+           for sl in ob.material_slots)
+       and all(not ob.visible_shadow and not ob.visible_diffuse for ob in ck.glass.values()))
+    ok("the back fill exists, shadowless, facing the slot, and is off until from_behind()",
+       ck.back_fill is not None and ck.back_fill.hide_render and not ck.back_fill.data.use_shadow
+       and abs((ck.back_fill.rotation_euler.to_matrix() @ Vector((0, 0, -1))).y + 1) < 1e-6)
     ok("cutaways cooker_back / _end / _west / _glass meshed", all(site.cutaways.get("cooker_" + k) for k in
                                                                   ("back", "end", "west", "glass")))
 
@@ -1937,18 +2255,32 @@ def _check():
        abs(pl.x - (ck.wall_u - 0.15)) < 1e-6 and abs(math.sin(me.yaw_at(r["frame_hit"]) - F.yaw(-1, 0))) < 1e-6,
        "u %.3f yaw %.1f" % (pl.x, math.degrees(me.yaw_at(r["frame_hit"]))))
     land = F.local(me.pos_at(r["frame_hit"] + 12))
-    ok("... and lands on the slab", abs(land.z - SLAB_TOP) < 1e-3, "z %.4f" % land.z)
+    ok("... ON the slab from the hit frame (centre at the egg point, kept 0.2 over the slab: feet max(0.5, z - 0.2))",
+       abs(pl.z - SLAB_TOP) < 1e-6 and abs(land.z - SLAB_TOP) < 1e-6, "z %.4f then %.4f" % (pl.z, land.z))
     ps = r["burst"].particles
-    ok("the break: 8 egg particles, 0.05-0.1 wide, 4-40 ticks", len(ps) == 8 and all(0.05 - 1e-9 <= q["size"] <= 0.1 +
+    ok("the break: 8 egg particles, half-size 0.05-0.1, 4-40 ticks", len(ps) == 8 and all(0.05 - 1e-9 <= q["size"] <= 0.1 +
                                                                                        1e-9 and 4 <= q["life_ticks"]
                                                                                        <= 40 for q in ps))
     ok("the smoke: 10 particles at the mouth", r["smoke"] is not None and len({q["object"].name.rsplit("_", 1)[0]
                                                                                 for q in r["smoke"].particles}) == 10)
-    try:
-        ck.fire(300, chick=make_chicken("t_x", baby=True), spread=(0.0, 0.0, 0.1), camera=s)
-        ok("strict: an egg that would hatch a chick into the lava is refused", False)
-    except ValueError:
-        ok("strict: an egg that would hatch a chick into the lava is refused", True)
+    hx = make_chicken("t_x", baby=True)
+    rx = ck.fire(300, chick=hx, spread=(0.0, 0.0, 0.1), camera=s)
+    fx_ = [F.local(hx.pos_at(rx["frame_hit"] + d)).z for d in (0, 12)]
+    ok("a high wall hit (sz 0.1 of the game's +-0.103: z 0.74) hatches its chick clear of the lava: feet 0.54, top "
+       "0.94, then a 0.04 fall onto the slab", rx["hit"] == "wall" and abs(fx_[0] - 0.54) < 0.005
+       and fx_[0] + CHICK_BOX[1] < 1.0 and abs(fx_[1] - SLAB_TOP) < 1e-3, "feet %.3f -> %.3f" % tuple(fx_))
+    rr = _rng(9, 77)
+    tops = []
+    for _i in range(3000):
+        fl_ = ck.flight(tuple(_triangle(rr, EGG_SPREAD) for _k in range(3)))
+        feet_ = ck.hatch_spot(fl_["point_local"])
+        if feet_ is not None:
+            tops.append(feet_.z + CHICK_BOX[1])
+    ok("no egg of the game hatches a chick into the lava in this slot (3000 spreads: every newborn's top < 1.0)",
+       len(tops) == 3000 and max(tops) < 1.0, "highest top %.3f" % max(tops))
+    ok("hatch_spot: no free place within the chick's own size around the egg point -> no chick (the game's loop "
+       "stops)", ck.hatch_spot(Vector((3.5, 0.5, 0.2))) is None
+       and abs(ck.hatch_spot(Vector((3.5, 0.5, 0.5))).z - SLAB_TOP) < 1e-9)
     mid = make_chicken("t_mid", baby=True)
     mid.place(1, ck.chick_spot(2, "middle"), 0.0)
     try:
@@ -1956,6 +2288,15 @@ def _check():
         ok("strict: an egg that meets a chick on its line is refused", False)
     except ValueError:
         ok("strict: an egg that meets a chick on its line is refused", True)
+    drift = make_chicken("t_drift", baby=True)
+    drift.place(1, F.point(4.5, 0.27, SLAB_TOP), 0.0)                  # drifted 0.05 from the _front anchor
+    anchor = make_chicken("t_anchor", baby=True)
+    anchor.place(1, ck.chick_spot(4, "front"), 0.0)
+    fd = ck.flight(ck.hero_spread(), others=[drift], frame=400)
+    fa = ck.flight(ck.hero_spread(), others=[anchor], frame=400)
+    ok("margin: in tick 4 the egg meets a chick whose centre is 0.23 off its line (margin (4 - 2) / 20 = 0.1); the "
+       "_front / _back anchors (0.28 off) stay clear", fd["hit"] == "chick:t_drift" and fd["k"] == 4
+       and fa["hit"] == "wall", "%s k %d; anchor: %s" % (fd["hit"], fd["k"], fa["hit"]))
     # grow up and cook
     gary = make_chicken("t_gary", baby=True, variant="warm")
     gary.place(1, ck.chick_spot(1, "back"), F.yaw(0, -1))
@@ -1967,20 +2308,23 @@ def _check():
     b_ = (all(o.hide_render for o in gary.mesh_parts()), not any(o.hide_render for o in big.mesh_parts()))
     ok("grow_up: frame - 1 only the chick, on the frame only the adult", a == (True, True) and b_ == (True, True),
        "%s %s" % (a, b_))
-    c0 = ck.cook(big, 500, camera=s, feathers=0)
+    lava_f = next_tick(500)
+    c0 = ck.cook(big, lava_f, camera=s, feathers=0)
+    ok("the grown hen meets the lava one tick after she grows: next_tick(500) = 502 (frames 500-501 upright, unburnt)",
+       lava_f == 502 and c0["frame"] == 502, "%d" % lava_f)
     ok("cook(feathers=0): the cooked chicken goes into the hopper on the death tick, nothing drawn",
-       c0["chest_gets"] == ["cooked_chicken"] and all(d[1] is None for d in c0["drops"]) and c0["gone"] == 524)
+       c0["chest_gets"] == ["cooked_chicken"] and all(d[1] is None for d in c0["drops"]) and c0["gone"] == 526)
     q = [x[:4] for x in c0["flames"].quads]
     want = [(0.28, 0.0, 0.784, 0.1568), (0.252, 0.252, 1.036, 0.14), (0.2268, 0.504, 1.288, 0.1232)]
     ok("the flames on a chicken: 3 quads 0.56 / 0.504 / 0.454 wide, bottoms 0 / 0.252 / 0.504, top 1.288",
        len(q) == 3 and all(all(abs(x - y) < 1e-3 for x, y in zip(a_, b2)) for a_, b2 in zip(q, want)),
        "%s" % [tuple(round(x, 4) for x in t) for t in q])
     ok("an item (0.25 x 0.25) burns with 2 quads", len(flame_quads(0.25, 0.25)) == 2)
-    scene.frame_set(499)
+    scene.frame_set(501)
     pre = all(o.hide_render for o, _i, _k in c0["flames"].objects)
-    scene.frame_set(510)
+    scene.frame_set(512)
     mid_vis = sum(1 for o, _i, _k in c0["flames"].objects if not o.hide_render)
-    scene.frame_set(524)
+    scene.frame_set(526)
     post = all(o.hide_render for o, _i, _k in c0["flames"].objects)
     ok("flames: none before the lava tick, one image per quad while burning, none once it is gone",
        pre and mid_vis == 3 and post, "%s %d %s" % (pre, mid_vis, post))
@@ -1991,6 +2335,32 @@ def _check():
     it = [d[1] for d in c1["drops"] if d[1] is not None]
     ok("cook(feathers=1): the feather goes into the hopper, the cooked chicken pops into the lava and burns",
        c1["chest_gets"] == ["feather"] and c1["burnt"] == ["cooked_chicken"] and len(it) == 1)
+    # the tip-over side and the cameras behind the slot
+    probe = make_chicken("t_tip")
+    sides = []
+    for want in ("end", "dispenser", "front", "back"):
+        probe.place(640 + len(sides), ck.chick_spot(2, "middle"), ck.tip_yaw(want))
+        sides.append(ck.tip_side(probe, 640 + len(sides))[1])
+    ok("tip_yaw(side): a dying chicken turned so tips to that side (animals' die(): to its left)",
+       sides == ["end", "dispenser", "front", "back"], "%s" % sides)
+    back_hen = make_chicken("t_back_hen")
+    back_hen.place(650, ck.chick_spot(2, "middle"), ck.tip_yaw("back"))
+    ck.cook(back_hen, 652, camera=s)                                    # nobody films it from behind yet: fine
+    import types
+    fake_st = types.SimpleNamespace(see_through=lambda shot, cut: None)
+    try:
+        ck.from_behind(fake_st, s)
+        refused = False
+    except ValueError:
+        refused = True
+    scene.frame_set(100)
+    fill_on = not ck.back_fill.hide_render
+    scene.frame_set(s.frame_end + 1)
+    fill_off = ck.back_fill.hide_render
+    ok("from_behind(): the back fill is on for that shot only, and a hen that tips into the back wall in it is "
+       "refused", refused and fill_on and fill_off, "refused %s, on %s, off after %s" % (refused, fill_on, fill_off))
+    ck._behind[:] = []
+    ck.cooked[:] = [c_ for c_ in ck.cooked if c_["name"] != "t_back_hen"]
     if it:
         tr = it[0].track
         ok("... its box top crosses the lava's underside on its 2nd tick and it is gone on the 3rd",
@@ -2013,9 +2383,11 @@ def _check():
        "%.2f %s" % (rf["distance"], rf["blocked"]))
     bursts = ck.feed(farmer, far_chick, 710, camera=s, seed=1)
     zs = [bb.particles[0]["pos"][0][2] - ck.floor_z for bb in bursts]
-    ok("feed: 10 sparkles, one every 4 ticks, 0.5-0.9 over the chick's feet: inside the lava block", len(bursts) == 10
-       and all(0.5 - 1e-6 <= z_ <= 0.9 + 1e-6 for z_ in zs) and bursts[1].frame - bursts[0].frame in (4, 5),
-       "%s" % [round(z_, 2) for z_ in zs[:4]])
+    tips = sum(1 for bb in bursts if bb.particles[0]["pos"][0][2] - bb.particles[0]["size"] < ck.ceiling_z)
+    ok("feed: 10 sparkles, one every 4 ticks, centres 0.5-0.9 over the chick's feet (in the lava block); some quads "
+       "reach below its underside (their lower tips show, as in the game)", len(bursts) == 10
+       and all(0.5 - 1e-6 <= z_ <= 0.9 + 1e-6 for z_ in zs) and bursts[1].frame - bursts[0].frame in (4, 5)
+       and 0 < tips < 10, "%s; %d of 10 reach under the ceiling" % ([round(z_, 2) for z_ in zs[:4]], tips))
     # ---- eating
     farmer.hold("cooked_chicken", frame=800)
     farmer.eat(804, 842)
@@ -2028,6 +2400,13 @@ def _check():
     first = [p["pos"][0] for p in cr[0].particles]
     ok("... from in front of his face, 0.3-0.9 under his eyes", all(-0.95 <= p[2] - eye.z <= -0.25 for p in first),
        "%s" % [round(p[2] - eye.z, 2) for p in first])
+    eater = make_farmer("t_eater")
+    eater.place(900, ck.anchors["cooker_chest_stand"], ck.yaws["cooker_chest_stand"])
+    eater.hold("cooked_chicken", frame=900)
+    con = consume(eater, 904, camera=s, seed=4)
+    ok("consume(): 32 ticks of eating, the last bite (16 crumbs) on 942, the hand empty from 943 (used up)",
+       con["last_bite"] == 942 and con["empty"] == 943 and eater.holding_at("right", 942) == "cooked_chicken"
+       and eater.holding_at("right", 943) is None, "%s %s" % (con["last_bite"], con["empty"]))
     # ---- the beard
     _k, plain, _m = players.skin_sheet("steve")
     key, bearded = beard_sheet("short")
@@ -2055,8 +2434,9 @@ def _check():
 # self-test: proof stills through films.lookdev.Stage
 # ----------------------------------------------------------------------------------------------------
 UNDER = {"under": dict(preset="dusk", az=187.0, el=5.0, key=0.0, ambient=0.0, bloom=1.3, grade="neutral", haze=0.0)}
+_PROOF = {}                                          # the last proof film built: film, stage, cooker, site (tools)
 GOLD = {"gold": dict(preset="golden", az=62.0, el=27.0, bloom=1.0, grade="warm")}
-STILLS = ("room", "below", "fire", "hatch", "burn", "drop", "eat", "farmer", "below_flat")
+STILLS = ("room", "below", "fire", "hatch", "burn", "drop", "eat", "feed", "farmer", "below_bounce")
 
 
 def _stage(scene, site, skies):
@@ -2070,7 +2450,7 @@ def _stage(scene, site, skies):
     return st, film
 
 
-def _proof_cooker(scene, bounce=True):
+def _proof_cooker(scene, bounce=False):
     """The cooker proof film (under sky): returns {still name: frame}."""
     site, ck = _proof_site(scene, bounce=bounce)
     st, film = _stage(scene, site, UNDER)
@@ -2138,7 +2518,7 @@ def _proof_cooker(scene, bounce=True):
     s.lens(30, 8.0)
     s.move(F.point(4.25, 1.55, 0.7), F.point(4.9, 0.45, 0.6))
     s.focus(F.point(4.85, 0.5, 0.6))
-    st.see_through(s, "cooker_back")
+    ck.from_behind(st, s)                                             # see-through back wall + the back fill
     r = ck.fire(s.frame_start + 4, chick=me, others=[gary] + chicks, camera=s, seed=5, shot=s)
     st.use(s, gary, me, *chicks)
     common(s)
@@ -2146,16 +2526,16 @@ def _proof_cooker(scene, bounce=True):
     # burn: Gary grows up and cooks, seen from the room (camera locked)
     s = st.shot("burn", 2.0)
     fx.stop_particles(s.frame_start)
-    gary.place(s.frame_start, ck.chick_spot(1, "middle"), F.yaw(0, -1) + 0.5)
-    me.place(s.frame_start, ck.chick_spot(4, "front"), F.yaw(-1, 0))
+    gary.place(s.frame_start, ck.chick_spot(1, "middle"), ck.tip_yaw("end") + 0.35)   # faces the room: tips along
+    me.place(s.frame_start, ck.chick_spot(4, "front"), F.yaw(-1, 0))                  # the slot, not into a wall
     s.lens(35, 5.6)
     s.move(F.point(1.6, -2.6, 1.0), F.point(1.5, 0.5, 0.95))
     s.focus(F.point(1.5, 0.5, 0.8))
-    grow_up(gary, gary_big, s.frame_start + 4)
-    c = ck.cook(gary_big, s.frame_start + 4, camera=s, feathers=0, seed=1)
+    grown = grow_up(gary, gary_big, s.frame_start + 4)
+    c = ck.cook(gary_big, next_tick(grown), camera=s, feathers=0, seed=1)        # one tick after she grows
     st.use(s, gary, gary_big, me)
     common(s)
-    frames["burn"] = s.frame_start + 4 + 7
+    frames["burn"] = c["frame"] + 7
     # drop: a hen with a feather in her loot: the cooked chicken pops into the lava, burning
     s = st.shot("drop", 1.5)
     fx.stop_particles(s.frame_start)
@@ -2178,8 +2558,7 @@ def _proof_cooker(scene, bounce=True):
     t = ck.take(farmer, f0 + 4)
     stand = Vector(A["cooker_chest_stand"])
     farmer.look_at(t["hold"] + 3, F.point(4.0, -0.6, 1.7), ease=6)     # up at the slot, the lava his key light
-    farmer.eat(t["hold"] + 6, t["hold"] + 44)
-    eat_crumbs(farmer, t["hold"] + 6, camera=s, village=site, seed=5)
+    consume(farmer, t["hold"] + 6, camera=s, village=site, seed=5)    # gesture, crumbs, the hand empty after
     s.lens(45, 4.0)                                                    # three-quarter front, from his left: the face,
     s.move(stand + F.vec(-1.45, 1.35, 1.62), stand + F.vec(0.05, 0.05, 1.42))     # the beard, the crumbs in front
     s.focus(stand + F.vec(0.0, 0.2, 1.55))
@@ -2187,7 +2566,28 @@ def _proof_cooker(scene, bounce=True):
     st.use(s, ck.lava)
     st.lights(s, **torches)
     frames["eat"] = t["hold"] + 6 + int(round(17 * TICK))
+    # feed (beat 8's camera): from INSIDE the slot, its front half at slab height, looking up and out through the
+    # glass between two sign posts at the farmer feeding the chick at the back (the glass's top bar runs along the
+    # lava's front edge, below his face; from the back of the slot that edge cuts him at the chest)
+    s = st.shot("feed", 1.5)
+    fx.stop_particles(s.frame_start)
+    f0 = s.frame_start
+    win = Vector(A["cooker_window_2"])
+    farmer.place(f0, win, ck.yaws["cooker_window_2"])
+    gary.place(f0, ck.chick_spot(3, "back"), F.yaw(0, -1) - 0.4)
+    chicks[0].place(f0, F.point(2.55, 0.22, SLAB_TOP), F.yaw(0, -1) + 0.3)     # at the glass beside the lens: in a
+    chicks[1].place(f0, F.point(3.75, 0.22, SLAB_TOP), F.yaw(0, -1) - 0.2)     # tall frame looking up they are out
+    farmer.look_at(f0, gary.pos_at(f0) + Vector((0.0, 0.0, 0.3)), ease=0)
+    animals.hand_item(farmer, "wheat_seeds", f0, s.frame_end + 1)
+    ck.feed(farmer, gary, f0 + 6, camera=s, seed=2)
+    s.lens(24, 5.6)
+    s.move(F.point(3.25, 0.45, 0.56), F.point(3.0, -1.15, 1.5))
+    s.focus(F.point(3.0, -1.15, 1.6))
+    st.use(s, farmer, gary, *chicks)
+    common(s)
+    frames["feed"] = f0 + 5                                            # the tick before the swing: his face clear
     st.finish()
+    _PROOF.update(film=film, stage=st, cooker=ck, site=site)
     return frames
 
 
@@ -2259,16 +2659,16 @@ def _stills(names):
     unknown = [n for n in names if n not in STILLS]
     if unknown:
         raise SystemExit("unknown still(s) %s; use %s" % (unknown, ", ".join(STILLS)))
-    if any(n not in ("farmer", "below_flat") for n in names):
+    if any(n not in ("farmer", "below_bounce") for n in names):
         scene = quick.reset()
         frames = _proof_cooker(scene)
         for n in names:
-            if n not in ("farmer", "below_flat"):
+            if n not in ("farmer", "below_bounce"):
                 _render(scene, n, frames[n])
-    if "below_flat" in names:                         # cooker(bounce=False): the lava lights nothing diffusely
+    if "below_bounce" in names:                       # cooker(bounce=True): the lava texture lights diffusely too
         scene = quick.reset()
-        frames = _proof_cooker(scene, bounce=False)
-        _render(scene, "below_flat", frames["below"])
+        frames = _proof_cooker(scene, bounce=True)
+        _render(scene, "below_bounce", frames["below"])
     if "farmer" in names:
         scene = quick.reset()
         frames = _proof_farmer(scene)
@@ -2285,12 +2685,12 @@ def _palette(names):
     from . import quick
 
     failed = 0
-    cook = [n for n in names if n not in ("farmer", "below_flat")]
+    cook = [n for n in names if n not in ("farmer", "below_bounce")]
     groups = []
     if cook:
         groups.append((_proof_cooker, cook))
-    if "below_flat" in names:
-        groups.append((lambda sc: dict(below_flat=_proof_cooker(sc, bounce=False)["below"]), ["below_flat"]))
+    if "below_bounce" in names:
+        groups.append((lambda sc: dict(below_bounce=_proof_cooker(sc, bounce=True)["below"]), ["below_bounce"]))
     if "farmer" in names:
         groups.append((_proof_farmer, ["farmer_close", "farmer_medium", "farmer_wide"]))
     for build, todo in groups:

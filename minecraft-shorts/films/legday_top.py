@@ -10,6 +10,19 @@ word, BEFORE (what the stub did), NOW (what the shot does, frame by frame, on th
 timing changed in the code and why) and MEASURED (on the re-timed build: tools/legday_top_retime frame by frame,
 tools/legday_top_probe, the stills, the palette check, the motion preview). Frame numbers of the old voice appear
 only where they are marked "old".
+THE FIX PASS (Dec 2-3, after the independent review of the re-timed sequence, score 6): every finding was confirmed on
+the build, and each shot's docstring has a THE REVIEW (fix pass) section:
+  tp13  BLOCKER fixed: the held sticky piston was the BLOCK model at scale 1 (a cube wider than his head, stone side
+        and oak back to us); it is now the game's item model block/sticky_piston_inventory with block/block's hand
+        transform (scale 0.375, the green top up): _hold_item_model. The piston's facing (Minecraft truth: placed
+        from the walkway it would face UP) is NOT re-staged: documented, and left to the lead
+  tp18  MAJOR fixed: TP18_CAM moved (24 mm, further north and higher, aimed down the wall top): the lit line runs up
+        the middle of the frame (x 60-72 %, nothing past x 82 %; it was 21-53 % outside); the look after the flip is
+        now a glance down the handle to its pivot (800-816), his face toward the lens to the cut (was the back of his
+        head 806-821)
+  tp24  minor fixed: both heads move from frame 1 (Steve's eyes down to the plank 1099-1103, the narrator's from
+        Steve to the plank 1099-1106); everything from "call" on is unchanged
+  tp14  no finding, no change.
 
 THE SEQUENCE NOW
   tp13  from east of the twelfth gap, out over the road: the twelfth sticky piston placed on "put" (581) and its arm
@@ -18,10 +31,10 @@ THE SEQUENCE NOW
   tp14  from the east over the road, above the shelf: the eleven anvils on their planks across the frame, Steve
         walking in along the wall top, setting the twelfth on the bare plank ON "why" (622) and walking back; the
         narrator at the lever watching him all shot (tp24 repeats this angle and this action at dusk)
-  tp18  the lever big, from past the wall top's north-west corner: the narrator three-quarter, his thin arm on the
-        handle, the click on "flipped" (794), the lever's swap and the WHOLE lit dust line dark on 795 along the wall
-        top behind him; NO patrol in the frame (the clock cannot be shown here truthfully above the caption band: see
-        tp18's docstring)
+  tp18  the lever big, from past the wall top's north-west corner, aimed down the wall top: the narrator
+        three-quarter at the left, his thin arm on the handle, the click on "flipped" (794), the lever's swap and the
+        WHOLE lit dust line dark on 795, the line running up the middle of the frame with the lanterns beside it; NO
+        patrol in the frame (the clock cannot be shown here truthfully above the caption band: see tp18's docstring)
   tp24  the lead's east camera with a longer push: the chipped row on its planks, Steve setting the twelfth on
         "call" (1104) and walking off, the narrator's right hand rising to the lever on "reloading" (1110) and staying
         there, his torch-lit face, a last look down at the empty road; hold, then black (1165-1170)
@@ -46,6 +59,18 @@ THE EVIDENCE OF THE RE-VOICE (Dec 2; 540x960, 16 samples, tools/legday_shots --z
   tp24  out/test/legday_toprv_tp24_reloading_1104 / _1118 / _1156[_zones].png: the set on "call", the hand on the
         lever and Steve walking off, the look down in the hold; palette_check @1118 passes (G/R 0.95; row 96 %,
         narrator 100 %)
+  THE FIX PASS (Dec 3; same settings; every one looked at): out/test/legday_topfix_tp13_sticky_569 / _582 / _584 /
+        _588[_zones].png (the piston in his hand at the game's size, green top up; the place swing; the planks in
+        hand with the green face bare: palette @588 passes, G/R 0.94, the twelfth 96 % inside);
+        legday_topfix_tp18_lever_790 / _795 / _816[_zones].png (the lit line up the middle; the whole line dark; his
+        face at the cut: palette @790 and @795 pass, G/R 0.97 / 0.96, lever and narrator 100 % inside);
+        legday_topfix_tp24_reloading_1101 / _1104[_zones].png (Steve's eyes on the plank, the anvil on "call":
+        palette @1104 passes, G/R 0.95, row 100 %, narrator 100 %); the crop scratchpad/topfix_tp13_hand.png
+  MOTION (the fix pass): out/test/legday_top_fix_motion.mp4 (the same layout as the re-voice's: 191 frames, tp13 and
+        tp18 every frame, tp14 and tp24 every second frame; render.py re-rendered only the frames whose scene changed:
+        tp13 560-584 (the held piston), tp18 790-821 (the camera), tp24 1099-1105 (the heads); tp14 all current);
+        looked at as contact strips (scratchpad topfix_strip_tp13a / _tp13b / _tp18a / _tp18b / _tp24.png,
+        topfix_crop_tp24_heads.png) with the cuts 559|560, 789|790, 821|822, 1098|1099 from the neighbours' previews.
   MOTION: out/test/legday_top_revoice_motion.mp4 (24 fps in film time, 270x480, 9 samples, render.py previews only:
         tp13 560-605 and tp18 790-821 every frame from out/preview/legday/270x480_9spp, tp14 606-644 and tp24
         1099-1169 every second frame (each shown twice) from 270x480_9spp_step2); looked at as contact strips around
@@ -132,10 +157,16 @@ TP18_CAM_FILE = dict(pos=(-0.6, 62.0, 21.0), target=(-2.0, 59.6, 13.0), pos1=(-0
 # tp18 (CHOSEN): the lever big, from past the wall top's NORTH-WEST corner, above the walkway: the narrator's face
 # three-quarter beside the lever with his thin arm on it, the lit dust line receding south along the wall top
 # behind him (it goes dark all along its length on "flipped"), the shelf with its anvils beyond on the left
-TP18_CAM = dict(pos=(-3.75, 63.4, 20.5), target=(-1.3, 58.0, 18.0), pos1=(-3.55, 63.0, 20.35),
-                target1=(-1.35, 58.0, 18.0), lens=26.0, fstop=2.8)
+TP18_CAM_FIRST = dict(pos=(-3.75, 63.4, 20.5), target=(-1.3, 58.0, 18.0), pos1=(-3.55, 63.0, 20.35),
+                      target1=(-1.35, 58.0, 18.0), lens=26.0, fstop=2.8)   # the re-voice's: the dust at the right edge
+# (THE REVIEW, the fix pass: aimed 24 degrees east of south, the dust's vanishing point fell off the right edge and 53 %
+# of the lit dust lay at x > 82 %. Now a little further north and higher, aimed down the wall top, 24 mm: the line runs
+# up the middle of the frame from the pier, the lanterns along it; the same push (0.2, -0.4, -0.15))
+TP18_CAM = dict(pos=(-3.4, 63.8, 21.0), target=(-1.8, 57.9, 17.9), pos1=(-3.2, 63.4, 20.85),
+                target1=(-1.85, 57.9, 17.9), lens=24.0, fstop=2.8)
 TP18_CAM_LEVER = dict(LC._set_cam("b18"), pos1=(-3.55, 58.05, 20.25))   # the set's b18: the lever big, NO patrol
 TP18_PREROLL = 2          # efe_tp3 placed 2 frames before the cut: "flipped" is only 4 frames into the shot now
+TP18_DROP_EASE = 16       # the glance down the handle after the flip: t + 5 .. t + 21 (over "one lever")
 # tp24: from the EAST, over the road, looking back WNW and down at the row: every anvil of the re-armed row reads as
 # standing on its plank, receding to the narrator at the lever (out/test/legday_scout_tp24_*): the row is the hero
 TP24_CAM = dict(pos=(5.9, 50.6, 20.6), target=(-1.6, 58.4, 16.7), pos1=(5.1, 52.0, 20.7),
@@ -186,6 +217,27 @@ def _hold(p, item, frame=None):
     except ValueError as e:
         print("[legday_top] %s cannot hold %s: %s" % (p.name, item, e))
         return None
+
+
+def _hold_item_model(p, item_id, model, frame=None):
+    """A block item in the right hand as the game draws it: items/<item_id>.json names `model` (sticky_piston ->
+    block/sticky_piston_inventory: cube_bottom_top -> block/block), and the hand takes that chain's
+    display.thirdperson_righthand (block/block: rotation (75, 45, 0), translation (0, 2.5, 0), scale 0.375).
+    (THE REVIEW, the fix pass: p.hold("sticky_piston") falls back to the BLOCK model block/sticky_piston, whose parent
+    template_piston has no display: a full-size cube with the stone side and oak back to us, 2.7 x too big. The
+    engine is frozen, so the item model is built here with the engine's own baker and hand transform.)"""
+    from engine import mcassets as mc
+    from engine.blocks import block_material
+
+    quads = mc.bake_part(mc.ModelPart("minecraft:" + model))
+    ob = mc.quads_object("%s_%s_r" % (p.name, item_id), quads,
+                         lambda q: block_material(q.texture, mc.block_tint(item_id, q.tintindex),
+                                                  shade=getattr(q, "shade", None)),
+                         None, origin=(8.0, 8.0, 8.0))
+    p.hold(ob, frame=frame)
+    display = players._display(players._model_chain(model), "thirdperson_righthand")
+    ob.matrix_basis = players.hand_matrix(display, slim=p.slim, scale=p.model_scale)
+    return ob
 
 
 def tp13_sticky(st, s, C, nar):
@@ -258,11 +310,31 @@ def tp13_sticky(st, s, C, nar):
       touches the caption band's top edge, as in the approved shot).
       Light: the sun (az 0) is 150 degrees off the lens axis (front light, as the face of the wall is lit; short
       shadows). Stills and palette: see the module docstring, THE EVIDENCE.
+    THE REVIEW (fix pass, Dec 3):
+      - BLOCKER, confirmed and fixed: THE HELD STICKY PISTON. players.hold("sticky_piston") builds the BLOCK model
+        block/sticky_piston (parent template_piston: no display), so the hand transform was identity at scale 1: a
+        full-size cube wider than his head (105 px against a 58 px head on 569), its stone side and oak back to the
+        lens, tumbling across his chest in the place swing (581-584). The game holds items/sticky_piston.json ->
+        block/sticky_piston_inventory (cube_bottom_top -> block/block: thirdperson_righthand (75, 45, 0), (0, 2.5, 0),
+        0.375). NOW _hold_item_model builds that model with the engine's own baker and players.hand_matrix: on 569
+        the piston is three quarters of his head, the green sticky top up with its oak rim, the cobblestone sides
+        (out/test/legday_topfix_tp13_sticky_569, crop scratchpad/topfix_tp13_hand.png); the same size through the
+        swing (582, 584); the planks from 585 as before. The engine's _build_item is left to the lead (common
+        request: it should use the model named by items/<id>.json; piston, fences, walls, buttons break the same way).
+      - Minor, confirmed, NOT re-staged (the lead's call): a piston faces away from where its placer LOOKS
+        (PistonBaseBlock: the nearest looking direction, opposite). From place_12th (west of and 2.1 above the gap)
+        the look down into the gap is about 64 degrees below level, so the game would face it UP; an east-facing
+        piston needs a westward look, which only a placer on the arm side of the gap has (for example sneaking on
+        piston 11's head). Re-staged that way his face would be away from this camera and the shared place_12th
+        unused, and the green face toward the lens is the shot's point, so the approved staging stays and is
+        reported. A viewer sees a piston placed and firing toward the road, which is how the row is built.
+      - The timing, the camera and every frame after 585 are unchanged (tools/legday_top_retime: the same table as
+        MEASURED above).
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.actor("efe", "tp")
     C.put(efe, f0, "place_12th")                           # facing east, the gap at his feet
-    _hold(efe, "sticky_piston")
+    _hold_item_model(efe, "sticky_piston", "block/sticky_piston_inventory")   # the game's item model and size
     f_anvil = C.at(s, "anvil")
     f_put = C.at(s, "put")
     f_set = C.at(s, "piston") + TP13_PLANK_AFTER
@@ -426,16 +498,22 @@ def tp18_lever(st, s, C, nar):
       rd15 and rd19, which show it on the same frames, and nothing here contradicts it); rd19 (the next shot, from the
       road) shows the file under the shelf. What carries the line: his thin arm, the lever, and the whole lit line
       going dark along its length.
-    NOW: TP18_CAM, 26 mm f/2.8, from past the wall top's NORTH-WEST corner, 2.5 above the walkway (-3.75, 63.4, 20.5),
-      looking south-east and down, a slow push in (ease_out): the narrator three-quarter at the lever (his face to the
-      lens: he stands east of it facing west), his thin right arm reaching to the handle, the lit dust line running
-      away south along the wall top behind him to the right, the shelf with its anvils beyond on the left, the lantern
-      beside the lever low right. The lens never sees the road at the wall's foot (the wall top hides it).
+    NOW (since the fix pass): TP18_CAM, 24 mm f/2.8, from past the wall top's NORTH-WEST corner, 3.0 above the walkway
+      (-3.4, 63.8, 21.0), aimed down the wall top at (-1.8, 57.9, 17.9), a slow push in (0.2, -0.4, -0.15; ease_out):
+      the narrator three-quarter at the left (his face to the lens: he stands east of the lever facing west), his
+      thin right arm reaching to the handle, the lever in the middle, the lit dust line running away south up the
+      middle of the frame from the pier with the wall-top lanterns beside it, the shelf with its anvils beyond on the
+      left. The lens never sees the road at the wall's foot (the wall top hides it). (The re-voice's camera,
+      TP18_CAM_FIRST, (-3.75, 63.4, 20.5) 26 mm aimed 24 degrees east of south, put the line's vanishing point off the
+      right edge: see THE REVIEW below.)
       788-794   his head turns to the handle (flip_by look: 6 frames from his place() on 788, TP18_PREROLL: a quarter
                 of the way round on the cut 790, on the handle ON the click 794)
       794       "flipped": the click, his arm lifted onto the handle (flip_by reach=True, nearest on 797); 795 the
                 lever's model swap and THE WHOLE LINE DARK on the same frame (C.wire.unpower(t))
-      800-809   his eyes drop to the dust by the pier (now dark) over "one lever" (801, 805), and hold to the cut
+      795-800   the swing's own head counter-turn
+      800-816   over "one lever" (801, 805) his eyes drop down the handle he has pulled to its pivot on the pier, where
+                the line now starts dark (TP18_DROP_EASE 16), his face kept toward the lens; held 816-821 with the
+                camera settling
       focus the lever's handle; heroes the lever, the narrator.
     RE-VOICE (Dec 2; old frames 1103-1141): 32 frames, "flipped" only 4 frames into the shot (was 5). flip_by's head
       turn starts no earlier than the narrator's place(): placed on the cut it had 4 frames (790-794, 12 degrees a
@@ -453,6 +531,27 @@ def tp18_lever(st, s, C, nar):
       shoulder and turns his face from us, as in the approved shot); the lever (hero) x 35-74 % y 41-57 %, the narrator
       x 16-46 % y 29-46 %. Camera 0.029 block on 791 falling to 0.002 on 821. Light: the sun (az 0) 115 degrees off the
       lens axis (his face side-lit). Stills and palette: see the module docstring, THE EVIDENCE.
+      (These numbers are of the re-voice's camera and look down; the fix pass's are below.)
+    THE REVIEW (fix pass, Dec 3):
+      - MAJOR, confirmed and fixed: the line going dark happened at the right edge. On the re-voice's still
+        (legday_toprv_tp18_lever_790) the lit dust lay at x 72-91 % (21 % of its red pixels past x 82 % by my
+        threshold, 53 % by the reviewer's), where the Reels buttons sit, because TP18_CAM aimed 24 degrees east of
+        south and the dust's vanishing point fell off the right edge. NOW TP18_CAM is the reviewer's tested framing
+        (re-measured here): the lit dust x 60-72 %, y 35-50 %, 0 % outside the safe area on 790 (legday_topfix_
+        tp18_lever_790); on 795 no lit-red pixel is left (the whole line dark).
+      - Minor, confirmed and fixed: the last 13 frames ended on the back of his head (the look down at the dust SOUTH
+        of him turned his face 126 degrees from the lens from 806). NOW the look after the flip goes down the handle
+        to its pivot (C.lever.hand_point(t + 5, 0.0): west and down, toward the lens side), 800-816; his face is 39-49
+        degrees off the lens and 87-91 px to the cut (legday_topfix_tp18_lever_816).
+    MEASURED (the fix pass; tools/legday_top_retime, tools/legday_top_probe, the stills): head -5 / -7 on 790,
+      -21 / -28 on 794 (the handle), the swing 795-800, the glance -31 / -28 -> -15 / -33.5 over 800-816, held to
+      821; lever on to 794, off from 795; dust 15 / 2 to 794, 0 / 0 from 795; the right hand 0.76 from the handle's
+      middle to 794, 0.42 on 797. Face 80 px and 59 degrees off on 790, 83 px / 43.5 on 795, 87 px / 39 on 805,
+      90-91 px / 49 on 812-821; eyes x 26-29 %, y 41-42 %; the lever (hero) x 35-58 % y 45-56 % on 790 (x 41-66 %
+      after the swap), the narrator x 16-43 % y 35-49 %; the dust points: far end x 76 % y 29 %, middle x 72 % y 36 %,
+      by the pier x 56 % y 58 %. Camera 0.029 block on 791 to 0.002 on 821 (the same push length, 0.47 block).
+      Palette @790 (G/R 0.97) and @795 (G/R 0.96) pass, lever and narrator 100 % inside the safe area. The pier's
+      lower half and the near lantern sit in the caption band (y 62-72 %): nothing essential.
     """
     f0, f1 = s.frame_start, s.frame_end
     efe = C.actor("efe", "tp3")                            # empty-handed: his right hand is for the lever
@@ -461,7 +560,9 @@ def tp18_lever(st, s, C, nar):
     C.put(efe, f0 - TP18_PREROLL, "lever_narrator")        # facing west, the lever in front of him
     t = redstone.flip_by(efe, C.lever, C.at(s, "flipped"), look=True, reach=True)   # head to the handle, 6 frames
     C.wire.unpower(t)                                      # the WHOLE line dark on the frame the lever goes off
-    efe.look_at(t + 5, (-2.45, 58.2, 18.05), ease=9)       # his eyes drop to the dust by the pier: dark
+    # his eyes drop down the handle he has just pulled to its pivot on the pier (where the line goes dark): west and
+    # down, his face kept toward the lens (THE REVIEW: the look at the dust south of him turned his back to us 806-821)
+    efe.look_at(t + 5, C.lever.hand_point(t + 5, 0.0), ease=TP18_DROP_EASE)
     st.use(s, efe)
     C.cam(s, None, focus=C.lever.hand_point(f0), **TP18_CAM)
     st.hero(s, "lever", *C.lever.objects)                  # (a property of the kit parts)
@@ -532,7 +633,9 @@ def tp24_reloading(st, s, C, nar):
       the longer lens from further back gives the same face size with the row inside the safe area. The same angle as
       tp14 (the morning set of the twelfth): the rhyme of the ending.
       1099      the narrator (efe_tp4, the torch in his LEFT hand at LS.B24_TORCH_WATTS: his key) at lever_narrator facing
-                south-west, his eyes on the last plank; steve_tp2 on set_anvil_12th with the chipped twelfth
+                south-west; steve_tp2 on set_anvil_12th with the chipped twelfth. From frame 1 (the fix pass): Steve's
+                eyes come down from level to the last plank (1099-1103, 20 degrees of pitch), the narrator's from
+                Steve to the plank (1099-1106: he follows the anvil onto it)
       1103/1104 Steve's swing; the twelfth (chipped) anvil stands on plank 12 ON "call"; his hand empty
       1107-1112 Steve's head level (without a glance); from 1110 he turns and walks south along the dust at the game's
                 pace, out of the frame's left edge by about 1131 (the push helps)
@@ -560,6 +663,16 @@ def tp24_reloading(st, s, C, nar):
       13-23 degrees off the lens, eyes x 66-67 % y 21-26 % (head box y 18-28 %); the row (hero) x 6-78 % y 34-57 % on
       1104 and y 32-62 % on 1156-1164 (the nearest anvil cut by the left edge, as approved). Stills: see the module
       docstring, THE EVIDENCE.
+    THE REVIEW (fix pass, Dec 3):
+      - Minor, confirmed and fixed: 1099-1102 moved only by the camera push (both still until Steve's swing on 1103,
+        after a cut from the moving climbers of cl23). NOW both heads move from frame 1: Steve looks from level
+        (toward the shelf) down to the plank he is about to set on (head 18 / -5 -> 28 / -25 over 1099-1103, at most
+        7.7 degrees a frame), as a player aims a placement; the narrator looks from Steve's face to the plank
+        (19 / 0 -> 70 / -23 over 1099-1106, at most 12.5 degrees a frame), held 1106-1108, then the look out as
+        before. Steve's "without a glance" is after the set and is unchanged. Everything from "call" on is the same
+        (tools/legday_top_retime: anvil on 1104, hand 0.62 -> 0.23 over 1110-1117, look out 1108-1118, look down
+        1141-1156). Stills out/test/legday_topfix_tp24_reloading_1101 / _1104[_zones].png; palette @1104 passes
+        (G/R 0.95; row x 8-76 % y 35-56 %, 100 % inside; narrator 100 %).
     """
     f0, f1 = s.frame_start, s.frame_end
     f_set, f_rel = C.at(s, "call"), C.at(s, "reloading")
@@ -570,13 +683,17 @@ def tp24_reloading(st, s, C, nar):
     C.put(efe, f0, "lever_narrator", toward=(p[0] - 1.0, p[1] - 1.0))   # south-west: the lever at his front right
     steve.place(f0, a, C.yaw("set_anvil_12th"))
     C.carry_anvil(steve, dusk=True, index=11)              # the twelfth, carried back up: chipped (CHIPPED)
-    efe.look_at(f0, PLANK12_TOP, ease=0)                   # he watches the last plank (toward the lens) ...
+    # THE REVIEW (fix pass): both stood still for 4 frames after the cut; now both heads move from frame 1:
+    efe.look_at(f0, steve.eye_point(f0), ease=0)           # from Steve ...
+    efe.look_at(f0, PLANK12_TOP, ease=f_set + 2 - f0)      # ... to the last plank (toward the lens), following the
+    #                                                        anvil onto it 2 frames after "call" ...
     efe.look_at(f_rel - 2, ROW_OUT, ease=10)               # ... then out over the armed row and the road below,
     #                                                        his eyes leading his hand by 2 frames (re-voice: tied to
     #                                                        "reloading", not to the set: "call" -> "reloading" is 6 f)
     _hand_on(efe, f_rel, C.lever.hand_point(f_rel, 0.5), ease=8)   # his free (right) hand to the lever, and it stays
     efe.look_at(f_rel + 30, ROAD_BELOW, ease=16)           # a last slow look down at the empty road
-    steve.look_at(f0, PLANK12_TOP, ease=0)
+    steve.look_at(f0, (a[0] + 2.0, a[1] - 1.0, 19.4), ease=0)   # level, toward the shelf ...
+    steve.look_at(f0, PLANK12_TOP, ease=f_set - 1 - f0)    # ... his eyes down to the plank, there for the swing
     steve.attack(f_set - 1)
     C.appear(s, C.anvils_dusk[11], f_set)
     steve.hold(None, frame=f_set)

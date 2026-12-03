@@ -430,11 +430,11 @@ def cl12_legday(st, s, C, nar):
       out/test/legday_climbrv_cl12_legday_534 / _539[_zones].png (540x960, 16 samples); tools/legday_climb_palette
       534; the motion out/test/legday_climb_revoice_motion.mp4 and, re-joined in the fix pass with this shot's
       unchanged frames at step 1, out/test/legday_climb_fix_motion.mp4, every frame of this shot): the legs hero
-      87-100 % inside the safe area (100 % on "leg" and "day"); Kai's back foot reaches the top of the caption band for a frame
-      at a time once a step (y 62-65 % on 523, 531-532, 536, 544; with no trim 66-67 % on the first two frames),
-      its toe in the frame's left third (x 15-35 %, looked at on the preview) touching the band's top edge (the
-      caption word is centred); Steve's head in the top UI zone
-      (y 4-15 %: the back of his head, a legs shot). The anvils' centres in clear view on 70 of the 74 player-frames
+      87-100 % inside the safe area (100 % on "leg" and "day"); Kai's back foot reaches the top of the caption band
+      for a frame at a time once a step (y 62-65 % on 523, 531-532, 536, 544; with no trim 66-67 % on the first two
+      frames), its toe in the frame's left third (x 15-35 %, looked at on the preview) touching the band's top edge
+      (the caption word is centred; the reviewer agrees: no problem); Steve's head in the top UI zone (y 4-15 %: the
+      back of his head, a legs shot). The anvils' centres in clear view on 70 of the 74 player-frames
       (behind a tread edge on 4); each pair of legs seen on every frame, a foot behind a tread or the other player's
       body at times (the probe's rays). palette_check 534: stone G/R 0.95, Steve's shirt hue 176, pants min 74,
       hero 'legs' x 12-76 %, y 32-56 %, 100 % inside: all pass.
