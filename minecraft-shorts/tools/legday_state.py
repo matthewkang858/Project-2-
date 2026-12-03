@@ -10,8 +10,9 @@ march window), the drops within the game's 1.35-block toss of the captain's feet
 pick-up reach, the planks out / in / out again (armed, after rd19's retraction, after the lead's re-arm inside the
 dip), the twelfth piston invisible before tp13, its plank seen from tp13's first frame in front of the gap and
 pushed out onto the arm on "put", the twelfth anvils (day and dusk) appearing ON their frames and staying, the
-dust power (15 by the lever) and the lever's state across the film, the shelf per shot (which anvils each shot shows); THE CHIPPED ANVILS (the landed day set = CHIPPED = the dusk set's
-chipped_anvils; every anvil in hand whole in the morning, chipped at dusk); THE PATROL CLOCK (every patrol twin at
+dust power (15 by the lever) and the lever's state across the film, the shelf per shot (which anvils each shot
+shows); THE CHIPPED ANVILS (the landed day set = CHIPPED = the dusk set's chipped_anvils; every anvil in hand
+whole in the morning, chipped at dusk); THE PATROL CLOCK (every patrol twin at
 rd19's twin's place on the same frames; the captain's feet at the key frames printed); Steve in rd21 two blocks or
 more from the drops' REAL positions over the whole shot; no character inside a solid block in its shots (every 3
 frames; the landed anvils' cells count as empty before the landing); the story's hard numbers: the arms two-shot

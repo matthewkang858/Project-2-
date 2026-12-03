@@ -1,10 +1,11 @@
 """Leg Day: everything the film (films/legday.py) and its five sequence files share.
 
 THE LEAD'S FINAL PASS (Dec 3) changed here: the climb's shot list (the inserts cl11_anvil / cl22_anvil) and THE
-REPEATS; THE WORLD STATE of tp13 / tp14 (the twelfth piston placed from east of the gap, its plank set between the two
-shots) and REARM (before cl22_anvil); PLACES "narrator_edge" (the set's anchor moved to rd21's corner spot); comment
-fixes (RELEASE's word frames, the poofs 901-906 with the kill on the landing, the patrol clock on "flipped"). See
-films/legday.py, THE LEAD'S FINAL PASS.
+REPEATS; THE WORLD STATE of tp13 / tp14 (the twelfth piston placed from east of the gap; since the integration
+check its plank stands in front of the gap from tp13's first frame and the piston pushes it onto the arm) and REARM
+(before cl22_anvil); PLACES "narrator_edge" (the set's anchor moved to rd21's corner spot); comment fixes
+(RELEASE's word frames, the poofs 901-906 with the kill on the landing, the patrol clock on "flipped"). See
+films/legday.py, THE LEAD'S FINAL PASS and THE INTEGRATION CHECK.
 
     films/legday.py          the narration, the skies, the shot plan, the shelf per shot, the re-arm, build()  (lead)
     films/legday_common.py   THIS FILE: the set, the parts, the places, the cameras, the cast, the helpers, the contract

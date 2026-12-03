@@ -29,11 +29,39 @@ import math
 
 from films import lavachicken_common as LC
 
-NU05_POP_CAM = "set:b05b"
-NU05_ME_CAM = "set:b05c"
-NU06_CAM = "set:b06"
-NU20_CAM = "set:b20"
+F = LC.F
+
+
+def _aim(pos, yaw_deg, z, dist=4.0):
+    """A target `dist` blocks from pos along a compass yaw (degrees, 0 = north (+Y), negative = west of north)."""
+    a = math.radians(yaw_deg)
+    return (pos[0] + dist * math.sin(a), pos[1] + dist * math.cos(a), z)
+
+
+# nu05_pop: 21 mm from the room's south-east corner (the back wall, 0.4 west of the east wall), aimed WNW along the
+# slot, a slow pan left-to-right with the egg's flight (16 -> 8 degrees west of north) and a 0.4 push north: the
+# dispenser's mouth at x 22 % on "throws", 12 % when the hero egg leaves it, the newborn at x 78 % on "pop" and 70 %
+# at the cut (the set's b05b from (-19.0, -22.8) put it at 80-84 %)
+POP_POS0, POP_POS1 = (-17.6, -22.8, F + 0.62), (-17.4, -22.45, F + 0.62)
+NU05_POP_CAM = dict(pos=POP_POS0, target=_aim(POP_POS0, -16.0, F + 0.64), pos1=POP_POS1,
+                    target1=_aim(POP_POS1, -8.0, F + 0.64), lens=21.0, fstop=2.8, focus=(-18.6, -17.5, F + 0.62))
+POP_FIRST = dict(spread=None, hatch=0, seed=3)      # "throws": the first egg, on the floor of slab 3 (most eggs do)
 HERO_LAUNCH_BEFORE = 5      # the hero egg reaches the end wall in tick 4: its burst shows on launch + 5 (chickenfarm)
+Y2_LOOK_AFTER = 4           # y2 (slab 3, nearest the wall) turns its body to the newborn this many frames after "pop"
+
+# nu05_me: the set's b05c (50 mm f/2 through slab 4's glass), aimed 0.05 higher (eyes y 40 -> 44 %), a 0.2 push
+NU05_ME_CAM = dict(pos=(-17.83, -20.42, F + 0.62), target=(-17.15, -17.5, F + 0.6), lens=50.0, fstop=2.0)
+ME_TURN = 10                # the newborn's body turn to the lens, landing ON "me" (LivingEntity: about 10 frames)
+
+# nu06_kids: 22 mm from the room's east side at chick height, aimed WNW along the slot, a slow pull back with the pan
+# easing toward the slot's middle: the four chicks spread x 14 / 34 / 52 / 76 % on "kids"
+KIDS_POS0, KIDS_POS1 = (-17.35, -21.3, F + 0.65), (-17.5, -21.9, F + 0.65)
+NU06_CAM = dict(pos=KIDS_POS0, target=_aim(KIDS_POS0, -17.5, F + 0.6), pos1=KIDS_POS1,
+                target1=_aim(KIDS_POS1, -16.0, F + 0.6), lens=22.0, fstop=4.0, focus=(-18.6, -17.6, F + 0.65))
+KIDS_WALK_SPEED = 1.6       # blocks / s: the newborn toddles 0.5 block west to its place among the kids
+KIDS_TURN = 10              # ... and turns to BORDER's yaw (toward the end column: sl07's lens) before the cut
+
+NU20_CAM = "set:b20"
 
 
 def nu05_pop(st, s, C, nar):
@@ -80,17 +108,21 @@ def nu05_pop(st, s, C, nar):
     NOW (stub): the set's b05b camera with a slow push of 0.25 block (life on frame 1); Gary, y1, y2 at HOME; the first
       egg on "throws" (floor, no chick), the hero egg launched on "pop" - 5 with the narrator as its chick.
     """
-    f0, f1 = s.frame_start, s.frame_end
-    kids = C.home(s, "nu", who=("gary", "y1", "y2"))
+    f0 = s.frame_start
+    pop = C.at(s, "pop")
+    spots = LC.BORDER["nu06_kids|sl07_ceiling"]
+    # the three kids already on the spots where nu06 / sl07 find them (all off the egg's line), y2 facing the room
+    kids = C.home(s, "nu", who=("gary", "y1", "y2"), gary=spots["gary"], y1=spots["y1"],
+                  y2=(spots["y2"][0], LC.TO_ROOM + 0.4))
     me = C.actor("me", "nu")
     st.use(s, me)
     C.slot(s)
     others = list(kids.values())
-    C.ck.fire(f0, spread=None, hatch=0, others=others, camera=s, stage=st, shot=s, seed=3)
-    r = C.ck.fire(C.at(s, "pop") - HERO_LAUNCH_BEFORE, chick=me, others=others, camera=s, stage=st, shot=s, seed=5)
+    C.ck.fire(f0, others=others, camera=s, stage=st, shot=s, **POP_FIRST)          # ON "throws": the floor egg
+    r = C.ck.fire(pop - HERO_LAUNCH_BEFORE, chick=me, others=others, camera=s, stage=st, shot=s, seed=5)
     C.memo["nu_hatch"] = r
-    spec = C.camera_spec(NU05_POP_CAM)
-    C.cam(s, None, **dict(spec, pos1=C.on_axis(spec, 0.25)["pos"]))
+    kids["y2"].turn(pop + Y2_LOOK_AFTER, LC.TO_EAST)          # the nearest kid turns to the newborn (BORDER's yaw)
+    C.cam(s, None, ease="linear", **NU05_POP_CAM)
     st.hero(s, "newborn", me)
     C.lights(s, "under")
 
@@ -123,14 +155,15 @@ def nu05_me(st, s, C, nar):
     hatch = C.memo.get("nu_hatch") or {}
     feet = hatch.get("feet")
     pos = tuple(feet) if feet is not None else C.P("cooker_chick_4")
-    me.place(f0, pos, LC.TO_WEST)
+    me.place(f0, pos, me.yaw_at(f0 - 1))                     # as nu05_pop left it: facing back along the slot
     st.use(s, me)
-    kids = C.home(s, "nu", who=("y1", "y2"))
-    spec = C.camera_spec(NU05_ME_CAM)
-    cam = spec["pos"]
-    me.turn(C.at(s, "me") - 6, LC.yaw_to(pos, cam), ease=8)
+    spots = LC.BORDER["nu06_kids|sl07_ceiling"]
+    C.home(s, "nu", who=("gary", "y1", "y2"), gary=spots["gary"], y1=spots["y1"], y2=spots["y2"])   # out of frame
+    spec = dict(NU05_ME_CAM, pos1=C.on_axis(NU05_ME_CAM, 0.2)["pos"])
+    on_me = C.at(s, "me")
+    me.turn(on_me - ME_TURN, LC.yaw_to(pos, spec["pos1"]), ease=ME_TURN)     # lands ON "me"
     C.slot(s)
-    C.cam(s, None, **dict(spec, pos1=C.on_axis(spec, 0.15)["pos"], focus=me.head))
+    C.cam(s, None, focus=tuple(me.eye_point(on_me)), **spec)
     st.hero(s, "me", me)
     C.lights(s, "under")
 
@@ -161,11 +194,20 @@ def nu06_kids(st, s, C, nar):
       soft at the top left; the east board cut at the right edge. Stone 0.94, planks 0.60: palette ok.
     NOW (stub): the set's b06 camera with a slow drift; the four chicks on BORDER's spots.
     """
-    C.home(s, "nu", **LC.BORDER["nu06_kids|sl07_ceiling"])     # where sl07 finds them (BORDER)
+    f0 = s.frame_start
+    spots = LC.BORDER["nu06_kids|sl07_ceiling"]
+    me = C.actor("me", "nu")
+    hatch = C.memo.get("nu_hatch") or {}
+    start = tuple(hatch["feet"]) if hatch.get("feet") is not None else C.P("cooker_chick_4")
+    me.place(f0, start, me.yaw_at(f0 - 1))                   # as nu05_me left it: at the wall, turned to the room
+    st.use(s, me)
+    kids = C.home(s, "nu", who=("gary", "y1", "y2"), gary=spots["gary"], y1=spots["y1"], y2=spots["y2"])
+    dest, yaw_end = C.border_spots(s, side="last")["me"]
+    me.walk(f0, [start, dest], speed=KIDS_WALK_SPEED)          # toddles over to the kids (turns first)
+    me.turn(C.at(s, "live"), yaw_end, ease=KIDS_TURN)          # on BORDER's spot and yaw well before 417
     C.slot(s)
-    spec = C.camera_spec(NU06_CAM)
-    C.cam(s, None, **dict(spec, pos1=(spec["pos"][0] - 0.2, spec["pos"][1], spec["pos"][2])))
-    st.hero(s, "kids", C.actor("me", "nu"), C.actor("gary", "nu"))
+    C.cam(s, None, **NU06_CAM)
+    st.hero(s, "kids", me, kids["gary"])
     C.lights(s, "under")
 
 
@@ -198,6 +240,7 @@ def nu20_tomorrow(st, s, C, nar):
     C.home(s, "nu", who=("me",), me=("cooker_chick_4_front", LC.TO_ROOM))
     C.slot(s)
     spec = C.camera_spec(NU20_CAM)
-    C.cam(s, None, **dict(spec, pos1=C.on_axis(spec, 0.2)["pos"], focus=me.head, handheld=0.003))
+    C.cam(s, None, ease="linear", focus=tuple(me.eye_point(s.frame_start)), handheld=0.003,
+          **dict(spec, pos1=C.on_axis(spec, 0.2)["pos"]))
     st.hero(s, "me", me)
     C.lights(s, "under")

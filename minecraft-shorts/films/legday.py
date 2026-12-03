@@ -114,7 +114,8 @@ legday_shoot_pens_square.json / legday_shoot_road_climb_top.json):
   2. tp13's PISTON FACING (left to the lead): NOT defensible from the walkway (a piston faces opposite to its
      placer's nearest looking direction: placed from place_12th it would face UP). RE-STAGED: the narrator crouches on
      piston 11's head east of the gap and places it looking west (35.8 degrees down: west is the larger component):
-     it faces east, its arm out beside him toward the lens; the plank goes on between tp13 and tp14 (the story's own
+     it faces east, its arm out beside him toward the lens; the plank went on between tp13 and tp14 (since THE
+     INTEGRATION CHECK: in front of the gap from tp13's first frame and pushed onto the arm on "put", the story's
      fallback). films/legday_top.py, tp13 THE LEAD'S RE-STAGE; legday_state check 3 follows.
   3. rd19's two limits SIGNED OFF (the "road" caption over the falling bodies for 5 frames; the plank snap under the
      top icons); the red flash before the landing is gone (at="land", the road's fix pass); the game's knock-back
@@ -129,6 +130,20 @@ legday_shoot_pens_square.json / legday_shoot_road_climb_top.json):
      1098|1099, and the two new insert cuts 505|506, 1039|1040), last and first frames side by side from render.py's
      270x480 previews (scratchpad lead_final/cuts_a.png, cuts_b.png): changes of place with consistent screen direction
      and light; nothing to fix.
+THE INTEGRATION CHECK (Dec 3, the independent check of the final pass: 8.3, no blocker, no major, three minors; each
+confirmed on renders, each fixed):
+  1. The insert's anvil read on "carry" but was a grey smear on "twelve" 493 and "anvils" 499 (same area, a different
+     background: behind a tread edge, beside his hip against the wall). Kai's stride lead in the inserts is now 2
+     (films/legday_climb.py INSERT_LEAD): the anvil hangs in front of his trousers on "carry" 487-489 and "anvils"
+     499-503; "twelve" (half a stride off both) shows it beside his hand with its top plate. Chosen by looking at
+     every frame of leads 0, 2 and 3; previews of both inserts re-rendered.
+  2. tp13 ended on a bare arm and never showed the twelfth plank with it, so it was not the story's fallback. Now it
+     is: the plank stands in front of the gap from tp13's first frame (set before the film; legday_common LegDay
+     .__init__) and the twelfth piston, placed behind it on "put", pushes it out onto its spot on the arm (the
+     engine's own push). TP13_CAM aimed 0.6 lower so the plank stays above most of the caption band (palette passes).
+     tools.legday_state check 3 checks the plank's place on 560 / 581 / 584 / 606.
+  3. The insert's docstrings named the 30 mm framing as INSERT_CAM and the wrong size: corrected (27 mm, box 90-120
+     px at 540); the 27 mm palette passes.
 THE END: the last image holds 1.75 s after "reloading" (its sound ends on 1122, black from 1165; the story: "hold
 one second after the last word, then cut to black"; the brief: about two), then the last 6 frames are black
 (END_BLACK); the Reel loops to frame 1.

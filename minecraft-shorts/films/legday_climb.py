@@ -165,7 +165,8 @@ THE LEAD'S INSERT (Dec 3, the lead's final pass; the open major of THE FINAL PAS
   stair) cut its foot and fill the lower frame with blurred blocks; from ahead and 0.8-1.4 ABOVE it, looking back
   down at his front (ins_g, ins_i), the anvil stands whole against his dark purple shirt and trousers. Framed at 2.6
   blocks, 35 mm, aimed 0.2 above it, the anvil sat in the caption band on 476 (out/test/legday_lead_cl11_anvil_476_
-  zones.png); at 3.0 blocks, 30 mm, aimed 0.05 below it (INSERT_CAM) it is above the band on every word.
+  zones.png); a second step, 3.0 blocks at 30 mm aimed 0.05 below it, kept it above the band on every word but put
+  the top of his hair at y 3.6 % (palette_check: 'kai' 60 % inside on 499); ADOPTED (INSERT_CAM): 3.0 blocks, 27 mm.
   ADOPTED: cl11_anvil 474-505 ("Every day they carry twelve anvils") and cl22_anvil 1011-1039 ("But they carried all
   twelve back"), each cut to its wide on the narrator's cut before "up" (506 / 1040: no word moved, no cut moved:
   two cuts added). Kai alone in the insert, on his own walk (the same take as the wide, _wide_in); the wides enter
@@ -173,9 +174,10 @@ THE LEAD'S INSERT (Dec 3, the lead's final pass; the open major of THE FINAL PAS
   frames as current) and cl22_dusk repeats it frame for frame; cl22_anvil is cl11_anvil's take entered 3 frames in
   (it is 3 frames shorter), so its last frame is also the take's frame before the wide's. The dip, the re-arm and
   the "dusk_eight" shelf moved to cl22_anvil (films/legday.py DIPS, REARM, SHELF).
-  MEASURED (INSERT_CAM at 27 mm; 540x960, 16 samples: out/test/legday_lead_cl11_anvil_477 / _487 / _493 / _499
+  MEASURED (INSERT_CAM at 27 mm, Kai's stride lead 0 (see THE INTEGRATION CHECK for lead 2); 540x960, 16
+  samples: out/test/legday_lead_cl11_anvil_477 / _487 / _493 / _499
   [_zones].png and legday_lead_cl22_anvil_1017 / _1024 / _1028 / _1036.png; 360x640 strips scratchpad lead_final/
-  ins27_gold_360.png, ins27_gold_zones_360.png, ins_dusk_360.png; the 30 mm first framing: legday_lead_cl11_anvil_476
+  ins27_gold_360.png, ins27_gold_zones_360.png, ins27_dusk_360.png; the 30 mm first framing: legday_lead_cl11_anvil_476
   / _505, ins_gold_360.png): tools/legday_climb_anvil (the visible silhouette, hands and treads in front of it
   counted): Kai's anvil 9644 / 8468 / 9660 px2 on "carry" 487 / "twelve" 493 / "anvils" 499 (box 108x114, 94x124,
   120x124 px; the crane's best was 907, cl12's 1499-3131; at 30 mm 11852 / 10444 / 12036), about 60-80 px across
@@ -183,18 +185,39 @@ THE LEAD'S INSERT (Dec 3, the lead's final pass; the open major of THE FINAL PAS
   surrounds it is low (0.01-0.12: it is grey on his dark shirt AND on the lit wall), its SHAPE (top, waist, foot)
   carries it; it reads best on 477-489 (in front of his legs), least on "twelve" 493 (its top behind his hand, its
   foot on the tread's edge: out/test/legday_leadanv_cl11_anvil_493_crop.png) and on 499 (beside his hip against the
-  wall, motion-blurred). His stride lead does not change that (INSERT_LEAD 0 / 4 / 8: 8.0-10.3k px2 alike).
+  wall, motion-blurred). His stride lead does not change its AREA (INSERT_LEAD 0 / 4 / 8: 8.0-10.3k px2 alike); it
+  changes what is BEHIND it on each word, which decides whether it reads (THE INTEGRATION CHECK: lead 2 adopted).
   tools/legday_climb_probe on every frame: the anvil's foot over the caption band's top on 4 frames (at worst
   65.7 %, on no word), the top of his hair under the Reels top icons on 4 frames (at worst 9.4 %): the step-ups
   (the game's half-block pops) bob him 20 % of the frame; his face 120-130 px, 18-20 degrees off the lens (his
   LOOK_SIDE glance out over the road comes to the lens). tools.legday_palette 499 (30 mm, before the 27 mm move):
-  stone G/R 0.94, the anvil 100 % inside, 'kai' 60 % inside (his hair): the reason for 27 mm. Previews: render.py
+  stone G/R 0.94, the anvil 100 % inside, 'kai' 60 % inside (his hair): the reason for 27 mm (at 27 mm it passes:
+  487 / 499 gold, 1028 / 1048 dusk, 'kai' 95-100 % inside: the integration check's run and mine). Previews: render.py
   270x480_7spp, cl11_anvil 474-505 and cl22_anvil 1011-1039 every frame, cl22_dusk 1040-1061 re-rendered (its
   frames moved 3 take frames), cl11_climb current (scratchpad lead_final/strip_cl11.png, the 30 mm version: the
   insert and the cut into the wide). tools/legday_climb_check: 0 failures (cl22_anvil repeats cl11_anvil over 29
   frames, 3 frames later in its take, 0.00001; cl22_dusk repeats cl11_climb over 17 frames, 0.00001).
   NOT DONE: the wide is now 17 / 22 frames (0.71 / 0.92 s): it carries "up the wall" (the reveal) only; nobody has
   watched the pair at full speed with the voice.
+THE INTEGRATION CHECK (Dec 3, the independent check of the lead's pass, score 8.3, three minors; all confirmed):
+  (1) THE ANVIL ON THE WORDS: at stride lead 0 the anvil read on "carry" 487 and 502-505 but was a grey smear on
+  "twelve" 493 (half behind a tread edge) and "anvils" 499 (beside his hip against the wall): the same AREA, a
+  different BACKGROUND. CONFIRMED on the 270x480 previews of every insert frame (scratchpad chk_fix/gold_lead0.png):
+  the anvil reads on about 5 frames of each 13.3-frame stride, when it hangs in front of his dark legs. FIXED:
+  INSERT_LEAD = 2, chosen by looking at every frame 483-505 for leads 2 and 3 (chk_fix/gold_d2.png, gold_d3.png)
+  and the dusk insert for 2 (dusk_d2.png against dusk_d0.png). At 540x960 / 16 (out/test/legday_chkfix_cl11_anvil_
+  487 / _493 / _499[_zones].png; lead 0 against 2: chk_fix/anv_lead0_vs_2.png): "carry" 487 in front of his legs,
+  "anvils" 499-503 in front of his trousers (was a smear), "twelve" 493 beside his hand against the wall with its
+  top plate showing (was behind the tread edge). Dusk (legday_chkfix_cl22_anvil_1024 / _1028 / _1036[_zones].png):
+  "all" 1024 and "back" 1034-1037 in front of his legs, "twelve" 1028 beside his arm (weak, as before). No lead
+  gives all three gold words ("twelve" is half a stride off "carry" and "anvils"). tools/legday_climb_anvil at lead
+  2: 8567 / 6870 / 9408 px2 on 487 / 493 / 499 (its 'con' column, a ring MEAN, says nothing here: the anvil sits
+  against dark trousers AND light treads at once). palette_check at 27 mm (the check's and now lead 2): 487 / 499
+  pass, 'kai' 100 % inside, the anvil 100 %; the check also passed dusk 1028 / 1048. Previews: render.py 270x480_7spp
+  474-505 and 1011-1039 re-rendered. The wide's Kai keeps lead 0: on the cut 505|506 his limbs are one frame of
+  stride behind (a 40-px figure; his place is continuous: feet y 35.94 -> 36.06).
+  (2) tp13 (films/legday_top.py). (3) these docstrings: the 30 mm framing is now named a step that was tried, the
+  insert's docstrings say 27 mm and the measured box.
 THE ANVILS IN HAND: whole in the morning (C.carry_anvil(p)), CHIPPED at dusk (C.carry_anvil(p, dusk=True)): the
   dusk anvils are the same ones that fell (legday_common THE CHIPPED ANVILS); the shelf's dusk set is chipped too.
 TAGS (twins): steve / kai / zuri / ari _cl (cl11), _cl2 (cl12), _cl3 (cl22), _cl4 (cl23); kai_cl5 (cl11_anvil),
@@ -294,7 +317,7 @@ LEGS_TRIM = 4                 # THE RE-VOICE: cl12 / cl23 are the legs take's fr
 #                               Kai's back foot lowest, y 66-67 %)
 # THE INSERT (the lead, Dec 3: see the module docstring, THE LEAD'S INSERT): cl11_anvil / cl22_anvil, the held anvil
 # big. ONE camera for both, planned over the gold insert's frames (its take: cl11_anvil 474-505, 32 frames = _wide_in):
-# it tracks Kai's held anvil up the stair from AHEAD of him on the stair's open (east) side, 1.0 above the anvil (above
+# it tracks Kai's held anvil up the stair from AHEAD of him on the stair's open (east) side, 1.15 above the anvil (above
 # the treads ahead of him, which hid the anvil's foot from a level camera), looking back down at his front: the anvil
 # in his right hand against his dark shirt and trousers, his face (he glances out over the road, LOOK_SIDE: toward
 # this lens), the lit treads and the wall face behind him. Its path is a straight line along the anvil's mean path
@@ -487,11 +510,13 @@ def cl11_anvil(st, s, C, nar):
     anvils were 16-30 px dark blobs hidden by the hands and legs (tools/legday_climb_anvil: 246-907 px2 visible);
     no camera of that set-up shows one. The game's held block is 0.375 of a block in the hand, IN FRONT of the hand:
     from behind, the arm hides it; from the front and a little above it stands against the player's dark clothes.
-    NOW: INSERT_CAM, 35 mm f/2.8, tracking up the stair with Kai from ahead of him on the open side, 1.0 above his
-    anvil, looking back down at his front: the whole anvil in his right hand at his hip (about 120-130 px across at
-    540), his face (he glances out over the road: toward the lens), the lit treads and the wall behind him, soft. Kai
-    is the climber the wide then shows lowest at its lower left, on the same walk (the same take: _wide_in).
-    MEASURED: see the module docstring, THE LEAD'S INSERT."""
+    NOW: INSERT_CAM, 27 mm f/2.8, tracking up the stair with Kai from ahead of him on the open side, 1.15 above his
+    anvil, looking back down at his front: the whole anvil in his right hand (its box 90-120 px at 540, visible
+    8.1-9.2k px2 on the anvil words), his face (he glances out over the road: toward the lens), the lit treads and
+    the wall behind him, soft. Kai is the climber the wide then shows lowest at its lower left, on the same walk (the
+    same take: _wide_in), his stride lead INSERT_LEAD = 2 (chosen so that the anvil hangs in front of his trousers on
+    "carry" and "anvils": see INSERT_LEAD).
+    MEASURED: see the module docstring, THE LEAD'S INSERT and THE INTEGRATION CHECK."""
     _insert(st, s, C, "cl5", "gold")
 
 
