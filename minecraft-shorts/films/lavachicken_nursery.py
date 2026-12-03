@@ -57,8 +57,8 @@ ME_TURN = 10                # the newborn's body turn to the lens, landing ON "m
 # easing toward the slot's middle: the four chicks spread x 14 / 34 / 52 / 76 % on "kids"
 KIDS_POS0, KIDS_POS1 = (-17.35, -21.3, F + 0.65), (-17.5, -21.9, F + 0.65)
 NU06_CAM = dict(pos=KIDS_POS0, target=_aim(KIDS_POS0, -17.5, F + 0.6), pos1=KIDS_POS1,
-                target1=_aim(KIDS_POS1, -16.0, F + 0.6), lens=22.0, fstop=4.0, focus=(-18.6, -17.6, F + 0.65))
-KIDS_WALK_SPEED = 1.6       # blocks / s: the newborn toddles 0.5 block west to its place among the kids
+                target1=_aim(KIDS_POS1, -15.0, F + 0.6), lens=22.0, fstop=4.0, focus=(-18.6, -17.6, F + 0.65))
+KIDS_WALK_SPEED = 2.4       # blocks / s: the newborn toddles 0.5 block west to its place among the kids
 KIDS_TURN = 10              # ... and turns to BORDER's yaw (toward the end column: sl07's lens) before the cut
 
 NU20_CAM = "set:b20"
@@ -203,7 +203,7 @@ def nu06_kids(st, s, C, nar):
     st.use(s, me)
     kids = C.home(s, "nu", who=("gary", "y1", "y2"), gary=spots["gary"], y1=spots["y1"], y2=spots["y2"])
     dest, yaw_end = C.border_spots(s, side="last")["me"]
-    me.walk(f0, [start, dest], speed=KIDS_WALK_SPEED)          # toddles over to the kids (turns first)
+    C.memo["nu_kids_walk"] = me.walk(f0 + 1, [start, dest], speed=KIDS_WALK_SPEED)   # turns first, then toddles
     me.turn(C.at(s, "live"), yaw_end, ease=KIDS_TURN)          # on BORDER's spot and yaw well before 417
     C.slot(s)
     C.cam(s, None, **NU06_CAM)

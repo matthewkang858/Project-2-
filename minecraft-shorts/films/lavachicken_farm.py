@@ -41,8 +41,10 @@ FA02_FARMER_CAM = dict(pos=(-25.5, -14.02, 1.5), target=(-15.5, -14.17, 0.86), p
                        target1=(-15.5, -14.17, 0.86), lens=65.0, fstop=2.8)
 FA02_STOP = (-18.1, -14.15)       # where he stops (7.4 blocks from the lens's start)
 FA02_WALK = 7.0                   # blocks walked (pre-rolled: he is walking on the shot's first frame)
-FA02_WALK_START = 60              # the walk's first frame (hidden: he is in no shot before)
+FA02_WALK_START = 56              # the walk's first frame (hidden: he is in no shot before)
 FA02_LOOK = 4                     # his head starts turning to the barn door this many frames before "morning"
+FA02_DOOR = (-19.5, -15.6, 1.55)  # where he looks: the open door's upper half (level: his face stays up)
+FA02_TURN = 124                   # his body follows his head round to the door (a shuffle step) from this frame
 FA03_CAM = "set:b03"
 FA03_LENS = 28.0         # not the set's 24 mm: the grass edge leaves the top of a 28 mm frame 0.53 above the end (24 mm:
 #                          0.1), and the window tunnel's west face (black under dawn, dim under 'under') is out of it
@@ -156,7 +158,9 @@ def fa02_farmer(st, s, C, nar):
     end = me.walk(fs, [start, stop])
     animals.hand_item(me, "wheat_seeds", fs, f1 + 1)
     C.memo["fa_farmer_stop"] = end
-    me.look_at(C.at(s, "morning") - FA02_LOOK, C.P("barn_door"), ease=8)
+    print("[farm] fa02_farmer: the walk ends on frame %d" % end)
+    me.look_at(C.at(s, "morning") - FA02_LOOK, FA02_DOOR, ease=8)
+    me.face(FA02_TURN, FA02_DOOR, ease=8)
     st.use(s, me)
     C.cam(s, None, focus=me.head, handheld=0.004, **FA02_FARMER_CAM)
     st.hero(s, "farmer", me)
