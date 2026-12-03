@@ -176,6 +176,51 @@ def plan_cam(spec, k):
     return Cam(pos, tgt, lens)
 
 
+def _solid(x, y, z):
+    """The anvil wall's blocks (films/legday_set.py): the wall (x -4 .. -1, y 27 .. 61, z 0 .. 18), the stair column
+    (x -1 .. 0: a bottom stair facing north on step k = y - 27, full below it), the ground (z < 0)."""
+    if z < 0.0:
+        return True
+    if -4.0 <= x < -1.0 and 27.0 <= y < 61.0 and z < 18.0:
+        return True
+    if -1.0 <= x < 0.0 and 27.0 <= y < 45.0:
+        k = math.floor(y - 27.0)
+        top = k + (0.5 if (y - 27.0 - k) < 0.5 else 1.0)
+        return z < top
+    return False
+
+
+def background(p, a, step=0.01, far=40.0):
+    """What lies behind point a seen from p: the face of the first block the line p -> a meets beyond a. 'lit' = an
+    east face (the wall's road face or the stair's open side: the sun's side in "gold"), 'tread' = a top face,
+    'riser' = a south face (in shade), 'sky' = nothing within `far`, 'other'."""
+    d = _norm(_sub(a, p))
+    x, y, z = a
+    for _ in range(int(far / step)):
+        nx, ny, nz = x + d[0] * step, y + d[1] * step, z + d[2] * step
+        if _solid(nx, ny, nz):
+            if not _solid(x, ny, nz) and d[0] < 0:
+                return "lit"
+            if not _solid(nx, ny, z) and d[2] < 0:
+                return "tread"
+            if not _solid(nx, y, nz) and d[1] > 0:
+                return "riser"
+            return "other"
+        x, y, z = nx, ny, nz
+    return "sky"
+
+
+def anvil_background(cam, pts):
+    """Shares of what lies behind a held anvil (its centre and its bound-box corners pulled half way in)."""
+    c = [sum(q[i] for q in pts) / len(pts) for i in range(3)]
+    samples = [c] + [[c[i] + 0.5 * (q[i] - c[i]) for i in range(3)] for q in pts[:8]]
+    out = {}
+    for s in samples:
+        k = background(cam.p, s)
+        out[k] = out.get(k, 0) + 1
+    return {k: v / float(len(samples)) for k, v in out.items()}
+
+
 def _fmt(b):
     return "--" if b is None else "x %5.1f..%5.1f y %5.1f..%5.1f" % b
 
@@ -199,12 +244,15 @@ def report(d, camfn, frames, brief=False):
             minface = min(minface, face)
             minanv = min(minanv, max(apx))
             side = 0.0
+            bg = ""
             if c["anvil"]:
                 ac = [sum(q[i] for q in c["anvil"]) / len(c["anvil"]) for i in range(3)]
                 v = _sub(ac, cam.p)
                 side = math.degrees(math.atan2(abs(v[0]), v[1]))     # 0 = from behind, 90 = square from the side
-            lines.append("   %-9s head %s face %3.0f | legs %s | anvil %2.0fx%2.0f px %s side %3.0f" % (
-                name, _fmt(hb), face, _fmt(lb), apx[0], apx[1], _fmt(ab), side))
+                sh = anvil_background(cam, c["anvil"])
+                bg = " behind: " + " ".join("%s %.0f%%" % (k, 100 * v) for k, v in sorted(sh.items()))
+            lines.append("   %-9s head %s face %3.0f | legs %s | anvil %2.0fx%2.0f px %s side %3.0f%s" % (
+                name, _fmt(hb), face, _fmt(lb), apx[0], apx[1], _fmt(ab), side, bg))
         u = (min(b[0] for b in heads), max(b[1] for b in heads), min(b[2] for b in heads), max(b[3] for b in heads))
         allb = [cam.box(fr["cast"][n][k]) for n in fr["cast"] for k in ("head", "legs", "anvil")]
         allb = [b for b in allb if b]

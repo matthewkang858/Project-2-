@@ -339,7 +339,10 @@ CAMERAS THAT WORK (proof set: dispenser at the origin facing east, front south; 
     the chest; from v 0.22 (a front anchor) it clears up to z 3. Chicks at the glass beside the lens are out of a
     tall frame.
   - Down the slot from inside the end wall (see_through <name>_end) 18-24 mm at z 0.66-0.74: the ceiling straight
-    over the chicks (below, fire); a profile of a chick under the ceiling with no glass in between (beat 19).
+    over the chicks (below, fire). Beat 19's profile: 50 mm f/2.8 from (5.35, 0.5, 0.74) in the end column at the
+    chick on slab 3 (1.85 away), turned 25 degrees from facing the glass toward the lens: both eyes, both legs, the
+    lava's underside right over its back with no glass in between, no shadow on its side (verified still
+    out/test/chickenfarm_v_profile.png, scratchpad lc/verify_beats.py).
   - From the room at chick height z 0.62, 24 mm, 3.5 in front of the glass: sign row, lava between the posts,
     chicks, chest (room). The east sign's "Lava / Chicken" is legible from here: keep it out of frame or soft in
     every shot before the reveal.
@@ -349,7 +352,11 @@ CAMERAS THAT WORK (proof set: dispenser at the origin facing east, front south; 
   - The farmer eating: 45 mm three-quarter front from his left, he faces the slot (the lava's front light is his
     key). Seen from INSIDE the slot (the chest, beat 12): only the glass's slot-side top bar (z 0.94-1.0 at v 0)
     is drawn now (the room-side one is a culled back face); from the slot's front half, low, it runs above the
-    head of a farmer at the chest stand. Before the culling the room-side bar (at v -1) crossed his eyes.
+    head of a farmer at the chest stand. Before the culling the room-side bar (at v -1) crossed his eyes. Verified
+    (out/test/chickenfarm_v_take.png): 24 mm f/4 from (4.78, 0.42, 0.58) aimed at (4.62, -2.6, 1.15), focus on the
+    hanging hand: his bearded face whole at y 37-45 %, the bar along the top of the frame under the lava's edge,
+    the drumstick sharp in his right hand (frame-left), the sign post off his face, the end wall soft at the left.
+    Seen from inside the slot looking out, east is on the LEFT and the dispenser end on the right.
 
 NOT THE GAME (film choices)
   - The lava lights: an area light under the lava's underside facing down onto the slot (fixtures.lava_light only
