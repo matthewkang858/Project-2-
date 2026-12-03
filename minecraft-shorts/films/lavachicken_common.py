@@ -102,7 +102,8 @@ SHARED (decided once, used by two shots or two sequences: ONE definition each)
         frame the eating starts: ON "face" (EAT_FRAME = 930, set by films/lavachicken.py from the voice). C.eat(farmer, s)
         keys it on HIS instance (the hand rises on "face" in rm13; mid-bite in sl14; the hand empty in rm15) and
         emits the crumbs ONCE for the whole film (they are world particles: they cross the cuts). The last bite (16
-        crumbs) falls 38 frames after "face" (968), 6 frames after "hug" (962) begins (sl14); the hand is empty from 969.
+        crumbs) falls 38 frames after "face" (968.4: drawn on 969), 6 frames after "hug" (962) begins (sl14); the hand
+        is at his mouth to 969, EMPTY from 969 (the item used up there), and comes down empty over 969-973.
   CAMS["gary"]: ga10 (where its move ENDS: it ZOOMS OUT into it from 40 mm aimed 3 degrees east of north, from the
         same position: films/lavachicken_gary.py GA10_ZOOM) and ga11 (this camera LOCKED from its first frame, the
         same handheld seed and amplitude as ga10: the cut between them does not move the picture; the growth is the
@@ -606,13 +607,19 @@ class LavaChicken:
         EAT_FRAME + 38; world particles facing whichever camera is on: they cross the cuts). Call it after
         C.eat_pose(farmer, s.frame_start) and farmer.hold("cooked_chicken", frame=s.frame_start) (the drumstick in
         his hand before the eating ends). His head must stay on EAT_LOOK until the last bite (the crumbs come from
-        his eyes along that look). Returns dict(start, last_bite, empty)."""
+        his eyes along that look). Returns dict(start, last_bite, empty).
+        THE HAND STAYS AT THE MOUTH UNTIL THE ITEM IS USED UP (the preview review, truth lens, Dec 3): the arm holds
+        the gesture to `empty` (969: the last bite's 16 crumbs and the empty hand on the same frame, as the game
+        consumes the item at the mouth on that tick) and only the EMPTY hand comes down, over 969-973. Until then
+        players' default ended the pose at f0 + round(38.4) - 4 = 964 and the arm swung down 965-968 still holding the
+        whole drumstick, which vanished from his hip on 969 while the crumbs burst at his empty mouth (sl14). The bob
+        keeps players' phase and start (the same function of the frame: rm13's frames are unchanged)."""
         f0 = int(self.eat_frame)
         empty = int(math.ceil(f0 + CF.EAT_TICKS * CF.TICK - 1e-6))
         if s.frame_start <= f0:
-            farmer.eat(f0)
+            self._eat_arm(farmer, f0, f0, empty)
         elif s.frame_start < empty:
-            self._eat_from(farmer, f0, s.frame_start)
+            self._eat_from(farmer, f0, s.frame_start, empty)
         farmer.hold(None, frame=empty)
         last = f0 + CF.EAT_TICKS * CF.TICK
         if crumbs and self._crumbs is None:
@@ -621,27 +628,34 @@ class LavaChicken:
         return dict(start=f0, last_bite=int(math.floor(last)), empty=empty)
 
     @staticmethod
-    def _eat_from(farmer, f0, f_cut, ease=4):
-        """players.Player.eat(f0) as it is from f_cut on (the hand already at the mouth, the bob in the same phase,
-        the hand coming down over the same `ease` frames at the end): the same function, keyed with its rise in the
-        `ease` HIDDEN frames before the cut (f_cut - ease .. f_cut), so that on f_cut the arm is exactly where the
-        other instance's is. The instance must therefore not be in the shot before (sl14's farmer_sl is not in
-        rm13). (Until Dec 3 the rise was a hard cut with ease 0, and players' _pose_arm then also dropped the arm
-        back in ONE frame at the end: in sl14 the hand fell 88 degrees between 962 and 963 of the old timing, three
-        frames before the last bite. Now the return eases f1 .. f1 + 4 as rm13's does: the arm is identical on both
-        instances from the cut to the end.)"""
+    def _eat_arm(farmer, f0, rise, f1, ease=4):
+        """players.Player.eat(f0)'s gesture (right hand to the mouth, the bob every 4 ticks from a fifth of the
+        default 38-frame span: the SAME function of the frame as players', so a frame keyed here equals players'),
+        its rise keyed from `rise` over `ease` frames, held to f1 (C.eat: `empty`, the frame the item is used up),
+        then the return over f1 .. f1 + ease (players' _pose_arm). Returns f1 + ease."""
         from engine import players as PL
         side = "r"
         sgn = -1.0
-        f1 = int(round(f0 + PL.EAT_TICKS * PL.TICK)) - ease
-        span = max(1.0, f1 + ease - f0)
+        span = max(1.0, float(int(round(f0 + PL.EAT_TICKS * PL.TICK)) - f0))    # players' default span (38)
 
         def fn(pitch, yaw, f):
             done = (f - f0) / span
             bob = abs(math.cos((f - f0) / PL.TICK / 4.0 * math.pi)) * 0.16 if done > 0.2 else 0.0
             return (-1.75 + 0.5 * pitch - bob, yaw + sgn * 0.52)
 
-        return farmer._pose_arm(side, int(f_cut) - ease, f1, fn, ease, crouch=False)
+        return farmer._pose_arm(side, int(rise), int(f1), fn, ease, crouch=False)
+
+    @classmethod
+    def _eat_from(cls, farmer, f0, f_cut, f1, ease=4):
+        """The eating gesture (_eat_arm) as it is from f_cut on (the hand already at the mouth, the bob in the same
+        phase, the empty hand coming down over `ease` frames from f1): keyed with its rise in the `ease` HIDDEN
+        frames before the cut (f_cut - ease .. f_cut), so that on f_cut the arm is exactly where the other
+        instance's is. The instance must therefore not be in the shot before (sl14's farmer_sl is not in rm13).
+        (Until Dec 3 the rise was a hard cut with ease 0, and players' _pose_arm then also dropped the arm back in
+        ONE frame at the end: in sl14 the hand fell 88 degrees between 962 and 963 of the old timing, three frames
+        before the last bite. Then the return eased 964 .. 968 with the drumstick still in the hand; since the
+        preview review it holds to f1 = `empty` (969) and the empty hand comes down 969 .. 973.)"""
+        return cls._eat_arm(farmer, f0, int(f_cut) - ease, f1, ease)
 
     @staticmethod
     def climb(player, frame, z_to, speed=2.35, ladder=None):

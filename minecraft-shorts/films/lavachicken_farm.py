@@ -48,7 +48,7 @@ LIGHT: C.lights(s, "farm") outside (the barn's lantern near the door), C.lights(
   "fa_tunnel" (fa03, the window's tunnel, both skies), "fa_coop" (fa04, the bowls from the lens's side: the egg in
   Mom's shade) and "fa_hop" (fa05, the hopper column from the slot's mouth in the section's plane). (The set
   blocks "fa05_cover_*" of the fix pass are gone: engine/chickenfarm.py no longer cuts those cells.)
-TAGS: farmer_fa (fa02_farmer), mom_fa / brown_hen_fa / white_hen_fa (fa04, fa05), me_fa / gary_fa / y1_fa / y2_fa (the
+TAGS: farmer_fa (fa02_farmer), mom_fa (fa04, fa05) / brown_hen_fa (fa04; white_hen_fa is no longer used), me_fa / gary_fa / y1_fa / y2_fa (the
   chicks in the slot seen at the end of the crane, fa03). A new twin: fa2, fa3 ...
 """
 import math
@@ -111,9 +111,10 @@ FA04_CAM = dict(pos=(-20.25, -19.0, 2.15), target=(-21.45, -17.55, 0.05), pos1=(
 FA04_MOM_YAW = 2.356              # Mom faces north-east: her profile to the lens
 FA04_EGG_SEED = 55                # Cooker.lay's seed: the toss and the spin's phase (searched with
 #                                   tools/lavachicken_farm_probe eggseed: clear of Mom, its flat side square to the lens)
-FA04_IDLE = (None, 3, 10)         # animals idle seeds: Mom (None: no idle: her glance below), the brown hen, the
-#                                   white hen (10: out 198-202, back 227-231, 30 degrees; seed 8 turned out with Mom's
-#                                   glance and back with her return)
+FA04_IDLE = (None, 10)            # animals idle seeds: Mom (None: no idle: her glance below), the hen in the back
+#                                   bowl (10: out 198-202, back 227-231, 30 degrees; seed 8 turned out with Mom's glance
+#                                   and back with her return). The back bowl's hen is the BROWN hen since the preview
+#                                   review (see fa04_mom): the front bowl (hen_brown, the lower-left corner) is empty
 FA04_LENS = (-20.3, -18.93, 2.05)  # where Mom looks (the lens, mid-push): LookAtPlayerGoal, the camera as the player
 FA04_GLANCE = (("lives", 2), None)   # Mom's head to the lens from "lives" + 2 (ease FA04_GLANCE_EASE: out 205-218)
 #                                   and ON THE LENS TO THE CUT (the lead's final pass: the game's LookAtPlayerGoal holds a
@@ -582,11 +583,13 @@ def fa04_mom(st, s, C, nar):
     f0, f1 = s.frame_start, s.frame_end
     mom = C.actor("mom", "fa")
     brown = C.actor("brown_hen", "fa")
-    white = C.actor("white_hen", "fa")
     mom.place(f0, C.P("hen_mom"), FA04_MOM_YAW)             # facing north-east: profile to the lens
-    brown.place(f0, C.P("hen_brown"), 0.785)
-    white.place(f0, C.P("hen_white"), LC.TO_WEST)
-    st.use(s, mom, brown, white)
+    # the brown hen (warm: Gary's mother) in the BACK bowl, behind Mom, where the white hen stood (the preview review:
+    # in the front bowl only her soft back showed, a headless orange block in the lower-left corner and the caption
+    # band); the front bowl stays empty (a hopper with no hen in it passes Mom's egg chain the same way); the third,
+    # white hen is not in this shot
+    brown.place(f0, C.P("hen_white"), LC.TO_WEST)
+    st.use(s, mom, brown)
     eggs = C.at(s, "eggs")
     if FA04_GLANCE:                                         # Mom looks at the lens (the player) [and back]
         (w0, d0), back = FA04_GLANCE
@@ -594,7 +597,6 @@ def fa04_mom(st, s, C, nar):
         if back is not None:
             mom.look_at(C.at(s, back[0]) + back[1], None, ease=FA04_GLANCE_EASE)
     brown.idle(f0, f1, seed=FA04_IDLE[1])
-    white.idle(f0, f1, seed=FA04_IDLE[2])
     if FA04_IDLE[0] is not None:
         mom.idle(C.at(s, "Mom") + 2, f1, seed=FA04_IDLE[0])
     egg = C.ck.lay(mom, eggs, seed=FA04_EGG_SEED, stage=st, shot=s)

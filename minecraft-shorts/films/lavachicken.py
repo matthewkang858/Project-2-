@@ -39,15 +39,16 @@ the set itself: films/lavachicken_set.py on engine/chickenfarm.py):
     $BPY -m render lavachicken --frames all --max-seconds 240   # FINAL frames: this film's final quality is 540x960
                                                          #   at 16 samples (set in build(); never pass --res/--samples)
 
-THE VOICE IS COMMITTED (Dec 3, re-spoken after the checks: see the fifth take below). The client's narrator: Kokoro's am_adam at speed 1.0 played 1.35 x faster with the
+THE VOICE IS COMMITTED (Dec 3, re-spoken after the checks and once more after the preview review: see the fifth
+and sixth takes below). The client's narrator: Kokoro's am_adam at speed 1.0 played 1.35 x faster with the
 pitch rising ("tape_speed": the reels' ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE
 SPEED), exactly as films/hello.py. The text is the client's approved script, 178 words, word for word (the story file
 and SCRIPTS.md section 7), one entry per SENTENCE: 33 sentences, ids b01 .. b20 by beat with a letter where a beat has
-several (b02a "Wheat.", b02b "A barn.", b02c "A farmer who ..."). No line is a question: no "lift". The FIRST and the
+several (b02a "Wheat.", b02b "A barn" (spoken without its full stop since take 6), b02c "A farmer who ..."). No line is a question: no "lift". The FIRST and the
 LAST line are a tenth slower (speed 0.9: the storyteller opens calmly and slows for the punchline). Pronunciation
 (tools/narrate.py --phonemes): the phonemiser read "Mom lives upstairs" and "where the kids live" as the adjective
 (/laɪvz/, /laɪv/, as in "live music"): "say": {"live": "liv"} gives /lɪvz/ and /lɪv/ (the caption keeps the script);
-"ooh" is /uː/, "Gary" /ɡæɹi/, "lava" /lɑːvə/, "Technically" /tɛknɪkli/: kept. Spoken five times: (1) the storyteller's
+"ooh" is /uː/, "Gary" /ɡæɹi/, "lava" /lɑːvə/, "Technically" /tɛknɪkli/: kept. Spoken six times: (1) the storyteller's
 pauses as planned, 55.75 s (1338 frames: over the series' 50-55 s); (2) 21 pauses inside the beats 0.05-0.1 s shorter
 and the tail 2.3 -> 2.0 s, 54.21 s; (3) the first line at speed 0.9: at 1.0 "on a" lasted 1.8 and 0.9 frames and the
 caption "a" was on for ONE frame (engine.narration captions() cannot lengthen two short words in a row), at 0.9 they
@@ -65,11 +66,25 @@ verified word by word against the old take, and the docstrings were shifted by t
 narrate.py's "LENGTH: ... SHORT of one minute" is expected for this voice (the client accepted about 50 s). Timing by
 the voice model, no word estimated; the delivered-audio onset check: 37 words after a silence, all within one frame
 (median 2 ms). tools/lavachicken_timeline --check: every caption on 2 frames or more, none across a cut,
-engine.narration.prove passes on the shots. The recogniser (--hear on the committed take 5) hears 175 of 178 words
-exactly ("That's how you get a me." as written) and "ooh, warm" as written; it writes "Wheat. A barn." as "Wait, a
-barn's?" (the voice's isolated "Wheat." /wiːt/ is short; the caption shows "Wheat" over the ripe ears) and "Tan." as
-"tanned": language-model guesses on one-word sentences, not the voice's words (its phonemes are the script's).
-Nobody has listened with ears (no playback here).
+engine.narration.prove passes on the shots. The recogniser (--hear on take 5) heard 175 of 178 words exactly ("That's
+how you get a me." as written) and "ooh, warm" as written; it wrote "Wheat. A barn." as "Wait, a barn's?" and "Tan."
+as "tanned". (6) THE SIXTH TAKE (Dec 3, the preview review's sync blocker): the "s" of "barn's" WAS in the voice:
+take 5 ended "A barn." with a breath that the tape speed lifts into an s (2.95-3.01 s: -24 to -29 dBFS, 97-100 % of
+its energy above 4 kHz, centre 6.6-8.7 kHz, 8 dB under the vowel; no other sentence end of the 33 has such a noise
+after a sound that is not s, z, t or f). b02b is now "A barn" without the full stop (the caption strips punctuation;
+the story file keeps "A barn."), its pause 0.35 + 0.0593 s (the line is that much shorter): the hiss is gone (the wav
+after 2.9726 s is silent until b02c), "barn" starts 3.7 ms later (frame 63 as before), and every sentence after it is
+the SAME samples 1-2 samples (0.02-0.04 ms) later (checked sample by sample against take 5: the pause has 0.1 ms
+steps); no word changes frame (tools.lavachicken_timeline). --hear on take 6: "... farm, wait a barn a farmer who
+...": "barn", no s. "WHEAT" IS HEARD "WAIT" AND THAT IS THE VOICE, NOT A GUESS (the review's measurement): the vowel
+glides like /eɪ/ (F1/F2 556/2234 Hz at 25 % of its voicing, inside the /eɪ/ words' range in this take: laying, gave,
+name, face, straight) and only reaches /iː/ (405/3212) by 50 %. Tried through narrate's own speak_sentence and
+recogniser, none better: "Wheat." at speeds 0.85, 0.9 and 1.1; with "!", ",", "..." or no punctuation; Wheet, Weet,
+Wheeet, Weeet, Wiyt, Whe-eat, Hweet, "Wheet!" (all "Wait", "weigh it", "We ate" or "tweet"). "Tan." is heard "Ten" /
+"10" alone and "tanned" in the film; "Tann", "Tan!", speed 0.9 the same, "Taan" gives "ton". Do not spend a re-speak
+on either: the captions carry them ("Wheat" over the sharp ripe ears 46-60, "Tan" on the drumstick 825-842). In the
+delivery notes: "Wheat" is the one word a listener may hear as "Wait". Nobody has listened with ears (no playback
+here).
 
 THE MUSIC (MUSIC below): the client's track under the voice from 8.15 s into it. tools/music_track.py suggest
 lavachicken (take 5) ranks the beat-grid start 8.403 (beat 13): its loop turnaround (the loudest sub hit and the riser)
@@ -275,7 +290,13 @@ NARRATION = {
         # frame: engine.narration captions() cannot lengthen two short words in a row; tools.lavachicken_timeline)
         {"text": "I was born on a farm.", "id": "b01", "pause": 0.5, "speed": 0.9},   # the hook's postcard
         {"text": "Wheat.", "id": "b02a", "pause": 0.3},
-        {"text": "A barn.", "id": "b02b", "pause": 0.35},                        # the cut to the farmer
+        # "A barn" WITHOUT its full stop (the sixth take, the preview review's sync blocker): spoken "A barn." the
+        # voice ends the sentence with a breath that the 1.35 tape speed lifts into an s (2.95-3.01 s of take 5: -24
+        # to -29 dBFS, 97-100 % of it above 4 kHz, centre 6.6-8.7 kHz, 8 dB under the vowel; heard "barns" in every
+        # context). Without the stop the hiss is gone and the pitch falls the same way. The caption strips
+        # punctuation ("barn"); the story file and SCRIPTS.md keep "A barn.". The pause is 0.35 plus the 0.0593 s
+        # the line got shorter, so "A farmer" (b02c) and every later word start where they did in take 5.
+        {"text": "A barn", "id": "b02b", "pause": 0.4093},                       # the cut to the farmer
         {"text": "A farmer who visits every single morning.", "id": "b02c", "pause": 0.6},   # before the correction
         {"text": "Okay, under the farm.", "id": "b03a", "pause": 0.4},          # the crane drops
         {"text": "Technically.", "id": "b03b", "pause": 0.7},                    # the slot glows: the joke lands
@@ -321,9 +342,9 @@ NARRATION = {
     ],
 }
 
-# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 8.2 s
-# into the track: its loop turnaround lands at 32.19 s, in the middle of the 1.0 s pause after "... and went poof."
-# (up 2.5 dB: Gary is cooked) and the next loop starts under "Then he was back."; it drains over 1.0 s into nu20's cut:
+# The music under the voice (the client's track; git-ignored, CONTRACT.md "Music under the narration"). Start 8.15 s
+# into the track: its loop turnaround lands at 32.24 s (frame 774), 0.65 s into the 1.0 s pause after "... and went
+# poof." (up 2.5 dB: Gary is cooked) and the next loop starts under "Then he was back."; it drains over 1.0 s into nu20's cut:
 # the last line and the close-up play dry. Measured: the docstring, THE MUSIC.
 MUSIC = {"file": "assets/music/numbers_instrumental.mp3", "start": 8.15, "end": "b20", "fade_out": 1.0}
 

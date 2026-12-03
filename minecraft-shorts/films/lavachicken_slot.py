@@ -681,6 +681,13 @@ def sl18_eating(st, s, C, nar):
     animals.hand_item(me, "wheat_seeds", fs, seeds + SL18_TURN_AFTER)
     arrive = me.walk(fs, path + [win])
     me.turn(arrive, C.yaw("window_2"), ease=6)
+    # he CROUCHES at the glass (Player.sneak) from the shot's first frame, the last two frames of his walk (shift
+    # pressed as he arrives: the game's walk speed decays over a few ticks), to its end: standing, his head is behind
+    # the lava's front edge from this column (the preview review: a headless Steve for the whole shot); crouched his
+    # eyes and beard are under it and he peers into the slot at the chick. Feeding works crouched (Animal.mobInteract
+    # has no sneak test; the reach is checked from the crouched eye).
+    me.sneak(f0)
+    me.sneak(f1 + 1, False)
     me.look_at(arrive - 6, (SL18_ME[0], SL18_ME[1], F + 0.7), ease=6)
     st.use(s, me)
     C.slot(s)

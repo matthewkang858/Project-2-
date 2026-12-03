@@ -51,9 +51,19 @@ from films import lavachicken_common as LC
 # narrator (slab 4's front, 2.7 away) to Gary (slab 1's middle, 3.5 away): the set's b09 panned 56 degrees from one
 # spot 0.3 off the glass, which cannot land on Gary in the 1.46 s before "ceiling" (it smears, and the stub's pan
 # was centred on the yellow chick of slab 2 there: the checks measured Gary at x -1 %)
-GA09 = dict(pos=(-17.45, -20.5, LC.F + 0.62), target=(-17.5, -17.78, LC.F + 0.68),
-            pos1=(-18.6, -20.3, LC.F + 0.62), target1=(-20.5, -17.5, LC.F + 0.68), lens=50.0, fstop=2.0)
-GA09_SETTLE = 10            # the move ends this many frames after "ceiling" (Gary is in frame and sharp ON it)
+# THE PREVIEW REVIEW (motion lens, major): that move was the fastest in the film, 20-30 px of 360 a frame on 598-620
+# (two frame widths a second), a second of motion blur with nothing sharp, 'touch' on a smeared chick. The pan is
+# most of it (the narrator and Gary are 3 blocks apart across the lens: the move crosses ~3.9 frame widths at 50
+# mm): halving the truck alone (the review's proposal) makes it FASTER (30.4 px peak: the pan grows). Measured on
+# the analytic camera (scratch lcfix/ga09move.py, its 26.6 px peak matches the review's phase correlation):
+# 35 mm (a wider frame: the same pan is 0.7 of the frame), 0.4 further back at the start, the narrator held at x 69 %
+# (not centred: 0.2 frame widths less to travel), the end 0.2 east of the old one: peak 16.0 px (-40 %), 24 frames
+# over 10 px a frame against 35, and the move done 4 frames sooner (GA09_SETTLE 6).
+GA09 = dict(pos=(-17.45, -20.9, LC.F + 0.62), target=(-17.85, -17.78, LC.F + 0.68),
+            pos1=(-18.4, -20.3, LC.F + 0.62), target1=(-20.5, -17.5, LC.F + 0.68), lens=35.0, fstop=2.0)
+GA09_SETTLE = 6             # the move ends this many frames after "ceiling" (Gary is in frame and sharp ON it)
+GA09_RACK_ON = "touch"      # the rack to Gary LANDS on this word (he is in frame from about 614; was "ceiling")
+GA09_GARY_TURN = 8          # Gary turns to the lens this many frames after "ceiling" (632, as before the review)
 GA09_ME_TURN = 0.3          # the narrator turns this much toward the lens from frame 1 ("you": it talks to us)
 GROW_BEFORE_POOF = 26       # engine/chickenfarm.py: grow_up on f, the lava tick on next_tick(f) = f + 2, poof f + 26
 # the chicks of this sequence stand where the cut sl08 | ga09 put them (lavachicken_common BORDER) on ga09's first
@@ -204,10 +214,10 @@ def ga09_touch(st, s, C, nar):
     kids = C.border(s, "ga")                         # BORDER sl08 | ga09: Gary on slab 1, the narrator on slab 4's front
     kids["me"].turn(f0, SPOTS["me"][1] + GA09_ME_TURN, ease=12)    # frame 1: it turns to us on "And when you ..."
     kids["y1"].turn(GA09_Y1_TURN[0], SPOTS["y1"][1] + GA09_Y1_TURN[1], ease=10)   # its face leaves the right edge
-    kids["gary"].turn(ceiling + GA09_SETTLE - 2, SPOTS["gary"][1] + GARY_TO_GA09, ease=10)  # the move settles: he
+    kids["gary"].turn(ceiling + GA09_GARY_TURN, SPOTS["gary"][1] + GARY_TO_GA09, ease=10)  # the move settles: he
     #                                                 turns to the lens (ga10 opens on him turning back to the room)
     C.slot(s)
-    C.cam(s, None, **dict(GA09, focus=kids["me"].head, focus1=kids["gary"].head, focus_land=ceiling,
+    C.cam(s, None, **dict(GA09, focus=kids["me"].head, focus1=kids["gary"].head, focus_land=C.at(s, GA09_RACK_ON),
                           rack_s=0.4), ease=C.window(s, s.frame_start, ceiling + GA09_SETTLE, "smooth"), handheld=0.004)
     st.hero(s, "gary", kids["gary"])                # the landing (the narrator is the first half's: palette_check on
     #                                                 a late frame would call it "not in the picture")
