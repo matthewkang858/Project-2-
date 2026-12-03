@@ -4,15 +4,17 @@ cl22_dusk, cl23_legday. One function per shot; the contract is in films/legday_c
 C.cam, C.lights, st.use / st.hero).
 
 STATUS: SHOT by the climb director (after the lead's stubs), RE-TIMED for the client's narrator (Dec 2; see THE
-RE-VOICE below), then FIXED after the re-voice review (Dec 2; see THE FIX PASS below). The four shots are two
-set-ups, each made once and repeated at dusk frame for frame:
+RE-VOICE below), FIXED after the re-voice review (Dec 2; see THE FIX PASS below), then THE FINAL PASS after the
+second review (Dec 3, 7: one major, one minor; see below). ONE DECISION IS LEFT TO THE LEAD: in cl11 / cl22 the
+held anvils read as small dark-grey items in the right hands, not as anvils (THE FINAL PASS 1). The four shots
+are two set-ups, each made once and repeated at dusk frame for frame:
   cl11 / cl22  CLIMB_CAM, a crane rising behind the four from the road south-east of the stair's foot, with a KEYED
                LENS (CLIMB_LENS): 38 mm on the four and the anvils in their hands through "anvils", then a 13-frame
                zoom out to 26 mm while the crane rises, landing on "wall" / "dark" (the stair's top and the shelf
                with its planks and anvils at the right, against the sky). The four staggered 1.6 steps apart in a
                diagonal across the frame, Kai lowest, then Steve, Zuri, Ari (CLIMBERS: the order cl12 continues),
-               each looking up the stair (LOOK_AHEAD), each at his own point of the leg cycle (the stride leads: no
-               lockstep), an anvil in every right hand.
+               each looking up the stair (LOOK_AHEAD; Kai glancing out over the road, LOOK_SIDE), each at his own
+               point of the leg cycle (the stride leads: no lockstep), an anvil in every right hand.
   cl12 / cl23  LEGS_CAM, low on their right side 28 degrees behind square, tracking up the stair at 92 % of their
                pace (25 mm f/2.4): Kai's legs big in their stride at the left, Steve's legs a step above and ahead,
                the anvils in their right hands on the camera's side, the treads sliding down past them; both in full
@@ -95,7 +97,9 @@ THE FIX PASS (Dec 2, after the re-voice review, 6.5: two majors and a minor, all
   2. NO READABLE ANVIL ON "carry ... twelve ... anvils" (held anvils 13-26 px, faces 18-35 px, the bottom 45 % of the
      frame blank wall). A new crane, lower and further south, and a keyed lens (CLIMB_CAM, CLIMB_LENS): on "carry"
      487 .. "anvils" 499 the held anvils are 29-52 px on their long side (were 13-26), faces 29-48 px (were 21-31),
-     the four filling the safe area (x 9-61 %, y 16-57 %). Searched on the dumped geometry (tools/legday_climb_lens:
+     the four filling the safe area (x 9-61 %, y 16-57 %) (those are the probe's PROJECTED BOXES of the item, its
+     hands looked through: the VISIBLE silhouettes are smaller, see THE FINAL PASS 1). Searched on the dumped
+     geometry (tools/legday_climb_lens:
      crane, aim and lens together, all four inside, feet out of the caption band), checked with the probe on every
      frame. What it does NOT fix: seen from behind, the held anvils are still DARK SHAPES against the shaded risers
      (the anvil's sides away from the sun, a held block at the game's 0.375 scale): bigger and clearly in their right
@@ -108,6 +112,41 @@ THE FIX PASS (Dec 2, after the re-voice review, 6.5: two majors and a minor, all
      (five of eight inside), all eight inside from 515. Seen from lower down, 2-4 of 9 points of each shelf anvil show
      over its plank (were 4-6): the dark notched row is a little thinner; no road-level camera makes anvil shapes of
      them (the reviewer agrees); tp13 shows them from above.
+THE FINAL PASS (Dec 3, after the second review, 7: one major, one minor; both confirmed):
+  1. THE HELD ANVILS STILL DO NOT READ AS ANVILS ON "carry ... twelve ... anvils" (major). CONFIRMED, NOT FIXED: A
+     DECISION FOR THE LEAD. Measured as the viewer sees them (tools/legday_climb_anvil, the reviewer's method made a
+     tool: each frame rendered as it is and with the held anvils a flat magenta emission; the magenta left after the
+     hands, legs, other climbers and treads in front, eroded 1 px for the glow, 540x960): VISIBLE area (Kai / Steve /
+     Zuri / Ari) 907 / 442 / 423 / 393 px2 on "carry" 487, 837 / 625 / 363 / 311 on "twelve" 493, 541 / 421 / 399 /
+     246 on "anvils" 499 (about 16-30 px across), against 2694 / 3131 on "leg" 534 and 2634 / 1499 on "day" 539 in
+     cl12 (Kai / Steve), where they do read. Their tone is the risers' (luminance 0.31-0.36 against 0.37-0.49 just
+     around them: contrast 0.05-0.16, cl12's is no better, 0.01-0.10: SIZE is what makes cl12's read). The FIX PASS's
+     "29-52 px" were the probe's projected bound boxes (the hands looked through): not what is seen. Tried this pass,
+     none kept (scratch planners on tools/legday_climb_lens's dumped geometry, then this tool): (a) the reviewer's
+     stride leads +4 frames: Kai 1.18x on "anvils" but 0.37x on "twelve"; summed over the three anvil words 7179 ->
+     6820 px2 (glow not eroded; out/test/legday_climbfin0_* / _climbfin4_*): "carry" .. "anvils" is 13 frames, one
+     stride cycle (13.3),
+     so every lead shows the same anvil on average and only moves which word gets the best frame: the leads stay; (b)
+     the four 0.1-0.3 block nearer the stair's open edge: the risers stay behind the anvils (60-74 %); (c) a crane
+     starting 2-6 blocks higher: risers 93-96 % behind them, Kai's feet into the caption band; (d) a start closer to
+     Kai (the crane's first point 15-45 % of the way to his anvil, aim on him, 32-44 mm): nothing bigger with all four
+     inside the safe area at the image speeds of now (<= 16 px a frame); (e) hill-climbs of crane, aim and lens: the
+     only bigger anvils (x 1.5-2 on the box) come from a camera straight behind the four on the stair's axis, which
+     stacks them, shows the wall face edge-on (no "whole height of the wall" on "wall") and leaves the shelf at x 82-90
+     %. The held item is the game's (C.carry_anvil: the third-person block display at 0.375 scale, rotated); seen from
+     behind it is a dark-grey block at the hand. THE LEAD'S CHOICE: (A) accept: in cl11 / cl22 the four carry small
+     dark-grey items; the anvils read in hand in cl12 / cl23 (1.5 s later, 2600-3100 px2) and on the shelf in tp13;
+     or (B) re-stage cl11's anvil half from in front (a camera ahead of the four on the open side looking back down
+     the stair: faces and anvils toward the lens) and give up the shelf on "wall" (a MUST of the story's beat 11:
+     tp13 shows the shelf).
+  2. KAI'S BACK OF HEAD READ AS A FACE (minor): the lowest, biggest climber on the first words (head 43-55 px) was
+     seen from 138 degrees off his face: the back of his skin (blond, a dark-red bow) read as a smiley looking at the
+     lens above a body walking away. FIXED: LOOK_SIDE: Kai glances out over the road (his head 45 degrees to his
+     right, 16 up, keyed once where his walk starts and held, as every look of the climb), 93 degrees off the lens on
+     every frame (tools/legday_climb_probe): the crane sees the right side of his head (blond hair, an ear), the bow
+     a sliver at its edge. 4.0 blocks (34 degrees, 104 off the lens) still showed the bow as two dots (looked at on
+     474 and 1024). cl22 the same (the repeat: tools/legday_climb_check 0.00001, the heads included). LEGGERS (cl12 /
+     cl23) unchanged.
 THE ANVILS IN HAND: whole in the morning (C.carry_anvil(p)), CHIPPED at dusk (C.carry_anvil(p, dusk=True)): the
   dusk anvils are the same ones that fell (legday_common THE CHIPPED ANVILS); the shelf's dusk set is chipped too.
 TAGS (twins): steve / kai / zuri / ari _cl (cl11), _cl2 (cl12), _cl3 (cl22), _cl4 (cl23): each holds an anvil
@@ -160,6 +199,12 @@ LEGS_CAM_FRAMES = 45          # the legs take's length: the track runs at its ap
 #                               LEGS_TRIM frames in and cut at 41 / 45 (91 %)
 LOOK_AHEAD = (6.0, 2.5)       # every climber looks up the stair: at a point 6 blocks ahead, 2.5 above his eyes
 #                               (about 23 degrees up), keyed once where his walk starts (no ease) and held
+LOOK_SIDE = {"kai": 6.0}      # cl11 / cl22 only (THE FINAL PASS): blocks EAST (the stair's open side, the crane's
+#                               side) added to that look point: Kai glances out over the road as he climbs (head 45
+#                               degrees to his right of the stair, 16 up), so the crane sees the right side of his
+#                               head (93 degrees off the lens, was 138), not the back with its dark-red bow (which read
+#                               as a face; see THE FINAL PASS; 4.0 = 34 degrees still showed the bow as two dots); the
+#                               legs shot (LEGGERS) keeps every look up the stair
 # NO HANDHELD IN THE REPEATS: engine.shots draws the handheld drift from FILM time (frame / fps), so the same seed
 # gives another drift 700 frames later (measured: 5.6 mm and 8.7 mm apart). The moves carry the life (linear: at
 # speed on frame 1), planned per frame so a 49- and a 51-frame shot share their first 49 frames.
@@ -223,9 +268,10 @@ def _on_treads(p, f0, f1):
                 kp.interpolation = "CONSTANT"
 
 
-def _climbers(C, s, tag, cast, frames, trim, dusk):
+def _climbers(C, s, tag, cast, frames, trim, dusk, side=None):
     """Players of `cast` [(role, step, lead)] climbing the stair with an anvil in hand (chipped at dusk:
-    C.carry_anvil) at CLIMB_PACE (horizontal), looking up the stair (LOOK_AHEAD), their feet on the treads
+    C.carry_anvil) at CLIMB_PACE (horizontal), looking up the stair (LOOK_AHEAD; `side` {role: blocks east added to
+    the look point}: LOOK_SIDE in cl11 / cl22), their feet on the treads
     (_on_treads), at speed on both ends. THE TAKE: each walk is planned over `frames` frames from the take's first
     frame, where he stands on `step` (a constant: the gold shot and its dusk repeat get the same walk), and starts
     `lead` frames BEFORE it, that much lower on the stair, so that each is at his own point of the leg cycle (see
@@ -250,7 +296,8 @@ def _climbers(C, s, tag, cast, frames, trim, dusk):
         p.place(fs, a, LC.yaw_to(a, b))
         C.carry_anvil(p, dusk=dusk)
         eye = LS.stair_z(ys) + p.eye_height
-        p.look_at(fs, (-0.5, ys + LOOK_AHEAD[0], eye + LOOK_AHEAD[1]), ease=0)    # up the stair, held
+        dx = (side or {}).get(role, 0.0)
+        p.look_at(fs, (-0.5 + dx, ys + LOOK_AHEAD[0], eye + LOOK_AHEAD[1]), ease=0)    # up the stair, held
         p.walk(fs, [a, b], speed=CLIMB_PACE * 2 ** 0.5, ramp=(False, False))
         _on_treads(p, fs, f1)
         out.append(p)
@@ -298,7 +345,7 @@ def _repeat_cam(C, s, spec, frames, trim=0, focus=None, lens=None):
 
 def _climb(st, s, C, tag, sky):
     """cl11 and cl22: CLIMB_CAM, the four climbers, the lights of the sky."""
-    cl = _climbers(C, s, tag, CLIMBERS, CLIMB_FRAMES, CLIMB_TRIM, dusk=(sky == "dusk"))
+    cl = _climbers(C, s, tag, CLIMBERS, CLIMB_FRAMES, CLIMB_TRIM, dusk=(sky == "dusk"), side=LOOK_SIDE)
     st.use(s, *cl)
     focus = [p for p, (role, _step, _lead) in zip(cl, CLIMBERS) if role == CLIMB_FOCUS][0]
     _repeat_cam(C, s, CLIMB_CAM, CLIMB_CAM_FRAMES, 0, focus=focus.head, lens=CLIMB_LENS)
@@ -355,14 +402,16 @@ def cl11_climb(st, s, C, nar):
       at a quarter pace) was cut by the left edge on 704. If you need another camera for this shot, it changes cl22
       too: say so in your result (a shared camera).
     THE PACE (the review): a step every 8 frames (CLIMB_PACE 3.0), not 29: see the module docstring.
-    NOW (THE FIX PASS, Dec 2): CLIMB_CAM, a crane behind the four from the road south-east of the stair's foot,
+    NOW (THE FIX PASS, Dec 2; THE FINAL PASS, Dec 3: Kai's glance): CLIMB_CAM, a crane behind the four from the road
+      south-east of the stair's foot,
       rising from (5.0, 25.9, 2.5) to (8.9, 27.8, 7.6) on 522 (6.8 blocks in the shot, linear: moving on frame 1),
       its aim panning up the stair from the four to the stair's top; THE KEYED LENS (CLIMB_LENS): 38 mm from 474
       through "anvils" (499), a smoothstep zoom out to 26 mm from +24 to "wall" (+37, 511), held to the cut (30 mm
       on "up", 26.8 on "the"); f/4, focus on Steve's head. KAI, STEVE, Zuri, Ari (in that order: Kai lowest, as in
       cl12) on steps 5.1 / 6.7 / 8.3 / 9.9 on 474 (1.6 apart: a diagonal across the frame from lower left to upper
-      right), a step every 8 frames, each looking up the stair (LOOK_AHEAD), each at his own point of the leg cycle
-      (stride leads 0 / 9 / 3 / 6 before the take: no lockstep), a whole anvil in every right hand (the morning).
+      right), a step every 8 frames, each looking up the stair (LOOK_AHEAD) but Kai, who glances out over the road
+      (LOOK_SIDE: his head 45 degrees to his right, the side of his head to the crane), each at his own point of the
+      leg cycle (stride leads 0 / 9 / 3 / 6 before the take: no lockstep), a whole anvil in every right hand.
       474 .. 499: the four fill the safe area, big, seen from behind-right, the anvils at their right hips. 499 ..
       511: the crane rises and the lens pulls back on "up the wall": the wall opens below them, the stair's top and
       the shelf come in at the right (its planks from about 487 at the frame's edge, its anvils from "up" 506), the
@@ -374,9 +423,10 @@ def cl11_climb(st, s, C, nar):
       every frame (heads x 20-75 % y 23-43 % on 474, x 14-65 % y 17-40 % on "carry", x 10-57 % y 17-37 % on
       "anvils", x 20-51 % y 26-39 % on "wall"); faces (Kai / Steve / Zuri / Ari) 55 / 45 / 39 / 34 px on 474,
       48 / 41 / 35 / 32 on "carry", 43 / 37 / 33 / 29 on "anvils", 27 / 23 / 21 / 19 on "wall" (before: 21-35 on the
-      first words, 18-26 on "wall"); THE ANVILS IN HAND 29-52 px on their long side on every frame 487-499 (Kai's
-      31-36 x 36-52, Ari's, the smallest, 22-28 x 29-36; before: 13-26), their centres in clear view on every frame
-      but three (476 Steve, 485 Kai, 519 Ari: behind a tread edge); the lowest foot (Kai's) at most y 58 % on any
+      first words, 18-26 on "wall"); the anvils in hand: the probe's PROJECTED boxes 29-52 px on 487-499 (before:
+      13-26), their centres in clear view on every frame but three (476 Steve, 485 Kai, 519 Ari: behind a tread
+      edge), but their VISIBLE silhouettes (THE FINAL PASS 1) 246-907 px2, about 16-30 px across; the lowest foot
+      (Kai's) at most y 58 % on any
       frame (was 60-62 % on "Every" .. "they"), the anvils in hand at most y 55 %; the shelf's anvils x 95-108 % on
       "anvils", x 74-84 % on "wall" (five of eight inside the 82 % line, all eight from 515; 2-3 of 9 points of each
       seen over its plank from this height), x 68-79 % at the end. palette_check: 487 stone G/R 0.94, planks s
@@ -385,8 +435,17 @@ def cl11_climb(st, s, C, nar):
       first frame under a slowly rising crane; the pull back on "up the wall" (13 frames, eased) reads as a reveal,
       not a whip (the shelf travels about 10 px a frame at 540 wide at its fastest); the cut 522 | 523 keeps Kai
       lower left and Steve above right of him.
-      NOT DONE: the anvils in hand, seen from behind, stay dark shapes against the shaded risers (bigger and clearly
-      held, not crisp anvil silhouettes: see THE FIX PASS 2); the shelf's anvils are never seen from above (tp13).
+      MEASURED (THE FINAL PASS, Dec 3; stills out/test/legday_climbfin_cl11_climb_474 / _487 / _499 / _511[_zones].png,
+      540x960, 16 samples; tools/legday_climb_anvil 487 / 493 / 499 (out/test/legday_climbfinA_cl11_climb_*); the
+      previews re-rendered at step 1 (out/preview/legday/270x480_7spp) and the motion out/test/
+      legday_climb_final_motion.mp4): Kai 93 degrees off the lens on every frame (was 138; tools/legday_climb_probe),
+      his head x 11-34 % y 30-43 % on the first words (inside), face 55 / 48 / 43 / 27 px on 474 / "carry" /
+      "anvils" / "wall" as before; on the stills and every preview frame the blond head reads turned to his right
+      (hair, an ear), the bow a sliver at its back edge: no face on the back of his head. Held anvils, visible (Kai /
+      Steve / Zuri / Ari): 907 / 442 / 423 / 393 px2 on "carry", 837 / 625 / 363 / 311 on "twelve", 541 / 421 / 399
+      / 246 on "anvils"; contrast with what surrounds them 0.05-0.16.
+      NOT DONE (THE LEAD'S DECISION, THE FINAL PASS 1): the anvils in hand read as small dark-grey items at the right
+      hands, not as anvils; they read in cl12 (2600-3100 px2); the shelf's anvils are never seen from above (tp13).
     """
     _climb(st, s, C, "cl", "gold")
 
@@ -477,8 +536,9 @@ def cl22_dusk(st, s, C, nar):
       edge, the lever at the wall top's north end): the story's "on top the narrator waits by the lever" is carried by
       tp24 (the lever at dusk); the shared camera stays. (He could stand at the wall top's front edge to be seen, but
       that is not "by the lever".)
-    NOW (THE FIX PASS): _climb exactly as cl11 (CLIMB_CAM, CLIMB_LENS, CLIMBERS, LOOK_AHEAD, CLIMB_TRIM; the first
-      49 frames are cl11's, the camera and its lens included: tools/legday_climb_check) under the dusk lights (1.4):
+    NOW (THE FIX PASS; THE FINAL PASS: Kai's glance): _climb exactly as cl11 (CLIMB_CAM, CLIMB_LENS, CLIMBERS,
+      LOOK_AHEAD, LOOK_SIDE, CLIMB_TRIM; the first 49 frames are cl11's, the camera, its lens and the climbers' head
+      turns included: tools/legday_climb_check) under the dusk lights (1.4):
       the face lanterns over the stair glowing, the indigo sky with stars and pink clouds at the upper right, the
       anvils in hand CHIPPED. Kai lowest, then Steve, Zuri, Ari (as in cl23). 38 mm through "back" (1036, +25 =
       cl11's "anvils"; "carried" 1017 .. "twelve" 1028 the four big with their anvils), the zoom out to 26 mm on
@@ -495,6 +555,11 @@ def cl22_dusk(st, s, C, nar):
       (1008-1015) is the encoder's: the four climb through it at speed, nothing begins there. On the motion (every
       frame, 1011-1061; the preview has no dip): cl11's move under the dusk sky, recognisably the same shot; the cut
       1061 | 1062 keeps Kai lower left and Steve above right of him.
+      MEASURED (THE FINAL PASS, Dec 3; stills out/test/legday_climbfin_cl22_dusk_1017 / _1024 / _1048[_zones].png,
+      540x960, 16 samples; previews re-rendered at step 1; the motion out/test/legday_climb_final_motion.mp4): Kai's
+      head turned out over the road as in cl11, lit by the lantern on "all", no face on the back of it; repeat of cl11
+      over 49 frames 0.00001 with the heads (climb_check), 0.0000 (legday_state, both skies). NOT DONE (the lead's
+      decision, THE FINAL PASS 1): the chipped anvils in hand are small dark-grey items, as in cl11.
     """
     _climb(st, s, C, "cl3", "dusk")
 

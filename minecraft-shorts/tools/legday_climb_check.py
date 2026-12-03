@@ -4,12 +4,12 @@ feet on the treads, and the keyed lens of cl11 / cl22 on every word (printed). O
 in every build).
 
     $BPY -m tools.legday_climb_check [--sky gold]
-Checks: the repeats frame for frame, cameras included, over the shorter shot of each pair (since the re-voice:
-cl22 = cl11 over 49 frames, cl23 = cl12 over 37: every climber, not only Steve and Kai); the legs (swing 50 degrees
-or more, a step every 7 frames or more); no climber inside a solid block (every frame); every climber's feet ON a
-tread (the root's world z = the game's half step under it, within 0.01) on every frame; nobody tops out; THE
-STRIDE ON THE WORDS of cl12 / cl23: each legger's leg swing on "leg" and "day" as a share of his full swing (at
-least 0.85; printed for every word of the shot). Exit 1 on a failure.
+Checks: the repeats frame for frame, cameras and the climbers' head turns included, over the shorter shot of each
+pair (since the re-voice: cl22 = cl11 over 49 frames, cl23 = cl12 over 37: every climber, not only Steve and Kai);
+the legs (swing 50 degrees or more, a step every 7 frames or more); no climber inside a solid block (every frame);
+every climber's feet ON a tread (the root's world z = the game's half step under it, within 0.01) on every frame;
+nobody tops out; THE STRIDE ON THE WORDS of cl12 / cl23: each legger's leg swing on "leg" and "day" as a share of
+his full swing (at least 0.85; printed for every word of the shot). Exit 1 on a failure.
 """
 import math
 import os
@@ -61,7 +61,8 @@ def main(argv):
             for n in names:
                 c = st.cast[n]
                 p = c.root.matrix_world.translation.copy()
-                row[n.rsplit("_", 1)[0]] = (p, math.degrees(c.parts["leg_r"].rotation_euler[0]))
+                row[n.rsplit("_", 1)[0]] = (p, math.degrees(c.parts["leg_r"].rotation_euler[0]),
+                                            c.head.matrix_world.to_3x3().copy())     # the look (LOOK_SIDE)
                 for h in (0.15, 0.9, 1.5):
                     if LS._solid_at(W, p.x, p.y, p.z + h):
                         inside.setdefault((shot, n), []).append(f)
@@ -119,12 +120,13 @@ def main(argv):
         for k in range(n):
             ra, rb = rec[a][k], rec[b][k]
             for role in roles:
-                dev = max(dev, (ra[role][0] - rb[role][0]).length, abs(ra[role][1] - rb[role][1]) / 100.0)
+                dev = max(dev, (ra[role][0] - rb[role][0]).length, abs(ra[role][1] - rb[role][1]) / 100.0,
+                          max(abs(ra[role][2][i][j] - rb[role][2][i][j]) for i in range(3) for j in range(3)))
             ca, cb = ra["cam"], rb["cam"]
             dev = max(dev, (ca.translation - cb.translation).length,
                       max(abs(ca[i][j] - cb[i][j]) for i in range(3) for j in range(3)), abs(ra["lens"] - rb["lens"]))
-        check(dev < 1e-3, "%s repeats %s frame for frame over %d frames, every climber and the camera (largest "
-              "difference %.5f)" % (b, a, n, dev))
+        check(dev < 1e-3, "%s repeats %s frame for frame over %d frames, every climber (his head's turn included) and "
+              "the camera (largest difference %.5f)" % (b, a, n, dev))
     print("[climb_check] %d failure(s)" % len(bad))
     return 1 if bad else 0
 

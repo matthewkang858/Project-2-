@@ -3,7 +3,8 @@ Dec 3, made a tool): per frame, the frame is rendered twice, as it is and with e
 emission (in memory only); the magenta pixels are each anvil's VISIBLE silhouette (its own hand, arm and legs in
 front of it, the other climbers and the steps included, unlike the probe's projected bound box). Per climber:
 
-    area   the visible silhouette in px2 at 540x960 (and its box w x h px)
+    area   the visible silhouette in px2 at 540x960 (and its box w x h px), eroded by --erode px at 540 (default 1:
+           the magenta emission's glow off its outline, as the reviewer measured it)
     tone   the anvil's mean luminance in the real render (0..1, Rec. 709)
     ring   the mean luminance of the pixels just around it (a 3-pixel ring at 540: what it stands out against)
     con    |tone - ring| (the contrast of its outline against what surrounds it)
@@ -11,7 +12,7 @@ front of it, the other climbers and the steps included, unlike the probe's proje
 and a 2x crop of the real render around the four anvils (out/test/<name>_<shot>_<frame>[_v<i>]_crop.png).
 
     $BPY -m tools.legday_climb_anvil --sky gold --shot cl11_climb --frames 487,499 [--res 270x480] [--samples 8]
-            [--set 'CLIMBERS=(...)'] [--cam "dict(pos=..., target=..., pos1=..., target1=..., frames=49,
+            [--erode 1] [--set 'CLIMBERS=(...)'] [--cam "dict(pos=..., target=..., pos1=..., target1=..., frames=49,
             lens=((24, 38.0), (37, 26.0)))"] ... [--name legday_climbanv]
 --set replaces module constants of films/legday_climb.py BEFORE the build; each --cam is a camera variant made the way
 _repeat_cam makes cl11's (linear over `frames`, the keyed lens), v0, v1, ...; without --cam the shot's own camera.
@@ -45,7 +46,7 @@ def _anvil_meshes(it):
     return [o for o in [it] + list(it.children_recursive) if o.type == "MESH"]
 
 
-def measure(ses, s, cast, f, path, mag, res):
+def measure(ses, s, cast, f, path, mag, res, erode=1):
     """Render frame f twice (as it is, the anvils magenta); return {climber: dict} and write the crop."""
     import bpy
     import numpy as np
@@ -73,6 +74,13 @@ def measure(ses, s, cast, f, path, mag, res):
     a = np.asarray(Image.open(path).convert("RGB")).astype(float) / 255.0
     b = np.asarray(Image.open(mpath).convert("RGB")).astype(int)
     mask = (b[..., 0] > 180) & (b[..., 2] > 180) & ((np.minimum(b[..., 0], b[..., 2]) - b[..., 1]) > 80)
+    for _ in range(int(round(erode * res[0] / 540.0))):        # the emission's glow off its outline
+        e = mask.copy()
+        e[1:, :] &= mask[:-1, :]
+        e[:-1, :] &= mask[1:, :]
+        e[:, 1:] &= mask[:, :-1]
+        e[:, :-1] &= mask[:, 1:]
+        mask = e
     lum = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
     scene = bpy.context.scene
     scene.frame_set(f)
@@ -129,6 +137,7 @@ def main(argv):
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--name", default="legday_climbanv")
+    ap.add_argument("--erode", type=int, default=1)
     ap.add_argument("--cam", action="append", default=[])
     ap.add_argument("--set", action="append", default=[])
     args = ap.parse_args(argv)
@@ -165,7 +174,7 @@ def main(argv):
         for f in frames:
             path = os.path.join(ROOT, "out", "test", "%s_%s_%d%s.png" % (args.name, args.shot, f, tag))
             t = time.time()
-            r = measure(ses, s, cast, f, path, mag, args.res)
+            r = measure(ses, s, cast, f, path, mag, args.res, args.erode)
             print("[climb_anvil] %s %d%s (%.0f s) %s" % (args.shot, f, tag, time.time() - t, spec or "own camera"))
             for k in sorted(r):
                 v = r[k]
