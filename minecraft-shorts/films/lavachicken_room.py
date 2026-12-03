@@ -5,9 +5,10 @@ rm16_name, rm17_sign), sky "under". One function per shot; the contract is in fi
 
 STATUS: SHOT by the room director (Dec 3, from the lead's stubs); FIX PASS after the review (Dec 3): rm16 re-staged
 (no whip pan), rm15's tilt made a push-tilt, the narrator's spot under the board moved off the glass streak, the
-limbs still on the ladder. Each shot's docstring has its NOW and MEASURED lines. Measured with
-tools/lavachicken_room_probe.py (per frame: the camera's angular speed, the farmer's eyes, his face's width and angle to
-the lens, the narrator, the board), tools.lavachicken_geo and tools.lavachicken_palette; stills
+limbs still on the ladder; FINAL PASS after the second review (Dec 3): rm16's lens-side fill ("rm_face": no black
+head shadow on his shirt) and its walk starting after the turn. Each shot's docstring has its NOW and MEASURED lines.
+Measured with tools/lavachicken_room_probe.py (per frame: the camera's angular speed, the farmer's eyes, his face's
+width and angle to the lens, the narrator, the board), tools.lavachicken_geo and tools.lavachicken_palette; stills
 out/test/lavachicken_rm_<shot>_<frame>(_zones).png (540x960, 16 spp); motion: every frame of the four shots at
 270x480 / 10 spp (out/preview/lavachicken/270x480_10spp) joined in out/test/lavachicken_room_motion.mp4 (24 fps, the
 four shots back to back, 238 frames).
@@ -18,10 +19,10 @@ THE SEQUENCE NOW
   rm15  on that axis 0.6 nearer: his face high in the frame (eyes y 31 %), the last bite's crumbs falling past his
         empty hand at the cut; his head comes off the drumstick's place to a contented look almost into the lens; on
         "On" a push-tilt along the same axis down to the teal shirt over his stomach (it fills the frame), held
-  rm16  knee height in the south-west: he stands beside the chest, his bearded face frontal to the lens, the board
-        soft behind his shoulder; on "gave" he turns to the ladder and walks out of the right edge (he climbs it off
-        screen); the camera drifts slowly (about 9 degrees, 'ease_out') onto the board, sharp ON "name", the narrator
-        in the slot at the left under the sign row
+  rm16  knee height in the south-west: he stands beside the chest, his bearded face frontal to the lens (the lantern
+        above him, a shadowless fill from the lens's side), the board soft behind his shoulder; on "gave" he turns
+        to the ladder and walks out of the right edge (he climbs it off screen); the camera drifts slowly (about 9
+        degrees, 'ease_out') onto the board, sharp ON "name", the narrator in the slot at the left under the sign row
   rm17  the insert: the board straight on, "Lava / Chicken" sharp, a slow push, the lava animating below it, the
         narrator left of the sign's post under the caption band; in the held second it turns toward slab 3 (sl18)
   Screen direction: the narrator is on the LEFT of the frame in rm16 and rm17 (the same spot, ME_UNDER_BOARD on slab 4).
@@ -32,15 +33,17 @@ THE PLACE (films/lavachicken_set.py THE ROOM): air x -22..-18, y -23..-20, z -4.
   ladder (-18, -23) in the south-east corner on the east wall (PLACES "ladder_foot" faces it: east), the open trapdoor
   above it; one hanging lantern (-20, -21, -2) (light group lc_room: LIGHTS "under" keeps it at 1.0).
   The farmer's key light is the lava's front face glowing between the sign posts (the module's front light): turned
-  toward the slot his face is lit orange; turned away, the lantern alone.
+  toward the slot his face is lit orange; turned away, the lantern alone (in rm16 plus this file's fill "rm_face":
+  the lantern alone threw his head's shadow pure black onto his shirt).
 THE EATING (rm13 | sl14 | rm15): lavachicken_common EAT and C.eat: the farmer on the chest stand turned EAT_TURN west
   (C.eat_pose), his head on EAT_LOOK, the drumstick in his right hand (farmer.hold("cooked_chicken", frame=f0)), the
   eating ON "face" (930; C.eat keys it on HIS instance: the hand rises, the bob, the hand EMPTY from 969) and the crumbs
   ONCE for the film (C.eat by the first caller: rm13).
 THE SIGN: this sequence REVEALS it (rm16's end, rm17). The lead writes "Lava / Chicken" on the blank board ON rm16's
   first frame (films/lavachicken.py SIGN_FROM): "He even gave Gary a new name". rm13 / rm15 look away from it.
-TAGS: farmer_rm (rm13, rm15: not consecutive, sl14 between), farmer_rm2 (rm16: rm15 is the shot before, and he must
-  already be at the ladder / climbing on its first frame), me_rm (rm16, rm17: placed again on rm17's first frame).
+TAGS: farmer_rm (rm13, rm15: not consecutive, sl14 between), farmer_rm2 (rm16: placed on its first frame beside the
+  chest, in another place than rm15's eating pose; no pre-roll since the fix pass), me_rm (rm16, rm17: placed again on
+  rm17's first frame).
   A new twin: rm3, rm4 ...
 """
 import math
@@ -79,8 +82,16 @@ RM16_LOOK0 = (-21.2, -22.3, F + 1.5)     # his look on the first frame: just ove
 RM16_LOOK = (-21.0, -21.9, F + 1.4)      # ... drifting a little (from the second frame: his head moves on frame 2)
 RM16_HEAD = 1
 RM16_LADDER_LOOK = (-17.5, -23.0, F + 1.5)  # on "gave" he turns to the ladder (body and head) ...
-RM16_WALK = 2               # ... and walks to its foot this many frames later, out of the right edge (1074); he climbs
-#                             it off screen (C.climb, the limbs still: _still_limbs)
+RM16_WALK = 4               # ... and walks to its foot this many frames later (1072: when the 4-frame turn has ended,
+#                             so players.walk adds no yaw keys of its own mid-turn), gone from the frame by 1079; he
+#                             climbs it off screen (C.climb, the limbs still: _still_limbs)
+RM16_FILL = dict(pos=(-19.6, -21.7, F + 1.5), size=(0.8, 0.8), watts=6.0, color=(1.0, 0.95, 0.88))
+#                             rm16 only: a film-local shadowless area fill (C.fill "rm_face") on the lens's side at
+#                             about his head's height, 1.7 blocks from his chest and facing it (out of frame, not seen
+#                             in the glass): the lantern above and west of him is his only light here, and his head
+#                             threw a pure-black shadow over his left shoulder and half the teal shirt (the CONTRACT's
+#                             SMITH_BOUNCE remedy; the review's test: 6 W lifts it to a dark teal shadow, 35 W flattens)
+RM16_FILL_AIM = 0.45        # it faces this far below his eyes on rm16's first frame (his chest)
 CLIMB_TO = -1.0             # rm16: his feet's height at the top of the climb (the trapdoor is at the barn floor, z 0)
 ME_UNDER_BOARD = ((-17.72, -17.78, F + 0.5), LC.TO_ROOM - 0.15)  # the narrator on slab 4's front under the board,
 #                                         left of the sign's post (straight behind it the post splits it in two:
@@ -117,11 +128,12 @@ def _still_limbs(p, f0, f1):
     (LivingEntity.calculateEntityAnimation(includeHeight) is false for players), so a straight climb hangs the limbs
     still; C.climb (a players.walk with a vertical leg) keys the walk cycle on the way up. This keys the legs and arms'
     swing channel (rot 0) back to rest over 3 frames from f0 and holds it to f1."""
+    f1 = max(int(f1), int(f0) + 3)
     for part in (p.leg_l, p.leg_r):
-        CH._segment(part, CH._ROT, 0, [(f0, None), (f0 + 3, 0.0), (f1, 0.0)])
+        CH._segment(part, CH._ROT, 0, [(f0, None), (f0 + 3, 0.0)] + ([(f1, 0.0)] if f1 > f0 + 3 else []))
     for side, arm in (("l", p.arm_l), ("r", p.arm_r)):
         rest = p._arm_base(side, f0)
-        CH._segment(arm, CH._ROT, 0, [(f0, None), (f0 + 3, rest), (f1, rest)])
+        CH._segment(arm, CH._ROT, 0, [(f0, None), (f0 + 3, rest)] + ([(f1, rest)] if f1 > f0 + 3 else []))
 
 
 def rm13_face(st, s, C, nar):
@@ -295,33 +307,65 @@ def rm16_name(st, s, C, nar):
       the room's south-west: start, the farmer at the ladder, back to us, the lantern above; end, the board x 38 / y 33
       with its words, the glass and lava under it, the chest a sliver at the bottom. The ladder is two cells behind the
       chest (the set moved it there so both fit one place).
-    NOW (the room director): HIS FACE (the client: the farmer must read as Steve at once wherever he matters, rm16
-      included): farmer_rm2 is placed 6 frames before the shot at the ladder's foot with his BACK to the rungs
-      (RM16_YAW: facing the room, west and 20 degrees north), looking down at the floor before his feet; from 2 frames
-      before the shot his head lifts over the room (RM16_LOOK, 10 frames: moving on frame 1) and he climbs the ladder
-      BACKWARD from 1063 (C.climb, the game's 2.35 blocks a second; a player walks backward into a ladder and goes up
-      it facing the room), his head tracking that point as he rises. THE CAMERA: 40 mm f/2.8 at knee height from the
-      room's south-west, RM16_POS -> RM16_POS1 (a 0.67-block truck east along the south wall, so the board is less
-      oblique at the end), aimed from him (right of the middle) to the board over the chest (left of the middle): a
-      42-degree pan, eased 'smooth' from RM16_PAN_FROM (1066) and ending ON "name" 1083 (C.window), still after it; the
-      rack from his head to the board lands ON "name" (focus_land, 0.5 s). Why not the stub's pan from frame 1 to
-      "name" + 6: at 1083 that pan still turned about 1.8 degrees a frame and the 0.5-frame shutter smeared the words
-      (the stub's own still); and a pan from frame 1 blurs his face from the second frame. The narrator (me_rm) on slab
-      4 at ME_UNDER_BOARD (x -17.72: left of the sign's post, as in rm17), still: the cut to rm17 keeps it in place.
-      hero: the sign's words (C.part("sign")).
-    MEASURED (Dec 3, tools/lavachicken_room_probe rm16 every frame, renders out/test/lavachicken_rm_rm16_name_1060_zones
-      .png, _1066.png, _1083_zones.png, _1086_zones.png, motion 1059-1096): 1059 his eyes x
-      60 / y 40, face 130 px (24 % of the width), 19 degrees off the lens (looking down: both eyes, the beard, lit by
-      the lantern), 34 degrees on 1063, 43 from 1066 (three-quarter); the camera still to 1065 (pan <= 0.02 degrees a
-      frame), 0.46 on 1066, 1.34 on 1067: his face sharp 1059-1066 (8 frames), then smeared by the pan and out of the
-      right edge by 1071 (his head through the ceiling by 1075); the pan peaks at 3.9 degrees a frame (1073: a quick
-      swing across the stone wall), the board enters at 1075, 0.32 degrees a frame on 1082, 0.00 ON "name" 1083: the
-      board at x 45 / y 34 %, 153 px, 0.00 blocks off the focus, the words readable ("Lava / Chicken"); 1083-1096 still
-      (<= 0.02), the handheld and the lava's animation alive; the narrator at x 16 / y 56 %, the chest's lid an orange
-      sliver at the bottom right. palette_check rm16@1090: stone G/R 0.94, planks s 0.62, hero sign x 44-49 % / y
-      32-35 %, 100 % inside the safe area. KNOWN: the face is on screen for about a third of a second (the climb and a
-      landing on "name" in 1.58 s leave no more; the face was seen for 3 s in rm15 just before); the out-of-focus
-      hanging lantern is a dark shape in the top-left corner of the end frame (under the Reels' top icons).
+    NOW (the room director, FIX PASS after the review): HIS FACE FIRST, THE BOARD BEHIND HIM, NO WHIP PAN. farmer_rm2
+      (no pre-roll now: placed on 1059) stands beside the chest, on its west side (RM16_START: where rm15 left him
+      eating; rm15's last frames show only his shirt), his body RM16_YAW 0.25 off facing the lens, his head on
+      RM16_LOOK0 just over the lens (frontal: both eyes, the beard), drifting to RM16_LOOK over 1060-1067; the board
+      soft behind his left shoulder (its edge at his shoulders, never across his eyes: risk 13). ON "gave" 1068 he
+      turns to the ladder (body and head, 4 frames) and from 1072 (RM16_WALK 4, the final pass) walks to its foot
+      (players.walk, 4.3 blocks a second), gone from the frame by 1079; he climbs out off screen (C.climb from his
+      arrival, about 1094, with _still_limbs:
+      the game swings a player's limbs from horizontal movement only, so on a ladder they hang still; C.climb keys
+      the walk cycle). THE CAMERA: 40 mm f/2.8 at knee height in the room's south-west, RM16_POS -> RM16_POS1 (a
+      0.36-block drift east), aimed from just right of him (RM16_TARGET) onto the board over the chest
+      (RM16_TARGET1): about 9 degrees over the whole shot, 'ease_out' (at speed on frame 1, nearly still ON "name");
+      the rack from his head lands on the board ON "name" (focus_land, 0.5 s). The narrator (me_rm) on slab 4 at
+      ME_UNDER_BOARD (left of the sign's post, as in rm17), still: the cut to rm17 keeps it in place. hero: the
+      sign's words (C.part("sign")).
+      Why (the review, two lenses, confirmed on my own probe): the first take kept his face for 8 frames, then panned
+      42 degrees in 17 frames (3.9 degrees a frame at 1073, about 94 a second: "gave Gary" over a smeared stone
+      wall), and he climbed the ladder backward. The ladder and the board are 3.6 blocks apart on the same wall: no
+      in-room camera shows the climb, his face and a still board ON "name" in 1.58 s. This is the review's tested
+      re-staging (scratch v16b) on the same camera place and lens; the story's "turns away to the ladder" is kept,
+      the climb itself is off screen.
+    MEASURED (FIX PASS, Dec 3, tools/lavachicken_room_probe rm16 every frame; renders out/test/lavachicken_rm_rm16_name
+      _1060_zones.png, _1068.png (the turn on "gave"), _1074.png (leaving), _1083_zones.png, _1090_zones.png; previews
+      1059-1096 in the motion mp4): the camera turns 0.37 degrees a frame on 1059, 0.20 on "Gary" 1073, 0.13 ON "name"
+      1083 (about 1 px of smear), 0.08 by 1089, 0.00 on 1096 (every other move of the sequence is under 0.75). His
+      face 1059-1069: eyes x 61-67 / y 34-37 %, 139-145 px (26 % of the width), 3-10 degrees off the lens (frontal,
+      the bearded Steve at once, lit by the lantern), sharp; 32 degrees on 1070 (turning), 68 on 1072, out of the right
+      edge by 1075 (RM16_WALK 2; the final pass: gone by 1079, below). The board: x 31 / y 41 %, 132 px, 2.14
+      blocks off the focus (soft, unreadable at f/2.8) on 1059;
+      ON "name" 1083 x 43 / y 35 %, 141 px, 0.00 blocks off the focus, "Lava / Chicken" readable; 1083-1096 nearly
+      still, the handheld and the lava's animation alive. The narrator at x 11 / y 61 % on 1059 (at the left edge,
+      soft), x 23 / y 56 % ON "name", both eyes clear of the glass streak (it touches only its head's top-left corner;
+      the review's crop had it across the left eye at the old spot). The lantern reads lit at the top. palette_check
+      rm16@1083: stone G/R 0.95, planks s 0.62, hero sign x 40-48 % / y 34-36 %, 100 % inside the safe area.
+    THE SECOND REVIEW (Dec 3), both confirmed on my own stills and previews:
+      (1) major: the lantern above and west of him was his only light, so his head threw a PURE-BLACK shadow over his
+          left shoulder and half the teal shirt in every face frame 1059-1070 (wedge x 62-80 / y 42-47 % mean rgb
+          (2, 3, 3) on the 1060 still): at phone size a black scarf, or the beard spilling onto his chest, and a light
+          jump from rm15's evenly lit shirt;
+      (2) minor: the walk started at 1070, inside the 4-frame turn, and players.walk's own yaw keys replaced the turn's
+          tail: body yaw +16, +16, +8, +16, +8 degrees a frame (a double pump as his face turned away).
+    NOW (the final pass): (1) RM16_FILL, a film-local shadowless 0.8 x 0.8 area fill (C.fill "rm_face", this shot
+      only, the CONTRACT's SMITH_BOUNCE remedy) at (-19.6, -21.7, F + 1.5): on the lens's side at his head's height,
+      1.7 blocks from his chest and facing it (RM16_FILL_AIM below his eyes on 1059), out of frame and not in the
+      glass (visible_camera / visible_glossy off), 6 W warm white (the review's test: 35 W flattened the face and lit
+      the room); (2) RM16_WALK 4: the walk starts on 1072, when the turn has ended (the review's tested numbers: body
+      9.5, 22.9, 22.9, 9.5 degrees a frame, a clean ease); the turn itself is unchanged.
+    MEASURED (the final pass; tools/lavachicken_room_probe rm16 every frame; stills out/test/lavachicken_rm_rm16_name
+      _1060(_zones).png, _1068, _1074, _1083, _1090 at 540x960 / 16 spp; previews 1059-1096 in the motion mp4): the
+      wedge is a dark teal shadow, rgb (20, 74, 68) against the lit shirt's (21, 122, 111); his face (161, 108, 86);
+      the whole 1060 frame (100, 91, 77) (was (96, 85, 70)); the 1083 board and frame as before (palette: stone G/R
+      0.95, planks s 0.62). The beard reads as a short dark-brown beard on the teal shirt. His face 1059-1069 as
+      before (eyes x 61-67 / y 34-37 %, 139-145 px, 3-8 degrees off the lens); 32 degrees on 1070, 61 on 1071, 73 on
+      1072 (the ease; in the previews the turn reads as one smooth ease, he stands in profile on 1071-1072 and steps
+      off on 1073); eyes at x 97 % on 1076, a motion-blurred sliver at the right edge on 1078, gone from 1079, four
+      frames before "name"; he reaches the ladder's foot about 1094 (off screen). The camera, the rack and the board
+      are unchanged (0.13 degrees a frame ON "name", 0.00 blocks off the focus). palette_check rm16@1060: stone G/R
+      0.94, planks s 0.60, shirt hue 176, trousers min 26, hero sign x 31-37 / y 39-41 %, 100 % inside; @1083 ok as
+      above.
     """
     f0, f1 = s.frame_start, s.frame_end
     name, gave = C.at(s, "name"), C.at(s, "gave")
@@ -336,6 +380,10 @@ def rm16_name(st, s, C, nar):
     C.climb(me, arrive, CLIMB_TO)                                    # ... and climbs out, off screen
     _still_limbs(me, arrive, f1)
     st.use(s, me)
+    if RM16_FILL:                                                    # the lens-side fill: no black head shadow
+        eye = me.eye_point(f0)
+        chest = (eye[0], eye[1], eye[2] - RM16_FILL_AIM)
+        C.fill("rm_face", [s], normal=tuple(c - p for c, p in zip(chest, RM16_FILL["pos"])), **RM16_FILL)
     C.home(s, "rm", who=("me",), me=ME_UNDER_BOARD)                 # the narrator under the board, in the slot
     C.slot(s)
     # a slow drift from him (the board soft behind his shoulder) onto the board as he leaves: 'ease_out', at speed on
@@ -376,9 +424,14 @@ def rm17_sign(st, s, C, nar):
     MEASURED (Dec 3, tools/lavachicken_room_probe rm17, tools.lavachicken_geo, renders out/test/lavachicken_rm_rm17_sign
       _1106_zones.png, motion 1097-1140): the board's middle x 50 / y 47 % all through, 361 px wide on 1097, 410 px on
       1140 (the push); its words x 37-63 % / y 42-49 %, sharp (0.00 blocks off the focus), readable on every frame; the
-      narrator x 38 / y 78 % (below the caption band, clear of the post), 11 degrees off the lens until it turns
-      (1120-1126, 46 degrees after). palette_check rm17@1106: stone G/R 0.95, hero sign x 37-63 % / y 43-49 %, 100 %
+      narrator turns 1120-1126. palette_check rm17@1106: stone G/R 0.95, hero sign x 37-63 % / y 43-49 %, 100 %
       inside the safe area.
+    FIX PASS (Dec 3: ME_UNDER_BOARD moved to slab 4's front, x -17.72 / y -17.78, for rm16's glass streak; probe and
+      render out/test/lavachicken_rm_rm17_sign_1106_zones.png, previews 1097-1140): the narrator's eyes x 37 -> 34 %
+      / y 81 -> 85 % (the push brings it down; between the caption band and the bottom 14 %, a little larger than
+      before), both eyes clear, the glass rim's highlight only on its head's top; left of the sign's post with a gap
+      (the post ends at the glass top, above its head's right corner), also after its turn. palette_check
+      rm17@1106 unchanged (stone G/R 0.95, hero sign x 37-63 % / y 43-49 %, 100 %).
     """
     f0, f1 = s.frame_start, s.frame_end
     kid = C.home(s, "rm", who=("me",), me=ME_UNDER_BOARD)["me"]      # as rm16 left it

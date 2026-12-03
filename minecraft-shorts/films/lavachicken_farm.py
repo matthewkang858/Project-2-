@@ -6,22 +6,26 @@ st.hero, C.slot).
 
 STATUS: SHOT by the farm director (Dec 3), from the lead's stubs; FIX PASS after the review (Dec 3: fa02_farmer's face
 fill, his seeds in the game's item pose and no body turn; Mom's glance at the lens in fa04; fa05 reframed over cover
-blocks of this file). Each shot's docstring keeps the story's picture, the
-words and frames, the MUSTs, the shared things and the stub's history, and ends with NOW (what it does) and MEASURED
+blocks of this file); FINAL PASS after the second review (Dec 3: fa05's hopper fill "fa_hop", two chicks turn in
+fa03's end hold, Mom's head at the game's turn speed, the farmer's idle arm bob). Each shot's docstring keeps the
+story's picture, the words and frames, the MUSTs, the shared things and the stub's history, and ends with NOW (what it
+does) and MEASURED
 (geometry from tools/lavachicken_farm_probe, stills at 540x960 / 16 spp with zones, tools/lavachicken_palette, the
 motion preview out/test/lavachicken_farm_motion.mp4). The sequence now:
   fa01  the set's hook push west through the ripe ears, rising half a block: the barn's door clears the ears by "farm"
   fa02_barn   the ears sharp on "Wheat", a small truck west and up, the rack lands on the open door ON "barn"
   fa02_farmer the bearded farmer walks straight at a 65 mm lens down the strip (pre-rolled), the seeds held in the
         game's item pose, his face lit by a fill of this file; stops, turns his head to the barn door on "morning"
-        and holds it, body square to the lens
-  fa03  the crane at 28 mm (the lead's), the window's tunnel lit by a fill of this file (no more black band)
-  fa04  the coop with a slow push; Mom in profile on "Mom", then looks at the lens (the white hen glances first) and
-        back to profile before "laying"; the egg (seed 55) pops pale and square to the lens in front of her white
-        flank on "eggs", a coop fill and a rack to it
+        and holds it, body square to the lens, his arms in the game's idle bob
+  fa03  the crane at 28 mm (the lead's), the window's tunnel lit by a fill of this file (no more black band); Gary
+        and the narrator turn on the spot in the slot as the crane lands
+  fa04  the coop with a slow push; Mom in profile on "Mom", then looks at the lens at the game's head speed (the white
+        hen glances first) and back to profile before "eggs"; the egg (seed 55) pops pale and square to the lens in
+        front of her white flank on "eggs", a coop fill and a rack to it
   fa05  the tube: a 35 mm tilt from the barn's west wall down the hopper column, landing ON "machine" with the lowest
         hopper and the lava through its gaps mid-frame, over the section's stone (cover blocks of this file in
-        cooker_west's two cells behind and under the dispenser: its back is never seen)
+        cooker_west's two cells behind and under the dispenser: its back is never seen); the hoppers lit grey by a
+        fill of this file
 TOOLS: tools/lavachicken_farm_probe.py (geo per shot with overrides of this file's constants, the egg's track and a
   seed search, strips of frames, the band means of the crane).
 
@@ -39,13 +43,15 @@ THE SKY "dawn" = the series' golden sun at azimuth 62, elevation 27 (compass bea
 LIGHT: C.lights(s, "farm") outside (the barn's lantern near the door), C.lights(s, "barn") inside and for the tube;
   FILLS "tube" (C.fill("tube", [s])) for fa05; the crane's "section" fill is the lead's (keyed by build()). This
   file's own fills (shadowless, hidden outside their shot): "fa_face" (fa02_farmer, his face from the lens's side),
-  "fa_tunnel" (fa03, the window's tunnel, both skies) and "fa_coop" (fa04, the bowls from the lens's side: the egg in
-  Mom's shade). This file's own set blocks: "fa05_cover_*" (fa05 only: see FA05_COVER).
+  "fa_tunnel" (fa03, the window's tunnel, both skies), "fa_coop" (fa04, the bowls from the lens's side: the egg in
+  Mom's shade) and "fa_hop" (fa05, the hopper column from just west of the section). This file's own set blocks:
+  "fa05_cover_*" (fa05 only: see FA05_COVER).
 TAGS: farmer_fa (fa02_farmer), mom_fa / brown_hen_fa / white_hen_fa (fa04, fa05), me_fa / gary_fa / y1_fa / y2_fa (the
   chicks in the slot seen at the end of the crane, fa03). A new twin: fa2, fa3 ...
 """
 import math
 
+from engine import characters as CH
 from films import lavachicken_common as LC
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -78,6 +84,8 @@ FA02_FACE = dict(pos=(-23.0, -13.4, 2.2), size=(1.0, 1.0), normal=(4.9, -0.75, -
 #                                   a film-local shadowless area fill (C.fill "fa_face", this shot only) on the lens's
 #                                   side, out of frame: the sun is behind him (NNE), his face had sky light only and the
 #                                   beard merged with the hair; 150-200 W (600 W washes the face out, the shirt goes cyan)
+FA02_BOB = 110                    # the game's idle arm bob (_bob: both arms' sideways channel) from this frame to the
+#                                   cut: a standing player's arms are never dead still (AnimationUtils.bobArms)
 FA03_CAM = "set:b03"
 FA03_LENS = 28.0         # not the set's 24 mm: the grass edge leaves the top of a 28 mm frame 0.53 above the end (24 mm:
 #                          0.1), and the window tunnel's west face (black under dawn, dim under 'under') is out of it
@@ -90,6 +98,8 @@ FA03_TUNNEL = dict(pos=(-20.0, -25.0, -2.8), watts=60.0, color=(1.0, 0.95, 0.88)
 #                          fifth of the mid-descent frames, then a band across the caption zone at the end). A shadowless
 #                          point light inside it (C.fill "fa_tunnel", on for the whole shot in both skies: no step at
 #                          the switch) lights them like the room beyond; the section face (normal -Y) is behind it
+FA03_CHICKS = (("gary", 1), ("me", 2))   # animals idle seeds from "Technically" - 10 to the cut: a chick has no
+#                          head and turns on the spot (Gary 164-174, the narrator 176-182): the end hold is never dead still
 # beat 4: the set's b04 (over the coop's east fence, 30 degrees down at Mom in profile) with a slow push along its axis
 FA04_CAM = dict(pos=(-20.25, -19.0, 2.15), target=(-21.45, -17.55, 0.05), pos1=(-20.37, -18.86, 1.95),
                 target1=(-21.45, -17.55, 0.05), lens=32.0, fstop=2.4)
@@ -101,8 +111,11 @@ FA04_IDLE = (None, 3, 10)         # animals idle seeds: Mom (None: no idle: her 
 #                                   glance and back with her return)
 FA04_LENS = (-20.3, -18.93, 2.05)  # where Mom looks (the lens, mid-push): LookAtPlayerGoal, the camera as the player
 FA04_GLANCE = (("lives", 2), ("job", 0))   # Mom's head to the lens from "lives" + 2 and back to profile on "job"
-#                                   (ease 8 each: out 205-213, on the lens to 234, in profile again by 242, before
-#                                   "laying" 244); the white hen's glance goes out before hers and back during it
+#                                   (ease FA04_GLANCE_EASE each: out 205-218, on the lens to 234, in profile again by
+#                                   247, before "eggs" 250); the white hen's glance goes out before hers and back during it
+FA04_GLANCE_EASE = 13             # frames per head turn: 75 degrees with a smoothstep peak of 8.7 degrees a frame, the
+#                                   game's LookControl limit (getHeadRotSpeed 10 degrees a tick = 8.3 a frame; ease 8
+#                                   peaked at 13.3, faster than the white hen's idle beside her)
 FA04_FILL = dict(pos=(-20.95, -18.3, 0.85), watts=110.0, color=(1.0, 0.97, 0.92))
 #                                   a film-local shadowless fill on the bowls from the lens's side (C.fill "fa_coop", this
 #                                   shot only): the egg pops on Mom's south side, in her own shade, and read brown-olive
@@ -126,6 +139,12 @@ FA05_COVER = ((-23, -18, -4), (-23, -18, -5))
 #                                   hoppers); once that lands these cells are no longer cut and _cover builds nothing
 FA05_COVER_NUDGE = 0.01           # the cover's faces 0.01 west and down of the cutaway's own (invisible to the camera
 #                                   but casting shadow in the same planes): flush, they rendered BLACK
+FA05_HOP = dict(pos=(-23.4, -17.5, -1.8), size=(0.8, 2.2), normal=(1.0, 0.0, 0.0), watts=25.0,
+                color=(1.0, 0.97, 0.92))
+#                                   a film-local shadowless area fill (C.fill "fa_hop", this shot only) just west of the
+#                                   section, facing east onto the hopper column: under "tube" alone the hoppers rendered
+#                                   near-black (mean grey 35 against the dirt's 101) and the lowest read as a black box
+#                                   with two orange 'eyes'. Not inside the slot cell (it lit only the slot's walls)
 
 
 def _cover(st, s, C):
@@ -167,6 +186,22 @@ def _cover(st, s, C):
         st.key(ob, "hide_render", s.frame_start, False)
         st.key(ob, "hide_render", s.frame_end + 1, True)
     return obs
+
+
+def _bob(p, f0, f1, seed=0):
+    """The game's idle arm bob (AnimationUtils.bobModelPart: zRot +-(cos(age * 0.09) * 0.05 + 0.05)) on both arms'
+    sideways channel only (rot 1), which nothing else of this sequence keys (the walk and the item pose key rot 0):
+    the arms are never dead still, as in the game. As films/lavachicken_room.py _bob (engine/characters.py idle())."""
+    phase = (seed * 7.31) % 40.0
+    for arm, sgn in ((p.arm_r, 1.0), (p.arm_l, -1.0)):
+        base = CH._val(arm, CH._ROT, 1, f0)
+        keys = [(f0, None)]
+        for f in range(f0 + 4, f1 - 3, 4):
+            ticks = (f - f0) * 20.0 / LC.FPS + phase
+            env = min(1.0, (f - f0) / 8.0, (f1 - f) / 8.0)
+            keys.append((f, base + sgn * 0.05 * (math.cos(ticks * 0.09) + 1.0) * env))
+        keys.append((f1, base))
+        CH._segment(arm, CH._ROT, 1, keys, "BEZIER")
 
 
 def fa01_born(st, s, C, nar):
@@ -328,6 +363,14 @@ def fa02_farmer(st, s, C, nar):
       / (86, 63, 47): skin, eyes and the beard's rows separate at phone size. The body yaw is -89.2 degrees on every
       frame 80-132. tools/lavachicken_palette fa02_farmer@100: stone G/R 0.96, planks s 0.49, shirt hue 176,
       trousers min 52, hero farmer x 41-62 / y 29-40 %, 100 % inside: every check ok.
+    THE SECOND REVIEW (Dec 3, confirmed in the built scene): from 114 to the cut his arms stood dead still (arm_r
+      rot -0.314 / 0.050, arm_l 0.000 / -0.050 on every frame), unlike the game (a standing player's arms always
+      bob: AnimationUtils.bobArms) and unlike this farmer in the room and slot shots.
+    NOW (the final pass): _bob (films/lavachicken_room.py's, copied: the game's idle bob on both arms' sideways
+      channel, rot 1, which neither the walk nor the item pose keys) from FA02_BOB 110 to the cut.
+    MEASURED (keys dumped from the built scene): arm_r rot 1 0.050 on 110, 0.099 on 114, 0.141 on 118, 0.101 on
+      126, 0.050 on 132 (arm_l mirrors it); arm_r rot 0 stays on the item pose (-0.314) from 112 on; nothing before
+      110 changes (56: -0.314 / 0.050, 90: -0.165 / 0.050). Preview frames 110-132 re-rendered (the mp4).
     """
     f0, f1 = s.frame_start, s.frame_end
     me = C.actor("farmer", "fa")
@@ -341,6 +384,8 @@ def fa02_farmer(st, s, C, nar):
     me.look_at(C.at(s, "morning") - FA02_LOOK, FA02_DOOR, ease=8)
     if FA02_TURN is not None:
         me.face(FA02_TURN, FA02_DOOR, ease=8)
+    if FA02_BOB is not None:
+        _bob(me, FA02_BOB, f1)
     st.use(s, me)
     C.cam(s, None, focus=me.head, handheld=0.004, **FA02_FARMER_CAM)
     if FA02_FACE:
@@ -443,11 +488,24 @@ def fa03_under(st, s, C, nar):
       137-149, the grass line 149-153, the section and the room 153-165, the switch on 168 not visible at preview
       size, settled from 172 with the handheld; Gary (tan) at slab 1, three yellow chicks. The 'section' fill and
       the move are the lead's and unchanged.
+    THE SECOND REVIEW (Dec 3, confirmed): from 173 to the cut the picture was a frozen frame for 0.9 s (the camera
+      landed, the handheld 0.0001-0.0005 a frame at 28 mm; only the lava flickers) while it carries "Technically"
+      and the pause where the joke lands; the chicks were placed by C.home and keyed nothing.
+    NOW (the final pass): FA03_CHICKS: animals idle for Gary (seed 1) and the narrator (seed 2) from 158 (ten frames
+      before the switch) to the cut, after C.home: a chick has no head and turns its whole body on the spot (the
+      game's look-around, at its turn speed). The chicks stay on their HOME spots; the camera, the 'section' fill and
+      the tunnel fill are unchanged.
+    MEASURED (keys dumped from the built scene): Gary (slab 1) turns from 17 to -28 degrees over 165-174, the
+      narrator (slab 4) from -14 to -38 over 177-181; y1 / y2 unchanged. out/test/lavachicken_fa_fa03_chicks_176_184.png
+      (540x960 / 16 spp, the slot cropped): on 176 Gary already turned, on 184 the narrator turned from three
+      quarters to near profile. Preview frames 165-194 re-rendered (the mp4).
     """
     f0, f1 = s.frame_start, s.frame_end
     change = C.T[s.name].change
     C.home(s, "fa")
     C.slot(s)
+    for role, seed in FA03_CHICKS or ():                    # after C.home: the chicks turn on their HOME spots
+        C.actor(role, "fa").idle(change - 10, f1, seed=seed)
     C.cam(s, FA03_CAM, lens=FA03_LENS, ease=C.window(s, f0, change + FA03_LAND, "ease_out"), handheld=0.004)
     if FA03_TUNNEL:
         C.fill("fa_tunnel", [s], **FA03_TUNNEL)
@@ -519,8 +577,8 @@ def fa04_mom(st, s, C, nar):
       (Animal.eye_point follows the body only). Also wrong: "the brown hen's head moves from frame 1" (seed 3 first
       turns at 212, and her head is off the frame's left edge: eyes x -2 to -6 %).
     NOW (the fix pass): Mom looks at the lens: the game's LookAtPlayerGoal with the camera as the player
-      (FA04_GLANCE, FA04_LENS: look_at from "lives" + 2 = 205 with ease 8, on the lens 213-234, back to profile
-      (look_at None) from "job" 234, in profile again by 242, before "laying" 244 and the egg on "eggs" 250). Her
+      (FA04_GLANCE, FA04_LENS: look_at from "lives" + 2 = 205, on the lens to 234, back to profile (look_at None)
+      from "job" 234, before the egg on "eggs" 250; the eases: see THE SECOND REVIEW). Her
       head turns to the clamp (75 degrees of yaw, 40 of pitch: Animal.look_at): both eyes, the beak and the wattle
       to the lens on "upstairs / Her whole". The white hen's idle seed 10 (was 8, whose glance went out 200-204 and
       back 236-240, with Mom's): out 198-202 (30 degrees), back 227-231: the white hen glances first, Mom follows,
@@ -533,6 +591,15 @@ def fa04_mom(st, s, C, nar):
       hen turns from 198). 220: Mom's face to the lens, eyes, beak and wattle, sharp; geo: head x 52-79 / y 28-44 %,
       2.5 blocks, focus off 0.12. tools/lavachicken_palette fa04@220: planks s 0.57, hero mom x 52-76 / y 29-43 %,
       100 % inside: ok.
+    THE SECOND REVIEW (Dec 3, confirmed): with ease 8 Mom's head turned at up to 13.3 degrees a frame (a smoothstep
+      over 75 degrees in 8 frames), 1.6 times the game's limit (LookControl: getHeadRotSpeed 10 degrees a tick = 8.3
+      a frame), visibly faster than the white hen's idle beside her (8.35 a frame).
+    NOW (the final pass): FA04_GLANCE_EASE 13 on both look_at calls: out 205-218, on the lens 218-234, back 234-247.
+    MEASURED (keys dumped from the built scene): head yaw / pitch 0 / 0 to 205, -16.2 / -8.6 on 209, -50.8 / -27.1
+      on 213, -75 / -40 from 218 to 234, back through -42.0 / -22.4 on 240 to 0 / 0 on 247, three frames before the
+      egg; the largest step 8.8 degrees a frame (212-213). The white hen (seed 10): out 198-202, back 227-231, so
+      the two hens' heads still never turn together. The egg (seed 55) is untouched by the head keys: visible
+      250-258 as measured above. Preview frames 205-247 re-rendered (the mp4); 220 still as above (Mom on the lens).
     """
     f0, f1 = s.frame_start, s.frame_end
     mom = C.actor("mom", "fa")
@@ -545,8 +612,8 @@ def fa04_mom(st, s, C, nar):
     eggs = C.at(s, "eggs")
     if FA04_GLANCE:                                         # Mom looks at the lens (the player) and back
         (w0, d0), (w1, d1) = FA04_GLANCE
-        mom.look_at(C.at(s, w0) + d0, FA04_LENS, ease=8)
-        mom.look_at(C.at(s, w1) + d1, None, ease=8)
+        mom.look_at(C.at(s, w0) + d0, FA04_LENS, ease=FA04_GLANCE_EASE)
+        mom.look_at(C.at(s, w1) + d1, None, ease=FA04_GLANCE_EASE)
     brown.idle(f0, f1, seed=FA04_IDLE[1])
     white.idle(f0, f1, seed=FA04_IDLE[2])
     if FA04_IDLE[0] is not None:
@@ -623,15 +690,30 @@ def fa05_tube(st, s, C, nar):
       from the same place, a tilt from z -0.6 to z -2.35 (ease_out in a C.window from the first frame to "machine"
       296, landing ON the word), then held with the handheld (0.003) to the cut. FILLS "tube"; C.slot(s) (the lava);
       Mom placed in her bowl (behind the barn's west wall). Hero: the tube (C.part).
-    MEASURED NOW (540x960 / 16 spp: out/test/lavachicken_fa_fa05_tube_268.png, _284.png, _297.png, _zones; preview
-      strip lavachicken_fa_prev_fa05.png, the mp4; probe geo of the hopper cells' west edges): 267-268 the barn's
-      west wall at the top, the floor's notch with Mom's hopper at y 35-55 %, the column below it, the lava already
-      glowing through the lowest hopper near the bottom; "tube" 284: Mom's hopper y 16-33 %, the middle one 33-49 %,
-      the lowest 49-65 % with the lava through its gaps; "machine" 296-303 held: Mom's hopper y 10-28 %, the middle
-      28-45 %, the lowest 45-60 % (its middle at y 51 %), the lava glow at y 50-56 %, the stone section (and the
+    MEASURED (the fix pass; 540x960 / 16 spp: out/test/lavachicken_fa_fa05_tube_268.png, _284.png, _297.png, _zones;
+      preview strip lavachicken_fa_prev_fa05.png, the mp4; probe geo of the hopper cells' west edges): 267-268 the
+      barn's west wall at the top, the floor's notch with Mom's hopper at y 35-55 %, the column below it, the lava
+      already glowing through the lowest hopper near the bottom; "tube" 284: Mom's hopper y 16-33 %, the middle one
+      33-49 %, the lowest 49-65 % with the lava through its gaps; "machine" 296-303 held: Mom's hopper y 10-28 %, the
+      middle 28-45 %, the lowest 45-60 % (its middle at y 51 %), the lava glow at y 50-56 %, the stone section (and the
       cover) from y 62 % down through the caption band. tools/lavachicken_palette fa05@297: stone G/R 0.98, planks s
       0.56, hero tube x 35-65 / y 11-58 %, 86 % inside: every check ok. The cut to nu05_pop (304, the nursery's own
       preview): the lava glow mid-frame on both sides.
+    THE SECOND REVIEW (Dec 3, confirmed): the hoppers, the shot's hero, rendered near-black (the column x 37-63 %
+      / y 9-62 % at mean grey 35 on 297 against the dirt's 101; the hopper texture averages 66): at phone size the
+      lowest hopper read as a black box with two orange 'eyes' (the lava through its gaps) on "machine".
+    NOW (the final pass): FA05_HOP, a film-local shadowless 0.8 x 2.2 area fill (C.fill "fa_hop", this shot only) at
+      x -23.4, just west of the section, facing east onto the column, 25 W warm white (the reviewer's tested light;
+      a fill inside the slot cell lit only the slot's walls). Tried: x -23.75 at 38 W (out/test/
+      lavachicken_fa_hopvar_cmp.png: 284 and 297, each 25 W | 38 W): the column a little brighter (58 against 49 on
+      297) but the whole frame flatter (102 against 93) and the same soft brightening of the dirt at the slot's
+      edges: kept 25 W at x -23.4.
+    MEASURED (the final pass; 540x960 / 16 spp, re-rendered: out/test/lavachicken_fa_fa05_tube_268.png, _284.png,
+      _297.png, _297_zones; mean grey at 360x640): the column 49 on 297 (the three hoppers 46 / 50 / 56) and 56 on
+      284 (was 35 and 39): the funnels, rims and spouts read as grey metal, the lowest hopper as a hopper with the
+      lava glowing through its gaps; the dirt 111-125, a soft brighter strip (135-140) within a few pixels of the
+      slot's edges; the frame 93 (was 85). tools/lavachicken_palette fa05@297: stone G/R 0.98, planks s 0.56, hero
+      tube x 35-65 / y 11-58 %, 86 % inside: every check ok. Preview 267-303 re-rendered (the mp4).
     """
     f0 = s.frame_start
     mom = C.actor("mom", "fa")                              # (in fa04, the shot before: placed on f0, no pre-roll)
@@ -642,4 +724,6 @@ def fa05_tube(st, s, C, nar):
     C.cam(s, None, handheld=0.003, ease=C.window(s, f0, C.at(s, FA05_END), "ease_out"), **FA05_CAM)
     st.hero(s, "tube", *C.part("tube"))
     C.fill("tube", [s])
+    if FA05_HOP:
+        C.fill("fa_hop", [s], **FA05_HOP)
     C.lights(s, "barn")

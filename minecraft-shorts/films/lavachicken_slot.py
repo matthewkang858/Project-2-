@@ -18,6 +18,13 @@ the frame, his face no longer sliced by the edge), the seeds leave his hand when
 lower with a linear push and a small turn on "now" (no still frame, the chick above the caption band); the game's idle
 arm bob on the farmer's still stretches in sl08, sl12 and sl18 (_bob_between). Stills, palette, probe and the motion
 mp4 re-made for every shot that changed.
+THE FINAL PASS (Dec 3, same director, after the second review): sl12 "He smelled amazing" looks at the drumstick
+hanging at his right side (SL12_LOOK_SNIFF; the point straight ahead in the EAT yaw had turned his head the other way,
+onto the empty floor), landing on "smelled"; head and body turn into rm13's pose together after the word (11 frames,
+done 868); the rack lands on the hanging drumstick's point, a fixed point (it followed the swinging item: the focus
+pumped on "Smaller" and "Tan"); "amazing" is spoken to about 862. sl14's MEASURED corrected frame by frame (the eat
+pose's arm, then the last bite's crumbs, leave his whole bearded face clear only on 966-968 and 978-979). Stale sl12
+stills (790, 852) re-made; the stills, probe, palette and the motion mp4 re-made for sl12.
 
 THE PLACE (engine/chickenfarm.py THE MACHINE, CAMERAS THAT WORK): the slot is one block wide (y -18..-17, the glass on
   its south side at y -19, the stone-brick back wall at y -17), four slabs x -21..-18 (tops z -3.5), the lava's
@@ -109,18 +116,22 @@ SL12_HAND_ABOVE = 0.20      # sl12: the tilt lands this far above the drumstick 
 SL12_AIM_X = -0.12          # sl12: ... and this far west of it (his face, east of it, in the frame)
 SL12_DRIFT_DOWN = 0.08      # sl12: the aim drifts down this much from "Smaller" to the cut (life; onto the drumstick)
 SL12_DRIFT_WEST = 0.12      # sl12: ... and this much west (to the frame's right): his face, which turns to his left
-#                             (the frame's right) on "He smelled amazing" and on the turn, stays inside x 82 %
+#                             (the frame's right) on the turn after "amazing", stays inside x 82 %
 SL12_LOOK_US = (-17.62, -18.2, F + 0.55)          # sl12: where he looks from "back": up at the slot, at the lens
-SL12_SNIFF_BEFORE = 3       # sl12: he lowers his eyes to rm13's first look this many frames before "He"
-SL12_TURN_AFTER, SL12_TURN_FRAMES = 6, 10        # sl12: he turns to rm13's EAT yaw from "amazing" + 6 (the word is
-#                                                   spoken to about 859: his face stays to the lens through it)
-SL12_LOOK_SNIFF = (-17.75, -20.29, F + 0.88)      # sl12: "He smelled amazing": down at the drumstick in his hands,
-#                                                   straight ahead of him in the EAT yaw (the review: his face to the
-#                                                   lens, eyes lowered onto the drumstick)
+SL12_SNIFF_BEFORE = 8       # sl12: he lowers his eyes onto the drumstick this many frames before "He" (they land
+#                             on "smelled" 845 and hold 12 frames before the turn)
+SL12_TURN_AFTER, SL12_TURN_FRAMES = 6, 11        # sl12: he turns to rm13's EAT yaw from "amazing" + 6 (857, the
+#                                                   word's tail: it is spoken to about 862), done by 868 (the last
+#                                                   3 frames hold rm13's first pose)
+SL12_LOOK_SNIFF = (-17.36, -20.24, F + 0.88)      # sl12: "He smelled amazing": down at the drumstick hanging at his
+#                                                   right side (its point in the EAT pose; the second review: the
+#                                                   point straight ahead in the EAT yaw turned his head 26 degrees to
+#                                                   his LEFT, 51 degrees off the drumstick, onto the empty floor)
 SL12_LOOK_END = (-17.85, -20.55, F + 0.95)        # sl12: rm13's first look_at (films/lavachicken_room.py DRUMSTICK),
 #                                                   reached after the turn and held to the cut (continuity). It is 0.5
-#                                                   west of the drumstick: if the lead moves DRUMSTICK to SL12_LOOK_SNIFF
-#                                                   (common_requests), set this to the same point
+#                                                   west of the drumstick: if the lead moves DRUMSTICK to
+#                                                   (-17.75, -20.29, F + 0.88) (common_requests), set this to the same
+#                                                   point
 SL12_SWINGS = ("Smaller", "Tan")   # sl12: a use swing on each word: the only gesture that turns the held drumstick's
 #                                    LIT tan face (and its pale bone) to the front; hanging, the lens sees only its
 #                                    shaded underside, a dark-brown disc (the review: median RGB 61/38/21)
@@ -348,7 +359,7 @@ def sl12_back(st, s, C, nar):
     """BEAT 12  "Then he was back. Smaller. Tan. He smelled amazing."   frames 781-870 (90 f, 3.75 s, the film's
     longest shot), sky under; the encoder dips to black ON 781 (out 4, hold 1, back 4: fading 777-780, black 781-782,
     up again by 786: the night between the poof and this morning). The music's next loop starts here (32.81 s).
-    Words: Then 783, he 786, was 788, back 790, Smaller 807, Tan 825, He 843, smelled 845, amazing 851 (to about 859).
+    Words: Then 783, he 786, was 788, back 790, Smaller 807, Tan 825, He 843, smelled 845, amazing 851 (to about 862).
     The pause after it is 0.45 s.
 
     STORY: About 2.8 s. The next morning, the chicks' view from INSIDE the slot at its east end, low, in the slot's
@@ -387,35 +398,44 @@ def sl12_back(st, s, C, nar):
       the drumstick is in his hanging right hand ON "back", the lid is shut from 803, asserted before "Smaller"); 35 mm
       f/2 inside slab 4's front half (SL12_CAM_POS, 0.3 west of the set's b12, a slight drift); the aim is a keyed
       empty: on his face to "back", tilting down to SL12_HAND_ABOVE over the drumstick, landing ON "Smaller" 807 with
-      the rack (his head -> the held item, focus_land 807), then drifting down SL12_DRIFT_DOWN and west SL12_DRIFT_WEST
-      to the cut. He looks up at the slot (at us) from 792; a use swing (fx.arm_swings) ON "Smaller" 807 and ON "Tan"
-      825: the hanging drumstick shows the lens only its shaded underside (a dark-brown disc), the swing turns its lit
-      tan face and its pale bone past his face (SL12_SWINGS). On the second "He" (843) he lowers his eyes onto the
-      drumstick, straight ahead of him (SL12_LOOK_SNIFF), his face to the lens through "He smelled amazing"; from
-      "amazing" + 6 (857, the word's tail) he turns his body into rm13's EAT yaw over 10 frames and his head onto
-      rm13's first look (SL12_LOOK_END = the room's DRUMSTICK) by 867: his pose on 870 is rm13's on 871. The game's idle
-      arm bob (_bob_between: the arms' sideways channel) sways his arms on the still stretches 790-806 and 834-870 and
-      is back to the base on 870, as rm13's own bob starts from it. heroes: the drumstick (t["item"]) and the farmer.
-      FALLBACK (story risk 2, kept): an insert of the drumstick in the open
+      the rack (his head -> the hanging drumstick's point on 807, focus_land 807: a fixed point, so the focus holds
+      still through the swings), then drifting down SL12_DRIFT_DOWN and west SL12_DRIFT_WEST to the cut. He looks up
+      at the slot (at us) from 792; a use swing (fx.arm_swings) ON "Smaller" 807 and ON "Tan" 825: the hanging
+      drumstick shows the lens only its shaded underside (a dark-brown disc), the swing turns its lit tan face and its
+      pale bone past his face (SL12_SWINGS). From 835 (SL12_SNIFF_BEFORE before the second "He", 843) he lowers his
+      eyes onto the drumstick hanging at his right side (SL12_LOOK_SNIFF), landing on "smelled" 845: his face to the
+      lens, turned a little to his right (the frame's left) and down, through "He smelled amazing"; from "amazing" + 6
+      (857, the word's tail; it is spoken to about 862) his body turns into rm13's EAT yaw and his head onto rm13's
+      first look (SL12_LOOK_END = the room's DRUMSTICK) together, over 11 frames, done by 868: 868-870 hold his pose
+      on 871 in rm13. The game's idle arm bob (_bob_between: the arms' sideways channel) sways his arms on the still
+      stretches 790-806 and 834-870 and is back to the base on 870, as rm13's own bob starts from it. heroes: the
+      drumstick (t["item"]) and the farmer. FALLBACK (story risk 2, kept): an insert of the drumstick in the open
       chest from above before he lifts it. A split at b12b ("Smaller", the checks' offer) is not possible: "Then he
       was back." alone is 781-804, 24 frames = 1.0 s, under MIN_SHOT.
-    MEASURED (the review pass, Dec 3: out/test/lavachicken_sl_final_sl12_back_807.png, _810, _828, _830, _850, _866
-      (+_zones); geo; probe; palette 810): on "Smaller" 807 the drumstick still hangs (x 20-40 / y 51-60 %, a dark
-      disc, median RGB 60/37/18); the swing lifts it 809-812 and 827-830: its lit face median RGB 140/92/61 (tan, the
-      bone pale), beside and then in front of his face, motion-blurred at the top of the swing; palette 810: hero
-      drumstick x 34-52 / y 27-38 % and farmer x 53-80 / y 28-43 % (both 100 % inside), stone 0.94, shirt 175,
-      trousers 42, planks 0.62. His face 142 px; 1 degree off the lens to 840, 23 degrees on "He smelled amazing" (850:
-      his face to the lens, eyes on the drumstick; with the westward drift its front is at x 53-81 %), 51 degrees on
-      866-870 (three-quarter, both eyes still show). Probe 870 | 871 (farmer_sl | farmer_rm): body yaw -154.2, head yaw
-      -125.5 / pitch 35.0, arm_r (-18.0, 2.9, 0.0), arm_l (0.0, -2.9, 0.0) degrees on both: nothing moves at the cut.
-      The arm bob: arm_r's sideways channel 2.9 -> 8.6 -> 2.9 degrees over 834-870. EARLIER (807 / 830 before the
-      swings): the drumstick x 34-55 / y 54-60 % on "Smaller" and "Tan", his face x 52-80 / y 28-44 %; the lid -89
-      degrees on 790 (a white edge at his feet, y 83-87 %, under the caption band), shut (0) from 803. On 790-800 the drumstick is still in the caption band (y 62-70 %) until the tilt lifts
-      it. NOT HAD: "the chicks crowd the glass, soft at the frame's edges" on "amazing": at 35 mm the frame is 32
-      degrees wide and a chick at the glass is 0.2 from the lens: it covers the whole frame or nothing (geo: the
-      narrator at (-17.5, -17.22) projects behind the lens); no chick is in this shot's frame. NOT HAD: his face to the
-      lens on the last 10 frames: rm13 opens on the room's DRUMSTICK, 0.5 west of the held item, and the cut must
-      match (common_requests: one shared point (-17.75, -20.29, F + 0.88) for rm13 and SL12_LOOK_END).
+    MEASURED (the final pass, Dec 3: out/test/lavachicken_sl_final_sl12_back_790.png, _807, _810, _828, _830, _850,
+      _852, _866 (+_zones); probe; palette 810, 850): on "back" 790 the drumstick hangs in the caption band (a dark disc,
+      y 62-70 %, under the zones' yellow tint) with the open lid's white edge under the frame's safe area (y 83-87 %),
+      shut (0) from 803; on "Smaller" 807 it still hangs (x 20-40 / y 51-60 %, median RGB 60/37/18); the swing lifts it
+      809-812 and 827-830: its lit face median RGB 140/92/61 (tan, the bone pale), beside and then in front of his
+      face, motion-blurred at the top of the swing; palette 810 / 850: hero drumstick (x 34-52 / y 27-38 %; hanging on
+      850, x 28-48 / y 51-58 %) and farmer (x 42-80 / y 25-43 %) 100 % inside, stone 0.94, shirt 175. The focus:
+      2.80-2.81 from the lens on every frame from 807 to the cut (it followed the swinging item
+      before: 2.68-3.05 within 3 frames, on "Smaller" and on "Tan"); his eyes 3.34 (soft, as the story asks), the
+      drumstick sharp. His face 142 px, 4 degrees off the lens to 835; "He smelled amazing" (845-857): head 14 degrees
+      to his right and 35 down (the pitch clamp), his gaze 26 degrees from the drumstick (it was 51, onto the empty
+      floor at the frame's right), his face 23 degrees off the lens, eyes x 62 / y 35 %; the turn 857-868 (head and
+      body together: at most 10 degrees a frame, 862-864; 12 when the head started 2 frames late), 49 degrees off the
+      lens on 868-870 (three-quarter, both eyes and the beard show). Probe 870 | 871 (farmer_sl | farmer_rm): body yaw
+      -154.2, head yaw -125.5 / pitch 35.0, arm_r (-18.0, 2.9, 0.0), arm_l (0.0, -2.9, 0.0) degrees on both: nothing
+      moves at the cut. The arm bob: arm_r's sideways channel 2.9 -> 8.6 -> 2.9 degrees over 834-870. EARLIER (the
+      review pass): his eyes on a point straight ahead in the EAT yaw turned his head to his LEFT, onto the floor at
+      the frame's right, while the drumstick hung at the frame's left. NOT HAD: "the chicks crowd the glass, soft at
+      the frame's edges" on "amazing": at 35 mm the frame is 32 degrees wide and a chick at the glass is 0.2 from the
+      lens: it covers the whole frame or nothing (geo: the narrator at (-17.5, -17.22) projects behind the lens); no
+      chick is in this shot's frame. NOT HAD: his face to the lens on the last 13 frames: rm13 opens on the room's
+      DRUMSTICK, 0.5 west of the held item, and the cut must match (common_requests: one shared point (-17.75,
+      -20.29, F + 0.88) for rm13 and SL12_LOOK_END; tested in memory: the head's swing then shrinks from 68 to 40
+      degrees and his face ends 27 degrees off the lens, not 49).
     """
     f0, f1 = s.frame_start, s.frame_end
     back, smaller, amazing = C.at(s, "back"), C.at(s, "Smaller"), C.at(s, "amazing")
@@ -441,9 +461,10 @@ def sl12_back(st, s, C, nar):
     eat_yaw = C.yaw(LC.EAT["place"]) + LC.EAT["turn"]
     turn = amazing + SL12_TURN_AFTER
     me.turn(turn, eat_yaw, ease=SL12_TURN_FRAMES)
-    # re-aimed after the turn's key (look_at keys the head relative to the body yaw at its end frame): on the cut his
-    # head is on SL12_LOOK_END in the EAT yaw, exactly as rm13's look_at(f0, ..., ease=0) puts it on 871
-    me.look_at(turn + 2, SL12_LOOK_END, ease=SL12_TURN_FRAMES - 2)
+    # keyed after the turn (look_at keys the head relative to the body yaw at its end frame): on the cut his head is
+    # on SL12_LOOK_END in the EAT yaw, exactly as rm13's look_at(f0, ..., ease=0) puts it on 871. Head and body start
+    # together and end together (the second review: the head starting 2 frames late swung about 12 degrees a frame)
+    me.look_at(turn, SL12_LOOK_END, ease=SL12_TURN_FRAMES)
     _bob_between(me, f0, f1, [f0 + SL12_TAKE_AT] + swings, seed=1)   # back to the base on 870 = rm13's 871
     st.use(s, me)
     C.slot(s)
@@ -456,7 +477,7 @@ def sl12_back(st, s, C, nar):
     a1 = (hand[0] + SL12_AIM_X, hand[1], hand[2] + SL12_HAND_ABOVE)
     a2 = (a1[0] - SL12_DRIFT_WEST, a1[1], a1[2] - SL12_DRIFT_DOWN)
     aim = _keyed_empty(s, "aim", [(f0, a0), (back, a0), (smaller, a1), (f1 + 1, a2)])
-    C.cam(s, None, **dict(SL12_CAM_POS, target=aim, focus=me.head, focus1=t["item"], focus_land=smaller,
+    C.cam(s, None, **dict(SL12_CAM_POS, target=aim, focus=me.head, focus1=hand, focus_land=smaller,
                           rack_s=0.4, lens=SL12_LENS, fstop=2.0), ease="linear")
     st.hero(s, "drumstick", t["item"])
     st.hero(s, "farmer", me)
@@ -504,19 +525,23 @@ def sl14_hug(st, s, C, nar):
       the farmer in the EAT pose (C.eat_pose), the drumstick in his hand from 948, C.eat (in phase with rm13: the bob,
       the crumbs, the last bite 968, the hand empty from 969); the narrator a soft yellow block at the glass on the
       LEFT (SL14_ME, 0.5-0.7 from the lens), its back to the lens, turned to him.
-    MEASURED (the review pass, 45 mm: out/test/lavachicken_sl_final_sl14_hug_958.png, _972 (+_zones); geo; palette
-      962): his face 157-160 px (geo) at x 32-64 / y 36-54 %, 6 degrees off the lens; palette 962: hero farmer x 33-63
-      / y 36-46 % (100 % inside), stone 0.94, shirt 175, trousers 50, planks 0.57; the lava's warm edge and the glass's
-      bar at the top; the narrator a soft yellow block at the left, x 0-18 % (it reads as the chick in front of the
-      lens, out of focus); 958: the drumstick at his mouth (tan, sharp) with his right eye and the beard beside it;
-      972: his whole face with the last bite's crumbs falling over the beard. EARLIER at 35 mm: his face 124 px at
-      x 36-61 / y 39-53 %, 6 degrees off the lens (from the set's east-end lens it was 25 degrees, with the drumstick
-      across the middle of his face and the narrator over half the frame); while he eats (948-964) his raised right
-      arm and the drumstick still cover the frame-left half of his face (his hair, his left eye, the beard and the
-      drumstick read); from 966 the hand comes down and 969-979 his whole bearded face is clear with the 16 crumbs
-      falling; the narrator x 0-22 %, soft; palette 962: hero farmer x 37-60 / y 39-50 % (100 % inside), stone 0.93,
-      shirt 175, trousers 51. The cuts rm13 | sl14 | rm15: body yaw -154.2, head yaw -156.0 / pitch 7.6 degrees on
-      947 | 948 and 979 | 980 (both instances).
+    MEASURED (45 mm: out/test/lavachicken_sl_final_sl14_hug_958.png, _972 (+_zones); geo; palette 962; every preview
+      frame 948-979 cropped to his face): his face 157-160 px (geo) at x 32-64 / y 36-54 %, 6 degrees off the lens;
+      palette 962: hero farmer x 33-63 / y 36-46 % (100 % inside), stone 0.94, shirt 175, trousers 50, planks 0.57;
+      the lava's warm edge and the glass's bar at the top; the narrator a soft yellow block at the left, x 0-18 % (it
+      reads as the chick in front of the lens, out of focus). HIS FACE, frame by frame (game-true, and less than the
+      client's list asks): 948-965 the eat pose's raised right arm and the drumstick cover the frame-left half of his
+      face (his hair, his left eye, the beard's edge and the tan drumstick read); 966-968 the hand comes down: both
+      eyes and the beard, the last bite at his mouth; 969-977 the last bite's 16 crumbs, spawned 0.6 in front of his
+      eyes along a look 6 degrees off this lens, rise and fall between the lens and his face: they hide the beard and
+      the mouth on 969-977 and both eyes on 973-975 (the eyes show on 969-972 and 976-977); 978-979 his whole bearded
+      face is clear. Only a shared change gives more face here (EAT_LOOK turned about 20 degrees off the slot lens:
+      the drumstick and the crumbs then pass beside his face; rm13 and rm15 would need re-checking); no camera of this
+      file does (the second review: 0.35 further west a sign post crosses his head and the narrator leaves the frame;
+      f/1.6 leaves the crumbs opaque). EARLIER at 35 mm: his face 124 px at x 36-61 / y 39-53 %, 6 degrees off the
+      lens (from the set's east-end lens it was 25 degrees, with the drumstick across the middle of his face and the
+      narrator over half the frame); the narrator x 0-22 %, soft. The cuts rm13 | sl14 | rm15: body yaw -154.2, head
+      yaw -156.0 / pitch 7.6 degrees on 947 | 948 and 979 | 980 (both instances; probed again in the final pass).
     """
     f0 = s.frame_start
     me = C.actor("farmer", "sl")
@@ -571,8 +596,9 @@ def sl18_eating(st, s, C, nar):
       174, trousers 57; the farmer's head behind the lava's edge (geo: blocked by the lava), his arm and hand x 0-25 %
       on the swing (1151), the green seeds in his hand at x 5-20 / y 46-50 % on 1162; a sparkle's tip under the
       ceiling at x 83 %. EARLIER (the set's b18 position): the farmer's head x -15..17 % (his eyes on the left edge,
-      a face sliced by the frame), the seeds of the swing x 3-16 %. At 20 mm the narrator and his hand are 41 degrees apart from this column: the
-      narrator at x 78 % with its body past 82 % (the stub); the story's 50-60 mm cannot hold the hand at all.
+      a face sliced by the frame), the seeds of the swing x 3-16 %. At 20 mm the narrator and his hand are 41 degrees
+      apart from this column: the narrator at x 78 % with its body past 82 % (the stub); the story's 50-60 mm cannot
+      hold the hand at all.
     """
     f0, f1 = s.frame_start, s.frame_end
     eating, seeds = C.at(s, "eating"), C.at(s, "seeds")

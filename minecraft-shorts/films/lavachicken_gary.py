@@ -12,7 +12,7 @@ THE SEQUENCE NOW
         east and 0.3 nearer the glass so slab 2's glass streak and seam clear his head; the rack lands on "ceiling";
         Gary turns to the lens as the move settles. y1 (soft at the right edge on "ceiling") turns a little so its
         face leaves the edge (GA09_Y1_TURN; the fix pass: it used to spin 162 degrees there, starting a walk).
-  ga10  (the fix pass) a ZOOM-OUT from GARY_CAM's own position (GA10_ZOOM: 40 mm aimed 5 degrees east of north ->
+  ga10  (the fix pass) a ZOOM-OUT from GARY_CAM's own position (GA10_ZOOM: 40 mm aimed 3 degrees east of north ->
         GARY_CAM, 24 mm, 15.5 degrees; 'smooth' from the end of his turn to "tallest"): a cut IN from ga09 on his
         name, Gary large near the middle with no glass bar in the frame, turning back from ga09's lens to us on
         "Gary"; the frame widens and the smaller yellow chick slides in beside him, landing on "tallest"; it
@@ -97,12 +97,15 @@ GARY_CAM = dict({k: v for k, v in LC.CAMS["gary"].items() if k != "focus"},
                 pos=(-20.6, -19.6, LC.F + 0.58), target=(-19.585, -15.94, LC.F + 0.62))
 GA10_TURN = 10              # ga10: frames of his turn back to the room (tip_yaw('end')), from frame 1
 # ga10's ZOOM-OUT (the fix pass; the review: the dolly push opened on Gary 64 px wide behind glass 1's pale outline,
-# a step back from ga09's 100 px close-up on his name): from GARY_CAM's own position, 40 mm aimed 5 degrees east of
-# north (Gary large, near the middle, no glass bar or streak in the frame: the line to his head is the same as at 24
-# mm, through glass 1's column 6-7), held while he turns to us on "Gary", then 'smooth' to GARY_CAM (24 mm, 15.5
+# a step back from ga09's 100 px close-up on his name): from GARY_CAM's own position, 40 mm aimed 3 degrees east of
+# north (Gary large in the middle, where ga09 left him, no glass bar in the frame: the line to his head is the same as
+# at 24 mm, through glass 1's column 6-7), held while he turns to us on "Gary", then 'smooth' to GARY_CAM (24 mm, 15.5
 # degrees) from the end of his turn to "tallest": the frame widens and the smaller yellow chick slides in beside him.
-# The lens is keyed on every frame (C.cam keys position and aim only), with the move's own ease.
-GA10_ZOOM = dict(lens=40.0, target=(-20.269, -15.814, LC.F + 0.62))
+# The lens is keyed on every frame (C.cam keys position and aim only), with the move's own ease. The aim (the last
+# review): at 5 degrees y1's face and eye sat at x 90-100 %, y 37-49 %, ABOVE the Reels icon column (x 84-93 % for
+# y 45-95 % only), visible on a phone for 645-665, and Gary at x 44; at 3 only a soft 3 % yellow edge remains, inside
+# the 5 % a tall phone crops, Gary at x 51 and the dispenser's face at the left edge, as in ga09's 644.
+GA10_ZOOM = dict(lens=40.0, target=(-20.402, -15.814, LC.F + 0.62))
 GA10_Y1_FROM, GA10_Y1_TURN = 0.5, 692    # ga10: y1 opens turned 0.5 further east and turns back on this frame (in
 #                                          the hold after "tallest", when the zoom has brought it into the frame)
 GA11_Y1_TURN, GA11_Y1_BACK = 0.6, 762    # ga11: y1 turns from frame 1, and back a little after the puff
@@ -254,20 +257,23 @@ def ga10_gary(st, s, C, nar):
       behind glass 1's pale outline (the top bar, the east bar at x 86-97 %, the streak 0.9 % beside his upper left)
       until about 675: on his name the cut went from a close-up to two tiny chicks behind a window.
     NOW (the fix pass, the review's tested proposal): a ZOOM-OUT from GARY_CAM's own position (C.cam: pos = pos1 =
-      GARY_CAM's; the aim pans from GA10_ZOOM's target, 5 degrees east of north, to GARY_CAM's, 15.5; _key_lens keys
+      GARY_CAM's; the aim pans from GA10_ZOOM's target, 3 degrees east of north, to GARY_CAM's, 15.5; _key_lens keys
       the lens 40 -> 24 mm on every frame with the same ease), held to f0 + GA10_TURN = 655 and 'smooth' from there
       to "tallest" 691 (C.window), then GARY_CAM exactly to the cut: ga11 holds GARY_CAM locked, 709 and 710 are the
       same picture. From GARY_CAM's position the line to his head crosses glass 1 at column 6-7 at every focal
-      length (clear of the streak); at 40 mm the frame holds no bar or streak. Aim 5 (not the review's 7) puts Gary
-      near the middle, where ga09 left him (x 49), and keeps y1 to a soft sliver in the icon column until the zoom.
+      length (clear of the streak); at 40 mm the frame holds no bar, only glass 1's streak texel (4, 2) soft in the
+      top-left corner (the Reels top zone). Aim 3 (the last review; the first fix pass had 5) puts Gary in the
+      middle, where ga09 left him (x 49 at 644), and y1 at the very right edge (x 97 % and beyond: inside the 5 % a
+      tall phone crops). At 5 its face and eye sat at x 90-100 %, y 37-49 %, ABOVE the Reels icon column (x 84-93 %
+      for y 45-95 % only): a cut-off yellow chick on screen while Gary is introduced.
       The cast (GARY_SPOTS, the same in ga11: one picture across the cut):
       645  frame 1: a cut IN (ga09's 644: 100 px; here 124, 36 degrees round). Gary (GARY_SPOT: slab 1, 0.1 back from
            its middle) opens as ga09 left him, turned GARY_TO_GA09 toward ga09's lens, and turns back to the room
            (tip_yaw('end'), 10 frames): on "Gary" 647 he turns to us; from 655 he stands still, facing the room, to
-           the cut. y1 (slab 2's back, west part) opens turned 0.5 further east, a soft yellow sliver at the right
-           edge (x 90-100 %, under the icon column).
-      655  the zoom-out starts ("went" 653, "first" 657): the frame widens, y1 slides in from the right (in the frame
-           from about 670, mid-frame by 683), Gary moves from the middle to the left third.
+           the cut. y1 (slab 2's back, west part) opens turned 0.5 further east, a 3 % soft yellow edge at the right
+           (x 97-100 %, inside a tall phone's side crop). The dispenser's face at the left edge, as in ga09's 644.
+      655  the zoom-out starts ("went" 653, "first" 657): the frame widens, y1 slides in from the right (its head in
+           the frame from about 663, its eye from 670, mid-frame by 683), Gary moves from the middle to the left third.
       691  "tallest": the zoom lands on GARY_CAM: Gary at the left third, the biggest thing in the frame; the yellow
            chick smaller, mid-frame, behind him to the right (one yellow chick: the slot's far slabs are at 45 degrees
            and more from a lens 0.6 off the glass, outside any 24 mm portrait frame that keeps Gary in it).
@@ -276,17 +282,22 @@ def ga10_gary(st, s, C, nar):
       The narrator and y2 are on their BORDER spots, out of the frame.
     MEASURED (the fix pass: tools/lavachicken_geo, tools/lavachicken_gary_probe; 540x960 / 16 spp stills
       out/test/lavachicken_ga_ga10_gary_645 / _647 / _691 / _709(_zones).png; every frame of the 270x480 / 7 spp
-      preview 645-709 in out/test/lavachicken_gary_motion.mp4, looked at frame by frame): 645 40 mm, Gary eyes x 44 /
-      y 42, head x 24-60 %, y 34-49 %, face 124 px (ga09's 644: 100 px at x 49), 29 degrees off the lens (turned to
-      ga09's side); y1 head x 90-122 % (a soft yellow sliver at the right edge, under the icon column). 647 the same
-      place, 27 degrees. 655 x 42, 125 px, 3 degrees (facing us). 665 37 mm, Gary x 36, 116 px, y1 x 80-110 %. 674
-      31 mm, Gary x 28, 100 px; y1 x 80 (head 66-90 %), 84 px. 683 26 mm, Gary x 24, 84 px; y1 x 67, 69 px. 691 24 mm =
+      preview 645-709 in out/test/lavachicken_gary_motion.mp4, looked at frame by frame; the last review's aim, 3
+      degrees, measured again): 645 40 mm, Gary eyes x 51 / y 42, head x 31-67 %, y 35-49 %, face 124 px (ga09's
+      644: 100 px at x 49), 29 degrees off the lens (turned to ga09's side); y1 head x 97-130 % (a 3 % soft yellow
+      edge, inside the 5 % a tall phone crops); the dispenser's face at x 0-8 %. 647 the same place, 27 degrees. 655
+      x 49, 124 px, 3 degrees (facing us). 663 38 mm, Gary x 44, 118 px; y1 head x 90-120 %. 665 37 mm, Gary x 42,
+      115 px. 670 34 mm, Gary x 35, 107 px; y1 eyes x 91. 674 31 mm, Gary x 31, 99 px; y1 x 82 (head 68-92 %), 85
+      px. 683 26 mm, Gary x 25, 84 px; y1 x 67, 69 px. 691 24 mm =
       GARY_CAM: Gary x 23 / y 45, head x 12-34 %, y 40-49 %, 79 px, 3 degrees; y1 x 63 (head 52-70 %), 63 px, 64
       degrees (its side and eye); 700 y1 50 degrees, 704-709 35 degrees; 709 and ga11's 710 identical (geo, the
       lens keyed to exactly 24 from 691). THE GLASS (probe): no streak texel or bar within reach of him on any frame
-      645-691; at 40 mm none in the frame at all; glass 1's top bar enters across the top of the frame (y < 13 %)
-      from about 674 and its east bar's corner at the bottom right (below 86 %) from about 682, as in GARY_CAM.
-      palette_check ga10@647: stone G/R 0.96, hero Gary x 27-56 %, y 36-49 %, 100 % in the safe area; ga10@691: G/R
+      645-691 (the nearest 21 % to his side); 645-671 glass 1's streak texel (4, 2), very soft (0.6 from the lens,
+      focus 2.15), in the top-left corner (x 0-11 %, y 0-14 %: the Reels top zone), a faint pale tint on the lava,
+      out of the frame from 672; glass 1's top bar enters across the top of the frame from about 671 (y < 13 % to
+      680) and its bottom-right streak (texels (12, 13) (13, 12)) a soft pale square at the bottom right corner (x
+      82-100 %, y 82-96 % at 691) from about 678, as in GARY_CAM.
+      palette_check ga10@647: stone G/R 0.96, hero Gary x 34-63 %, y 36-49 %, 100 % in the safe area; ga10@691: G/R
       0.95, Gary x 16-30 %, y 41-49 %, 100 % in the safe area. In motion: the cut 644 | 645 reads as a cut in on his
       name; his turn to us 645-655; the zoom-out and pan 655-691 smooth, y1 sliding in from the right edge; y1's turn
       in the hold 692-704; 709 | 710 no change.
