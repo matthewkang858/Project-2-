@@ -33,6 +33,10 @@ done 868); the rack lands on the hanging drumstick's point, a fixed point (it fo
 pumped on "Smaller" and "Tan"); "amazing" is spoken to about 862. sl14's MEASURED corrected frame by frame (the eat
 pose's arm, then the last bite's crumbs, leave his whole bearded face clear only on 966-968 and 978-979). Stale sl12
 stills (790, 852) re-made; the stills, probe, palette and the motion mp4 re-made for sl12.
+THE LAST PASS (Dec 3, the lead, after the second preview review): sl18's push starts 0.025 further west (the end
+column's black gap left the lower-left corner on 1141-1146) and the seeds leave his hand inside the feed swing (they
+popped out on "seeds"); sign 3's post on his far eye accepted (moving him east breaks the game's reach). sl18's
+stills, palette and previews 1141-1176 re-made; see sl18's THE LAST PASS.
 
 THE PLACE (engine/chickenfarm.py THE MACHINE, CAMERAS THAT WORK): the slot is one block wide (y -18..-17, the glass on
   its south side at y -19, the stone-brick back wall at y -17), four slabs x -21..-18 (tops z -3.5), the lava's
@@ -84,8 +88,14 @@ SL14_CAM = dict(pos=(-18.60, -17.30, F + 0.58), pos1=(-18.60, -17.36, F + 0.58),
 #                                         the east end: the drumstick at his mouth then covered his face); 45 mm (the
 #                                         review: at 35 mm his face was 124 px, rm13's on either side 179-203 px)
 SL14_ME = (-18.20, -17.82, F + 0.5)   # sl14: the narrator at the glass, east of the lens: a soft yellow block at the left
-SL18_CAM = dict(pos=(-16.86, -17.22, F + 0.68), pos1=(-16.93, -17.22, F + 0.68), target=(-18.808, -18.178, F + 0.78),
-                lens=15.0, fstop=2.8, see=("cooker_end",))   # sl18 (the lead's checks pass: 15 mm, aimed 4 degrees
+SL18_CAM = dict(pos=(-16.885, -17.22, F + 0.68), pos1=(-16.93, -17.22, F + 0.68), target=(-18.87, -18.04, F + 0.78),
+                lens=15.0, fstop=2.8, see=("cooker_end",))   # sl18 (the last pass: the push starts 0.025 further
+#                                         west, 0.045 long: from x -16.86 the near slab's edge left the cut-away end
+#                                         column's black gap in the lower-left corner on 1141-1146; the preview review:
+#                                         aimed 4 degrees back toward
+#                                         the narrator, now 0.1 further back (SL18_ME), with the farmer crouched and
+#                                         flush to the glass: his eyes x 20 %, the narrator x 64-81 %; until then:
+#                                         the lead's checks pass: 15 mm, aimed 4 degrees
 #                                         further toward the farmer; it was 18 mm at (-18.87, -18.04): his arm and
 #                                         the seeds sat at x 0-15 %, in the side crop; now x 11-35 % on the swing,
 #                                         the narrator x 65-81 %, inside x 82 %); from the end column's BACK half (the review:
@@ -94,14 +104,23 @@ SL18_CAM = dict(pos=(-16.86, -17.22, F + 0.68), pos1=(-16.93, -17.22, F + 0.68),
 #                                         hand with seeds"; from the set's b18 position his face was sliced by the left
 #                                         edge), with a slow push; aimed 1.2 degrees north of the review's test (the
 #                                         narrator's body reached x 83.4 %)
-SL18_ME = (-18.55, -17.48, F + 0.5)   # sl18 AND sl19: the narrator on slab 3, on its middle (0.1 further back puts it
-#                                       at x 78 %, past the safe area's edge with its body)
+SL18_ME = (-18.55, -17.38, F + 0.5)   # sl18 AND sl19: the narrator on slab 3, 0.1 behind its middle (the preview
+#                                       review: the farmer feeds it CROUCHED, and his pick ray from the crouched eye
+#                                       to the chick's box clears the glass top only with the chick this far back:
+#                                       1.2 cm from the engine's crouched eye (F + 1.24), 2.3 cm from the game's 1.27;
+#                                       on the middle (-17.48) the ray stops at the glass. sl18's aim and sl19's lens
+#                                       moved with it: the narrator sits in both frames where it sat)
+SL18_WIN_IN = 0.1           # sl18: the farmer stops this much nearer the glass than window_2 (-19.4): flush against it
+#                             (his box's edge on the glass face, -19.0, as the game's collision leaves a player who
+#                             walks into it); crouched there his pick ray to the narrator clears the glass top
 SL18_ARRIVE_BEFORE = 4      # sl18: the farmer (pre-rolled, from the ladder) reaches window_2 this many frames before
 #                             "eating"; the narrator turns to him from the shot's first frame (TemptGoal: seeds)
 SL18_TURN_AFTER = 3         # sl18: frames after "seeds" when the narrator turns back to sl19's yaw (the cut matches)
+SL18_SEEDS_UNTIL = 2        # sl18: the seeds are in his hand until "eating" + this (exclusive): gone inside the feed swing
 SL19_YAW = LC.TO_ROOM + math.radians(25.0)   # sl19: turned 25 degrees from the room toward the end column's lens
-SL19_CAM = dict(pos=(-16.65, -17.47, F + 0.95), pos1=(-16.85, -17.47, F + 0.95), target=(-18.5, -17.45, F + 0.70),
-                lens=50.0, fstop=2.8, see=("cooker_end",))   # sl19: the set's b19 (its proof: from the end column at
+SL19_CAM = dict(pos=(-16.65, -17.37, F + 0.95), pos1=(-16.85, -17.37, F + 0.95), target=(-18.5, -17.35, F + 0.70),
+                lens=50.0, fstop=2.8, see=("cooker_end",))   # sl19 (0.1 north since the preview review, with the narrator:
+#                                         SL18_ME; the same picture of it): the set's b19 (its proof: from the end column at
 #                                         50 mm), raised from F + 0.74 to F + 0.95, INTO the gap between the chick's top
 #                                         (F + 0.875) and the lava's underside (F + 1.0): from below the chick's top
 #                                         the gap is hidden (its head seems to touch the far ceiling line); from inside
@@ -553,8 +572,8 @@ def sl14_hug(st, s, C, nar):
     FIXED BY THE LEAD (Dec 3, the checks): C.eat's mid-bite keying (_eat_from) used to drop the arm from the mouth to
       the side in ONE frame, 3 frames after "hug" and 3 before the last bite. Now its rise is pre-rolled in the 4
       hidden frames before the cut (farmer_sl is not in rm13) and its return eases over 4 frames like rm13's: probed,
-      farmer_sl's arm equals farmer_rm's on every frame from 948 to the end (0.0000 rad difference); the hand comes
-      down 965-968 and is empty from 969.
+      farmer_sl's arm equals farmer_rm's on every frame from 948 to the end (0.0000 rad difference); the hand came
+      down 965-968 and was empty from 969 (since the preview review: at the mouth to 969, down empty 969-973).
     THE LEAD'S STUB STILL (out/test/lavachicken_scout_sl14_hug_955.png, EAT pose): the narrator a big soft yellow
       block over the left third (0.78 from the lens), the farmer at x 60-75 %, his face 25 degrees off the lens (geo),
       the drumstick at his mouth, crumbs falling; his head is small and near the top under the lava's edge: the
@@ -596,6 +615,19 @@ def sl14_hug(st, s, C, nar):
       frames lose his eye behind the drumstick. Turning east would put rm13 / rm15 in profile. The "hug" is the
       drumstick pressed to his face; he is read as Steve by rm13's frontal face right before (881-924: 25 degrees off
       its lens since the final pass) and rm15's right after.
+    THE PREVIEW REVIEW (Dec 3, truth minor, confirmed on the preview's 960-973): the arm swung down 965-968 still
+      holding the WHOLE drumstick (players' default ends the eat pose at f0 + 38 - 4 = 964), it sat at his hip on
+      967-968 and vanished on 969 while the last bite's 16 crumbs burst at his empty mouth. The game uses the item
+      up at the mouth: the last-bite particles and the stack shrink on the same tick, and only the empty hand comes
+      down. NOW (lavachicken_common C.eat / _eat_arm): the hand stays at the mouth to `empty` (969: the drumstick
+      gone and the 16 crumbs there on the same frame) and the EMPTY hand comes down 969-973; the bob is the same
+      function of the frame as players' (span 38), so rm13 (to 947) is unchanged. MEASURED (stills
+      out/test/lavachicken_review_fix_sl14_hug_966 / _969 / _972, 540x960 / 16 spp): 966 the drumstick at his mouth;
+      969 the hand at his mouth, empty, the crumbs bursting; 972 the empty hand coming down, the crumbs falling;
+      palette 969: hero farmer x 34-63 / y 36-50 %, 100 % inside, stone 0.93, shirt 174, trousers 45. The cost: the
+      3 frames 966-968 that showed both eyes and the beard while the full hand came down now keep the raised arm
+      and the drumstick across the frame-left half of his face (one eye, the hair, the beard's edge); 969-977 as
+      measured above (the crumbs), 978-979 his whole face; the arm is at rest from 974, as rm15's on 980.
     """
     f0 = s.frame_start
     me = C.actor("farmer", "sl")
@@ -642,9 +674,9 @@ def sl18_eating(st, s, C, nar):
       them inside the lava), turning back to sl19's yaw from "seeds" + 3 (done by 1173: the cut to sl19 matches); the
       farmer pre-rolled down sl08's path (farmer_sl is not in rm17), at window_2 by "eating" - 4, at the left edge,
       his eyes on the narrator: from here his head is above the lava's edge and his body, arm and the seeds in his
-      hand show (the story's "Steve's hand with seeds"). The seeds leave his hand ON "seeds" + 3 (1163), when the
-      narrator turns away from him (TemptGoal holds a chicken's look on a player holding its food; the switch is
-      instant in the game: his arm drops the 18-degree item pose). The arm bob on the still stretch after the swing.
+      hand show (the story's "Steve's hand with seeds"). The seeds leave his hand IN THE FEED SWING since the last
+      pass (on "eating" + 2, 1149: see THE LAST PASS; until then ON "seeds" + 3, 1163, a pop on the word). The arm
+      bob on the still stretch after the swing.
     MEASURED (the review pass: out/test/lavachicken_sl_final_sl18_eating_1151.png, _1162 (+_zones); geo; palette
       1153): the narrator 75 px, sharp; palette 1153: hero me x 62-80 / y 46-54 % (100 % inside), stone 0.97, shirt
       174, trousers 57; the farmer's head behind the lava's edge (geo: blocked by the lava), his arm and hand x 0-25 %
@@ -661,6 +693,50 @@ def sl18_eating(st, s, C, nar):
       arm on the swing x 11-35 % (1151), the green seeds in his hand x 20-30 / y 46-50 % (1162), the narrator x 65-81 /
       y 46-54 %, 100 % inside the safe area on every checked frame, a little smaller (about 11 %); stone 0.97, trousers
       61.
+    THE PREVIEW REVIEW (Dec 3; viewer major + truth minor, confirmed on the preview's 1141-1176): standing at the
+      glass, his head was behind the lava's front edge on EVERY frame (geo 1158: his eyes blocked by
+      cooker_lava_still_12, 1.09 from the lens): a headless Steve for 1.5 s just before the punchline, read as his
+      head in the lava (ga11's death image). From this column at chick height no standing place both shows his eyes
+      and lets him feed (0.35 further back still only a sliver; 0.9 back puts his face at the frame's left edge).
+    NOW: HE CROUCHES (Player.sneak) from the shot's first frame to its end (the last 2 frames of his walk: shift
+      pressed as he arrives) and feeds crouched: Animal.mobInteract has no sneak test, but the pick ray from the
+      crouched eye must clear the glass top (the glass is a full block, z -4..-3; fluids do not stop a pick, so the
+      ray passes through the lava's front cell). Crouched at window_2 (y -19.4) with the narrator on slab 3's
+      middle the ray stopped at the glass (strict build: "the pick ray stops at the block (-19, -19, -4)"): the
+      crouched eye is only 0.24 above the glass top. So the farmer stops FLUSH against the glass (SL18_WIN_IN 0.1:
+      his box's edge on the glass face, where the game's collision leaves a player who walks into it) and the
+      narrator sits 0.1 behind slab 3's middle (SL18_ME y -17.38, sl19 too); SL18_CAM aimed 4 degrees back toward the
+      narrator (target (-18.87, -18.04)) and SL19_CAM moved 0.1 north with it.
+    MEASURED (probe of the built scene: the reach on 1147 ok, 1.83 from his eye, the ray to the chick's far top
+      corner clears the glass top by 1.2 cm from the engine's crouched eye (F + 1.24) and 2.3 cm from the game's
+      1.27; on the middle it was blocked; geo 1141-1176: his eyes x 20 / y 43.5 %, face 77-79 px, 32-36 degrees off
+      the lens, blocked None on every checked frame; the narrator x 62-81.5 / y 46-54 %; stills
+      out/test/lavachicken_review_fix_sl18_eating_1147 / _1151 / _1162 (+ _zones), 540x960 / 16 spp: his bearded face
+      peers into the slot at the narrator under the lava's edge, the seeds in his hand (1147, 1162), the swing reaches
+      toward the glass (1151); palette 1151 / 1162: hero me x 65-80 / y 46-54 %, 100 % inside, stone 0.97, shirt 174,
+      trousers 47-49): Steve reads, beard and all, on every frame. Both strict builds pass the reach check.
+    THE LAST PASS (Dec 3; the second preview review's three minors, each confirmed on the preview's frames):
+      (1) the cut-away end column's black gap in the lower-left corner on 1141-1146 (pixels of luma < 25 in x < 120 /
+      y > 540 of 360x640: 2196 / 1436 / 843 / 427 / 159 / 23); (2) the seeds popped out of his hand and his arm
+      dropped the item pose in one frame on 1162 | 1163, right on "seeds"; (3) sign 3's post (-18.5, -18.5) stands on
+      his far eye for the whole shot (geo: the post x 25.4-32.3 % against his head x 10.7-31.4 %, 2.0 from the lens,
+      his head 3.0).
+    NOW: (1) SL18_CAM's push starts 0.025 further west (pos x -16.885; pos1, target, 15 mm f/2.8 unchanged: a 0.045
+      push); (2) the seeds are in his hand until "eating" + SL18_SEEDS_UNTIL (2): the last seed is used on the feed,
+      the empty hand and the arm's drop fall inside the swing's blur (1148-1155), and with nothing held TemptGoal
+      ends, so the narrator's turn back after "seeds" is the game's too; (3) NOT FIXED, accepted: the review's "stand
+      him 0.25 further east" breaks the game's reach (the strict build: the pick ray from the crouched eye stops at
+      the glass block / sign 3's outline, which a sign has for picking although it has no collision) and only moves
+      his head 4 % left (0.4 east: the head at the frame's left edge, x 0-24 %, and still no reach); moving the lens
+      0.45 toward the glass leaves the post on his head's edge (gap -1 to -2.5 %) with his head at x 0-26 %, half in
+      the side crop. His near eye, nose and beard read on every frame; the post covers the far quarter of his head.
+    MEASURED (the last pass; previews 1141-1176 re-rendered at 360x640 / 8 spp; stills out/test/lavachicken_review_
+      fix_sl18_eating_1141 / _1147 / _1149 / _1151 / _1162 (+ _zones for 1141, 1147, 1151, 1162), 540x960 / 16 spp;
+      probe of the built scene): the corner's dark pixels 0 on every frame 1141-1149 (the preview); the seeds in his
+      hand on 1141-1148 (green, smeared by the swing on 1148), gone from 1149 inside the swing, his arm hanging from
+      1155; reach on 1147 ok, 1.83 from his eye, clear; geo 1141-1176: his eyes x 20 / y 43.5 %, head x 10.3-31.5 %,
+      blocked None; the narrator x 61.9-81.7 %; palette 1141 / 1162: hero me x 65-81 / y 46-53 %, 100 % inside the
+      safe area, stone 0.97, trousers min channel 22 / 49.
     """
     f0, f1 = s.frame_start, s.frame_end
     eating, seeds = C.at(s, "eating"), C.at(s, "seeds")
@@ -668,6 +744,7 @@ def sl18_eating(st, s, C, nar):
     # (TemptGoal: a chicken looks at a player holding seeds), fed on "eating", back to sl19's yaw after "seeds"
     kid = C.home(s, "sl", who=("me",), me=(SL18_ME, SL19_YAW + 0.35))["me"]
     win = C.P("window_2")
+    win = (win[0], win[1] + SL18_WIN_IN, win[2])     # flush against the glass (window_2 faces north: +y is the glass)
     kid.face(f0 + 1, (win[0], win[1], F + 0.5), ease=12)
     kid.turn(seeds + SL18_TURN_AFTER, SL19_YAW, ease=10)
     # the farmer: pre-rolled (farmer_sl is not in rm17) down sl08's path from the ladder to window_2, arriving just
@@ -676,9 +753,10 @@ def sl18_eating(st, s, C, nar):
     path = list(C.v.paths["lc_ladder_to_window"])
     fs = eating - SL18_ARRIVE_BEFORE - C.memo.get("sl_walk_frames", 27)
     me.place(fs, path[0], LC.yaw_to(path[0], path[1]))
-    # the seeds leave his hand (a hotbar switch: instant in the game) when the narrator turns away from him: a chicken's
-    # TemptGoal keeps it looking at a player within 10 blocks who holds its food
-    animals.hand_item(me, "wheat_seeds", fs, seeds + SL18_TURN_AFTER)
+    # the seeds leave his hand in the feed swing (the last seed is used on the chick, as the game's stack runs out:
+    # the empty hand and the arm's drop from the item pose fall inside the swing's blur); a chicken's TemptGoal ends
+    # with them, so the narrator may turn away after "seeds" (it had held them to "seeds" + 3: a pop on the word)
+    animals.hand_item(me, "wheat_seeds", fs, eating + SL18_SEEDS_UNTIL)
     arrive = me.walk(fs, path + [win])
     me.turn(arrive, C.yaw("window_2"), ease=6)
     # he CROUCHES at the glass (Player.sneak) from the shot's first frame, the last two frames of his walk (shift
@@ -732,6 +810,11 @@ def sl19_tall(st, s, C, nar):
       17-69 / y 45-67 %, its eye x 38 / y 55 %, 67 degrees off the lens (its eye and beak to it); between its head (y
       44 %) and the lava's underside (y 37 %) the far end of the slot shows as a dark grey band: the gap, sharp at 1.84
       (the focus); palette 1192: stone 0.97, hero 75 % inside (its feet under the caption band).
+    THE PREVIEW REVIEW (Dec 3; sl18's crouched feed): the narrator sits 0.1 further back on slab 3 (SL18_ME y -17.38)
+      and SL19_CAM moved 0.1 north with it (pos y -17.37, target -17.35): the same picture of the chick. MEASURED
+      (geo 1177 / 1192 / 1223: the chick 177 / 184 / 199 px, x 17-68 / 16-69 / 12-71 %, 67 / 67 / 55 degrees off the
+      lens, as before; still out/test/lavachicken_review_fix_sl19_tall_1192.png (+ _zones); palette 1192: hero me x
+      20-69 / y 36-57 %, 100 % inside, stone 0.97).
     """
     kid = C.home(s, "sl", who=("me",), me=(SL18_ME, SL19_YAW))["me"]   # where and how sl18 left it
     kid.turn(C.at(s, "now"), SL19_YAW + SL19_TURN, ease=10)           # "now": a little more toward us

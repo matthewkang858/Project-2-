@@ -466,6 +466,21 @@ def fa03_under(st, s, C, nar):
       FA03_TAIL: y1 (slab 2) turns 0.5 rad on the spot from 185 over 8 frames (Animal.turn: an idle() window that
       late keys nothing). The camera and the fills are unchanged; the chicks are tiny at this size (the turn is a
       flicker of life in the glowing slot, not an event). Judged in the preview frames 180-194 (270x480 / 5 spp).
+    THE LAST PASS (Dec 3; the preview review's motion minor "the sky switch relights two bands; the fifths averaged
+      the stone band's step away", confirmed): MEASURED NOW in bands of 5 % (32 px of the 360x640 / 8 spp preview,
+      48 px at 540x960), mean grey 167 (dawn) -> 168 (under): the dirt rows y 10-30 % 36.7 / 45.0 / 47.2 / 63.5 ->
+      47.1 / 51.1 / 55.0 / 71.1 (+6 to +10), the dark strip under the room's floor y 65-70 % 42.8 -> 54.0 (+11),
+      the top of the stone face y 70-85 % 115.9 / 118.7 / 120.9 -> 96.9 / 105.4 / 110.2 (-19 / -13 / -11; the
+      crane's own move there is +25 a frame in the 70-75 % band on 166 -> 167), the room y 30-60 % within 4, the
+      lower stone y 85-100 % within 6. Over the whole frame the switch's change (mean |diff| 167 -> 168: 11.1) is
+      about the camera's own (9.5 on 166 -> 167, 8.6 on 168 -> 169): no held frame, the crane is moving 0.10 a
+      frame at 168. TRIED AND NOT TAKEN: FA03_LAND 8 (the review's cheap option; the grass edge still out of the
+      top on 168, y -4.3 %) moves the crane 0.16 a frame at 168 but leaves the step the same (mean |diff| 11.07,
+      the stone face 80-90 % -14 / -10, the dirt 15-30 % +14 / +6 / +12; out/test/lavachicken_fa_land8_fa03_under_
+      166..170.png against _land4_); raising the 'section' fill from z -6 to -5 / -4.6 turns the stone's step to
+      +5..+12 and brightens the dirt more (+11..+20; mean |diff| 11.9 / 12.9; out/test/lavachicken_fa_fz-5.0_ /
+      _fz-4.6_fa03_under_168.png). ACCEPTED as is: the light changes on "Technically", the word that takes us
+      under the farm, inside the moving crane; the move, the fills and the switch frame are unchanged.
     """
     f0, f1 = s.frame_start, s.frame_end
     change = C.T[s.name].change
@@ -497,7 +512,8 @@ def fa04_mom(st, s, C, nar):
     (ItemEntity toss, 0.2 a tick) and is gone 9 frames later while still rising (0.38 up), taken in the air by the
     hopper under her; it never drops back into the bowl (chickenfarm Cooker.lay(): the egg is seen only while that
     hopper is cooling down, at most 8 ticks after passing the brown hen's egg along the chain).
-    Cast: Mom (white hen), the brown hen (warm, Gary's mother), a second white hen. Effects: three floor hoppers, the
+    Cast: Mom (white hen), the brown hen (warm, Gary's mother; since the preview review in the back bowl, the second
+    white hen out of this shot: see THE PREVIEW REVIEW). Effects: three floor hoppers, the
     egg laid and taken in the air (ck.lay), oak fences, a lantern, morning light through the door.
 
     MUST BE SEEN, ON WHICH WORD
@@ -579,6 +595,19 @@ def fa04_mom(st, s, C, nar):
       lavachicken_lead_fa04_mom_254.png, 540x960 / 16 spp; palette fa04@254): her face, beak and wattle to the lens,
       the seed-55 egg a pale disc in front of her white flank right under her head, readable; hero mom x 52-77 / y
       28-43 %, 100 % inside; planks s 0.57.
+    THE PREVIEW REVIEW (Dec 3; viewer, truth and motion minors, confirmed on the preview's 197-266): the brown hen
+      in the FRONT bowl (hen_brown, the lower-left corner, 1.9 from the lens) showed only her soft orange back, wing
+      and leg stubs for the whole shot, her head off the frame's left edge (geo 230: eyes x -8 / y 75 %, head box x
+      -43..8 %): an unreadable orange block in the caption band, never a hen. Turning her head in would put it in the
+      caption band and the Reels' bottom zone. NOW: the brown hen (warm: Gary's mother, the warm variant's setup)
+      stands in the BACK bowl behind Mom (hen_white's place, yaw TO_WEST, idle seed 10: out 198-202, back 227-231, as
+      the white hen there did), the front bowl is empty (a hopper with no hen passes Mom's egg chain the same way:
+      Cooker.lay uses only Mom and the tube's hopper), the third, white hen is not in this shot. MEASURED (geo 197 /
+      215 / 230 / 254: the brown hen's head x 58-81 / y 10-29 %, 3.2-3.4 from the lens, 120-150 degrees off it (her
+      back and side, behind and above Mom's head), blocked None; Mom unchanged, head x 51-84 / y 27-46 %; stills
+      out/test/lavachicken_review_fix_fa04_mom_230 / _254 (+ _zones), 540x960 / 16 spp: the warm hen reads as a
+      hen behind Mom (orange-checked body, her head), the lower-left corner is the empty, dark bowl and the fence;
+      the egg on 254 as before; palette 230 / 254: hero mom x 52-77 / y 28-43 %, 100 % inside, planks s 0.56-0.57).
     """
     f0, f1 = s.frame_start, s.frame_end
     mom = C.actor("mom", "fa")

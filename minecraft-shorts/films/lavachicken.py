@@ -75,7 +75,10 @@ after a sound that is not s, z, t or f). b02b is now "A barn" without the full s
 the story file keeps "A barn."), its pause 0.35 + 0.0593 s (the line is that much shorter): the hiss is gone (the wav
 after 2.9726 s is silent until b02c), "barn" starts 3.7 ms later (frame 63 as before), and every sentence after it is
 the SAME samples 1-2 samples (0.02-0.04 ms) later (checked sample by sample against take 5: the pause has 0.1 ms
-steps); no word changes frame (tools.lavachicken_timeline). --hear on take 6: "... farm, wait a barn a farmer who
+steps); no word's caption STARTS on another frame (tools.lavachicken_timeline; checked word by word). Two caption
+ENDS moved 4 frames, by a float tie at engine.narration's LONG_PAUSE (0.60 s: the pause after each is the spec's
+0.6, 0.0001 s rounding decides 'longer'): "morning" (b02c) now stays to the cut (on 114-132, was off after 128) and
+"ceiling" (b09) goes off 4 frames before the cut (624-640, was to 644); neither crosses a cut. --hear on take 6: "... farm, wait a barn a farmer who
 ...": "barn", no s. "WHEAT" IS HEARD "WAIT" AND THAT IS THE VOICE, NOT A GUESS (the review's measurement): the vowel
 glides like /eɪ/ (F1/F2 556/2234 Hz at 25 % of its voicing, inside the /eɪ/ words' range in this take: laying, gave,
 name, face, straight) and only reaches /iː/ (405/3212) by 50 %. Tried through narrate's own speak_sentence and

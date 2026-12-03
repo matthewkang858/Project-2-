@@ -87,7 +87,8 @@ GARY_SPOTS = dict(SPOTS, gary=(GARY_SPOT, 0.0), y1=((-19.7, -17.16, LC.F + 0.5),
 # beak and eye leave the right edge as the move settles on Gary. Until the fix pass it turned on the spot (162
 # degrees, 631-640: walk() faces its heading) and walked to slab 2's back, never arriving before the cut: a yellow
 # flicker in the edge's last 3-6 % while the eye should rest on Gary. ga10 / ga11 place it themselves (GARY_SPOTS).
-GA09_Y1_TURN = (628, 0.6)
+GA09_Y1_TURN = (628, -0.9)  # the preview review: -0.9 (was +0.6, which at the 35 mm end turned its face INTO the
+#                             lens at the right edge); now it ends in profile, looking west toward Gary
 GARY_TO_GA09 = 0.45         # ga09's end: Gary turns this much from the room toward its lens (to the south-east)
 # THE CAMERA OF ga10 / ga11 (a work-around inside this file, reported in the result): the shared CAMS["gary"] (the
 # set's b10, at x -21.0: the west edge of slab 1's glass, 0.6 off it, aimed 22 degrees east of north) looks at Gary's
@@ -209,6 +210,30 @@ def ga09_touch(st, s, C, nar):
       on "ceiling" and gone by 627, his turn to the lens reads 632-642. palette_check ga09@624: stone G/R 0.96, hero
       Gary x 16-33 %, y 42-52 %, 100 % in the safe area (at 589 Gary is out of the frame by design: the narrator
       carries the first half).
+    THE PREVIEW REVIEW (Dec 3; motion major, confirmed: phase correlation of the preview, 20-30 px of 360 a frame on
+      598-620, 23 frames in a row, the fastest move of the film; on "touch" 616 a soft yellow chick (y1) behind slab
+      2's glass streak, Gary only in frame from 618). The pan does most of it (the narrator and Gary are 3 blocks apart
+      across a 50 mm frame: about 3.9 frame widths to travel), so the review's "start 0.6 further west" makes it
+      FASTER (30.4 px peak on the analytic camera: the pan grows). NOW (GA09): 35 mm (the same pan is 0.7 of the
+      frame), the start 0.4 further back (-17.45, -20.9) aimed at (-17.85, -17.78) (the narrator held at x 69 %, not
+      centred), the end (-18.4, -20.3), 0.2 east of the old one, same target1; the 'smooth' window 589 -> "ceiling" +
+      GA09_SETTLE 6 = 630 (4 frames sooner); the rack to Gary LANDS ON "touch" 616 (GA09_RACK_ON, 0.4 s; he is in
+      frame from about 612); Gary still turns to the lens on 632 (GA09_GARY_TURN 8). y1 (GA09_Y1_TURN) now turns -0.9
+      from 628: with this lens it stays at the right edge (eyes x 87-89 %) and its +0.6 turn swung its face straight
+      INTO the lens (1 degree off on 634); turned the other way it ends in profile looking toward Gary (76 degrees
+      off the lens from 638), soft.
+    MEASURED (the analytic camera: peak 16.0 px of 360 a frame against 26.6, 24 frames over 10 px against 35; geo
+      589-644; tools/lavachicken_gary_probe 616 / 624 / 634 / 644: only slab 2's top bar near him, 7-8 % above his
+      box, no streak or seam on him; stills out/test/lavachicken_review_fix_ga09_touch_589 / _605 / _616 / _624 /
+      _640 (+ _zones), 540x960 / 16 spp): 589 the narrator sharp at the right, y2 soft at the left; 616 "touch" Gary
+      SHARP at x 13-33 / y 44-52 % (face 64 px, 39 degrees off the lens), y1 soft at x 47-70 % behind a glass glint,
+      a seam bar soft at x 45 %; 624 "ceiling" Gary at x 34-54 % (67 px), y1 soft at the right edge; 630-644 Gary at
+      x 39-60 % (68 px), turning to 11 degrees off the lens by 644; y1 in profile at the right edge (head x 77-102 %).
+      palette 616 / 624: hero Gary x 16-24 / 37-47 %, y 45-51 %, 100 % inside, stone G/R 0.96. The motion on the
+      re-rendered 360x640 preview (tools/check_lavachicken_review_motion_diff.py 589 644, phase correlation): peak
+      18 px of 360 a frame on 605-609 (was 30), 22 frames over 10 px (was 34), none at 20 px or more (was 23),
+      median frame difference 10.3 (was 12.7). Still the film's fastest move (a pan between two subjects 3 blocks
+      apart), but it no longer smears the middle of the shot and 'touch' lands on a sharp Gary.
     """
     f0, ceiling = s.frame_start, C.at(s, "ceiling")
     kids = C.border(s, "ga")                         # BORDER sl08 | ga09: Gary on slab 1, the narrator on slab 4's front
