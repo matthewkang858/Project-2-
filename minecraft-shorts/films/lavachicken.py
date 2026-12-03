@@ -103,10 +103,12 @@ THE EDIT
     "in the middle of the frame" needs 50 mm through slab 4's glass, and the room has no east-end position beyond
     the end wall (films/lavachicken_set.py b05b / b05c). So a cut-in on the newborn, on "That's". The cut fa05|nu05
     is before "throws", not before "a machine": "The eggs roll down a tube," alone is 1.13 s, under the 1.2 s floor.
-  * Beats 10 and 11: ga10_gary pushes IN to CAMS["gary"] (from 0.45 back along its axis); ga11_poof is CAMS["gary"]
+  * Beats 10 and 11: ga10_gary ZOOMS OUT into CAMS["gary"] (from its own position at 40 mm aimed 3 degrees east of
+    north, to 24 mm at 15.5 degrees on "tallest": films/lavachicken_gary.py GA10_ZOOM); ga11_poof is CAMS["gary"]
     LOCKED with ga10's handheld pair: the cut between them does not move the picture (the story's "the same camera,
     locked off": the growth is the only change). (Until the checks ga10 pushed in FROM it and ga11 cut back: an axial
-    jump 15 frames before the growth.)
+    jump 15 frames before the growth; then a dolly push in from 0.45 back, which opened on Gary small behind glass
+    1's outline: replaced by the gary director's zoom, signed off by the lead in the final pass.)
   * Gary's growth is pinned to the voice: the poof ON "poof" (751), the growth 26 frames before (725, 6 frames after
     "straight", 1 before "said"), the lava tick on 727: red and flames 3 frames before "ooh" (730) (chickenfarm:
     grow_up, cook on next_tick, gone + 24).
@@ -156,6 +158,54 @@ out/test/lavachicken_set_*.png and the lead's out/test/lavachicken_scout_*.png)
   98.1 / 105.6). The black lower band of the mid-descent frames (the checks: 150, grey 16 in the bottom fifth) is
   still there: the farm director judges it in motion (fa03's docstring has the remedies). The story's fallback stays
   available: a hard cut on "Technically" (Sentence.cut 166: 133-165 dawn | 166-194 under, 1.38 s and 1.21 s).
+
+THE LEAD'S FINAL PASS (Dec 3, after the five sequence shoots and their two reviews each; the whole film taken back)
+  * engine/chickenfarm.py (only this film loads it; grep: no other film or tool imports it but tools/check_chickenfarm
+    and this film's probes): cooker() cuts its west shell only beside the hoppers above the dispenser; the two cells
+    behind and under the dispenser stay solid (role "shell"): the farm's fa05 cover blocks are gone, fa05's end aim
+    is 0.2 lower (the lowest hopper and the lava glow y 40-56 %, palette hero 78 % inside) and its hopper fill sits
+    in the section's plane (no brighter dirt strip around the slot). The self-test passes (0 checks failed). This
+    edit changes every frame's scene fingerprint (the World's mesh): every preview frame of this film is stale.
+  * THE FIRST EAT LOOK (lavachicken_common EAT_HOLD_LOOK): the drumstick's real item point in the EAT pose, shared by
+    sl12's end and rm13's start: no head jump at 870 | 871 and he looks AT the drumstick on both sides (sl12's "He
+    smelled amazing" now looks at its real point at the chest stand's yaw: the motion review's last major, never
+    re-reviewed, was true: 29 degrees beside it). rm13 then lifts his head to a happy look 25 degrees off its lens
+    (873-881). sl14's half-covered face: KEPT (the drumstick at his mouth is 0.43 in front of his eyes, within 14
+    degrees of his look; turning EAT_LOOK 20 degrees moves it 0.04-0.09 block across a half-block face, and would
+    move rm13 / rm15's faces: no gain for the cost).
+  * CAMS["gary"] = the gary director's GARY_CAM; ga10's zoom-out signed off, GARY_PUSH deleted. C.at / ShotInfo.at
+    documented as case-insensitive. C.climb keeps the limbs still (the game draws no limb swing on a ladder).
+  * fa04: Mom looks at the lens from "lives" to the cut (LookAtPlayerGoal lasts 2-4 s; laying does not end it).
+    fa03: y1 turns on the spot at 185 (the quiet tail). rm16: the 6 W face fill kept (verified), its MUST text
+    re-written to the staging that shows his face first.
+  * THE CUTS BETWEEN SEQUENCES (303|304, 417|418, 588|589, 780|781, 870|871, 947|948, 979|980, 1140|1141,
+    1223|1224 and the sky change 167|168): each pair re-rendered at 270x480 with its sequence's sample count after
+    the engine edit and looked at side by side with the 3 frames before: no unwanted jump left. 870|871 had the
+    head jump's cause (two different drumstick looks): fixed above, the pose identical across the cut. The lava
+    glow mid-frame on both sides of 303|304; Gary (tan) and the narrator on BORDER's spots at 417|418 and 588|589;
+    the drumstick at his mouth on both sides of 947|948, his hand empty on both sides of 979|980; 167|168 no step
+    visible. Accepted, not changed: 1223|1224 (the narrator slab 3 -> slab 4, a cut-in of similar size at another
+    angle: no landmark in common at that scale).
+  * THE STORY at 360x640 (a beat sheet of the previews): Gary grown with his head in the lava (725), burning
+    (735), the white puff (751); the drumstick "back" in his hand at the chest, its tan face turned to us on
+    "Smaller" / "Tan" (807-830); eaten (930-968); the sign's words readable in rm17 (soft and small at rm16's
+    end); the narrator fed in sl18 (his arm and the green seeds at the left edge, the sparkle tips over it: small
+    on a phone, the line carries it).
+
+THE LEAD'S CHECKS PASS (Dec 3, after the two integration checks of the final pass: cuts 8.5, story 7.5)
+  * rm13 (both checks): its opening showed the CROWN of his bowed head on "The farmer" (871-876), not the profile
+    the final pass reported. RM13_LOOK_UP now lifts his head from the cut frame over 5 frames (871-876): 871 is still
+    sl12's 870 pose (no jump at the cut), 873 "The" both eyes and the beard come up, 875 "farmer" frontal, 31
+    degrees off the lens, 25 from 876.
+  * sl12 "Then he was back" (story, major): the aim sat on his face until "back", so the returned Gary (the drumstick)
+    hung behind the caption word and the opening lid under the Reels text. The aim now sits just above the drumstick
+    from the first frame (y 54-61 %, above the caption band, his face above it, the lid low in the frame) and the
+    rack lands on "back"; the cut 870 | 871 is unchanged.
+  * sl18 (story, minor): 15 mm aimed 4 degrees toward the farmer: his arm and the seeds inside the safe area (x
+    11-35 %), the narrator still inside (x 65-81 %).
+  * THE FULL PREVIEW must run with --rerender-stale (the cuts check reproduced exit 3 without it): the final pass's
+    engine edit left old-engine frames in the five 270x480 preview directories, and render.py --frames stops on a
+    requested frame stamped with other engine sources (the 360x640_8spp directory has only new-engine frames).
 
 GUARDED BUILD: each sequence file is imported, and each shot function called, inside a guard (see STRICT below): a
 broken file or shot prints "[lavachicken] !!! ..." and gets a stand-in; LAVACHICKEN_STRICT=1 makes every error fatal.
@@ -309,7 +359,7 @@ SHOTS = [
     ("sl07_ceiling", 7, "slot", "under", "b07a"),
     ("sl08_seeds", 8, "slot", "under", "b08a"),
     ("ga09_touch", 9, "gary", "under", "b09"),
-    ("ga10_gary", 10, "gary", "under", "b10a"),            # pushes in from CAMS["gary"]
+    ("ga10_gary", 10, "gary", "under", "b10a"),            # zooms out into CAMS["gary"] (40 -> 24 mm)
     ("ga11_poof", 11, "gary", "under", "b11"),             # CAMS["gary"] locked: the growth, the poof ON "poof"
     ("sl12_back", 12, "slot", "under", "b12a"),            # after a dip to black (DIPS): the next morning
     ("rm13_face", 13, "room", "under", "b13"),             # CAMS["eat_side"]; the eating starts ON "face"

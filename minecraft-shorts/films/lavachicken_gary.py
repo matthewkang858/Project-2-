@@ -24,9 +24,9 @@ THE SEQUENCE NOW
         so the hen's beak never lies in the lava's and the slab's front faces; y1 turns on frame 1, is hidden
         behind the hen as she lies (its eye and beak peek over her back 742-750) and stands there unbothered as
         the puff clears; it turns once more at 762.
-  REQUESTED (common_requests): CAMS["gary"] = GARY_CAM's pos / target (used by no other sequence, only by the gary
-        stand-in), so that the common module and this file agree again; the lead's OK for ga10's zoom in place of
-        GARY_PUSH (GARY_PUSH is then used by no shot).
+  THE LEAD'S FINAL PASS (Dec 3): both requests granted: CAMS["gary"] now holds GARY_CAM's values (GARY_CAM is
+        CAMS["gary"] without its stand-in focus: the same numbers, no frame of ga10 / ga11 changed), and ga10's
+        zoom-out is signed off in place of the dolly push (LC.GARY_PUSH deleted: no shot used it).
   Evidence: out/test/lavachicken_ga_ga09_touch_590 / _624 / _644, _ga10_gary_645 / _647 / _691 / _709,
         _ga11_poof_725 / _726 / _730 / _738 / _746 / _751 / _756 / _760 / _772 (+ _zones; 540x960, 16 spp),
         out/test/lavachicken_gary_motion.mp4 (every frame 589-780, 270x480, 7 spp, through render.py),
@@ -93,8 +93,9 @@ GARY_TO_GA09 = 0.45         # ga09's end: Gary turns this much from the room tow
 # the fix pass it pushed in along its axis, LC.GARY_PUSH), ga11 holds it locked, both with LC.GARY_HANDHELD: the cut
 # ga10 | ga11 moves nothing, as the lead planned. CAMS["gary"] is used by no other sequence (only by the gary stand-in): the request is to set it to
 # these values.
-GARY_CAM = dict({k: v for k, v in LC.CAMS["gary"].items() if k != "focus"},
-                pos=(-20.6, -19.6, LC.F + 0.58), target=(-19.585, -15.94, LC.F + 0.62))
+GARY_CAM = {k: v for k, v in LC.CAMS["gary"].items() if k != "focus"}   # = CAMS["gary"] since the lead's final pass
+#                             (he set the shared camera to these values: pos (-20.6, -19.6, F + 0.58), target (-19.585,
+#                             -15.94, F + 0.62), 24 mm f/2.8; the focus is Gary's head in both shots)
 GA10_TURN = 10              # ga10: frames of his turn back to the room (tip_yaw('end')), from frame 1
 # ga10's ZOOM-OUT (the fix pass; the review: the dolly push opened on Gary 64 px wide behind glass 1's pale outline,
 # a step back from ga09's 100 px close-up on his name): from GARY_CAM's own position, 40 mm aimed 3 degrees east of

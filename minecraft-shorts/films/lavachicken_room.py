@@ -6,7 +6,12 @@ rm16_name, rm17_sign), sky "under". One function per shot; the contract is in fi
 STATUS: SHOT by the room director (Dec 3, from the lead's stubs); FIX PASS after the review (Dec 3): rm16 re-staged
 (no whip pan), rm15's tilt made a push-tilt, the narrator's spot under the board moved off the glass streak, the
 limbs still on the ladder; FINAL PASS after the second review (Dec 3): rm16's lens-side fill ("rm_face": no black
-head shadow on his shirt) and its walk starting after the turn. Each shot's docstring has its NOW and MEASURED lines.
+head shadow on his shirt) and its walk starting after the turn; THE LEAD'S FINAL PASS (Dec 3): rm13 opens on the
+drumstick's real item point (DRUMSTICK = lavachicken_common EAT_HOLD_LOOK, shared with sl12's end: no head jump at the
+cut) and lifts his head to a happy look 25 degrees off its lens from 873 (RM13_LOOK_UP); rm16's fill verified and kept,
+its MUST re-written to the staging; C.climb now stills the limbs itself. THE LEAD'S CHECKS PASS (Dec 3, after the two
+integration checks): rm13's head lift starts on the cut frame and lands in 5 frames (871-876, RM13_LOOK_UP): it was
+873-881, so "The farmer" fell on the crown of his bowed head. Each shot's docstring has its NOW and MEASURED lines.
 Measured with tools/lavachicken_room_probe.py (per frame: the camera's angular speed, the farmer's eyes, his face's
 width and angle to the lens, the narrator, the board), tools.lavachicken_geo and tools.lavachicken_palette; stills
 out/test/lavachicken_rm_<shot>_<frame>(_zones).png (540x960, 16 spp); motion: every frame of the four shots at
@@ -14,7 +19,8 @@ out/test/lavachicken_rm_<shot>_<frame>(_zones).png (540x960, 16 spp); motion: ev
 four shots back to back, 238 frames).
 THE SEQUENCE NOW
   rm13  CAMS["eat_side"] pushing in 0.4 block at a constant speed: the bearded Steve at the chest looking down at the
-        drumstick hanging in his hand, his face almost to the lens; two quick crouches (the player's own joy) on
+        drumstick hanging in his hand (its real point: sl12's last look), then up, his face almost to the lens (871-876);
+        two quick crouches (the player's own joy) on
         "so happy", his head up to EAT_LOOK, the drumstick to his mouth ON "face", the first crumbs in the last frames
   rm15  on that axis 0.6 nearer: his face high in the frame (eyes y 31 %), the last bite's crumbs falling past his
         empty hand at the cut; his head comes off the drumstick's place to a contented look almost into the lens; on
@@ -56,7 +62,18 @@ F = LC.F
 # ---- rm13 / rm15: the eating's camera (CAMS["eat_side"], shared) and his acting
 RM13_PUSH = 0.4             # rm13 pushes this far along CAMS["eat_side"]'s axis, at a constant speed (linear: moving
 #                             on frame 1 and still moving through the held stretch before "face")
-DRUMSTICK = (-17.85, -20.55, F + 0.95)   # where the drumstick hangs in his right hand in the EAT pose (he looks at it)
+DRUMSTICK = LC.EAT["hold_look"]          # where the drumstick hangs in his right hand in the EAT pose (he looks at it):
+#                                          lavachicken_common EAT_HOLD_LOOK, the item's real point, shared with sl12's
+#                                          end (the lead's final pass; it was (-17.85, -20.55, F + 0.95), 0.5 west of it)
+RM13_LOOK_UP = (0, 5, (-19.03, -19.51, F + 1.07))   # rm13: from the cut frame f0 over 5 frames (871-876; the lead's
+#                                         checks pass: it was 873-881, so "The farmer" 873-875 fell on the CROWN of his
+#                                         bowed head) his head comes up off the drumstick (DRUMSTICK = the real item
+#                                         point at his right hip: from this west lens only his hair shows, 84 degrees
+#                                         off, on 871) to a happy look over the room's west front, 16 degrees left of the
+#                                         lens and 15 down: his bearded face 31 degrees off on "farmer" 875, 25 from 876
+#                                         (both eyes and the beard), held through "so happy" to the look up to EAT_LOOK
+#                                         (924-930). At most 19 degrees a frame (a player's head has no turn limit);
+#                                         871 is still sl12's 870 pose: no jump at the cut
 RM13_HAPPY = ((0, 1), (4, 0), (6, 1), (10, 0))   # "so happy": two quick crouches (frames after "so": on / off), the
 #                                                   player's own way to show joy (sneak toggles)
 RM15_ALONG = 0.6            # rm15 is on CAMS["eat_side"]'s axis this much nearer ("a little tighter")
@@ -84,7 +101,7 @@ RM16_HEAD = 1
 RM16_LADDER_LOOK = (-17.5, -23.0, F + 1.5)  # on "gave" he turns to the ladder (body and head) ...
 RM16_WALK = 4               # ... and walks to its foot this many frames later (1072: when the 4-frame turn has ended,
 #                             so players.walk adds no yaw keys of its own mid-turn), gone from the frame by 1079; he
-#                             climbs it off screen (C.climb, the limbs still: _still_limbs)
+#                             climbs it off screen (C.climb: the limbs still, as the game draws a climb)
 RM16_FILL = dict(pos=(-19.6, -21.7, F + 1.5), size=(0.8, 0.8), watts=6.0, color=(1.0, 0.95, 0.88))
 #                             rm16 only: a film-local shadowless area fill (C.fill "rm_face") on the lens's side at
 #                             about his head's height, 1.7 blocks from his chest and facing it (out of frame, not seen
@@ -121,19 +138,6 @@ def _bob(p, f0, f1, seed=0):
             keys.append((f, base + sgn * 0.05 * (math.cos(ticks * 0.09) + 1.0) * env))
         keys.append((f1, base))
         CH._segment(arm, CH._ROT, 1, keys, "BEZIER")
-
-
-def _still_limbs(p, f0, f1):
-    """A player on a ladder: no limb swing. The game drives the swing from HORIZONTAL movement only
-    (LivingEntity.calculateEntityAnimation(includeHeight) is false for players), so a straight climb hangs the limbs
-    still; C.climb (a players.walk with a vertical leg) keys the walk cycle on the way up. This keys the legs and arms'
-    swing channel (rot 0) back to rest over 3 frames from f0 and holds it to f1."""
-    f1 = max(int(f1), int(f0) + 3)
-    for part in (p.leg_l, p.leg_r):
-        CH._segment(part, CH._ROT, 0, [(f0, None), (f0 + 3, 0.0)] + ([(f1, 0.0)] if f1 > f0 + 3 else []))
-    for side, arm in (("l", p.arm_l), ("r", p.arm_r)):
-        rest = p._arm_base(side, f0)
-        CH._segment(arm, CH._ROT, 0, [(f0, None), (f0 + 3, rest)] + ([(f1, rest)] if f1 > f0 + 3 else []))
 
 
 def rm13_face(st, s, C, nar):
@@ -187,12 +191,39 @@ def rm13_face(st, s, C, nar):
       rises in 4 frames, the crumbs fall from his mouth. KNOWN: the hanging drumstick is drawn edge-on (a flat item
       lies along the hand, as in the game) and its tip reaches the left edge (x 0-30 %, y 54-58 %): the shared camera's
       framing, kept; it reads as the cooked chicken while he crouches (the arm swings forward) and at his mouth.
+    THE LEAD'S FINAL PASS (Dec 3): ONE FIRST EAT LOOK for sl12's end and this shot's start (the slot director's
+      request): DRUMSTICK = lavachicken_common EAT_HOLD_LOOK, the drumstick's REAL item point in the EAT pose
+      (-17.36, -20.24, F + 0.88) (the old DRUMSTICK was 0.5 west of it: sl12 had to swing his head 68 degrees after
+      "amazing" to match, and he looked away from the drumstick). From this west lens that look shows the CROWN of his
+      bowed head, hair only (84 degrees off: the drumstick hangs at his right hip, the lens is at his left front; this
+      pass called it "a profile": the checks corrected it), so RM13_LOOK_UP: from 873
+      over 8 frames (landing 881, on "was" 882) his head comes up off the drumstick to a happy look over the room's
+      west front, held to the look up to EAT_LOOK (924-930).
+    MEASURED (the final pass; scratch lc_eatprobe, stills out/test/lavachicken_lead_rm13_face_871 / _877 / _888 /
+      _930 (+ _zones), 540x960 / 16 spp): 871-874 his head down on the drumstick (nose 0.3-3 degrees of yaw from it),
+      84 degrees off the lens (his hair and the side of his face: the pose of sl12's 870 seen from the room); 877 55
+      degrees; 881-924 25 degrees off the lens (both eyes, the beard, frontal: Steve at once; it was 40 before), eyes x
+      53 / y 28-29 %; 930-947 on EAT_LOOK 43 degrees off as before. The cut 870 | 871: head yaw 166.0 on both
+      instances (it was -125.5 on both, after sl12's 68-degree swing).
+    THE LEAD'S CHECKS PASS (Dec 3; both integration checks, confirmed on the lead's own 871 still and their strips): on
+      871-876 the viewer saw only the crown of his bowed head (no eyes, no beard), "farmer" 875 spoken over his hair, 76
+      degrees off the lens, in a shot where Steve must read at once. NOW: RM13_LOOK_UP = (0, 5, ...): the lift starts on
+      the cut frame (871 is still sl12's 870 pose: no jump) and lands on 876. Tested in memory (scratch rm13ang, the
+      head's angle to the lens per frame): (2, 8) 84.5 to 874, 76.3 on 875; the checks' (0, 6) 40.0 on 875, 15.6
+      degrees a frame at most; their (1, 4) 33.7 on 875, 22.1 a frame; (0, 5) chosen: 30.6 on 875, 18.9 a frame at most.
+    MEASURED (the checks pass; stills out/test/lavachicken_lead2_rm13_face_873 / _875 (+ _zones), 540x960 / 16 spp;
+      palette 875; previews 871-880 at 10 spp, strip 864-881 across the cut): degrees off the lens 84.5 (871, the
+      crown, no word yet), 79.2 (872), 64.6 (873 "The": both eyes and the beard come up, motion-blurred), 45.8 (874),
+      30.6 (875 "farmer": frontal, bearded, lit), 25.1 from 876; palette 875: hero farmer x 28-72 / y 18-41 %, 100 %
+      inside, stone 0.94, shirt 175, trousers 46.
     """
     f0, f1 = s.frame_start, s.frame_end
     me = C.actor("farmer", "rm")
     C.eat_pose(me, f0, look=False)
     me.look_at(f0, DRUMSTICK, ease=0)                                 # at the drumstick in his hanging hand
     me.hold("cooked_chicken", frame=f0)
+    d_up, ease_up, happy_look = RM13_LOOK_UP
+    me.look_at(f0 + d_up, happy_look, ease=ease_up)                  # ... then up, happy: his face to the lens side
     so = C.at(s, "so")
     for df, on in RM13_HAPPY:                                         # "so happy": two quick crouches
         me.sneak(so + df, bool(on))
@@ -287,9 +318,12 @@ def rm16_name(st, s, C, nar):
     Cast: the farmer. Effects: the oak sign with text (out of focus until this shot), the chest closed, the ladder.
 
     MUST BE SEEN, ON WHICH WORD (relaxed by the lead after the checks: both the climb-out and a landing on "name"
-    do not fit in 1.58 s)
-      frame 1059      he is at the ladder, climbing (already moving: a twin, C.actor("farmer", "rm2")); the pan to the
-                      board STARTS here: he climbs out of the frame as it turns away (out of the top or the side)
+    do not fit in 1.58 s; RE-WRITTEN by the lead in the final pass to the review's re-staging, which he signs off:
+    the client asked that the farmer read at once as Steve wherever he matters, and the climb from behind never did)
+      1059 .. 1069    his bearded face frontal to the lens beside the chest (lit: the lantern and the "rm_face" fill,
+                      no black shadow on the shirt), the board soft behind his shoulder; the slow drift already moving
+      "gave" 1068     he turns to the ladder and walks out of the right edge (gone by 1079, before "name"); he climbs
+                      it off screen (the game's limbs: still on a ladder)
       "name" 1083     the board's words "Lava / Chicken" in the frame (safe area) and IN FOCUS (the rack lands ON
                       "name": focus_land), the chest (lid shut) under it
       by ~1089        the pan still; the board held, sharp, to the cut (nothing new in the last 3 frames); rm17's insert
@@ -314,9 +348,9 @@ def rm16_name(st, s, C, nar):
       soft behind his left shoulder (its edge at his shoulders, never across his eyes: risk 13). ON "gave" 1068 he
       turns to the ladder (body and head, 4 frames) and from 1072 (RM16_WALK 4, the final pass) walks to its foot
       (players.walk, 4.3 blocks a second), gone from the frame by 1079; he climbs out off screen (C.climb from his
-      arrival, about 1094, with _still_limbs:
-      the game swings a player's limbs from horizontal movement only, so on a ladder they hang still; C.climb keys
-      the walk cycle). THE CAMERA: 40 mm f/2.8 at knee height in the room's south-west, RM16_POS -> RM16_POS1 (a
+      arrival, about 1094, the limbs still: the game swings a player's limbs from horizontal movement only, so on a
+      ladder they hang still; C.climb does that since the lead's final pass, which took this file's _still_limbs
+      into it). THE CAMERA: 40 mm f/2.8 at knee height in the room's south-west, RM16_POS -> RM16_POS1 (a
       0.36-block drift east), aimed from just right of him (RM16_TARGET) onto the board over the chest
       (RM16_TARGET1): about 9 degrees over the whole shot, 'ease_out' (at speed on frame 1, nearly still ON "name");
       the rack from his head lands on the board ON "name" (focus_land, 0.5 s). The narrator (me_rm) on slab 4 at
@@ -366,6 +400,13 @@ def rm16_name(st, s, C, nar):
       are unchanged (0.13 degrees a frame ON "name", 0.00 blocks off the focus). palette_check rm16@1060: stone G/R
       0.94, planks s 0.60, shirt hue 176, trousers min 26, hero sign x 31-37 / y 39-41 %, 100 % inside; @1083 ok as
       above.
+    THE LEAD'S FINAL PASS (Dec 3; the viewer's last major, the black head shadow, never re-reviewed): verified on
+      the 1060 still (out/test/lavachicken_rm_rm16_name_1060.png, crop at 540x960) and the preview frames 1059-1096
+      at 270x480 / 10 spp in motion: no pure-black shadow left (the darkest shirt patch under his head mean rgb (21,
+      74, 68), lum min 13), the face lit (161, 108, 86), the beard reads. 6 W KEPT (a softer fill brings the wedge
+      back toward black, a stronger one flattens the face: the review's 35 W). The fill is on for the whole shot
+      (C.fill [s]); he is lit by it only 1059-1078, where it matters. C.climb now keeps the limbs still itself (the
+      lead took this file's _still_limbs into lavachicken_common: the same keys).
     """
     f0, f1 = s.frame_start, s.frame_end
     name, gave = C.at(s, "name"), C.at(s, "gave")
@@ -377,8 +418,7 @@ def rm16_name(st, s, C, nar):
     me.turn(gave, LC.yaw_to(start, foot), ease=4)                    # on "gave": he turns to the ladder ...
     me.look_at(gave, RM16_LADDER_LOOK, ease=4)
     arrive = me.walk(gave + RM16_WALK, [start, foot])                # ... walks out of the right edge to its foot
-    C.climb(me, arrive, CLIMB_TO)                                    # ... and climbs out, off screen
-    _still_limbs(me, arrive, f1)
+    C.climb(me, arrive, CLIMB_TO)                                    # ... and climbs out, off screen (limbs still)
     st.use(s, me)
     if RM16_FILL:                                                    # the lens-side fill: no black head shadow
         eye = me.eye_point(f0)

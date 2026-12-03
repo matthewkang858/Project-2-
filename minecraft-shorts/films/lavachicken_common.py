@@ -96,14 +96,18 @@ SHARED (decided once, used by two shots or two sequences: ONE definition each)
         every spot OFF the egg's line, the middle of the slot). From the ROOM the dispenser and Gary are on the LEFT;
         from inside the slot looking out, east (the chest end) is on the LEFT.
   EAT: the farmer eating at the chest (rm13, sl14, rm15): his place, his yaw (the chest stand turned EAT_TURN west:
-        a three-quarter face from the room's west and from inside the slot), where he looks while he eats, and the
+        a three-quarter face from the room's west and from inside the slot), where he looks while he eats, the FIRST
+        EAT LOOK (EAT["hold_look"] = EAT_HOLD_LOOK: the drumstick's real item point hanging in his hand in the EAT
+        pose, where sl12 ends and rm13 starts: the lead's final pass), and the
         frame the eating starts: ON "face" (EAT_FRAME = 930, set by films/lavachicken.py from the voice). C.eat(farmer, s)
         keys it on HIS instance (the hand rises on "face" in rm13; mid-bite in sl14; the hand empty in rm15) and
         emits the crumbs ONCE for the whole film (they are world particles: they cross the cuts). The last bite (16
         crumbs) falls 38 frames after "face" (968), 6 frames after "hug" (962) begins (sl14); the hand is empty from 969.
-  CAMS["gary"]: ga10 (where its push ENDS: it eases IN to it from GARY_PUSH blocks back along its axis) and ga11
-        (this camera LOCKED from its first frame, the same handheld seed and amplitude as ga10: the cut between them
-        does not move the picture; the growth is the only change): the set's b10 / b11 camera.
+  CAMS["gary"]: ga10 (where its move ENDS: it ZOOMS OUT into it from 40 mm aimed 3 degrees east of north, from the
+        same position: films/lavachicken_gary.py GA10_ZOOM) and ga11 (this camera LOCKED from its first frame, the
+        same handheld seed and amplitude as ga10: the cut between them does not move the picture; the growth is the
+        only change): the set's b10 / b11 camera 0.4 east, aimed 15.5 degrees east of north (the gary director's;
+        the lead adopted it in the final pass).
   CAMS["eat_side"]: rm13 and rm15 (beat 15 is "back in the room on beat 13's axis, a little tighter"): the set's
         b13 camera; rm15 moves along its axis (C.on_axis).
   PLACES "sign" (the east board's middle, the reveal of rm16 / rm17), "chest_stand", "ladder_foot", the windows.
@@ -115,6 +119,18 @@ SHARED (decided once, used by two shots or two sequences: ONE definition each)
   THE SIGN: blank until rm16's first frame, then "Lava / Chicken" (films/lavachicken.py SIGN_FROM, C.write_sign: the
         lead's). Measured why: nu05_pop must hold the whole slot and the newborn right under the board, which was
         readable there (126 px wide, 0.6 blocks off the focus at f/2.8).
+
+THE LEAD'S FINAL PASS (Dec 3, after the shoot): CAMS["gary"] holds the gary director's GARY_CAM (GARY_PUSH deleted:
+  ga10 zooms out into it); EAT_HOLD_LOOK / EAT["hold_look"] (the first eat look, shared by sl12 and rm13); ShotInfo.at
+  / C.at documented as case-insensitive; C.climb keeps the limbs still on the ladder (it was rm16's _still_limbs; the
+  game swings a player's limbs from horizontal movement only). EAT_LOOK kept (sl14's covered face: decided on
+  stills, films/lavachicken_slot.py sl14_hug). engine/chickenfarm.py (this film's only): cooker_west cuts only
+  beside the hoppers above the dispenser (fa05's cover blocks gone).
+  A NOTE FOR EVERY DIRECTOR (the farm director's request): a sequence file must not import an engine module the film
+  does not already load: render.py's engine stamp covers the loaded modules, so such an import makes every frame of
+  the film "rendered with other engine sources" (render.py --frames then stops with exit 3).
+THE LEAD'S CHECKS PASS (Dec 3): nothing in this file changed (the fixes are rm13's RM13_LOOK_UP, sl12's aim and rack,
+  sl18's lens: films/lavachicken.py THE LEAD'S CHECKS PASS).
 
 Coordinates: Blender blocks, +X east, +Y north, +Z up; the grass top is z 0; the barn floor top z 0 (planks at z -1);
 the room's floor top and the slab cells' bottom F = -4 (slab tops -3.5 = the chicks' feet, the lava's underside -3.0).
@@ -201,7 +217,13 @@ EAT_TURN = 0.45            # radians west of the chest stand's yaw (facing the s
 EAT_LOOK = (-18.3, -19.0, F + 1.35)   # where he looks while he eats (the drumstick's height, toward the slot): the
 #                                       crumbs come from his eyes along this look (CF.eat_crumbs), so every shot of
 #                                       the eating holds his head on it from EAT_FRAME to EAT_FRAME + 39
-EAT = dict(place="chest_stand", turn=EAT_TURN, look=EAT_LOOK)
+EAT_HOLD_LOOK = (-17.36, -20.24, F + 0.88)   # THE FIRST EAT LOOK (the lead's final pass): the drumstick's real item
+#                                       point hanging in his right hand in the EAT pose (Player.item_point("right") on
+#                                       870 and 871, both instances: (-17.36, -20.24, -3.12)). sl12 ends on it
+#                                       (SL12_LOOK_END) and rm13 opens on it (DRUMSTICK): one point, so the cut
+#                                       sl12 | rm13 has no head jump and he looks AT the drumstick on both sides (until
+#                                       Dec 3 rm13 looked 0.5 west of it, and sl12 swung his head 68 degrees to match)
+EAT = dict(place="chest_stand", turn=EAT_TURN, look=EAT_LOOK, hold_look=EAT_HOLD_LOOK)
 
 # ----------------------------------------------------------------------------------------------------------------
 # cameras: name -> dict(pos, target, lens, fstop[, pos1, target1, focus, see]); C.cam(s, name) puts one on a shot.
@@ -209,16 +231,20 @@ EAT = dict(place="chest_stand", turn=EAT_TURN, look=EAT_LOOK)
 # C.cam(s, None, **CAM) (the stubs start from the set's scouted LS.CAMERAS["bNN"], "set:bNN" here).
 # ----------------------------------------------------------------------------------------------------------------
 CAMS = {
-    # ga10 ENDS here (it eases in from GARY_PUSH blocks back along this axis: C.on_axis(CAMS["gary"], -GARY_PUSH));
-    # ga11 is THIS camera locked, with ga10's handheld seed and amplitude (GARY_HANDHELD), so the cut between them
-    # moves nothing (the story: "the same camera, locked off": the growth must be the only change). Until Dec 3 ga10
-    # pushed in FROM here and ga11 cut back to it: an axial jump of 22-26 % in Gary's size 15 frames before the
-    # growth (the checks measured it: face 100 px -> 78 px across the cut). The set's b10 / b11: 24 mm f/2.8 at slab
-    # height 0.6 off slab 1's glass,
-    # aimed 22 degrees east of north along the slot: Gary (tip_yaw('end'): facing the room) x 32 / y 44, about 14 %
-    # of the width, a yellow chick behind him to the right; the dispenser's frame a thin dark band at the left edge
-    # (out/test/lavachicken_set_b10_gary.png, _b11_poof_grown.png, _b11_poof_burn.png)
-    "gary": dict(pos=LS.CAMERAS["b10"]["pos"], target=LS.CAMERAS["b10"]["target"], lens=24.0, fstop=2.8,
+    # ga10 ENDS here: it ZOOMS OUT into it from the same position (films/lavachicken_gary.py GA10_ZOOM: 40 mm aimed 3
+    # degrees east of north, held while Gary turns to us on "Gary", then 'smooth' to this 24 mm / 15.5 degrees on
+    # "tallest" 691); ga11 is THIS camera locked, with ga10's handheld seed and amplitude (GARY_HANDHELD), so the cut
+    # between them moves nothing (the story: "the same camera, locked off": the growth must be the only change).
+    # THE LEAD'S FINAL PASS adopted the gary director's values (his GARY_CAM): the set's b10 position (-21.0, -19.6,
+    # F + 0.6), aimed 22 degrees east of north, looked at Gary's head through the vanilla glass texture's top-left
+    # streak (block/glass.png texels (2, 4) (3, 3) (4, 2)): three pale squares on his head, and no spot on slab 1
+    # clears them; 0.4 east, 0.02 lower, aimed 15.5 degrees east of north the line to his head crosses glass 1 at
+    # column 6-7, clear of the streak and both bars (tools/lavachicken_gary_probe). Gary x 12-34 % at the end of
+    # ga10, the lying hen 56-84 % in ga11 (palette ga11@746 100 % inside). Also replaced: the dolly push in from
+    # GARY_PUSH 0.45 back along the axis (the first review: it opened on Gary 64 px wide behind glass 1's outline;
+    # until Dec 3 an earlier version pushed in FROM here and cut back: an axial jump). The focus is each shot's
+    # (Gary's head); "focus" here is only the stand-in's (STAND_IN "gary")
+    "gary": dict(pos=(-20.6, -19.6, F + 0.58), target=(-19.585, -15.94, F + 0.62), lens=24.0, fstop=2.8,
                  focus=LS.CAMERAS["b10"]["focus"]),
     # rm13 is this camera; rm15 is on its axis, a little tighter (C.on_axis(CAMS["eat_side"], k)). The set's b13:
     # 45 mm f/4 from the room's front row, his face x 53 / y 29, the beard sharp, stone wall behind, no sign, no
@@ -226,7 +252,6 @@ CAMS = {
     "eat_side": dict(pos=LS.CAMERAS["b13"]["pos"], target=LS.CAMERAS["b13"]["target"], lens=45.0, fstop=4.0,
                      focus=LS.CAMERAS["b13"]["focus"]),
 }
-GARY_PUSH = 0.45            # ga10 starts this far back along CAMS["gary"]'s axis and eases in to it
 GARY_HANDHELD = (0.0015, 41)  # (amount, seed) of the handheld on ga10 AND ga11: engine/shots.py's drift is a function
 #                               of the absolute frame and the seed, so the same pair is continuous across the cut
 
@@ -307,7 +332,9 @@ class ShotInfo:
         self.__dict__.update(kw)
 
     def at(self, word, n=0):
-        """Frame on which the n-th `word` spoken in this shot appears (case-insensitive caption text)."""
+        """Frame on which the n-th `word` spoken in this shot appears (case-insensitive caption text: "He" and "he"
+        are the same word, so in sl12 C.at(s, "He") is the "he" of "Then he was back" (786) and "He smelled" is
+        C.at(s, "He", 1) (843); count every spelling)."""
         hits = [f for w, f in self.words if w.lower().strip(".,\"") == word.lower()]
         return hits[n]
 
@@ -620,13 +647,24 @@ class LavaChicken:
     def climb(player, frame, z_to, speed=2.35, ladder=None):
         """The player climbs the room's ladder from where he stands on `frame` to height z_to (feet), at the game's
         climbing speed (2.35 blocks a second: LivingEntity.handleOnClimbable / ladder climbing), facing the ladder
-        (his yaw is kept: face it first), his limbs in the walk cycle the game draws on a ladder. ladder = (x, y)
-        of the ladder's cell to climb in (default: where he stands). Returns the frame he arrives. A film-local
-        stand-in for the climb engine/players.py does not have."""
-        here = player.pos_at(int(frame))
+        (his yaw is kept: face it first), his limbs STILL (the game swings a player's limbs from horizontal movement
+        only: LivingEntity.calculateEntityAnimation(includeHeight) is false for players, so a straight climb hangs
+        them still; the lead's final pass, the room director's request: until then the walk cycle ran on the ladder,
+        and rm16 stilled the limbs itself). ladder = (x, y) of the ladder's cell to climb in (default: where he
+        stands). Returns the frame he arrives. A film-local stand-in for the climb engine/players.py does not have."""
+        from engine import characters as CH
+        a = int(frame)
+        here = player.pos_at(a)
         x, y = (here.x, here.y) if ladder is None else (ladder[0] + 0.5, ladder[1] + 0.5)
-        return player.walk(int(frame), [(here.x, here.y, here.z), (x, y, here.z), (x, y, float(z_to))],
-                           speed=speed, ramp=(True, False))
+        end = player.walk(a, [(here.x, here.y, here.z), (x, y, here.z), (x, y, float(z_to))],
+                          speed=speed, ramp=(True, False))
+        last = max(int(end), a + 4)
+        for part in (player.leg_l, player.leg_r):            # the swing channel (rot 0) back to rest over 3 frames
+            CH._segment(part, CH._ROT, 0, [(a, None), (a + 3, 0.0), (last, 0.0)])
+        for side, arm in (("l", player.arm_l), ("r", player.arm_r)):
+            rest = player._arm_base(side, a)
+            CH._segment(arm, CH._ROT, 0, [(a, None), (a + 3, rest), (last, rest)])
+        return end
 
     # ------------------------------------------------------------------ light
     def lights(self, s, key="under", at=None, **over):
@@ -702,5 +740,6 @@ class LavaChicken:
         return list(self.T[s.name].words)
 
     def at(self, s, word, n=0):
-        """Frame on which the n-th `word` of shot s appears."""
+        """Frame on which the n-th `word` of shot s appears. CASE-INSENSITIVE (ShotInfo.at): n counts "He" and "he"
+        alike (sl12: C.at(s, "He", 1) is "He smelled", 843; C.at(s, "He") is "he was back", 786)."""
         return self.T[s.name].at(word, n)

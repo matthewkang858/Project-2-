@@ -49,8 +49,9 @@ PUBLIC API
                       camera sees the lava's BACK face (an orange wall over the slot), not its underside.
         <name>_end    the end wall's column on the slot's line (a camera looking back along the slot: the ceiling
                       straight over the chicks, beats 7 and 19)
-        <name>_west   the shell behind the dispenser and beside the tube (a tilt down the tube: it also bares the
-                      dispenser's back, with no redstone behind it: end the tilt above it or frame it out)
+        <name>_west   the shell beside the tube above the dispenser (a tilt down the tube). The two cells behind
+                      and under the dispenser (role "shell") stay solid: its back is never bared (no redstone behind
+                      it), so a tilt may end on the lowest hopper with the section's stone under it
         <name>_glass  the module's glass blocks
       Anchors (world points; yaw in Village.yaws where a facing makes sense):
         <name>_chick_<u> / _chick_<u>_front / _chick_<u>_back   on slab u (1 = the dispenser end): middle, 0.22
@@ -849,7 +850,13 @@ def cooker(where, dispenser, facing="east", front="south", length=4, tube=3, coo
         for z in (-1, 0, 1, 2):
             if F.cell(u, 1, z) not in coop_cells:
                 put("back", u, 1, z, back)
-    for z in range(-1, tube):
+    # the shell west of the tube: CUT only beside the hoppers above the dispenser (local z 1 .. tube - 1), so a tilt
+    # down the tube sees them; the two cells behind and under the dispenser stay SOLID (its back is never bared: a
+    # dispenser with nothing behind it reads broken to players). Until Dec 3 (the Lava Chicken lead's final pass)
+    # z -1 .. tube - 1 were cut and fa05 covered the two lower cells with blocks of its own
+    for z in (-1, 0):
+        put("shell", -1, 0, z, wall)
+    for z in range(1, tube):
         put("west", -1, 0, z, wall)
     chest_ob = None
     if chest:
@@ -1421,7 +1428,7 @@ class Cooker:
         """World-space outline boxes of the machine's blocks a pick ray can stop at."""
         F = self.frame
         boxes = []
-        for role in ("glass", "cap", "end", "frame", "dispenser", "back", "floor", "west", "tube", "coop"):
+        for role in ("glass", "cap", "end", "frame", "dispenser", "back", "floor", "west", "shell", "tube", "coop"):
             for c in self.cells.get(role, ()):
                 boxes.append((c[0], c[1], c[2], c[0] + 1.0, c[1] + 1.0, c[2] + 1.0))
         for c in self.cells.get("slab", ()):
