@@ -1068,6 +1068,34 @@ def _selftest():
         except NarrationError:
             continue
         raise AssertionError("normalise accepted a line with %r" % (bad,))
+    # phrase / stretch / start / levels: absent is the spec as it always was; given, each is part of the hash
+    p = {"lines": ["One two.", "Wheat.", {"text": "A barn.", "id": "b"}, "Four five."]}
+    pn = normalise(p)
+
+    def phrased(i, **kw):
+        return dict(p, lines=[dict({"text": t} if isinstance(t, str) else t, **(kw if k == i else {}))
+                              for k, t in enumerate(p["lines"])])
+
+    assert all(set(line) == {"text", "spoken", "pause", "speed", "id"} for line in pn["lines"]) and "levels" not in pn
+    two = dict(p, lines=[dict(text="One two.", phrase="o"), dict(text="Wheat.", phrase="o", stretch={"wheat.": 1.3}),
+                         {"text": "A barn.", "id": "b", "start": 3.25}, "Four five."])
+    tn = normalise(two)
+    assert tn["lines"][1]["stretch"] == {"wheat": 1.3} and tn["lines"][0]["phrase"] == "o" and tn["lines"][2]["start"] == 3.25
+    assert spec_hash(two) != spec_hash(p) and spec_hash(tn) == spec_hash(two)
+    lv = {"speech_db": -16.600300620211737, "gain_db": -1.2199999999999953, "ceiling_db": -2.5}
+    assert normalise(dict(p, levels=lv))["levels"] == lv and spec_hash(dict(p, levels=lv)) != spec_hash(p)
+    assert "sentence 2 start: None -> 3.25" in _diff(pn, normalise(phrased(2, start=3.25)))
+    for bad in (dict(lines=[dict(text="a", phrase="o"), "b", dict(text="c", phrase="o")]),        # not consecutive
+                dict(lines=[dict(text="a", phrase="o"), dict(text="b", phrase="o", speed=0.9)]),  # two speeds
+                dict(lines=["a", dict(text="b", phrase="")]), dict(lines=["a", dict(text="b", stretch={"c": 1.3})]),
+                dict(lines=["a", dict(text="b", stretch={"b": 3.5})]), dict(lines=["a", dict(text="b", stretch={})]),
+                dict(lines=[dict(text="a", start=1.0)]), dict(lines=["a", dict(text="b", start=True)]),
+                dict(lines=["a"], levels={"speech_db": -16.6}), dict(lines=["a"], levels=dict(lv, gain_db="x"))):
+        try:
+            normalise(bad)
+        except NarrationError:
+            continue
+        raise AssertionError("normalise accepted %r" % (bad,))
     for bad in ({}, {"lines": []}, {"lines": ["..."]}, {"lines": ["a"], "speed": 3}, {"lines": ["a"], "nope": 1},
                 {"lines": [("a", 0.0)]}, {"lines": ["a"], "tape_speed": 0.9}, {"lines": ["a"], "tape_speed": 1.7},
                 {"lines": ["a"], "tape_speed": True}, {"lines": ["a"], "tape_speed": "1.35"}):

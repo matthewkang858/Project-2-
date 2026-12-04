@@ -170,8 +170,9 @@ def _bob(p, f0, f1, seed=0):
 def fa01_born(st, s, C, nar):
     """BEAT 1  "I was born on a farm."   frames 1-43 (43 f, 1.79 s), sky dawn. The film's FIRST shot (never a
     see-through cutaway here: Stage.see_through re-keys on the film's first frame).
-    Words: I 8, was 10, born 13, on 20, a 22, farm 24 (the line at speed 0.9: the storyteller opens calmly). The
-    pause after it is 0.5 s.
+    Words: I 8, was 10, born 13, on 19, a 21, farm 23 (take 7, Dec 4: the whole opening b01-b03b is ONE phrase of the
+    voice at speed 0.85, films/lavachicken.py NARRATION; take 6: on 20, a 22, farm 24). The pause after it is 0.57 s
+    (b02a starts where take 6's did: the cut 44 stays).
 
     STORY: HOOK, about 2.0 s. Sunrise (the golden sky: sun azimuth 62, i.e. compass bearing 28, NNE, elevation 27).
     The camera low in the southernmost row of the village farm's ripe wheat at its EAST end, the lens just above the
@@ -186,7 +187,7 @@ def fa01_born(st, s, C, nar):
 
     MUST BE SEEN, ON WHICH WORD
       frame 1         already moving (the push at speed: C.cam's ease_out)
-      "farm" 24       the push clears the last ears; the barn door left of centre, in the safe area (x 8-82 %, y
+      "farm" 23       the push clears the last ears; the barn door left of centre, in the safe area (x 8-82 %, y
                       14-60 %); nothing of the basement
     SHARED: none (the camera is this sequence's). NEIGHBOURS: after, fa02_barn (the reverse angle: from the barn's
       north-west, across the wheat).
@@ -204,7 +205,8 @@ def fa01_born(st, s, C, nar):
       over the ears, which keep the bottom third (the caption sits on them). C.cam's ease_out: at speed on frame 1.
       Focus on the door; nobody; hero the barn door (C.part); LIGHTS "farm". (Rise 0.3 tried: the door's lower half
       still behind the ears on 24: out/test/lavachicken_fa_rise_sheet.png.)
-    MEASURED (Dec 3, 540x960 / 16 spp: out/test/lavachicken_fa_fa01_born_24.png, _zones): on "farm" 24 the door,
+    MEASURED (Dec 3, 540x960 / 16 spp: out/test/lavachicken_fa_fa01_born_24.png, _zones): on 24 (take 6's "farm";
+      take 7's starts one frame sooner, 23, the camera unchanged and already clear of the ears from about 14) the door,
       the sunlit plank wall, the strip's grass and a hay bale stand clear over the ears (the ears below y 55 %, soft,
       under the caption); tools/lavachicken_palette fa01@24: hero barn door x 22-31 / y 44-61 %, 92 % inside the
       safe area; planks s 0.54, plants / ground 1.76: every check ok. Motion (out/test/lavachicken_farm_motion.mp4,
@@ -219,7 +221,9 @@ def fa01_born(st, s, C, nar):
 
 def fa02_barn(st, s, C, nar):
     """BEAT 2a  "Wheat. A barn."   frames 44-79 (36 f, 1.50 s), sky dawn.
-    Words: Wheat 46 (sounding to about 53), A 62, barn 63. The pause after "barn." is 0.35 s.
+    Words: Wheat 46 (sounding to about 53), A 62, barn 63 (take 7, Dec 4: the same frames; "Wheat" is now said
+    inside the opening's one phrase, 1.3 x slower in the model: heard "wheat", not take 6's "wait"). The pause after
+    "barn." is 0.38 s.
 
     STORY: 'Wheat. A barn.' (1.3 s, one shot, the reverse angle of the hook): from beside the barn's north-west
     corner looking EAST along the strip (lens bearing 90: the sun 62 degrees to the left of the lens), 50 mm f/2,
@@ -264,8 +268,9 @@ def fa02_barn(st, s, C, nar):
 
 def fa02_farmer(st, s, C, nar):
     """BEAT 2b  "A farmer who visits every single morning."   frames 80-132 (53 f, 2.21 s), sky dawn.
-    Words: A 82, farmer 83, who 91, visits 93, every 101, single 107, morning 114 (sounding to about 121). The pause
-    after it is 0.6 s (before the correction: "Okay, under the farm.").
+    Words: A 82, farmer 84, who 92, visits 94, every 101, single 106, morning 114 (sounding to about 122; take 7, Dec 4:
+    the opening's one phrase; take 6: farmer 83, who 91, visits 93, single 107, the same cut and "morning"). The pause
+    after it is 0.55 s (before the correction: "Okay, under the farm.").
 
     STORY: (1.8 s) The same axis, looking east along the strip: Steve, with his short beard, walks toward the lens
     from the village (east), wheat seeds in his right hand; medium shot at chest height (50 mm f/2.8), the sun on the
@@ -277,7 +282,7 @@ def fa02_farmer(st, s, C, nar):
 
     MUST BE SEEN, ON WHICH WORD
       frame 80        he is already walking (pre-rolled: he is in no shot before)
-      "farmer" 83     his face, sharp, head 12 % of the width or more, the beard readable at phone size (360x640)
+      "farmer" 84     his face, sharp, head 12 % of the width or more, the beard readable at phone size (360x640)
       "morning" 114   his head turns to the barn door (frame-right); keep his eyes on the lens's side of profile
     SHARED: none now (the stub walked to PLACES "strip_stop"; this shot stops him at FA02_STOP, 2.8 east of it).
     NEIGHBOURS: before, fa02_barn; after, fa03_under (the crane: from roof height down through the ground).
@@ -298,7 +303,7 @@ def fa02_farmer(st, s, C, nar):
       frame-right (his eyes on the lens's side of profile); (first pass: from 124 his body followed with face()'s
       shuffle step: dropped, see THE REVIEW). Hero: the farmer.
     MEASURED (first pass, Dec 3; tools/lavachicken_farm_probe geo; out/test/lavachicken_fa_fa02_farmer_83.png,
-      _116.png, _zones): frame 80 walking at 11.1 blocks, head box 13.9 % of the width; "farmer" 83: 9.8 blocks, head
+      _116.png, _zones): frame 80 walking at 11.1 blocks, head box 13.9 % of the width; 83 (take 6's "farmer"): 9.8 blocks, head
       box 15.8 % (57 px at 360x640), eyes x 48 / y 36 %, facing the lens (1 degree), sharp; 100: 21.9 %; the walk
       ends 104 at 7.0 blocks; "morning" 114 mid-turn (24 degrees off the lens), 122 on 47 degrees, both eyes and the
       beard still to the lens. Behind his head at 80-90 house_g's window frame (soft, at f/2.8 and 20 blocks)
@@ -359,8 +364,11 @@ def fa02_farmer(st, s, C, nar):
 
 def fa03_under(st, s, C, nar):
     """BEAT 3  "Okay, under the farm. Technically."   frames 133-194 (62 f, 2.58 s), sky dawn, and "under" from
-    "Technically" (168: films/lavachicken.py SKY_CHANGE; 27 frames under). Words: Okay 135, under 144, the 148, farm
-    150 (to about 157), Technically 168 (to about 180). The pause after it is 0.7 s (the joke lands on the slot).
+    "Technically" (168: films/lavachicken.py SKY_CHANGE; 27 frames under). Words: Okay 135, under 145, the 150, farm
+    152 (to about 160), Technically 168 (to about 178). The pause after it is 0.78 s (the joke lands on the slot).
+    (Take 7, Dec 4: the opening's one phrase, "under" slowed 1.3 x in the model, "Technically" continuing the line
+    after 0.30 s instead of restarting high; the cut 133 and "Technically" 168 where take 6 had them; take 6: under
+    144, the 148, farm 150 to about 157, Technically to about 180.)
 
     STORY: About 2.4 s, one move. The camera stands south of the barn at roof height, looking north over it to the
     sunlit wheat, and on 'Okay,' drops straight down: the grass edge passes, then a clean cross-section of the ground
@@ -379,7 +387,7 @@ def fa03_under(st, s, C, nar):
 
     MUST BE SEEN, ON WHICH WORD
       frame 133       over the barn roof to the sunlit wheat (already descending: at speed on frame 1)
-      "Okay" 135 .. "farm" 150   the drop: the grass edge, then the section slides up, the barn leaves at the top
+      "Okay" 135 .. "farm" 152   the drop: the grass edge, then the section slides up, the barn leaves at the top
       BEFORE 168      the grass edge (PLACES "crane_edge", (-20, -26, 0)) and every sunlit surface OUT of the frame: the
                       sky changes to "under" ON 168 (the lead's; the 'section' fill keeps the section lit from 168)
       "Technically" 168 .. 172   the last slow frames of the descent (the switch happens while the picture still

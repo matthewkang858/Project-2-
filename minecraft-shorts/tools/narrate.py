@@ -46,7 +46,8 @@ the film is never imported. Model files are looked for in $MC_TTS_MODELS (defaul
 MODELS below); tools/setup_tts.sh creates the environment and downloads them.
 
 What it does, in this order
-  1. Every sentence is synthesised ON ITS OWN (Kokoro 82M through kokoro-onnx; deterministic: the same sentence,
+  1. Every sentence is synthesised ON ITS OWN (the lines of a PHRASE: in one call, then cut apart, below)
+     (Kokoro 82M through kokoro-onnx; deterministic: the same sentence,
      voice and speed give the same samples, so changing a pause changes no word; with another --threads value
      0.2 % of the 16-bit samples differ by one step and every word time stays the same). Its leading and trailing
      silence is cut by energy to a fixed margin (20 ms before the first sound, 50 ms after the last, the release
@@ -93,12 +94,39 @@ What it does, in this order
      47.6739-47.8998 s). Deterministic (WORLD reseeds its noise;
      the same take and lift give the same samples in any process). pyworld and praat-parselmouth are imported only
      for a lifted line (LIFT_PACKAGES).
+     PHRASES ("phrase": one name on CONSECUTIVE lines; engine/narration.py). Said alone, a short line is a whole
+     utterance: a cold start and a final fall. Lava Chicken's "Wheat." alone glided /eɪ/ -> /iː/ and every recogniser
+     heard "Wait", whatever its spelling, punctuation or speed; inside its passage the same voice says "wheat"
+     (MEASURED, PHRASES below). So the lines of a phrase are spoken in ONE call of the voice (phrase_takes: their
+     spoken texts joined with spaces, phonemised as one text, at the phrase's one speed; each line must keep as many
+     phoneme words as it has alone, which is checked) and cut back into their lines in the MIDDLE of the voice's own
+     silence between them (phrase_gap: the longest run of 10 ms frames, 5 ms hop, all more than 40 dB under the
+     call's loudest frame and at least 15 ms long, that overlaps the model's join of the two lines widened by 60 ms,
+     the voice's sound leading its token edges by 50-80 ms; else the same at -35, then -30 dB; with none the phrase
+     is refused: the voice runs those lines together, end the first with a full stop). A line keeps its phoneme
+     words, the space token before them (a word's onset sounds there) and 0.3 s of digital silence around them
+     (PHRASE_PAD), and from there it is ONE SENTENCE like any other: trimmed, played at the tape speed, timed by the
+     model on its own kept tokens, levelled on its own, laid out with its own pause or start. The call is spoken
+     once; deterministic like every take. A line without "phrase" is spoken alone exactly as before, sample for sample.
+     STRETCH ("stretch": {word of the line: factor 0.5 .. 3}). The voice model speaks that word `factor` times
+     slower: the duration predictor's frames of the word's phonemes (stress marks included, its punctuation not)
+     become Round(pred / speed * factor) INSIDE the network (Engines.durctl: the timed model with a dur_scale input,
+     built in memory from it, never written; needs the onnx package), and pitch, energy and the decoder run on that
+     alignment, so the longer word is the voice's own word, not a time-stretch of the samples. With every factor 1
+     the durctl model gives the timed model's audio bit for bit (MEASURED, PHRASES below). A stretched line outside a
+     phrase is spoken alone from its own phonemes on the durctl model.
   2. Loudness: one gain for the whole film to -19 LUFS integrated for the MONO wav (ITU-R BS.1770 as measured by
      ffmpeg's ebur128), then a look-ahead limiter keeps its true peak under -2 dBTP. The film carries it as dual
      mono at full level (engine.post.mux_audio), which measures 3.01 LU more: the delivered mp4 is at -16 LUFS,
      true peak under -1.5 dBTP. Gain and limiter work per sentence, so they do not depend on the pauses either.
+     GIVEN LEVELS (the spec's "levels": {speech_db, gain_db, ceiling_db}): the sentences' common speech level, the
+     film's gain and the limiter's ceiling are these floats, not measured (one pass, nothing moved): copied from a
+     committed take, they let its first lines be spoken again while every other sentence keeps its samples (the
+     median of the sentences, which the gain follows, would move with the new lines).
   3. The sentences are laid out: `lead` seconds of silence, then each sentence, its first sound exactly `pause`
      seconds after the last sound of the one before, then `tail`; the file is padded to a whole number of frames.
+     A line with a "start" has its first sound exactly at that film time instead (the pause before it is what is
+     left, at least 0.05 s; the json's "pause_after" says what it is).
   4. Word timing, per sentence, ON THE CLIP AS THE VOICE SPOKE IT (time_clip), never on the levelled and limited
      clip of step 2: silence is judged against the loudest frame, the voice murmurs in its pauses 41-48 dB under
      it, and once a limiter has lowered the peaks that murmur counts as sound (the first version did this: words
@@ -238,6 +266,22 @@ MEASURED, THE QUESTION LIFT (tools/narrate_lift.py reference / methods / measure
     ffmpeg's): "eyes?" only for lift 5 and only on two of the three paths; "Wait." becomes "Wait," on one to two
     paths for most lifted candidates, and on all three for the committed film's own unlifted ending. Every word is
     heard on every path. Decide a lift by listening.
+MEASURED, PHRASES (Lava Chicken's opening, take 7, Dec 4: b01 .. b03b one phrase at speed 0.85, "Wheat" and "under"
+stretched 1.3; films/lavachicken.py's voice paragraph has the whole audit; Whisper small.en / medium.en / large-v3)
+  * "Wheat." said ALONE was heard "Wait" in about 40 variants of the line alone (spellings, phoneme strings, stress,
+    speeds 0.85-1.1, punctuation, scaled phoneme durations, a Praat stretch of the vowel): the script word scored
+    -10 .. -14 against "Wait" (log P). The same word spoken inside its passage and cut out: +6.7 / +8.2 / +10.0 in the
+    film's opening, +2.0 .. +5.8 cut out alone; the vowel's F1 at 25 % of its voicing 421 Hz delivered (alone: 640, an
+    /eɪ/ onset). The stretch adds about 2 to those scores (in the call at speed 0.85 without it: +4.3 .. +4.8 small.en).
+  * the opening spoken by narrate() from the film's spec is the lab's candidate bit for bit (the lab's own cut and its
+    durctl model written to a file: 0 of 2,622,000 samples differ); with "start" and the given "levels" every sample
+    from the first line after the phrase to the end is the committed take's.
+  * silences between the lines of the call at -40 dB: 50-405 ms as spoken. A line WITHOUT its full stop runs into the
+    next one (no run under -30 dB), and a call that ENDS on a short line loses its last consonant ("A barn" heard
+    "A bah"): end every line of a phrase as written, and do not end a phrase on a one-word line.
+  * in its passage the voice says a tag line softer: "Technically." 2.5 dB under the sentence before it in rms after
+    levelling (+3.7 dB; take 6, said alone: 0.4 dB).
+
 PACE (--voices, speed 1.0; words per second while speaking / with the default 0.35 s pauses / words that fit in 60 s
   with lead 0.3 and tail 1.0, on 12 SHORT sentences of 95 mostly one-syllable words: an upper bound):
     am_michael 3.69 / 3.21 / 188    am_fenrir 4.31 / 3.67 / 215    am_puck  4.32 / 3.68 / 215
