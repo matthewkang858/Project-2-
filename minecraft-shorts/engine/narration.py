@@ -39,11 +39,31 @@ THE SPEC (a literal: tools/narrate.py reads it with `ast`, it never imports the 
             #   changes: every duration, word time, cut and caption is what it is without the lift. Optional
             #   "lift_from": "blue" starts the rise on that word of the sentence instead (its last occurrence), so
             #   it spreads over "blue eyes". Listen first: tools/narrate.py <film> --lift-line end=3.5[:blue].
+            {"text": "Wheat.", "phrase": "opening", "speed": 0.85, "stretch": {"Wheat": 1.3}},
+            #   "phrase": a name; CONSECUTIVE lines with the same name are spoken in ONE call of the voice (their texts
+            #   joined, all at one speed: each line's "speed" must be the same), then cut back into their lines in the
+            #   middle of the voice's own silence between them; each line is then trimmed, played at the tape speed,
+            #   timed, levelled and laid out with its own pause exactly as a line spoken alone. A short line said alone
+            #   is a whole utterance (a cold start, a final fall); inside the phrase it gets the intonation of its place
+            #   (tools/narrate.py, PHRASES; films/lavachicken.py's opening: "Wheat." alone was heard "Wait").
+            #   "stretch": {word of the line: factor 0.5 .. 3}: the voice model speaks that word `factor` times
+            #   slower (its phonemes' predicted durations scaled inside the model: the voice renders the longer word
+            #   itself; the punctuation after it is not stretched). Any line, in a phrase or not.
+            {"text": "Mom lives upstairs.", "start": 8.193059259259257},
+            #   "start": this line's first sound at exactly this film time instead of `pause` after the line before
+            #   (whose pause is then whatever is left, at least 0.05 s). Kept to the float: with "levels" (below) it
+            #   lets a committed narration's first lines be spoken again without moving one sample of the rest.
         ],
+        "levels": {"speech_db": -16.6003, "gain_db": -1.22, "ceiling_db": -2.5},
+            # optional: the film's LEVELLING given, not measured: every sentence is levelled to speech_db (its speech
+            #   level, tools/narrate.py speech_level, moved by at most 4 dB), the film gets gain_db and the limiter
+            #   ceiling_db as they are (default: the median of the sentences, and the gain and ceiling that put the
+            #   film at -19 LUFS under -2 dBTP). Kept to the float: copy them from the take whose samples must stay.
     }
   One entry of "lines" is one SENTENCE: it is spoken on its own and joined with exactly the pause you give, so a
   pause can be opened up for a picture without one sample of the voice changing (measured: bit-identical). Cuts
   belong on sentence starts. Changing anything that is spoken or timed makes the json stale; `load` then raises.
+  (A "phrase" speaks several sentences in one call: they are still one entry each, with their own pauses and cuts.)
   A word's `start` is the first sound of the word: the voice model's own phoneme timing, and after a silence the
   measured onset of the sound (tools/narrate.py explains and measures it). A pause is measured sound to sound.
 
@@ -93,7 +113,8 @@ PUBLIC API
     read_spec(film) -> dict                        the NARRATION literal of films/<film>.py, read without importing
     normalise(spec) -> dict, spec_hash(spec) -> str    canonical form of a spec and the hash a json is tied to
                                                    (a spec without "tape_speed", or with 1.0, normalises and
-                                                   hashes exactly as before the key existed)
+                                                   hashes exactly as before the key existed; so does one without
+                                                   "levels" and lines without "phrase", "stretch", "start")
     tape_speed_of(value) -> float                  a "tape_speed" checked (1.0 .. 1.6) and rounded as normalise does
     lift_of(value) -> float                        a line's "lift" checked (0 .. 7 semitones) and rounded (2 decimals)
     lift_start(text, lift_from=None) -> int        the index of the word a lift starts on (the last word, or the
@@ -191,6 +212,10 @@ TAPE_RANGE = (1.0, 1.6)          # "tape_speed": 1.0 = off. NOT in DEFAULTS: nor
 LIFT_RANGE = (0.0, 7.0)          # a line's "lift" in semitones, 0 = off: left out of the normalised line at 0, so a spec
                                  #   without it hashes as before. Up to 7: a cap a little past the voice's own largest
                                  #   rise (1.8-5.2 st, tools/narrate.py), not a measured limit
+STRETCH_RANGE = (0.5, 3.0)       # a line's "stretch" factors (the voice model's own durations of a word, scaled)
+LEVEL_KEYS = ("speech_db", "gain_db", "ceiling_db")    # a spec's "levels": the film's levelling, given, not measured
+# "phrase", "stretch", "start" (lines) and "levels" (the spec) are left out of the normalised spec when not given, so
+# a spec without them hashes as before (THE SPEC above; tools/narrate.py, PHRASES)
 CUT_LEAD = 2                     # frames between a cut and the first word of the sentence that starts the shot
 HOLD = 0.30                      # seconds a word stays after it was spoken, when a long silence follows
 LONG_PAUSE = 0.60                # a silence longer than this clears the caption
@@ -432,7 +457,7 @@ def normalise(spec):
     Raises NarrationError for anything the narrator cannot speak (unknown keys, empty sentences, bad numbers)."""
     if not isinstance(spec, dict):
         raise NarrationError("NARRATION must be a dict with a 'lines' list, got %s" % type(spec).__name__)
-    known = {"voice", "speed", "tape_speed", "lead", "tail", "pause", "say", "lines", "fps"}
+    known = {"voice", "speed", "tape_speed", "lead", "tail", "pause", "say", "lines", "fps", "levels"}
     extra = sorted(set(spec) - known)
     if extra:
         raise NarrationError("NARRATION: unknown keys %s (known: %s)" % (extra, sorted(known)))
@@ -449,6 +474,15 @@ def normalise(spec):
         out["tape_speed"] = tape
     if out["lead"] < 0 or out["tail"] < 0 or out["pause"] < 0.05:
         raise NarrationError("NARRATION: lead and tail must be >= 0 and pause >= 0.05 s")
+    if "levels" in spec:                                 # kept to the float: they place samples (THE SPEC above)
+        lv = spec["levels"]
+        if not isinstance(lv, dict) or sorted(lv) != sorted(LEVEL_KEYS) or any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) for v in lv.values()):
+            raise NarrationError("NARRATION['levels'] must be {%s} (numbers, dB), got %r"
+                                 % (", ".join("%r: ..." % k for k in LEVEL_KEYS), lv))
+        if not (-60.0 < lv["speech_db"] < 0.0 and -30.0 < lv["gain_db"] < 30.0 and -20.0 < lv["ceiling_db"] <= 0.0):
+            raise NarrationError("NARRATION['levels'] out of range: %r" % (lv,))
+        out["levels"] = {k: float(lv[k]) for k in LEVEL_KEYS}
     say = spec.get("say") or {}
     if not isinstance(say, dict):
         raise NarrationError("NARRATION['say'] must be a dict {word: respelling}")
@@ -457,6 +491,7 @@ def normalise(spec):
         raise NarrationError("NARRATION['lines'] must be a non-empty list of sentences")
     out["lines"] = []
     seen = set()
+    phrases_done, phrase_speed = set(), {}
     for i, line in enumerate(lines):
         if isinstance(line, str):
             line = {"text": line}
@@ -464,7 +499,7 @@ def normalise(spec):
             line = {"text": line[0], "pause": line[1]}
         elif not isinstance(line, dict):
             raise NarrationError("NARRATION['lines'][%d]: a sentence is a str, (str, pause) or a dict, got %r" % (i, line))
-        extra = sorted(set(line) - {"text", "pause", "speed", "id", "lift", "lift_from"})
+        extra = sorted(set(line) - {"text", "pause", "speed", "id", "lift", "lift_from", "phrase", "stretch", "start"})
         if extra:
             raise NarrationError("NARRATION['lines'][%d]: unknown keys %s" % (i, extra))
         text = " ".join(str(line.get("text", "")).split())
@@ -496,6 +531,43 @@ def normalise(spec):
             entry["lift"] = lift
             if line.get("lift_from") is not None:
                 entry["lift_from"] = letters(words_of(text)[start])
+        # a PHRASE: consecutive lines spoken in one call of the voice (tools/narrate.py, PHRASES), all at one speed
+        name = line.get("phrase")
+        prev = out["lines"][-1].get("phrase") if out["lines"] else None
+        if prev is not None and prev != name:
+            phrases_done.add(prev)
+        if name is not None:
+            if not isinstance(name, str) or not name.strip():
+                raise NarrationError("NARRATION['lines'][%d]: 'phrase' is a name (a non-empty string), got %r" % (i, name))
+            if name in phrases_done:
+                raise NarrationError("NARRATION['lines'][%d]: the lines of phrase %r must follow each other" % (i, name))
+            if phrase_speed.setdefault(name, entry["speed"]) != entry["speed"]:
+                raise NarrationError("NARRATION['lines'][%d]: every line of phrase %r has one speed (the call's): "
+                                     "%r, not %r" % (i, name, phrase_speed[name], entry["speed"]))
+            entry["phrase"] = name
+        # a STRETCH: {word of this line: factor}, the voice model's own durations of that word scaled
+        stretch = line.get("stretch")
+        if stretch is not None:
+            if not isinstance(stretch, dict) or not stretch:
+                raise NarrationError("NARRATION['lines'][%d]: 'stretch' is {word: factor}, got %r" % (i, stretch))
+            known_words = {letters(w) for w in words_of(text)}
+            entry["stretch"] = {}
+            for word, f in stretch.items():
+                if not isinstance(word, str) or letters(word) not in known_words:
+                    raise NarrationError("NARRATION['lines'][%d]: 'stretch' word %r is not a word of %r" % (i, word, text))
+                if isinstance(f, bool) or not isinstance(f, (int, float)) or not \
+                        STRETCH_RANGE[0] <= float(f) <= STRETCH_RANGE[1]:
+                    raise NarrationError("NARRATION['lines'][%d]: 'stretch' of %r must be %g .. %g, got %r"
+                                         % ((i, word) + STRETCH_RANGE + (f,)))
+                entry["stretch"][letters(word)] = round(float(f), 4)
+        # a START: this line's first sound at exactly this film time (kept to the float: it places samples)
+        if line.get("start") is not None:
+            st = line["start"]
+            if isinstance(st, bool) or not isinstance(st, (int, float)) or not st > 0:
+                raise NarrationError("NARRATION['lines'][%d]: 'start' is film seconds (> 0), got %r" % (i, st))
+            if i == 0:
+                raise NarrationError("NARRATION['lines'][0]: the first line starts at 'lead', it takes no 'start'")
+            entry["start"] = float(st)
         out["lines"].append(entry)
     return out
 
@@ -525,11 +597,13 @@ def _diff(old, new):
         default = 1.0 if key == "tape_speed" else None              # (a spec leaves tape_speed out when it is off)
         if old.get(key, default) != new.get(key, default):
             notes.append("%s %r -> %r" % (key, old.get(key, default), new.get(key, default)))
+    if old.get("levels") != new.get("levels"):
+        notes.append("levels %r -> %r" % (old.get("levels"), new.get("levels")))
     a, b = old.get("lines", []), new.get("lines", [])
     if len(a) != len(b):
         notes.append("%d sentences -> %d" % (len(a), len(b)))
     for i, (x, y) in enumerate(zip(a, b)):
-        for key in ("text", "spoken", "pause", "speed", "id", "lift", "lift_from"):
+        for key in ("text", "spoken", "pause", "speed", "id", "lift", "lift_from", "phrase", "stretch", "start"):
             if x.get(key) != y.get(key):
                 notes.append("sentence %d %s: %r -> %r" % (i, key, x.get(key), y.get(key)))
                 break

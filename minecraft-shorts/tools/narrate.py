@@ -339,6 +339,7 @@ class Engines:
     def __init__(self, threads=2, timed=True):
         self.threads, self.want_timed = int(threads), bool(timed)
         self._kokoro = self._whisper = self._tok = None
+        self._durctl = None
         self._word_phonemes = {}
         self.model_file = None
 
@@ -420,6 +421,76 @@ class Engines:
     def phonemes(self, text, voice):
         """The phonemes the voice will say for a text (to check a pronunciation without listening)."""
         return self.kokoro.tokenizer.phonemize(text, self.lang(voice))
+
+    @property
+    def durctl(self):
+        """The timed voice model with its phoneme DURATIONS under control (built in memory on first use, never
+        written: needs the `onnx` package, as --make-timed-model does): two more inputs, dur_scale and dur_add (one
+        per token, the two pads included), and the duration predictor's frames become Round(pred / speed * dur_scale
+        + dur_add). Pitch, energy and the decoder then run on that alignment: a longer word is the model's own
+        longer word. dur_scale 1 / dur_add 0 everywhere gives the timed model's audio bit for bit (checked by
+        speak_phonemes' callers on the voice's own phonemes: PHRASES in the docstring)."""
+        if self._durctl is None:
+            try:
+                import onnx
+                from onnx import TensorProto, helper
+            except ImportError:
+                raise SystemExit("a line's \"stretch\" needs the `onnx` package (as --make-timed-model): pip install onnx")
+            import onnxruntime as ort
+
+            self.kokoro                                             # (the timed model must exist: checked there)
+            model = onnx.load(os.path.join(MODELS, KOKORO_TIMED))
+            g = model.graph
+            div = [n for n in g.node if n.op_type == "Div" and "speed" in n.input]
+            rnd = [n for n in g.node if n.op_type == "Round" and div and div[0].output[0] in n.input]
+            if len(div) != 1 or len(rnd) != 1:
+                raise SystemExit("the duration chain (Div by speed -> Round) is not where it was: not the model "
+                                 "this was written for")
+            div, rnd = div[0], rnd[0]
+            g.input.append(helper.make_tensor_value_info("dur_scale", TensorProto.FLOAT, ["tokens_with_pads"]))
+            g.input.append(helper.make_tensor_value_info("dur_add", TensorProto.FLOAT, ["tokens_with_pads"]))
+            at = list(g.node).index(div)                            # right after the Div: the graph stays sorted
+            g.node.insert(at + 1, helper.make_node("Mul", [div.output[0], "dur_scale"], ["durctl_scaled"], name="durctl_mul"))
+            g.node.insert(at + 2, helper.make_node("Add", ["durctl_scaled", "dur_add"], ["durctl_out"], name="durctl_add"))
+            for i, name in enumerate(rnd.input):
+                if name == div.output[0]:
+                    rnd.input[i] = "durctl_out"
+            so = ort.SessionOptions()
+            so.intra_op_num_threads, so.inter_op_num_threads = self.threads, 1
+            self._durctl = ort.InferenceSession(model.SerializeToString(), so, providers=["CPUExecutionProvider"])
+        return self._durctl
+
+    def speak_phonemes(self, phonemes, voice, speed=1.0, scale=None):
+        """Raw synthesis of a PHONEME string (the voice's own alphabet, e.g. self.phonemes(text)), as speak()
+        returns it: (float32 at 24 kHz with the model's own silence, [(phoneme, start, end)]). `scale` = {token
+        index: factor} multiplies those tokens' predicted durations (the durctl model); indices count the characters
+        of " ".join(phonemes.split()), the pads not included. Without `scale` the timed model itself runs: for the
+        phonemes of a text this is speak(text) sample for sample (one window of at most 510 phonemes)."""
+        from kokoro_onnx.sliding import timings as _timings, token_edges
+
+        k = self.kokoro
+        if voice not in k.get_voices():
+            raise SystemExit("unknown voice %r" % voice)
+        if not k.has_timings:
+            raise SystemExit("[narrate] a phrase or a stretch needs the timed voice model (%s)" % KOKORO_TIMED)
+        phonemes = " ".join(phonemes.split())
+        tok = k.tokenizer.tokenize(phonemes)
+        known = k.tokenizer.known(phonemes)
+        style = k.voices[voice][min(len(tok), len(k.voices[voice])) - 1]       # (Kokoro's row for this length)
+        feed = {"tokens": np.array([[0, *tok, 0]], dtype=np.int64), "style": np.asarray(style, np.float32),
+                "speed": np.array([speed], dtype=np.float32)}
+        if scale:
+            s = np.ones(len(tok) + 2, np.float32)
+            for i, f in scale.items():
+                s[int(i) + 1] = float(f)
+            feed.update(dur_scale=s, dur_add=np.zeros(len(tok) + 2, np.float32))
+            out = self.durctl.run(None, feed)
+        else:
+            out = k.sess.run(None, feed)
+        audio, d = np.asarray(out[0]).ravel(), np.asarray(out[1]).ravel()
+        edges = token_edges(d, len(audio))[1:]
+        return (np.asarray(audio, dtype=np.float32),
+                [(t.phoneme, float(t.start), float(t.end)) for t in _timings(known, edges, SR)])
 
     def word_phonemes(self, word, voice):
         """Phonemes of one word on its own (cached): what a sentence's phonemes are matched against."""
@@ -1089,7 +1160,7 @@ def time_clip(eng, c, words, second_opinion=True):
 # a film's narration
 # ---------------------------------------------------------------------------------------------------------------
 
-def speak_sentence(eng, text, spoken, voice, speed, tape=1.0, lift=0.0, lift_word=None):
+def speak_sentence(eng, text, spoken, voice, speed, tape=1.0, lift=0.0, lift_word=None, take=None):
     """One sentence, spoken and cut to its sound: {'spoken' (the samples as the voice made them: what the words
     are TIMED on), 'onset', 'offset' (its first and last sound, seconds inside it), 'model' (word times from the
     voice model in that time, or None), 'clip' (what is DELIVERED, once synthesise() has levelled and limited it),
@@ -1105,9 +1176,11 @@ def speak_sentence(eng, text, spoken, voice, speed, tape=1.0, lift=0.0, lift_wor
     less) before it is cut and played fast, so the tape raises the rise like everything else. 'spoken', 'onset',
     'offset', 'model' and 'raw_level' stay those of the take as the voice spoke it: the words are timed, and the
     sentence levelled, exactly as without the lift. 'clip' is the lifted delivery, 'clip_plain' the same without
-    the lift (what synthesise() measures the loudness on), 'lift' what was done (times as spoken, Hz as spoken)."""
+    the lift (what synthesise() measures the loudness on), 'lift' what was done (times as spoken, Hz as spoken).
+    `take` = (raw, timings) spoken already (a line of a PHRASE cut out of its call, or a STRETCHED line: phrase_takes)
+    instead of eng.speak(spoken): everything else is done to it exactly as to the voice's own take of the line."""
     tape = float(tape)
-    raw, timings = eng.speak(spoken, voice, speed)
+    raw, timings = take if take is not None else eng.speak(spoken, voice, speed)
     clip, onset, offset, shift = trim_clip(raw)
     model = None
     if timings is not None:
@@ -1368,17 +1441,212 @@ def lift_pitch(x, sr, plan, lift, analysis="modal", smooth=0.010, aperiodicity=0
     return out, {"lag": int(lag), "align_corr": None if corr is None else round(corr, 4), "first": i0 - per, "last": i1 + n1}
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# phrases and stretches (a line's "phrase" / "stretch": engine/narration.py; PHRASES in the docstring)
+# ---------------------------------------------------------------------------------------------------------------
+
+PHRASE_QUIET = (-40.0, -35.0, -30.0)   # dB under the call's loudest 10 ms frame: a phrase is cut in the voice's own
+                              #   silence between two lines, the strictest of these levels that has one
+PHRASE_MIN_QUIET = 0.015      # s: a silence shorter than this is not one (10 ms frames, 5 ms hop)
+PHRASE_REACH = 0.060          # s: the silence must overlap the model's join of the two lines widened by this (the
+                              #   voice's sound leads the model's token edges by 50-80 ms: a word's onset sounds
+                              #   inside the space or punctuation before it)
+PHRASE_PAD = 0.300            # s of digital silence put around a line cut out of its call (the trim and the tape
+                              #   resampler then meet the same edges as on a take of the line alone)
+
+
+def phoneme_words(timings):
+    """[[token indices]] of a take's phoneme words: split at the ' ' tokens (punctuation stays on its word)."""
+    words, cur = [], []
+    for k, (ph, _a, _b) in enumerate(timings):
+        if ph == " ":
+            if cur:
+                words.append(cur)
+                cur = []
+        else:
+            cur.append(k)
+    if cur:
+        words.append(cur)
+    return words
+
+
+def quiet_runs(raw, rel_db, sr=SR, min_run=PHRASE_MIN_QUIET):
+    """[(t0, t1)] seconds (10 ms frame centres, 5 ms hop) where every frame is more than |rel_db| dB under the take's
+    loudest frame, for at least `min_run`."""
+    rms, hop = frame_rms(raw, sr, hop=0.005, win=0.010)
+    q = rms <= rms.max() * 10 ** (rel_db / 20.0)
+    out, i, n = [], 0, len(q)
+    while i < n:
+        if q[i]:
+            j = i
+            while j < n and q[j]:
+                j += 1
+            t0, t1 = i * hop + 0.005, (j - 1) * hop + 0.005
+            if t1 - t0 >= min_run - 1e-9:
+                out.append((t0, t1))
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def phrase_gap(raw, timings, wa, cache):
+    """The voice's own silence between phoneme words wa and wa + 1 of a call: the LONGEST quiet run that overlaps
+    the span from PHRASE_REACH before wa's last token ends to PHRASE_REACH after wa + 1's first token starts, at
+    the strictest level of PHRASE_QUIET that has one: (t0, t1, dB). Raises NarrationError when there is none."""
+    words = phoneme_words(timings)
+    lo, hi = timings[words[wa][-1]][2] - PHRASE_REACH, timings[words[wa + 1][0]][1] + PHRASE_REACH
+    for lv in PHRASE_QUIET:
+        if lv not in cache:
+            cache[lv] = quiet_runs(raw, lv)
+        cand = [g for g in cache[lv] if g[1] > lo and g[0] < hi]
+        if cand:
+            g = max(cand, key=lambda g: g[1] - g[0])
+            return g[0], g[1], lv
+    raise N.NarrationError("the phrase has no silence between its phoneme words %d and %d (%.3f-%.3f s as spoken, "
+                           "%g dB): the voice runs those two lines together; end the first with a full stop, or "
+                           "put them in separate phrases" % (wa, wa + 1, lo, hi, PHRASE_QUIET[-1]))
+
+
+def phrase_cut(raw, timings, w0, w1, cache, sr=SR):
+    """Phoneme words w0..w1 of a call, cut out in the MIDDLE of the voice's own silence before and after them
+    (phrase_gap; the call's own ends at its first and last word) with PHRASE_PAD of digital silence around:
+    (take, timings, info) as speak() returns a take, the timings those of the kept tokens (the space before w0
+    included: the model renders a word's onset there) on the new clock."""
+    words = phoneme_words(timings)
+    a = b = None
+    info = {}
+    if w0 > 0:
+        g = phrase_gap(raw, timings, w0 - 1, cache)
+        a = 0.5 * (g[0] + g[1])
+        info["before"] = [round(g[0], 4), round(g[1], 4), g[2]]
+    if w1 < len(words) - 1:
+        g = phrase_gap(raw, timings, w1, cache)
+        b = 0.5 * (g[0] + g[1])
+        info["after"] = [round(g[0], 4), round(g[1], 4), g[2]]
+    i0 = 0 if a is None else int(round(a * sr))
+    i1 = len(raw) if b is None else int(round(b * sr))
+    pad = np.zeros(int(PHRASE_PAD * sr))
+    out = np.concatenate([pad, np.array(raw[i0:i1], np.float64), pad]).astype(np.float32)
+    shift = PHRASE_PAD - i0 / float(sr)
+    k0, k1 = words[w0][0], words[w1][-1]
+    if k0 > 0 and timings[k0 - 1][0] == " ":
+        k0 -= 1
+    kept = [(ph, max(0.0, x + shift), min(y + shift, len(out) / float(sr))) for ph, x, y in timings[k0:k1 + 1]]
+    info["cut"] = [round(i0 / float(sr), 4), round(i1 / float(sr), 4)]
+    return out, kept, info
+
+
+def stretch_scale(phonemes, blocks, norm):
+    """{token index: factor} of a call's phonemes for the lines' "stretch" words: every token of the word's phoneme
+    word but its punctuation. blocks = [(line index, first phoneme word, last phoneme word)]; a line with a stretch
+    needs as many phoneme words as script words (raises NarrationError otherwise)."""
+    text = " ".join(phonemes.split())
+    pos = [[]]
+    for k, ch in enumerate(text):
+        if ch == " ":
+            pos.append([])
+        elif ch not in MARKS:
+            pos[-1].append(k)
+    scale = {}
+    for i, a, b in blocks:
+        line = norm["lines"][i]
+        if not line.get("stretch"):
+            continue
+        script = N.words_of(line["text"])
+        if b - a + 1 != len(script):
+            raise N.NarrationError("line %d (%r): %d phoneme words for %d words, so the stretch cannot be placed: "
+                                   "see --phonemes" % (i, line["text"], b - a + 1, len(script)))
+        for j, word in enumerate(script):
+            f = line["stretch"].get(N.letters(word))
+            if f is not None:
+                for k in pos[a + j]:
+                    scale[k] = f
+    return scale
+
+
+def phrase_groups(norm):
+    """[(phrase name or None, [line indices])]: the spec's phrases (consecutive lines with one "phrase" name) and,
+    as groups of one with no name, the lines that are spoken alone."""
+    out = []
+    for i, line in enumerate(norm["lines"]):
+        name = line.get("phrase")
+        if name is not None and out and out[-1][0] == name:
+            out[-1][1].append(i)
+        else:
+            out.append((name, [i]))
+    return out
+
+
+def phrase_takes(eng, norm, log=print):
+    """The takes that are not the voice's own take of a line alone: {line index: (take, timings, info)} for every
+    line of a PHRASE (its call spoken once, the line cut out of it: phrase_cut) and every STRETCHED line (spoken
+    from its own phonemes on the durctl model). A line in neither is spoken by speak_sentence() as always."""
+    out = {}
+    voice = norm["voice"]
+    for name, idx in phrase_groups(norm):
+        lines = [norm["lines"][i] for i in idx]
+        if name is None and not lines[0].get("stretch"):
+            continue
+        t = time.time()
+        speed = norm["speed"] * lines[0]["speed"]
+        text = " ".join(line["spoken"] for line in lines)
+        ph = " ".join(eng.phonemes(text, voice).split())
+        counts = [len(eng.phonemes(line["spoken"], voice).split()) for line in lines]
+        if sum(counts) != len(ph.split()):
+            raise N.NarrationError("phrase %r: its lines have %s phoneme words alone and %d spoken together (the "
+                                   "phonemiser joins or splits words across a line's edge): see --phonemes"
+                                   % (name, counts, len(ph.split())))
+        blocks, w = [], 0
+        for i, n in zip(idx, counts):
+            blocks.append((i, w, w + n - 1))
+            w += n
+        scale = stretch_scale(ph, blocks, norm)
+        raw, timings = eng.speak_phonemes(ph, voice, speed, scale)
+        if len(phoneme_words(timings)) != len(ph.split()):
+            raise N.NarrationError("phrase %r: the take has %d phoneme words, its phonemes %d"
+                                   % (name, len(phoneme_words(timings)), len(ph.split())))
+        cache = {}
+        for i, a, b in blocks:
+            if name is None:                                         # a stretched line alone: the whole take
+                take, kept, info = raw, timings, {}
+            else:
+                take, kept, info = phrase_cut(raw, timings, a, b, cache)
+            info.update(phrase=name, words=[a, b], speed=speed)
+            if scale:
+                info["stretch"] = norm["lines"][i].get("stretch")
+            out[i] = (take, kept, info)
+        stretched = sorted(scale)
+        log("  %s %s: %d line%s, one call of %d phonemes at speed %s in %.1f s%s%s"
+            % ("phrase" if name is not None else "stretched line", name if name is not None else idx[0], len(idx),
+               "" if len(idx) == 1 else "s", len(ph), speed, time.time() - t,
+               "" if not stretched else "; durations scaled on %d tokens (%s)" % (
+                   len(stretched), ", ".join("%s x%s" % (w_, f) for i in idx for w_, f in
+                                             (norm["lines"][i].get("stretch") or {}).items())),
+               "" if name is None else "; cut in the voice's silences at %s" % ", ".join(
+                   "%s|%s %.0f ms (%g dB)" % (norm["lines"][i]["id"] or i, norm["lines"][j]["id"] or j,
+                                              1000 * (out[j][2]["before"][1] - out[j][2]["before"][0]),
+                                              out[j][2]["before"][2]) for i, j in zip(idx, idx[1:]))))
+    return out
+
+
 def synthesise(eng, norm, log=print):
     """Speak every sentence of a normalised spec: a list of speak_sentence() dicts whose 'clip' is levelled and
     limited to the delivery loudness (independently of the pauses) while 'spoken' stays as the voice made it,
-    and the loudness report."""
+    and the loudness report. The lines of a "phrase" are cut out of their call, a "stretch" is spoken on the durctl
+    model (phrase_takes); with the spec's "levels" the level target, film gain and ceiling are those, not measured."""
     clips = []
     tape = norm.get("tape_speed", 1.0)
+    takes = phrase_takes(eng, norm, log)
     for i, line in enumerate(norm["lines"]):
         t = time.time()
         lift = line.get("lift", 0.0)
+        take = takes.get(i)
         c = speak_sentence(eng, line["text"], line["spoken"], norm["voice"], norm["speed"] * line["speed"], tape,
-                           lift=lift, lift_word=N.lift_start(line["text"], line.get("lift_from")) if lift else None)
+                           lift=lift, lift_word=N.lift_start(line["text"], line.get("lift_from")) if lift else None,
+                           take=None if take is None else take[:2])
+        if take is not None:
+            c["phrase"] = take[2]
         if c["offset"] - c["onset"] > MAX_SENTENCE:
             raise SystemExit("sentence %d is %.1f s long (limit %.0f s): split it into two lines"
                              % (i, c["offset"] - c["onset"], MAX_SENTENCE))
@@ -1394,8 +1662,10 @@ def synthesise(eng, norm, log=print):
                    q["end_of_voicing"], "" if q["creak_from"] >= q["end_of_voicing"] else
                    ", voiced through the creak from %.3f s" % q["creak_from"], q["edit_from"], q["edit_to"]))
     sr = clips[0]["sr"]                                              # (SR, or TAPE_SR for a film with a tape speed)
-    # 1. one speech level for every sentence (a lifted one by its voice as spoken: the lift does not re-level it)
-    target = float(np.median([c["raw_level"] for c in clips]))
+    # 1. one speech level for every sentence (a lifted one by its voice as spoken: the lift does not re-level it);
+    #    the spec's "levels" give it (and the gain and ceiling below): kept from an earlier take, not measured
+    levels = norm.get("levels")
+    target = levels["speech_db"] if levels else float(np.median([c["raw_level"] for c in clips]))
     for c in clips:
         c["level_gain"] = max(-LEVEL_RANGE, min(LEVEL_RANGE, target - c["raw_level"]))
         c["clip"] = c["clip"] * 10 ** (c["level_gain"] / 20.0)
@@ -1414,23 +1684,32 @@ def synthesise(eng, norm, log=print):
     #  so a lift changes no sample of any other sentence; the lifted ones then get the same gain and limiter)
     base = [c.get("clip_plain", c["clip"]) for c in clips]
     lufs0, tp0 = loudness(canon(base), sr)
-    gain, ceiling = TARGET_LUFS - lufs0, MAX_TRUE_PEAK - 0.5
-    out, curves = base, [np.ones(1)]
-    used = (gain, ceiling)                                           # the gain and ceiling `out` was made with
-    for _ in range(8):
+    if levels:                                                       # given: one pass, nothing measured or moved
+        gain, ceiling = levels["gain_db"], levels["ceiling_db"]
         out, curves = [], []
-        used = (gain, ceiling)
         for p in base:
             y, g = limit(p * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0), sr)
             out.append(y)
             curves.append(g)
-        lufs, tp = loudness(canon(out), sr)
-        if tp > MAX_TRUE_PEAK - 0.05:
-            ceiling -= (tp - (MAX_TRUE_PEAK - 0.05)) + 0.1
-            continue
-        if abs(lufs - TARGET_LUFS) <= 0.05:
-            break
-        gain += TARGET_LUFS - lufs
+        used = (gain, ceiling)
+    else:
+        gain, ceiling = TARGET_LUFS - lufs0, MAX_TRUE_PEAK - 0.5
+        out, curves = base, [np.ones(1)]
+        used = (gain, ceiling)                                       # the gain and ceiling `out` was made with
+        for _ in range(8):
+            out, curves = [], []
+            used = (gain, ceiling)
+            for p in base:
+                y, g = limit(p * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0), sr)
+                out.append(y)
+                curves.append(g)
+            lufs, tp = loudness(canon(out), sr)
+            if tp > MAX_TRUE_PEAK - 0.05:
+                ceiling -= (tp - (MAX_TRUE_PEAK - 0.05)) + 0.1
+                continue
+            if abs(lufs - TARGET_LUFS) <= 0.05:
+                break
+            gain += TARGET_LUFS - lufs
     allg = np.concatenate(curves)
     for c, y in zip(clips, out):
         if "clip_plain" in c:                                        # a lifted sentence: exactly what its plain take
@@ -1448,18 +1727,27 @@ def synthesise(eng, norm, log=print):
               "share_limited_over_3db": round(float(np.mean(allg < 10 ** (-3 / 20.0))), 4),
               "sentence_level_gain_db": [round(c["level_gain"], 2) for c in clips],
               "sentence_level_db": [round(c["level"], 2) for c in clips]}
+    if levels:
+        report["levels_given"] = {"speech_db": levels["speech_db"], "gain_db": levels["gain_db"],
+                                  "ceiling_db": levels["ceiling_db"]}
     return clips, report
 
 
 def layout(norm, clips):
     """Place the sentence clips on the film's time line: (samples at clips[0]['sr'], [(onset, offset) of each
     sentence in seconds], duration). The first sound is at `lead`; each sentence starts `pause` after the sound of
-    the one before ends. These are seconds of FILM time: a tape speed shortens the sentences, never the pauses."""
+    the one before ends. These are seconds of FILM time: a tape speed shortens the sentences, never the pauses.
+    A line with a "start" starts exactly there (the pause before it is what is left: at least 0.05 s)."""
     fps = norm["fps"]
     sr = clips[0]["sr"]
     t = norm["lead"]
     spans = []
-    for line, c in zip(norm["lines"], clips):
+    for i, (line, c) in enumerate(zip(norm["lines"], clips)):
+        if line.get("start") is not None:
+            if line["start"] < spans[-1][1] + 0.05 - 1e-9:
+                raise N.NarrationError("line %d (%r) has \"start\" %.4f s, but the line before it ends at %.4f s: "
+                                       "it needs at least 0.05 s more" % (i, line["text"], line["start"], spans[-1][1]))
+            t = line["start"]
         dur = c["clip_offset"] - c["clip_onset"]
         spans.append((t, t + dur))
         t += dur + line["pause"]
@@ -1616,9 +1904,18 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, t
                 lo, hi, used = (film_time(v) for v in tw["guarded"])
                 guarded.append({"word": len(words), "text": text, "sound_returns": lo, "clearly_audible": hi, "start": used})
             words.append(entry)
+        nxt = norm["lines"][i + 1] if i + 1 < len(norm["lines"]) else None
         sentences.append({"index": i, "id": line["id"], "text": line["text"], "spoken": line["spoken"],
-                          "start": round(s0, 4), "end": round(s1, 4), "pause_after": line["pause"],
+                          "start": round(s0, 4), "end": round(s1, 4),
+                          "pause_after": line["pause"] if nxt is None or nxt.get("start") is None
+                          else round(spans[i + 1][0] - s1, 4),
                           "speed": line["speed"], "first_word": first, "last_word": len(words) - 1})
+        if c.get("phrase"):                                          # (seconds of the call as spoken)
+            q = c["phrase"]
+            sentences[-1]["phrase"] = {k: q[k] for k in ("phrase", "words", "speed", "cut", "before", "after", "stretch")
+                                       if q.get(k) is not None}
+        if line.get("start") is not None:
+            sentences[-1]["start_given"] = line["start"]
         if c.get("lift"):                                            # (film seconds; Hz as delivered)
             q = c["lift"]
             sentences[-1]["lift"] = {
@@ -2462,6 +2759,12 @@ def main(argv=None):
     if args.phonemes:
         for i, line in enumerate(norm["lines"]):
             print("%2d  %s\n    %s" % (i, line["spoken"], eng.phonemes(line["spoken"], args.voice or norm["voice"])))
+        for name, idx in phrase_groups(norm):                       # a phrase is spoken from its lines joined
+            if name is not None:
+                text = " ".join(norm["lines"][i]["spoken"] for i in idx)
+                print("phrase %r (lines %d-%d, one call at speed %s):\n    %s"
+                      % (name, idx[0], idx[-1], norm["speed"] * norm["lines"][idx[0]]["speed"],
+                         eng.phonemes(text, args.voice or norm["voice"])))
         return 0
     current = False
     if os.path.exists(N.json_path(name)):
