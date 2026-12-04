@@ -115,6 +115,32 @@ What it does, in this order
      alignment, so the longer word is the voice's own word, not a time-stretch of the samples. With every factor 1
      the durctl model gives the timed model's audio bit for bit (MEASURED, PHRASES below). A stretched line outside a
      phrase is spoken alone from its own phonemes on the durctl model.
+     SETTLE ("settle": True on a line of a phrase that another line of it follows; engine/narration.py). Inside its
+     call a line does not END as a line said alone does: the voice is already on its way to the next one. Where the
+     voice leaves only 50-80 ms between them, the middle of that silence holds the next line's first click (its
+     onset, under the -40 dB of phrase_gap), and the line's last voiced sound can step up to the next line's pitch
+     (a pitch RESET: Lava Chicken's "farm." fell into creak, 68-70 Hz as spoken, and its m jumped to 120-125 Hz for
+     40 ms, about 14 dB under the vowel, before "Technically"; the "farm." before "Wheat." the same, 23 dB under;
+     every in-context take has it and a longer pause inside the call does not remove it: MEASURED, PHRASES). A settled
+     line ends where its OWN sound ends (phrase_cut): SETTLE_GUARD after the first quiet frame of the silence after
+     it (that frame's end), faded out over its last SETTLE_FADE (raised cosine); a reset on its last voiced sound
+     (settle_plan: a frame SETTLE_JUMP semitones over the voice's median in the SETTLE_REF before it, the voice staying
+     up to the silence) is re-pitched by lift_pitch with no lift: the F0 HELD at that median from the last frame
+     before the reset to the cut (the WORLD vocoder; the spectral envelope and the aperiodicity are the voice's own,
+     analysed at its own F0; aligned to the glottal pulses and crossfaded over one period). Its start, its words'
+     onsets and every other line of the call are cut exactly as without it; the json's sentence says what was done
+     ("phrase": "settle": end, fade, reset: from, jump, hold_hz, jump_hz, edited, seconds of the call as spoken).
+     pyworld and praat-parselmouth are imported only for a settled line with a reset (LIFT_PACKAGES).
+     GAIN ("gain": dB, -6 .. +6 on any line; engine/narration.py). The line is levelled that much ABOVE the common
+     speech level (on top of the move of at most LEVEL_RANGE that levelling gives it) and held under the film's
+     ceiling by its own SLOW gain before the limiter (deliver_line: limit() with LINE_HOLD, a level contour over
+     about 80 ms instead of the limiter's dip of about two pitch periods): where the line has headroom (its soft
+     syllables) it comes up by `gain`, where its peaks already reach the ceiling it stays as loud as before, and the
+     film's limiter finds nothing to take off it. For a line the voice says softer with one strong syllable: Lava
+     Chicken's tag "Technically." in its phrase (its low glottal pulses peak 18.4 dB over its speech level, other
+     lines 15.7-15.8; levelled +3.66 dB the limiter took 3.09 dB off its stressed syllable and its unstressed tail
+     stayed soft). The json's sentence has "gain" (db, level_gain_db, held_db) and the loudness report "line_gain";
+     max_gain_reduction_db stays the film limiter's own.
   2. Loudness: one gain for the whole film to -19 LUFS integrated for the MONO wav (ITU-R BS.1770 as measured by
      ffmpeg's ebur128), then a look-ahead limiter keeps its true peak under -2 dBTP. The film carries it as dual
      mono at full level (engine.post.mux_audio), which measures 3.01 LU more: the delivered mp4 is at -16 LUFS,
@@ -281,6 +307,26 @@ stretched 1.3; films/lavachicken.py's voice paragraph has the whole audit; Whisp
     "A bah"): end every line of a phrase as written, and do not end a phrase on a one-word line.
   * in its passage the voice says a tag line softer: "Technically." 2.5 dB under the sentence before it in rms after
     levelling (+3.7 dB; take 6, said alone: 0.4 dB).
+  * ANY duration change inside a call (a stretch, a longer pause token, even the last "." twice as long) changes EVERY
+    sample of the call, from its first one (the difference is as large as the signal: the decoder's excitation is
+    drawn for the whole length), so it is a new take of every line to be measured again, never a local edit. The
+    pitch reset at the end of "farm." survives a pause 2, 3 or 4 x longer inside the call (68 -> 120-125 Hz each
+    time), and a "." 3 x longer fills the gap after "barn." with breath at -47 .. -50 dBFS (take 5's "barns").
+  * SETTLE (the polished take 7): "A barn." ends 5 ms into the voice's silence instead of its middle; the next "A"'s
+    click (3.486-3.490 s of the call, -38 dB under its loudest frame) is out and nothing else of it changed (1113
+    samples). barn-vs-bar in context and alone within 0.4 of take 7 for small.en, medium.en and large-v3 (voice, the
+    film's music, a phone band), except small.en, the line alone under the music 6 dB louder: -1.2 -> -2.4 ("A bar."
+    as for take 7 in the verifiers' mix; a 25 ms fade reaching into the n: -3.8). The reset on b03a's m held at
+    70.2 Hz: delivered F0 99 -> 93 Hz to the end (take 7: then 167-156 Hz); Whisper's farm scores within 0.7 of
+    take 7; the LM-free wav2vec2 letters hear less of an m (farm-vs-far under the music 9.7 -> 6.0; settled WITHOUT
+    the re-pitch: take 7's to the decimal; a hold 1.3 x higher 8.8), so a line is settled only where its reset is
+    loud (b03a: 14 dB under its vowel; b01: 23 dB, left alone).
+  * GAIN (the polished take 7): "Technically." +3 dB held by LINE_HOLD: the film limiter's largest cut 3.09 -> 0.00
+    dB on it (2.11 in the film: take 6's), its stressed syllable as before (-14 dBFS in 20 ms frames), its tail +3 dB,
+    the word -20.6 -> -19.9 dBFS (take 6 -18.5); a phase rotation of the line would not do it (its peaks are peaks
+    of the Hilbert envelope: 0.25 dB at the best angle); a 12-60 ms limiter window moves the word 0.3 dB at most. The
+    LM-free letter recogniser: TECHNICALLY vs TECHNICAL +0.2 -> +3.7 with the music 6 dB louder, +9.6 -> +11.3 on a
+    phone band, its greedy decode TECHNICALLY there (was "INTECHNICALLY"); Whisper as before.
 
 PACE (--voices, speed 1.0; words per second while speaking / with the default 0.35 s pauses / words that fit in 60 s
   with lead 0.3 and tail 1.0, on 12 SHORT sentences of 95 mostly one-syllable words: an upper bound):
@@ -1497,6 +1543,20 @@ PHRASE_REACH = 0.060          # s: the silence must overlap the model's join of 
                               #   inside the space or punctuation before it)
 PHRASE_PAD = 0.300            # s of digital silence put around a line cut out of its call (the trim and the tape
                               #   resampler then meet the same edges as on a take of the line alone)
+# a line's "settle" (SETTLE in the docstring): it ends where its OWN sound ends, as a line said alone would
+SETTLE_GUARD = 0.005          # s: the line ends this long after the centre of the first quiet frame of the voice's
+                              #   silence after it (that frame's end), not in the middle of the silence: the next line's
+                              #   first click (its onset, inside the silence) is not in it
+SETTLE_FADE = 0.010           # s as spoken: a raised-cosine fade ending there, over the tail under the silence level
+                              #   (Lava Chicken's b02b: its n drops by itself 12 ms before; a 25 ms fade, reaching
+                              #   into the n, lost 1.5 more of barn-vs-bar under loud music, small.en, line alone)
+SETTLE_LOOK = 0.250           # s before that silence searched for a pitch RESET on the line's last voiced sound:
+SETTLE_JUMP = 5.0             #   a voiced frame this many semitones over the voice's median in the SETTLE_REF before it
+SETTLE_REF = 0.040            #   (after at most SETTLE_BREAK of unvoiced frames), every later voiced frame staying
+SETTLE_BREAK = 0.030          #   SETTLE_STAY or more over that median up to the silence: the voice, reading on, has
+SETTLE_STAY = 3.0             #   stepped its last sound up to the next line's pitch
+LINE_HOLD = 0.040             # s: a line with a "gain" is held under the film's ceiling by limit() with this reach
+                              #   (a level contour over about 80 ms) before the film's limiter (LIMIT_WINDOW)
 
 
 def phoneme_words(timings):
@@ -1552,14 +1612,59 @@ def phrase_gap(raw, timings, wa, cache):
                            "put them in separate phrases" % (wa, wa + 1, lo, hi, PHRASE_QUIET[-1]))
 
 
-def phrase_cut(raw, timings, w0, w1, cache, sr=SR):
+def settle_plan(raw, t_end, t_from, sr=SR):
+    """A pitch RESET at the end of a phrase line (SETTLE in the docstring): the voice, already reading the next line
+    of its call, steps its last voiced sound up to that line's pitch (Lava Chicken's 'farm.' before 'Technically':
+    the vowel falls into creak, 68-70 Hz as spoken, and its m jumps to 120-125 Hz for 40 ms; every in-context take
+    has it). Searched from max(t_from, t_end - SETTLE_LOOK) to t_end (where the voice's silence after the line
+    begins) on both pitch passes (_praat_pitch: the cross-correlation pass, else the 40 Hz pass that also pitches
+    creak): the first voiced frame SETTLE_JUMP semitones or more over the median of the voice in the SETTLE_REF
+    before it (after at most SETTLE_BREAK unvoiced; at least 3 frames), every later voiced frame staying SETTLE_STAY
+    or more over that median. None, or {'t_hold' (the last voiced frame before the reset: the pitch is held from
+    there), 't_jump', 'hold_hz' (that median), 'jump_hz', 'median_hz' (of the voice searched)}; seconds of `raw`."""
+    a = max(0, int(round(max(t_from, t_end - SETTLE_LOOK) * sr)))
+    seg = np.asarray(raw[a:int(round(t_end * sr))], dtype=np.float64)
+    if len(seg) < int(0.06 * sr):
+        return None
+    t, f = _praat_pitch(seg, sr)
+    ct, cf = _praat_pitch(seg, sr, creak=True)
+    fcc = np.zeros(len(ct))
+    if len(t):                                                       # the cc pass on the 40 Hz pass's frames (nearest)
+        k = np.searchsorted(t, ct)
+        k0, k1 = np.clip(k - 1, 0, len(t) - 1), np.clip(k, 0, len(t) - 1)
+        k = np.where(np.abs(t[k0] - ct) <= np.abs(t[k1] - ct), k0, k1)
+        fcc = np.where(np.abs(t[k] - ct) <= LIFT_STEP / 2 + 1e-9, f[k], 0.0)
+    F = np.where(fcc > 0, fcc, cf)
+    times = ct + a / float(sr)
+    v = np.flatnonzero(F > 0)
+    for n in range(1, len(v)):
+        i, last = v[n], v[n - 1]
+        if times[i] - times[last] > SETTLE_BREAK + LIFT_STEP + 1e-9:
+            continue
+        ref = [k for k in v[:n] if times[k] > times[last] - SETTLE_REF + 1e-9]
+        if len(ref) < 3:
+            continue
+        hold = float(np.median(F[ref]))
+        if F[i] >= hold * 2 ** (SETTLE_JUMP / 12.0) and np.all(F[v[n:]] >= hold * 2 ** (SETTLE_STAY / 12.0)):
+            return {"t_hold": float(times[last]), "t_jump": float(times[i]), "hold_hz": hold, "jump_hz": float(F[i]),
+                    "median_hz": float(np.median(F[v]))}
+    return None
+
+
+def phrase_cut(raw, timings, w0, w1, cache, sr=SR, settle=False):
     """Phoneme words w0..w1 of a call, cut out in the MIDDLE of the voice's own silence before and after them
     (phrase_gap; the call's own ends at its first and last word) with PHRASE_PAD of digital silence around:
     (take, timings, info) as speak() returns a take, the timings those of the kept tokens (the space before w0
-    included: the model renders a word's onset there) on the new clock."""
+    included: the model renders a word's onset there) on the new clock.
+    With `settle` (the line's "settle"; SETTLE in the docstring) the line ENDS where its own sound ends: SETTLE_GUARD
+    after the first quiet frame of the silence after it, faded over SETTLE_FADE, and a pitch reset on its last voiced
+    sound (settle_plan) is re-pitched to the pitch the voice had reached (lift_pitch with no lift: the F0 held from
+    the last frame before the reset, the spectral envelope and aperiodicity the voice's own); info['settle'] says
+    what was done. Its start, and every other line of the call, are cut as without it."""
     words = phoneme_words(timings)
     a = b = None
     info = {}
+    src = raw
     if w0 > 0:
         g = phrase_gap(raw, timings, w0 - 1, cache)
         a = 0.5 * (g[0] + g[1])
@@ -1568,10 +1673,28 @@ def phrase_cut(raw, timings, w0, w1, cache, sr=SR):
         g = phrase_gap(raw, timings, w1, cache)
         b = 0.5 * (g[0] + g[1])
         info["after"] = [round(g[0], 4), round(g[1], 4), g[2]]
+        if settle:
+            b = g[0] + SETTLE_GUARD
+            plan = settle_plan(raw, g[0], 0.0 if a is None else a)
+            info["settle"] = {"end": round(b, 4), "fade": SETTLE_FADE, "reset": None}
+            if plan is not None:
+                src, done = lift_pitch(raw, sr, {"t_rise": plan["t_hold"], "f_rise": plan["hold_hz"], "t_vend": b,
+                                                 "t_creak": b, "median_hz": plan["median_hz"]}, 0.0,
+                                       aperiodicity="kept", smooth=0.0)
+                info["settle"]["reset"] = {"from": round(plan["t_hold"], 4), "jump": round(plan["t_jump"], 4),
+                                           "hold_hz": round(plan["hold_hz"], 1), "jump_hz": round(plan["jump_hz"], 1),
+                                           "edited": [round(done["first"] / float(sr), 4), round(b, 4)]}
+    elif settle:
+        raise N.NarrationError("a line with \"settle\" ends where the voice goes on to the next line of its phrase: "
+                               "the last line of a phrase ends with the call itself")
     i0 = 0 if a is None else int(round(a * sr))
     i1 = len(raw) if b is None else int(round(b * sr))
+    seg = np.array(src[i0:i1], np.float64)
+    if settle:
+        n = min(len(seg), int(round(SETTLE_FADE * sr)))
+        seg[len(seg) - n:] *= 0.5 + 0.5 * np.cos(np.pi * (np.arange(n) + 1) / n)
     pad = np.zeros(int(PHRASE_PAD * sr))
-    out = np.concatenate([pad, np.array(raw[i0:i1], np.float64), pad]).astype(np.float32)
+    out = np.concatenate([pad, seg, pad]).astype(np.float32)
     shift = PHRASE_PAD - i0 / float(sr)
     k0, k1 = words[w0][0], words[w1][-1]
     if k0 > 0 and timings[k0 - 1][0] == " ":
@@ -1655,7 +1778,7 @@ def phrase_takes(eng, norm, log=print):
             if name is None:                                         # a stretched line alone: the whole take
                 take, kept, info = raw, timings, {}
             else:
-                take, kept, info = phrase_cut(raw, timings, a, b, cache)
+                take, kept, info = phrase_cut(raw, timings, a, b, cache, settle=bool(norm["lines"][i].get("settle")))
             info.update(phrase=name, words=[a, b], speed=speed)
             if scale:
                 info["stretch"] = norm["lines"][i].get("stretch")
@@ -1671,6 +1794,14 @@ def phrase_takes(eng, norm, log=print):
                    "%s|%s %.0f ms (%g dB)" % (norm["lines"][i]["id"] or i, norm["lines"][j]["id"] or j,
                                               1000 * (out[j][2]["before"][1] - out[j][2]["before"][0]),
                                               out[j][2]["before"][2]) for i, j in zip(idx, idx[1:]))))
+        for i in idx:
+            q = out[i][2].get("settle")
+            if q:
+                r = q["reset"]
+                log("    settled %s: ends at %.4f s of the call (its silence from %.4f), faded over %.0f ms%s"
+                    % (norm["lines"][i]["id"] or i, q["end"], out[i][2]["after"][0], 1000 * q["fade"],
+                       "" if r is None else "; its pitch reset at %.4f s (%.0f -> %.0f Hz as spoken) held at %.1f Hz "
+                       "from %.4f s" % (r["jump"], r["hold_hz"], r["jump_hz"], r["hold_hz"], r["from"])))
     return out
 
 
@@ -1710,8 +1841,11 @@ def synthesise(eng, norm, log=print):
     #    the spec's "levels" give it (and the gain and ceiling below): kept from an earlier take, not measured
     levels = norm.get("levels")
     target = levels["speech_db"] if levels else float(np.median([c["raw_level"] for c in clips]))
-    for c in clips:
+    holds = [bool(line.get("gain")) for line in norm["lines"]]       # a line's "gain": raised, held (deliver_line)
+    for c, line in zip(clips, norm["lines"]):
         c["level_gain"] = max(-LEVEL_RANGE, min(LEVEL_RANGE, target - c["raw_level"]))
+        if line.get("gain"):                                         # (beyond LEVEL_RANGE: the spec asks for it)
+            c["level_gain"] += line["gain"]
         c["clip"] = c["clip"] * 10 ** (c["level_gain"] / 20.0)
         if "clip_plain" in c:
             c["clip_plain"] = c["clip_plain"] * 10 ** (c["level_gain"] / 20.0)
@@ -1731,8 +1865,8 @@ def synthesise(eng, norm, log=print):
     if levels:                                                       # given: one pass, nothing measured or moved
         gain, ceiling = levels["gain_db"], levels["ceiling_db"]
         out, curves = [], []
-        for p in base:
-            y, g = limit(p * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0), sr)
+        for p, hold in zip(base, holds):
+            y, g = deliver_line(p, gain, ceiling, sr, hold)
             out.append(y)
             curves.append(g)
         used = (gain, ceiling)
@@ -1743,8 +1877,8 @@ def synthesise(eng, norm, log=print):
         for _ in range(8):
             out, curves = [], []
             used = (gain, ceiling)
-            for p in base:
-                y, g = limit(p * 10 ** (gain / 20.0), 10 ** (ceiling / 20.0), sr)
+            for p, hold in zip(base, holds):
+                y, g = deliver_line(p, gain, ceiling, sr, hold)
                 out.append(y)
                 curves.append(g)
             lufs, tp = loudness(canon(out), sr)
@@ -1755,9 +1889,13 @@ def synthesise(eng, norm, log=print):
                 break
             gain += TARGET_LUFS - lufs
     allg = np.concatenate(curves)
-    for c, y in zip(clips, out):
+    for c, y, hold in zip(clips, out, holds):
+        if hold:                                                     # what the hold took off its peaks (its report)
+            _x, held = limit(c.get("clip_plain", c["clip"]) * 10 ** (used[0] / 20.0), 10 ** (used[1] / 20.0), sr,
+                             window=LINE_HOLD)
+            c["held_db"] = -db(float(held.min()))
         if "clip_plain" in c:                                        # a lifted sentence: exactly what its plain take
-            ylift, _g = limit(c["clip"] * 10 ** (used[0] / 20.0), 10 ** (used[1] / 20.0), sr)   # got in `out`
+            ylift, _g = deliver_line(c["clip"], used[0], used[1], sr, hold)                      # got in `out`
             d = np.flatnonzero(ylift != y)                           # where the delivery really differs from it
             c["lift_differs"] = None if not len(d) else (int(d[0]), int(d[-1]))
             y = ylift
@@ -1774,7 +1912,22 @@ def synthesise(eng, norm, log=print):
     if levels:
         report["levels_given"] = {"speech_db": levels["speech_db"], "gain_db": levels["gain_db"],
                                   "ceiling_db": levels["ceiling_db"]}
+    if any(holds):                                                   # (the film's limiter is max_gain_reduction_db)
+        report["line_gain"] = [{"line": i, "id": norm["lines"][i]["id"], "gain_db": norm["lines"][i]["gain"],
+                                "held_db": round(c["held_db"], 2)} for i, c in enumerate(clips) if holds[i]]
     return clips, report
+
+
+def deliver_line(p, gain_db, ceiling_db, sr, hold=False):
+    """A levelled sentence through the film's gain and limiter: (samples, the limiter's gain curve). With `hold` (a
+    line with a "gain") it is first held under the same ceiling by limit() with LINE_HOLD's reach, a level contour
+    over about 80 ms instead of the limiter's dip of about two pitch periods: raised by its "gain", the line comes up
+    where it has headroom (its soft syllables) and its peaks stay at the ceiling, so the limiter finds nothing left to
+    do on it (measured: Lava Chicken's b03b). Without `hold`: limit(p * gain, ceiling) as every sentence always was."""
+    x = p * 10 ** (gain_db / 20.0)
+    if hold:
+        x, _held = limit(x, 10 ** (ceiling_db / 20.0), sr, window=LINE_HOLD)
+    return limit(x, 10 ** (ceiling_db / 20.0), sr)
 
 
 def layout(norm, clips):
@@ -1956,10 +2109,13 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, t
                           "speed": line["speed"], "first_word": first, "last_word": len(words) - 1})
         if c.get("phrase"):                                          # (seconds of the call as spoken)
             q = c["phrase"]
-            sentences[-1]["phrase"] = {k: q[k] for k in ("phrase", "words", "speed", "cut", "before", "after", "stretch")
-                                       if q.get(k) is not None}
+            sentences[-1]["phrase"] = {k: q[k] for k in ("phrase", "words", "speed", "cut", "before", "after", "stretch",
+                                                         "settle") if q.get(k) is not None}
         if line.get("start") is not None:
             sentences[-1]["start_given"] = line["start"]
+        if line.get("gain"):                                         # (dB: the line's own level move, its hold)
+            sentences[-1]["gain"] = {"db": line["gain"], "level_gain_db": round(c["level_gain"], 2),
+                                     "held_db": round(c["held_db"], 2)}
         if c.get("lift"):                                            # (film seconds; Hz as delivered)
             q = c["lift"]
             sentences[-1]["lift"] = {

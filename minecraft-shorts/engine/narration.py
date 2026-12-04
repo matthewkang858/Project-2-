@@ -49,6 +49,17 @@ THE SPEC (a literal: tools/narrate.py reads it with `ast`, it never imports the 
             #   "stretch": {word of the line: factor 0.5 .. 3}: the voice model speaks that word `factor` times
             #   slower (its phonemes' predicted durations scaled inside the model: the voice renders the longer word
             #   itself; the punctuation after it is not stretched). Any line, in a phrase or not.
+            {"text": "A barn.", "phrase": "opening", "speed": 0.85, "settle": True},
+            #   "settle": True (a line of a phrase that another line of it follows): the line ENDS where its own sound
+            #   ends, not in the middle of the silence before the next line (whose first click sounds there), faded
+            #   over its last 10 ms; a pitch RESET on its last voiced sound (the voice already stepping up to the
+            #   next line's pitch: "farm." before "Technically") is re-pitched to the pitch the voice had reached
+            #   (tools/narrate.py, SETTLE). Its start and words are as without it.
+            {"text": "Technically.", "phrase": "opening", "speed": 0.85, "gain": 3.0},
+            #   "gain": dB (-6 .. +6, 0 = off): the line levelled this much above the others (beyond the 4 dB a line
+            #   is otherwise moved) and held under the limiter's ceiling by its own slow gain (80 ms): its soft
+            #   syllables come up, its peaks stay where they were, the limiter takes nothing off it (tools/narrate.py,
+            #   GAIN). For a line the voice says softer, with one strong syllable.
             {"text": "Mom lives upstairs.", "start": 8.193059259259257},
             #   "start": this line's first sound at exactly this film time instead of `pause` after the line before
             #   (whose pause is then whatever is left, at least 0.05 s). Kept to the float: with "levels" (below) it
@@ -114,7 +125,8 @@ PUBLIC API
     normalise(spec) -> dict, spec_hash(spec) -> str    canonical form of a spec and the hash a json is tied to
                                                    (a spec without "tape_speed", or with 1.0, normalises and
                                                    hashes exactly as before the key existed; so does one without
-                                                   "levels" and lines without "phrase", "stretch", "start")
+                                                   "levels" and lines without "phrase", "stretch", "start",
+                                                   "settle" (or False), "gain" (or 0))
     tape_speed_of(value) -> float                  a "tape_speed" checked (1.0 .. 1.6) and rounded as normalise does
     lift_of(value) -> float                        a line's "lift" checked (0 .. 7 semitones) and rounded (2 decimals)
     lift_start(text, lift_from=None) -> int        the index of the word a lift starts on (the last word, or the
@@ -213,9 +225,10 @@ LIFT_RANGE = (0.0, 7.0)          # a line's "lift" in semitones, 0 = off: left o
                                  #   without it hashes as before. Up to 7: a cap a little past the voice's own largest
                                  #   rise (1.8-5.2 st, tools/narrate.py), not a measured limit
 STRETCH_RANGE = (0.5, 3.0)       # a line's "stretch" factors (the voice model's own durations of a word, scaled)
+GAIN_RANGE = (-6.0, 6.0)         # a line's "gain" in dB (0 = off: left out of the normalised line)
 LEVEL_KEYS = ("speech_db", "gain_db", "ceiling_db")    # a spec's "levels": the film's levelling, given, not measured
-# "phrase", "stretch", "start" (lines) and "levels" (the spec) are left out of the normalised spec when not given, so
-# a spec without them hashes as before (THE SPEC above; tools/narrate.py, PHRASES)
+# "phrase", "stretch", "start", "settle", "gain" (lines) and "levels" (the spec) are left out of the normalised spec
+# when not given (or False / 0), so a spec without them hashes as before (THE SPEC above; tools/narrate.py, PHRASES)
 CUT_LEAD = 2                     # frames between a cut and the first word of the sentence that starts the shot
 HOLD = 0.30                      # seconds a word stays after it was spoken, when a long silence follows
 LONG_PAUSE = 0.60                # a silence longer than this clears the caption
@@ -499,7 +512,8 @@ def normalise(spec):
             line = {"text": line[0], "pause": line[1]}
         elif not isinstance(line, dict):
             raise NarrationError("NARRATION['lines'][%d]: a sentence is a str, (str, pause) or a dict, got %r" % (i, line))
-        extra = sorted(set(line) - {"text", "pause", "speed", "id", "lift", "lift_from", "phrase", "stretch", "start"})
+        extra = sorted(set(line) - {"text", "pause", "speed", "id", "lift", "lift_from", "phrase", "stretch", "start",
+                                    "settle", "gain"})
         if extra:
             raise NarrationError("NARRATION['lines'][%d]: unknown keys %s" % (i, extra))
         text = " ".join(str(line.get("text", "")).split())
@@ -568,6 +582,21 @@ def normalise(spec):
             if i == 0:
                 raise NarrationError("NARRATION['lines'][0]: the first line starts at 'lead', it takes no 'start'")
             entry["start"] = float(st)
+        # a SETTLE: this line of a phrase ends where its own sound ends (tools/narrate.py, SETTLE)
+        settle = line.get("settle", False)
+        if not isinstance(settle, bool):
+            raise NarrationError("NARRATION['lines'][%d]: 'settle' is True or False, got %r" % (i, settle))
+        if settle:
+            if name is None:
+                raise NarrationError("NARRATION['lines'][%d]: 'settle' is for a line of a phrase (its end inside the "
+                                     "call); a line spoken alone already ends as the voice ends it" % i)
+            entry["settle"] = True
+        # a GAIN: dB this line is levelled above the others, its peaks held under the ceiling (tools/narrate.py)
+        gain = line.get("gain", 0.0)
+        if isinstance(gain, bool) or not isinstance(gain, (int, float)) or not GAIN_RANGE[0] <= gain <= GAIN_RANGE[1]:
+            raise NarrationError("NARRATION['lines'][%d]: 'gain' is dB, %g .. %g, got %r" % ((i,) + GAIN_RANGE + (gain,)))
+        if round(float(gain), 2):
+            entry["gain"] = round(float(gain), 2)
         out["lines"].append(entry)
     return out
 
@@ -603,7 +632,8 @@ def _diff(old, new):
     if len(a) != len(b):
         notes.append("%d sentences -> %d" % (len(a), len(b)))
     for i, (x, y) in enumerate(zip(a, b)):
-        for key in ("text", "spoken", "pause", "speed", "id", "lift", "lift_from", "phrase", "stretch", "start"):
+        for key in ("text", "spoken", "pause", "speed", "id", "lift", "lift_from", "phrase", "stretch", "start",
+                    "settle", "gain"):
             if x.get(key) != y.get(key):
                 notes.append("sentence %d %s: %r -> %r" % (i, key, x.get(key), y.get(key)))
                 break
@@ -1085,12 +1115,24 @@ def _selftest():
     lv = {"speech_db": -16.600300620211737, "gain_db": -1.2199999999999953, "ceiling_db": -2.5}
     assert normalise(dict(p, levels=lv))["levels"] == lv and spec_hash(dict(p, levels=lv)) != spec_hash(p)
     assert "sentence 2 start: None -> 3.25" in _diff(pn, normalise(phrased(2, start=3.25)))
+    # settle / gain: off (absent, False, 0) is the line as it always was; on, part of the hash
+    st = dict(p, lines=[dict(text="One two.", phrase="o", settle=True), dict(text="Wheat.", phrase="o", gain=3)] + p["lines"][2:])
+    stn = normalise(st)
+    assert stn["lines"][0]["settle"] is True and stn["lines"][1]["gain"] == 3.0 and spec_hash(st) != spec_hash(two)
+    assert normalise(phrased(0, gain=0)) == pn and normalise(phrased(0, gain=0.001)) == pn
+    assert normalise(dict(p, lines=[dict(text="One two.", phrase="o", settle=False)] + p["lines"][1:]))["lines"][0] == \
+        dict(pn["lines"][0], phrase="o")
+    assert "sentence 2 gain: None -> 2.5" in _diff(pn, normalise(phrased(2, gain=2.5)))
     for bad in (dict(lines=[dict(text="a", phrase="o"), "b", dict(text="c", phrase="o")]),        # not consecutive
                 dict(lines=[dict(text="a", phrase="o"), dict(text="b", phrase="o", speed=0.9)]),  # two speeds
                 dict(lines=["a", dict(text="b", phrase="")]), dict(lines=["a", dict(text="b", stretch={"c": 1.3})]),
                 dict(lines=["a", dict(text="b", stretch={"b": 3.5})]), dict(lines=["a", dict(text="b", stretch={})]),
                 dict(lines=[dict(text="a", start=1.0)]), dict(lines=["a", dict(text="b", start=True)]),
-                dict(lines=["a"], levels={"speech_db": -16.6}), dict(lines=["a"], levels=dict(lv, gain_db="x"))):
+                dict(lines=["a"], levels={"speech_db": -16.6}), dict(lines=["a"], levels=dict(lv, gain_db="x")),
+                dict(lines=["a", dict(text="b", settle=True)]),                                  # settle: in a phrase
+                dict(lines=[dict(text="a", phrase="o", settle=1), dict(text="b", phrase="o")]),
+                dict(lines=["a", dict(text="b", gain=7)]), dict(lines=["a", dict(text="b", gain=True)]),
+                dict(lines=["a", dict(text="b", gain="3")])):
         try:
             normalise(bad)
         except NarrationError:

@@ -124,6 +124,34 @@ Hz) and ends on a short quiet up-step to 165 Hz on its m (30 ms, 14 dB under the
 listen for it); "Technically" is 2.5 dB under "Okay, under the farm." in rms (take 6 0.4; levelled +3.7 dB, the
 voice says it softer in context). narration_sync on both previews: PASSED, and its recogniser hears every word of
 the opening exactly (one word of 178 wrong in the film, "Tan", as before). Not changed: "Tan" (above).
+TAKE 7 POLISHED (Dec 4, the same call: the independent verifiers' three minor flaws, all at the joins the client
+called choppy; tools/narrate.py SETTLE and GAIN; by proxies, nobody listened). (a) "A barn." was cut in the middle of
+the 50 ms the voice leaves before "A farmer": its n stops by itself (a 10 dB drop in 2 ms) and the cut kept the next
+"A"'s onset click (-38 dB under the call's loudest frame, 3.486-3.490 s of the call; -46 dBFS at 3.011 s delivered).
+"settle" ends it 5 ms into the voice's silence (3.475 s of the call), faded over 10 ms: no click, 1113 samples of its
+last 25 ms differ from take 7, nothing else. barn-vs-bar small / medium / large: in context +9.1 / +7.6 / +7.9 as
+before; the line alone +5.6 / +6.2 / +7.3 voice, +3.0 / +4.9 / +6.9 under the music (take 7 +5.3 / +5.9 / +7.4 and
++3.1 / +5.1 / +6.9); under the music 6 dB louder small.en alone still writes "A bar." (-2.4; take 7 -1.2, take 6
++4.9; medium / large +3.6 / +6.2): without the next onset in its tail; a fade reaching into the n (25 ms) cost 1.5
+more, so it is 10 ms. (b) "farm." (b03a) fell into creak (68-70 Hz as spoken) and its m jumped to 125 Hz (169
+delivered) for 40 ms, 14 dB under the vowel, before "Technically" (a pause 2-4 x longer inside the call keeps the
+jump: it is the next line's pitch in the voice's own prediction). "settle" ends it where its sound ends (7.295 s of
+the call, take 7 cut at 7.33) and holds the m at the pitch the word fell to, 70.2 Hz (WORLD, the voice's own
+envelope and aperiodicity; 7.193-7.295 s of the call edited): delivered, the last 150 ms run 99 -> 93 Hz with no step
+(take 7: 94, then 167-156). Whisper hears farm as before (farm-vs-barn / -far within 0.7 of take 7 in every
+condition); the LM-free letter recogniser hears less of an m (farm-vs-far under the music 9.7 -> 6.0, with music 6
+dB louder 4.8 -> -0.1; its greedy decode is "UNDER THE FARM" everywhere; settled without the re-pitch it is take 7's
+to the decimal). b01's "farm." has the same step 23 dB under its vowel: left as take 7. (c) "Technically." was
+levelled +3.66 dB and the limiter took 3.09 dB off its stressed syllable (its low glottal pulses peak 18.4 dB over its
+speech level, other lines 15.7): "gain" 3 dB holds it under the ceiling by its own 80 ms gain contour, the
+stressed syllable stays where it was (-14 dBFS), its tail "-nically" comes up 3 dB, the film limiter takes 0.00 dB
+off it and 2.11 dB at most in the whole film (take 6's; take 7 3.09). "Technically" -19.9 dBFS, 3.5 dB under "Okay"
+(take 7 4.2, take 6 2.2); the LM-free letter recogniser now decodes TECHNICALLY on the phone band (take 7
+"INTECHNICALLY") and TECHNICALLY under the louder music (take 7 "T ECHNICALYM"; Technically-vs-Technical +3.7, take 7
++0.2). Kept: b01, b02a ("Wheat": the same samples; Wheat-vs-Wait +6.9 / +8.0 / +10.1, under the music +6.9 / +8.2 /
++9.9, alone +4.7 / +4.9 / +5.7) and b02c bit for bit take 7's, every word time and caption frame of the opening take
+7's, every sample from "Mom" (8.1931 s) on take 6's; all 21 words right in every condition for all three Whisper
+models (medium.en drops "I" under the music, as for take 7); render.py: 0 frames to render.
 
 THE MUSIC (MUSIC below): the client's track under the voice from 8.15 s into it. tools/music_track.py suggest
 lavachicken (take 5) ranks the beat-grid start 8.403 (beat 13): its loop turnaround (the loudest sub hit and the riser)
@@ -341,16 +369,24 @@ NARRATION = {
         # (0.574, 0.381, 0.552, 0.304 s; 0.35 after "Wheat."). "A barn." has its full stop back: inside the phrase it
         # ends in the voice's silence before "A farmer", with none of the breath that take 5's "barn." ended in alone
         # (the tape lifted it into an s, "barns": take 6 dropped the stop). The first line is no longer a tenth slower
-        # on its own: the whole opening is 0.85 ("on" 2.2, "a" 1.3 frames: every caption still two frames or more)
+        # on its own: the whole opening is 0.85 ("on" 2.2, "a" 1.3 frames: every caption still two frames or more).
+        # POLISHED (take 7, the same call, Dec 4; the voice paragraph above): "settle" on b02b and b03a ends each where
+        # its OWN sound ends (tools/narrate.py SETTLE), not in the middle of the 50 / 80 ms the voice leaves before the
+        # next line: "barn" no longer carries the click of the next "A" (faded over the 10 ms of its tail under the
+        # silence level), and the m of "farm." no longer steps up to the next line's pitch (held where the word fell,
+        # 70 Hz as spoken, 94 delivered, instead of jumping to 125 / 165). b01's "farm." has the same step 23 dB under
+        # its vowel (b03a's: 14): left as it was, the re-pitched m costs an LM-free recogniser some of its m. "gain" 3
+        # dB on b03b: the voice says the tag softer, its stressed syllable at the ceiling and its tail low; held by its
+        # own slow gain, the tail comes up 3 dB and the limiter takes nothing off it (was 3.09 dB)
         {"text": "I was born on a farm.", "id": "b01", "speed": 0.85, "phrase": "opening"},     # the hook's postcard
         {"text": "Wheat.", "id": "b02a", "speed": 0.85, "phrase": "opening", "stretch": {"Wheat": 1.3},
          "start": 1.887462962962963, "pause": 0.35},
-        {"text": "A barn.", "id": "b02b", "speed": 0.85, "phrase": "opening"},                 # the cut to the farmer
+        {"text": "A barn.", "id": "b02b", "speed": 0.85, "phrase": "opening", "settle": True},  # the cut to the farmer
         {"text": "A farmer who visits every single morning.", "id": "b02c", "speed": 0.85, "phrase": "opening",
          "start": 3.3819481481481475},                                                         # before the correction
         {"text": "Okay, under the farm.", "id": "b03a", "speed": 0.85, "phrase": "opening", "stretch": {"under": 1.3},
-         "start": 5.622688888888888},                                                          # the crane drops
-        {"text": "Technically.", "id": "b03b", "speed": 0.85, "phrase": "opening",
+         "settle": True, "start": 5.622688888888888},                                          # the crane drops
+        {"text": "Technically.", "id": "b03b", "speed": 0.85, "phrase": "opening", "gain": 3.0,
          "start": 6.970837037037036},                                    # the slot glows, the sky changes: the joke lands
         # "start": take 6's b04a to the float, and "levels" (above) take 6's levelling: from here to the end every
         # sample is take 6's (the final frames 195-1311 and the music stay as they are)
