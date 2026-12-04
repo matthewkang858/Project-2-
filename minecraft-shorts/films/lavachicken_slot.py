@@ -37,6 +37,11 @@ THE LAST PASS (Dec 3, the lead, after the second preview review): sl18's push st
 column's black gap left the lower-left corner on 1141-1146) and the seeds leave his hand inside the feed swing (they
 popped out on "seeds"); sign 3's post on his far eye accepted (moving him east breaks the game's reach). sl18's
 stills, palette and previews 1141-1176 re-made; see sl18's THE LAST PASS.
+THE FINAL QC (Dec 4, the lead, on the delivered mp4): sl12's hanging drumstick lit by its own light-linked fill
+(SL12_DRUM_FILL: a dark-brown disc on "Smaller. Tan." -> tan, luminance 40 -> 73); sl19 ends sl18's feed sparkles at
+the cut (C.time_jump: a flat green block under the lava, 1177-1199). Final frames re-rendered 790-867 and 1177-1223
+only, encoded, narration_sync passed on both mp4s; see sl12's and sl19's THE FINAL QC. Kept with reasons: sl12's
+chest lock on "back" and sl18's narrator turned to the farmer (see those shots).
 
 THE PLACE (engine/chickenfarm.py THE MACHINE, CAMERAS THAT WORK): the slot is one block wide (y -18..-17, the glass on
   its south side at y -19, the stone-brick back wall at y -17), four slabs x -21..-18 (tops z -3.5), the lava's
@@ -171,10 +176,26 @@ SL12_LOOK_END = LC.EAT["hold_look"]               # sl12: rm13's first look_at (
 #                                                   EAT pose), reached after the turn and held to the cut (continuity)
 SL12_SWINGS = ("Smaller", "Tan")   # sl12: a use swing on each word: the only gesture that turns the held drumstick's
 #                                    LIT tan face (and its pale bone) to the front; hanging, the lens sees only its
-#                                    shaded underside, a dark-brown disc (the review: median RGB 61/38/21)
+#                                    shaded underside, a dark-brown disc (the review: median RGB 61/38/21; since the
+#                                    final QC lit by SL12_DRUM_FILL: about 115/67/38, tan)
 BOB_MIN = 12                # the arm bob: a still stretch shorter than this many frames between swings gets none
 SL12_LENS = 35.0            # sl12: not the set's 24 mm: at 3.2 blocks the drumstick is about 16 % of the width (24 mm:
 #                             a dark lump of about 10 %, which the checks found does not carry "Smaller. Tan.")
+SL12_DRUM_FILL = dict(pos=(-17.28, -19.56, F + 0.29), watts=150.0, color=(1.0, 0.98, 0.95))
+#                             sl12 (the final QC): the drumstick's own fill, C.fill "sl_drum": shadowless, on from
+#                             "back" (the item in his hand) to the end of his turn only, LINKED to the held cooked
+#                             chicken only (Blender light linking, _light_only: nothing else catches it, so his arm,
+#                             shirt and the stone keep the low-key look). Hanging, the lens sees the item's UNDERSIDE
+#                             (its seen faces' normal 66 degrees down, 60 degrees off the lens): median luminance 40,
+#                             a dark-brown disc on "Smaller. Tan.", 3x darker than the texture's 123. The fill sits
+#                             1.0 block off it along the bisector of that normal and the lens direction (below the
+#                             lens line: a floor bounce's direction); from the lens's side 0.5 ABOVE the item it
+#                             grazed the underside and 200 W lifted it only to 64. 150 W: about 74, his lit forearm's
+#                             level: tan with the pale bone beside his skin, not a glowing sticker (110 would
+#                             out-shine his face); the use swings' lit face gains only about 10 (103 -> 114, under
+#                             the texture's 123: the swing face is 1.4 blocks off and turned from it). Eased to 0
+#                             over his turn (SL12_TURN_FRAMES from "amazing" + SL12_TURN_AFTER) and hidden from its
+#                             end: rm13 opens on the same item edge-on and unlit, so the cut 870 | 871 does not jump
 
 
 def _pchip(xs, ys, x):
@@ -230,6 +251,21 @@ def _bob_between(p, f0, f1, swings, seed=0):
         if b - a >= BOB_MIN:
             _bob(p, a, b, seed=seed, clock=f0)
         a = max(a, b1)
+
+
+def _light_only(lamp, objects, name):
+    """Blender light linking: `lamp` lights `objects` only (its receiver collection holds them, link state INCLUDE;
+    nothing else in the scene catches it). The collection is in no scene: no object's render or stamp changes, only
+    the lamp's (engine/underground.py shade_face links the other way round). Returns the collection."""
+    import bpy
+    coll = bpy.data.collections.get(name) or bpy.data.collections.new(name)
+    for ob in objects:
+        if ob.name not in coll.objects:
+            coll.objects.link(ob)
+    for co in coll.collection_objects:
+        co.light_linking.link_state = "INCLUDE"
+    lamp.light_linking.receiver_collection = coll
+    return coll
 
 
 def _keyed_empty(s, what, keys):
@@ -502,6 +538,27 @@ def sl12_back(st, s, C, nar):
       "back" 790 the drumstick x 33-55 / y 54-61 % (99 % inside the safe area, above the caption band), his bearded face
       x 52-78 / y 27-45 % (100 % inside), the lid with its pale latch at y 72-80 %, shut from 803; the drumstick's edges
       30 % sharper than with the rack landing on "Smaller" (his face the same); stone 0.93, planks s 0.61, shirt 175.
+    THE FINAL QC (Dec 4, the lead; the viewer QC's minor, confirmed on the delivered mp4 and the final PNGs with the
+      item's projected silhouette as the mask): hanging (790-808, 814-826, 832-857) the cooked chicken showed the
+      lens its shaded underside, median RGB 53-60/32-36/19-20, luminance 36-40 on every frame (the texture averages
+      123; his lit forearm about 80, his face 73): a dark-brown disc, read as a steak, under the captions "Smaller"
+      and "Tan"; only the use swings' tops (810-812, 828-830, motion-blurred) showed it tan. Rejected: rolling the
+      hand (arm_r -18 degrees is the game's held-item pose and the probe's match across 870 | 871) and holding the
+      swing's top (the game has no such hold; at 812 / 830 the item covers his beard).
+    NOW: SL12_DRUM_FILL, C.fill "sl_drum": a shadowless point light LINKED to the held item only (_light_only: Blender
+      light linking, receiver collection sl12_drum_lit = farmer_sl_cooked_chicken_r), 1.0 block off the hanging
+      item along the bisector of its seen faces' normal (66 degrees down) and the lens direction, 150 W, on from
+      "back" (790, the item in his hand) and eased to 0 over his turn (857-867, smoothstep), hidden from 868. The
+      chest lock on "back" (the viewer QC's other minor, 786-797, 0.5 % of the frame) is KEPT: it is the lid rising
+      that this shot must show on "back" (where Gary came back from); the cheap lever (SL12_CLOSE_AFTER -4) only
+      makes the lid flap shut 786-791, and with the drumstick now tan it, not the lock, is the subject on "back".
+    MEASURED (the final frames, 540x960 / 16 spp, re-rendered 790-867 only: 781-789 and 868-870 kept their
+      fingerprints): the item's median 109-116/65-67/37-40, luminance 72.6-73.9 on every hanging frame 790-857 (tan
+      with the pale bone, beside his forearm, not brighter than his face); the swings' lit face 115 / 106 (810 /
+      812; was 104 / 89), under the texture's 123; the ease 860 70.8, 864 55.4, 866 47.3, 867 44.5, 868-870 43.5
+      as before, so rm13's edge-on item on 871 does not jump; light-linking test (821, 0 vs 160 W): mean abs
+      difference outside the item 0.02 / 255 (his arm, shirt, face and the stone untouched). The new mp4 at
+      360x640: frame-to-frame difference 851-870 1.1-2.1 (no pop), the cut 871 23.7.
     """
     f0, f1 = s.frame_start, s.frame_end
     back, smaller, amazing = C.at(s, "back"), C.at(s, "Smaller"), C.at(s, "amazing")
@@ -545,6 +602,16 @@ def sl12_back(st, s, C, nar):
                           rack_s=0.4, lens=SL12_LENS, fstop=2.0), ease="linear")
     st.hero(s, "drumstick", t["item"])
     st.hero(s, "farmer", me)
+    # the drumstick's own fill (the final QC; SL12_DRUM_FILL): lighting the held item only, on from "back" (the item
+    # in his hand; before it the light would light nothing) and eased off over the turn into rm13's pose, hidden from
+    # the turn's end 868 (rm13 opens on the same item edge-on and unlit: no jump at the cut)
+    done = turn + SL12_TURN_FRAMES
+    fill = C.fill("sl_drum", [(t["hold"], done - 1)], **SL12_DRUM_FILL)
+    _light_only(fill, [t["item"]], "sl12_drum_lit")
+    st.key(fill.data, "energy", t["hold"], SL12_DRUM_FILL["watts"])
+    for f in range(turn, done):
+        k = (f - turn + 1) / float(SL12_TURN_FRAMES + 1)
+        st.key(fill.data, "energy", f, SL12_DRUM_FILL["watts"] * (1.0 - k * k * (3.0 - 2.0 * k)))
     C.lights(s, "under")
 
 
@@ -737,6 +804,13 @@ def sl18_eating(st, s, C, nar):
       1155; reach on 1147 ok, 1.83 from his eye, clear; geo 1141-1176: his eyes x 20 / y 43.5 %, head x 10.3-31.5 %,
       blocked None; the narrator x 61.9-81.7 %; palette 1141 / 1162: hero me x 65-81 / y 46-53 %, 100 % inside the
       safe area, stone 0.97, trousers min channel 22 / 49.
+    THE FINAL QC (Dec 4, the lead): (1) the viewer QC's "the narrator shows its back on 'all my seeds'" (severity none)
+      KEPT: its eye is hidden on about 1149-1168, but its beak stub shows at its left edge toward the farmer on every
+      frame, it is the story's "back half to the lens" and the game's TemptGoal (it looks at the seeds), and a turn
+      toward the farmer can only take it further from the lens (it starts about 50 degrees off it, the farmer is
+      about 109). (2) The feed's sparkles still show their tips under the ceiling here (1172-1176, about x 62 / y 45 %,
+      as the story asks) and now END at the cut: sl19 calls C.time_jump (see sl19's THE FINAL QC). This shot's frames
+      are unchanged.
     """
     f0, f1 = s.frame_start, s.frame_end
     eating, seeds = C.at(s, "eating"), C.at(s, "seeds")
@@ -799,8 +873,8 @@ def sl19_tall(st, s, C, nar):
       ceiling line and the gap does not show), aimed at F + 0.70 (the chick at y 35-58 %, the gap at about y 28-35 %),
       a slow LINEAR push (0.2: it creeps to the cut) and a 0.002 handheld; the narrator where sl18 left it (SL18_ME,
       SL19_YAW: turned 25 degrees from the room toward the lens), turning SL19_TURN (12 degrees) more toward the lens
-      ON "now" 1198 (life in the last second; into nu20's frontal close-up). The last sparkles of sl18's feed (to about
-      1196) show their tips under the lava.
+      ON "now" 1198 (life in the last second; into nu20's frontal close-up). sl18's feed sparkles end at the cut
+      (C.time_jump on the first frame: THE FINAL QC below; until then their tips showed under the lava to 1199).
     MEASURED (the review pass: out/test/lavachicken_sl_final_sl19_tall_1192.png, _1215 (+_zones); geo; palette 1192):
       the chick 177 px on 1177 growing to 199 px on 1223 (geo; it was 116 -> 120 px, still from 1200), x 17-68 % ->
       12-71 %, y 36-57 % -> 34-59 %, 67 degrees off the lens, 55 after the turn on "now"; the gap between its head and
@@ -815,7 +889,20 @@ def sl19_tall(st, s, C, nar):
       (geo 1177 / 1192 / 1223: the chick 177 / 184 / 199 px, x 17-68 / 16-69 / 12-71 %, 67 / 67 / 55 degrees off the
       lens, as before; still out/test/lavachicken_review_fix_sl19_tall_1192.png (+ _zones); palette 1192: hero me x
       20-69 / y 36-57 %, 100 % inside, stone 0.97).
+    THE FINAL QC (Dec 4, the lead; the viewer QC's minor, confirmed on the delivered frames): the last sparkle of
+      sl18's feed (sl18 -> sl19 is no change of sequence, so the film's own time jump did not end it) showed at this
+      50 mm as a flat, opaque two-tone green block at the lava's lower edge, left of the chick: x 6-19 / y 27-33 % on
+      1177 (a T top: a sliver of the glint's 3-texel row over its 1-texel stem), drifting to x 6-10 / y 27-29 % by
+      1199, 23 frames (green pixels G > R + 40, G > B + 20 at 540x960: 1669 on 1177 .. 530 on 1199, 0 from 1200).
+    NOW: C.time_jump(s.frame_start) first (fx.stop_particles: every particle still in the air ends ON 1177); this
+      shot makes no particles of its own; sl18's small tips (1172-1176) are untouched.
+    MEASURED (the final frames: render.py re-rendered 1177-1223 only, the sparkles hidden inside the lava after 1199
+      changed those fingerprints too): green pixels 0 on every frame 1177-1223 (PNGs and the new mp4 at 360x640);
+      sl18's 1170-1176 unchanged (146-372).
     """
+    # sl18's feed sparkles end at the cut (the final QC: at 50 mm the last one's stub under the lava read as a flat
+    # green block at x 6-19 / y 27-33 %, 1177-1199); sl19 makes no particles of its own
+    C.time_jump(s.frame_start)
     kid = C.home(s, "sl", who=("me",), me=(SL18_ME, SL19_YAW))["me"]   # where and how sl18 left it
     kid.turn(C.at(s, "now"), SL19_YAW + SL19_TURN, ease=10)           # "now": a little more toward us
     C.slot(s)
