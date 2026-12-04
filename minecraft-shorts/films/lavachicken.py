@@ -40,13 +40,16 @@ the set itself: films/lavachicken_set.py on engine/chickenfarm.py):
                                                          #   at 16 samples (set in build(); never pass --res/--samples)
 
 THE VOICE IS COMMITTED (Dec 3, re-spoken after the checks and once more after the preview review: see the fifth
-and sixth takes below; Dec 4 its OPENING once more, the seventh take: the client heard "Wheat" as "wait"). The client's narrator: Kokoro's am_adam at speed 1.0 played 1.35 x faster with the
-pitch rising ("tape_speed": the reels' ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE
-SPEED), exactly as films/hello.py. The text is the client's approved script, 178 words, word for word (the story file
-and SCRIPTS.md section 7), one entry per SENTENCE: 33 sentences, ids b01 .. b20 by beat with a letter where a beat has
-several (b02a "Wheat.", b02b "A barn.", b02c "A farmer who ..."). No line is a question: no "lift". The OPENING (b01 ..
-b03b) is ONE phrase of the voice at speed 0.85 (take 7, below) and the LAST line a tenth slower (speed 0.9: the
-storyteller opens calmly and slows for the punchline). Pronunciation
+and sixth takes below; Dec 4 its OPENING once more, the seventh take: the client heard "Wheat" as "wait"; Dec 4 again
+the eighth take: the client's one change of line, "Okay, I was born under the farm.", everything else approved).
+The client's narrator: Kokoro's am_adam at speed 1.0 played 1.35 x faster with the pitch rising ("tape_speed": the
+reels' ElevenLabs "Adam" sped up in CapCut with pitch on; tools/narrate.py, TAPE SPEED), exactly as films/hello.py. The
+text is the client's approved script, 181 words, word for word (178 until the client changed beat 3 on Dec 4: take 8
+below; the story file and SCRIPTS.md section 7), one entry per SENTENCE: 33 sentences, ids b01 .. b20 by beat with a
+letter where a beat has several (b02a "Wheat.", b02b "A barn.", b02c "A farmer who ..."). No line is a question: no
+"lift". The OPENING (b01 .. b03b) is spoken in two calls of the voice at speed 0.85 (take 7's call for b01 .. b02c,
+take 8's for the new b03a and b03b; below) and the LAST line a tenth slower (speed 0.9: the storyteller opens calmly
+and slows for the punchline). Pronunciation
 (tools/narrate.py --phonemes): the phonemiser read "Mom lives upstairs" and "where the kids live" as the adjective
 (/laɪvz/, /laɪv/, as in "live music"): "say": {"live": "liv"} gives /lɪvz/ and /lɪv/ (the caption keeps the script);
 "ooh" is /uː/, "Gary" /ɡæɹi/, "lava" /lɑːvə/, "Technically" /tɛknɪkli/: kept. Spoken seven times: (1) the storyteller's
@@ -152,6 +155,51 @@ off it and 2.11 dB at most in the whole film (take 6's; take 7 3.09). "Technical
 +9.9, alone +4.7 / +4.9 / +5.7) and b02c bit for bit take 7's, every word time and caption frame of the opening take
 7's, every sample from "Mom" (8.1931 s) on take 6's; all 21 words right in every condition for all three Whisper
 models (medium.en drops "I" under the music, as for take 7); render.py: 0 frames to render.
+(8) TAKE 8, THE CLIENT'S ONE CHANGE (Dec 4, on the previews: "I think we need to change one line to 'Ok I was born
+under the farm technically'" ... "but other than that it looks good"). b03a "Okay, under the farm." is now "Okay, I was
+born under the farm." (the caption spells it "Okay," as before; 178 -> 181 words); b03b "Technically." stays its own
+sentence (the sky changes on it). The line echoes b01, "I was born ON a farm", and corrects it: the joke is the word
+"under". EVERYTHING ELSE IS APPROVED: b01 .. b02c keep take 7's samples bit for bit, every sample from "Mom" on is take
+6's, no other word, shot or look changes. HOW (NARRATION's opening comment; tools/narrate.py CONTEXT and STRESS, two
+opt-in line keys added for this): (a) a call is not causal, any change of its text re-rolls every sample of it from
+the first, so the approved call keeps its TEXT: take 7's last two lines stay in it as a "context" line, spoken and
+never laid out, and b01 .. b02c are cut from it exactly as before (checked: the delivered take-7 spec re-spoken through
+the new narrator gives the delivered wav, sha1 7b9e37ee..., word for word); (b) the new pair is a call of its own,
+phrase "correction", spoken after the whole approved passage as context (one text: as separate context lines the voice
+ran "A barn. A farmer" together and the cut failed), so "Okay" continues the passage (40 ms after "morning." in the
+call; F0 84.6 -> 166.5 Hz at the join, take 7 84.6 -> 176.9) and "Technically" continues the line (+11.8 semitones over
+the end of "farm", take 7 +10.9; said in a call of its own, without the context: +14.5, the restart-high the client
+called choppy); (c) espeak gives "under" only a SECONDARY stress after "born" ("bˈɔːɹn ˌʌndɚ") and the voice said "I
+was BORN under the farm" (under 3-4 semitones below born, 204 ms against born's 278): "stress" gives it "bˌɔːɹn
+ˈʌndɚ" (one character for one: the call keeps its tokens), with "under" stretched 1.8 (at speed 0.85 its tokens are
+one frame each: 1.3 and 1.5 round to the same two frames, an md5-identical take): under 259 ms, born 185 ms, under
+0.8 st below born, the longest word of the clause; settle on b03a (its m stepped to the next line's pitch, 62 -> 119
+Hz as spoken: held at 62.4 Hz), gain 3 dB on b03b as in take 7. Starts: "Okay" 5.5008 s (frame 133: the cut to fa03 on
+131, was 133), "Technically" 7.2686 s (frame 175: the sky change, was 168; 20 frames of the crane's end before fa04 on
+195); pauses 0.430 s before "Okay" (take 7 0.556), 0.290 before "Technically" (0.308), 0.480 before "Mom" (0.777).
+CHOSEN of six candidates (three keeping b01 .. b02c, three re-speaking the whole opening in one call) by two judges
+working on proxies (nobody here can listen: Whisper tiny.en .. large-v3 free and forced decodes, wav2vec2 letters and
+espeak phonemes, Praat F0 / durations / levels, the film's music mixed under each candidate, a phone band; voicelab
+line2): the three re-spoken openings lose "farm", "Wheat" or "barn" against the approved samples (heard "far"/"FIRE",
+"weed"/"WET", "bar"); of the three that keep them, this one (K2) is first for both judges. MEASURED on it (the wav is
+the judged candidate bit for bit): large-v3 decodes all 24 opening words, voice and music; under-vs-on +8.5 median,
++2.9 at worst over 52 recogniser / condition pairs (take 7's "Okay, under the farm." +8.8 / +6.8), +9.5 / +8.5 for
+medium.en / large-v3 in the film's condition (in context, with the music); under-vs-onto +11.8 / +8.0; sampled decodes
+heard "on" 3 times in 432; farm-vs-far +6.6 at worst (the settled m: a weak spot of another candidate, +1.6);
+born-vs-burn +2.2 on the phoneme recogniser, b01's approved "born" the same (the voice's own margin); Wheat-vs-Wait
++6.5 / +7.3 / +9.3 in context (b02a's samples are take 7's; only the decoding window changed). One soft spot, in the
+harshest isolated test only: "Technically" cut out alone, music through a phone band, the LM-free letter recogniser
+writes "TENEGLAM" (Technically-vs-Technical -8.3; take 7 +0.4), +17.9 in context; 0.6 dB more level did not change it.
+Levels: b03a -18.2, b03b -19.9 LUFS-ish (the lines after it -18.1 median), the film -19.0 LUFS, true peak -2.4 dBTP,
+limiter 2.11 dB at most (take 6's); line ends decay in 34-35 ms, no click in the zooms; the delivered-audio onset check
+37 of 37 within a frame. narration_sync on both previews: PASSED; small.en's free transcript of the voice preview is
+"... A farmer who visits every single morning. Okay, I was born under the farm. Technically. Mom lives upstairs." and
+of the music preview the same but b01's first "I" (dropped there by the decoder for take 7 as well). PROVED (numpy):
+the wav is take 7's to sample 263190 (5.4831 s, after b02c's end at 5.0708) and take 6's from sample 393269 (8.1931 s)
+to the end; all 157 words from "Mom" on keep their times; b04a starts at 8.193059259259257. THE PICTURE moved only
+where its keys did (films/lavachicken_farm.py fa02_farmer and fa03_under, TAKE 8): fa02_farmer 80-130 (51 f), fa03_under
+131-194 (64 f), the crane from the cut to "Technically" + 4 (131 -> 179), the sky change on 175; no code of the farm
+file changed; render.py at final settings: 0 of frames 195-1311 to render.
 
 THE MUSIC (MUSIC below): the client's track under the voice from 8.15 s into it. tools/music_track.py suggest
 lavachicken (take 5) ranks the beat-grid start 8.403 (beat 13): its loop turnaround (the loudest sub hit and the riser)
@@ -227,19 +275,24 @@ out/test/lavachicken_set_*.png and the lead's out/test/lavachicken_scout_*.png)
          lights (engine/chickenfarm.py, the game's block-light colours of levels 12-14) and the room's lantern
          (LIGHTS "under") are the only light. Down there it is never day or night: "every morning" is when the
          farmer comes down the ladder (story risk 7).
-  THE SKY CHANGE inside fa03_under (SKY_CHANGE): ON "Technically" (168). RE-PLANNED after the checks (the drop was
-  front-loaded, 26 blocks/s on frame 134, then 30 frames dead still with the switch inside that hold, where its step
-  shows most): the crane is now 28 mm (the grass edge leaves the top of a 28 mm frame 0.53 above the end, at 165;
-  24 mm: only 0.1 above it) and eases into "Technically" + 4 (172): on 168 the lens is 0.18 above its end and still
-  creeping down when the sky changes. From 168 to the shot's end the lead keys FILLS "section" (lavachicken_common:
-  RE-TUNED for this framing, 150 W, 8 x 3, at (-20, -27.8, -6), shadowless), the stand-in of dawn's ground-bounce
-  lamps that the under build has not got (without a fill the section drops from grey to black on the switch frame).
+  THE SKY CHANGE inside fa03_under (SKY_CHANGE): ON "Technically" (175 since take 8, the client's new line; 168 until
+  then: the numbers below are take 7's, at 168; films/lavachicken_farm.py fa03_under TAKE 8 has the new ones: the
+  crane eases into 179, the grass edge leaves the top on 168, the switch's step is the same). RE-PLANNED after the
+  checks (the drop was front-loaded, 26 blocks/s on frame 134, then 30 frames dead still with the switch inside that
+  hold, where its step shows most): the crane is now 28 mm (the grass edge leaves the top of a 28 mm frame 0.53 above
+  the end, at 165; 24 mm: only 0.1 above it) and eases into "Technically" + 4 (172): on 168 the lens is 0.18 above
+  its end and still creeping down when the sky changes. From 168 to the shot's end the lead keys FILLS "section"
+  (lavachicken_common: RE-TUNED for this framing, 150 W, 8 x 3, at (-20, -27.8, -6), shadowless), the stand-in of
+  dawn's ground-bounce lamps that the under build has not got (without a fill the section drops from grey to black on
+  the switch frame).
   MEASURED at 540x960 / 16 spp, 167 (dawn) | 168 (under), mean grey of the frame / the top fifth (dirt) / the left
   eighth / the middle (the room) / the bottom fifth (stone): 71.9 / 22.8 / 43.7 / 94.4 / 116.4 | 73.4 / 25.4 / 50.9 /
   96.9 / 115.1 (out/test/lavachicken_scout_crane_switch.png; the previous fill on this framing: 72.9 / 32.7 / 50.0 /
   98.1 / 105.6). The black lower band of the mid-descent frames (the checks: 150, grey 16 in the bottom fifth) is
   still there: the farm director judges it in motion (fa03's docstring has the remedies). The story's fallback stays
-  available: a hard cut on "Technically" (Sentence.cut 166: 133-165 dawn | 166-194 under, 1.38 s and 1.21 s).
+  available: a hard cut on "Technically" (take 7: Sentence.cut 166: 133-165 dawn | 166-194 under, 1.38 s and 1.21 s;
+  take 8: Sentence.cut 173: 131-172 | 173-194, 1.75 s and 0.92 s, the second under MIN_SHOT: it would need a
+  LENGTH_REASONS entry, or the cut two or more frames before "Technically").
 
 THE LEAD'S FINAL PASS (Dec 3, after the five sequence shoots and their two reviews each; the whole film taken back)
   * engine/chickenfarm.py (only this film loads it; grep: no other film or tool imports it but tools/check_chickenfarm
@@ -335,7 +388,7 @@ def _import(seq):
         return None
 
 
-# The narration: stories/lavachicken.json word for word, one entry per SENTENCE (178 words, 33 sentences in 20
+# The narration: stories/lavachicken.json word for word, one entry per SENTENCE (181 words, 33 sentences in 20
 # beats; ids by beat). Pauses are after the sentence, voice to voice, in FILM seconds (the tape speed never shortens
 # them); default 0.35 s. Longer where the story turns (comments).
 NARRATION = {
@@ -358,36 +411,58 @@ NARRATION = {
     #                                                 measured then): given, not measured again, so the re-spoken
     #                                                 opening moves no sample of the 27 sentences after it
     "lines": [
-        # THE OPENING IS ONE PHRASE (take 7, Dec 4; the voice paragraph above: the client heard "Wheat" as "wait" and
-        # "Okay, under the farm. Technically." as choppy). b01 .. b03b are spoken in ONE call of the voice at speed
-        # 0.85 ("phrase": tools/narrate.py PHRASES) and cut back into their six lines in the middle of the voice's own
-        # silences: said alone, "Wheat." is a whole utterance that glides /eɪ/ -> /iː/ (heard "Wait"); inside its
-        # passage the voice says "wheat", and "Technically" continues "under the farm" instead of restarting high.
-        # "stretch": the voice model itself speaks "Wheat" and "under" 1.3 x slower inside the call (the durations of
-        # their phonemes; its own longer words). "start": b02a, b02c, b03a and b03b sound exactly where take 6's did
-        # (the cuts 44, 80, 133 and the sky change on "Technically" 168 stay); the pause before each is what is left
-        # (0.574, 0.381, 0.552, 0.304 s; 0.35 after "Wheat."). "A barn." has its full stop back: inside the phrase it
-        # ends in the voice's silence before "A farmer", with none of the breath that take 5's "barn." ended in alone
-        # (the tape lifted it into an s, "barns": take 6 dropped the stop). The first line is no longer a tenth slower
-        # on its own: the whole opening is 0.85 ("on" 2.2, "a" 1.3 frames: every caption still two frames or more).
-        # POLISHED (take 7, the same call, Dec 4; the voice paragraph above): "settle" on b02b and b03a ends each where
-        # its OWN sound ends (tools/narrate.py SETTLE), not in the middle of the 50 / 80 ms the voice leaves before the
-        # next line: "barn" no longer carries the click of the next "A" (faded over the 10 ms of its tail under the
-        # silence level), and the m of "farm." no longer steps up to the next line's pitch (held where the word fell,
-        # 70 Hz as spoken, 94 delivered, instead of jumping to 125 / 165). b01's "farm." has the same step 23 dB under
-        # its vowel (b03a's: 14): left as it was, the re-pitched m costs an LM-free recogniser some of its m. "gain" 3
-        # dB on b03b: the voice says the tag softer, its stressed syllable at the ceiling and its tail low; held by its
-        # own slow gain, the tail comes up 3 dB and the limiter takes nothing off it (was 3.09 dB)
+        # THE OPENING IS TWO CALLS OF THE VOICE (take 8, Dec 4: the client's one change, "Ok I was born under the farm
+        # technically"; the voice paragraph above has the audit). THE FIRST CALL, phrase "opening", is take 7's call
+        # (Dec 4, polished) to the sample: b01 .. b02c are spoken in ONE call of the voice at speed 0.85 ("phrase":
+        # tools/narrate.py PHRASES) and cut back into their lines in the middle of the voice's own silences: said
+        # alone, "Wheat." is a whole utterance that glides /eɪ/ -> /iː/ (heard "Wait"); inside its passage the voice
+        # says "wheat". "stretch": the voice model itself speaks "Wheat" 1.3 x slower inside the call. "start": b02a
+        # and b02c sound exactly where take 6's did (the cuts 44 and 80 stay); the pause before each is what is left
+        # (0.574, 0.381 s; 0.35 after "Wheat."). "A barn." has its full stop back: inside the phrase it ends in the
+        # voice's silence before "A farmer", with none of the breath that take 5's "barn." ended in alone (the tape
+        # lifted it into an s, "barns"). The first line is no longer a tenth slower on its own: the whole opening is
+        # 0.85 ("on" 2.2, "a" 1.3 frames: every caption still two frames or more). "settle" on b02b ends it where its
+        # OWN sound ends (tools/narrate.py SETTLE), not in the middle of the 50 ms the voice leaves before "A
+        # farmer" (whose click it carried), faded over its last 10 ms. b01's "farm." has a quiet pitch step on its m
+        # 23 dB under its vowel: left as it was (a re-pitched m costs an LM-free recogniser some of its m)
         {"text": "I was born on a farm.", "id": "b01", "speed": 0.85, "phrase": "opening"},     # the hook's postcard
         {"text": "Wheat.", "id": "b02a", "speed": 0.85, "phrase": "opening", "stretch": {"Wheat": 1.3},
          "start": 1.887462962962963, "pause": 0.35},
         {"text": "A barn.", "id": "b02b", "speed": 0.85, "phrase": "opening", "settle": True},  # the cut to the farmer
         {"text": "A farmer who visits every single morning.", "id": "b02c", "speed": 0.85, "phrase": "opening",
          "start": 3.3819481481481475},                                                         # before the correction
-        {"text": "Okay, under the farm.", "id": "b03a", "speed": 0.85, "phrase": "opening", "stretch": {"under": 1.3},
-         "settle": True, "start": 5.622688888888888},                                          # the crane drops
-        {"text": "Technically.", "id": "b03b", "speed": 0.85, "phrase": "opening", "gain": 3.0,
-         "start": 6.970837037037036},                                    # the slot glows, the sky changes: the joke lands
+        # CONTEXT ONLY (never laid out: no sentence, no words, no captions, no samples; tools/narrate.py CONTEXT). These
+        # are take 7's last two lines, the ones the client changed. They stay in the first call ONLY so that its text,
+        # speed and stretch are take 7's: a call is not causal (any change of its text re-rolls every sample of it,
+        # from its first), so without them b01 .. b02c ("Wheat" above all) would be new takes to be proved again. With
+        # them the call is take 7's and b01 .. b02c are the approved samples, bit for bit (checked). Not the film's
+        # words
+        {"text": "Okay, under the farm. Technically.", "speed": 0.85, "phrase": "opening", "stretch": {"under": 1.3},
+         "context": True},
+        # THE SECOND CALL, phrase "correction": the new line and its tag, spoken after the whole approved passage as
+        # CONTEXT (its text, speed and "Wheat" stretch: one text, because the voice runs "A barn. A farmer" together
+        # when they are two context lines, and the cut between them then fails). So "Okay" continues the passage
+        # instead of starting cold (40 ms after "morning." in the call; "Okay" from 166.5 Hz, take 7 176.9) and
+        # "Technically" continues the line (+11.8 semitones over "farm"'s end; take 7 +10.9; spoken in a call of its
+        # own +14.5, the restart-high the client called choppy). b03a "I was born UNDER the farm" echoes b01 "I was
+        # born ON a farm": the joke is the word "under". espeak gives "under" only a SECONDARY stress after "born"
+        # ("bˈɔːɹn ˌʌndɚ"), so the voice said "I was BORN under the farm" (under 3-4 st below born); "stress"
+        # (tools/narrate.py STRESS) gives the voice "bˌɔːɹn ˈʌndɚ": "under" is now the longest word of the clause
+        # (259 ms; born 185) and 0.8 st under "born". "stretch" under 1.8 (at speed 0.85 under's tokens are one frame
+        # each: 1.3 and 1.5 round to the same two frames, an md5-identical take; 1.8 gives n and d three). "settle" on
+        # b03a: its m stepped up to the next line's pitch (62 -> 119 Hz as spoken) and is held at 62.4 Hz; "gain" 3 dB
+        # on b03b: the voice says the tag softer, held by its own slow gain (the limiter takes nothing off it).
+        # "start": b03a's "Okay" on frame 133 (the cut to fa03 on 131) and "Technically" on 175 (the sky change; 20
+        # frames of the crane's end before fa04 on 195); the pauses are 0.430 s before "Okay", 0.290 s before
+        # "Technically", 0.480 s before "Mom". Chosen of six candidates by two judges (words heard; joke and flow;
+        # voicelab line2): proxies, nobody listened
+        {"text": "I was born on a farm. Wheat. A barn. A farmer who visits every single morning.", "speed": 0.85,
+         "phrase": "correction", "stretch": {"Wheat": 1.3}, "context": True},
+        {"text": "Okay, I was born under the farm.", "id": "b03a", "speed": 0.85, "phrase": "correction",
+         "stretch": {"under": 1.8}, "stress": {"under": "primary", "born": "secondary"}, "settle": True,
+         "start": 5.5008},                                                                     # the crane drops
+        {"text": "Technically.", "id": "b03b", "speed": 0.85, "phrase": "correction", "gain": 3.0,
+         "start": 7.2686},                                            # the slot glows, the sky changes: the joke lands
         # "start": take 6's b04a to the float, and "levels" (above) take 6's levelling: from here to the end every
         # sample is take 6's (the final frames 195-1311 and the music stay as they are)
         {"text": "Mom lives upstairs.", "id": "b04a", "pause": 0.35, "start": 8.193059259259257},
@@ -559,7 +634,7 @@ def build(scene, sky=None):
         s = st.shot(r.name, nar.seconds(r.frames), sky=r.sky)
         assert (s.frame_start, s.frame_end) == (r.frame_start, r.frame_end), (r, s.frame_start, s.frame_end)
         if r.change is not None:
-            st.sky_change(r.change, r.sky_after)             # fa03: "Okay, under the farm. TECHNICALLY."
+            st.sky_change(r.change, r.sky_after)             # fa03: "Okay, I was born under the farm. TECHNICALLY."
         C.shots[r.name] = s
     assert film.shots[-1].frame_end == nar.frames
 

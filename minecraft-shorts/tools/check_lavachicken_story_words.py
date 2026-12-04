@@ -8,7 +8,10 @@ from engine import narration
 
 story = json.load(open("stories/lavachicken.json", encoding="utf-8"))
 spec = narration.read_spec("lavachicken")
-lines = spec["lines"]
+# the film's SCRIPT lines: a "context" line (spoken inside its phrase's call, never laid out: engine/narration.py THE
+# SPEC; films/lavachicken.py keeps take 7's last two lines and the approved passage as context) is no line of it
+lines = [l for l in spec["lines"] if not (isinstance(l, dict) and l.get("context"))]
+print("context lines (spoken, never laid out):", [l["text"] for l in spec["lines"] if isinstance(l, dict) and l.get("context")])
 joined = " ".join(l["text"] for l in lines)
 print("story narration == join(NARRATION texts):", joined == story["narration"])
 if joined != story["narration"]:

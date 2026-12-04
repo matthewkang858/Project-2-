@@ -60,6 +60,22 @@ THE SPEC (a literal: tools/narrate.py reads it with `ast`, it never imports the 
             #   is otherwise moved) and held under the limiter's ceiling by its own slow gain (80 ms): its soft
             #   syllables come up, its peaks stay where they were, the limiter takes nothing off it (tools/narrate.py,
             #   GAIN). For a line the voice says softer, with one strong syllable.
+            {"text": "Okay, under the farm. Technically.", "phrase": "opening", "speed": 0.85, "context": True},
+            #   "context": True (a line of a phrase): SPOKEN inside its phrase's call exactly like any line of it (its
+            #   text joined in, its "stretch" and "stress"), NEVER laid out: no sentence, no words, no captions, no
+            #   samples (the call is still cut in the voice's silences around it; its own piece is dropped). It takes
+            #   no "id", "pause", "start", "settle", "gain" or "lift"; a phrase needs one laid-out line at least. What
+            #   it is for: a call is not causal (every sample depends on all of its text), so a context line keeps a
+            #   committed call's TEXT when its last lines are re-written elsewhere (the lines before it keep every
+            #   sample), or gives new lines the passage before them to continue (their intonation is that passage's,
+            #   not a cold start). tools/narrate.py, CONTEXT; films/lavachicken.py's opening uses both.
+            {"text": "Okay, I was born under the farm.", "phrase": "correction", "speed": 0.85,
+             "stress": {"under": "primary", "born": "secondary"}},
+            #   "stress": {word of the line: "primary" | "secondary"}: that word's FIRST stress mark in the phonemes
+            #   the voice is given becomes ˈ (primary) or ˌ (secondary). The phonemiser gives "under" only ˌ ("bˈɔːɹn
+            #   ˌʌndɚ"): the voice then accents "born". One character for one: the call keeps its tokens, words and
+            #   stretch positions. A word with no stress mark is refused (see --phonemes). Any line, in a phrase or
+            #   not (a line alone is then spoken from its own phonemes); every occurrence of the word in the line.
             {"text": "Mom lives upstairs.", "start": 8.193059259259257},
             #   "start": this line's first sound at exactly this film time instead of `pause` after the line before
             #   (whose pause is then whatever is left, at least 0.05 s). Kept to the float: with "levels" (below) it
@@ -126,7 +142,8 @@ PUBLIC API
                                                    (a spec without "tape_speed", or with 1.0, normalises and
                                                    hashes exactly as before the key existed; so does one without
                                                    "levels" and lines without "phrase", "stretch", "start",
-                                                   "settle" (or False), "gain" (or 0))
+                                                   "settle" (or False), "gain" (or 0), "stress", "context" (or
+                                                   False); context lines go to the normalised spec's "context")
     tape_speed_of(value) -> float                  a "tape_speed" checked (1.0 .. 1.6) and rounded as normalise does
     lift_of(value) -> float                        a line's "lift" checked (0 .. 7 semitones) and rounded (2 decimals)
     lift_start(text, lift_from=None) -> int        the index of the word a lift starts on (the last word, or the
@@ -227,8 +244,10 @@ LIFT_RANGE = (0.0, 7.0)          # a line's "lift" in semitones, 0 = off: left o
 STRETCH_RANGE = (0.5, 3.0)       # a line's "stretch" factors (the voice model's own durations of a word, scaled)
 GAIN_RANGE = (-6.0, 6.0)         # a line's "gain" in dB (0 = off: left out of the normalised line)
 LEVEL_KEYS = ("speech_db", "gain_db", "ceiling_db")    # a spec's "levels": the film's levelling, given, not measured
-# "phrase", "stretch", "start", "settle", "gain" (lines) and "levels" (the spec) are left out of the normalised spec
-# when not given (or False / 0), so a spec without them hashes as before (THE SPEC above; tools/narrate.py, PHRASES)
+STRESS_MARKS = ("primary", "secondary")    # a line's "stress": the stress mark its word gets in the call's phonemes
+# "phrase", "stretch", "start", "settle", "gain", "stress" (lines) and "levels" (the spec) are left out of the
+# normalised spec when not given (or False / 0), and so is its "context" list without a context line ("context":
+# True), so a spec without them hashes as before (THE SPEC above; tools/narrate.py, PHRASES, CONTEXT, STRESS)
 CUT_LEAD = 2                     # frames between a cut and the first word of the sentence that starts the shot
 HOLD = 0.30                      # seconds a word stays after it was spoken, when a long silence follows
 LONG_PAUSE = 0.60                # a silence longer than this clears the caption
@@ -466,7 +485,10 @@ def lift_start(text, lift_from=None):
 def normalise(spec):
     """Canonical form of a spec: every default filled in, every line as {'id', 'text', 'spoken', 'pause', 'speed'}
     (+ 'lift', and 'lift_from' if given, on a lifted line); 'tape_speed' only when it is not 1.0 and 'lift' only when
-    it is not 0 (so that a spec without them hashes as it always did).
+    it is not 0 (so that a spec without them hashes as it always did). CONTEXT lines ("context": True) are not in
+    'lines' (they are never laid out): they are listed in 'context' as {'at', 'phrase', 'text', 'spoken', 'speed'}
+    (+ 'stretch', 'stress'), 'at' = the index in 'lines' of the line they are spoken before (len(lines): after the
+    last); a spec without them has no 'context' key and hashes as before.
     Raises NarrationError for anything the narrator cannot speak (unknown keys, empty sentences, bad numbers)."""
     if not isinstance(spec, dict):
         raise NarrationError("NARRATION must be a dict with a 'lines' list, got %s" % type(spec).__name__)
@@ -503,8 +525,14 @@ def normalise(spec):
     if not isinstance(lines, (list, tuple)) or not lines:
         raise NarrationError("NARRATION['lines'] must be a non-empty list of sentences")
     out["lines"] = []
+    context = []                                         # the CONTEXT lines (spoken in their phrase's call, never laid out)
     seen = set()
     phrases_done, phrase_speed = set(), {}
+    prev = None                                          # the phrase of the line before (laid out or context)
+    is_context = [isinstance(ln, dict) and ln.get("context") is True for ln in lines]
+    last = max([i for i, c in enumerate(is_context) if not c] or [-1])     # the last LAID-OUT line (no pause after it)
+    if last < 0:
+        raise NarrationError("NARRATION['lines']: every line is a context line: nothing would be laid out")
     for i, line in enumerate(lines):
         if isinstance(line, str):
             line = {"text": line}
@@ -513,12 +541,25 @@ def normalise(spec):
         elif not isinstance(line, dict):
             raise NarrationError("NARRATION['lines'][%d]: a sentence is a str, (str, pause) or a dict, got %r" % (i, line))
         extra = sorted(set(line) - {"text", "pause", "speed", "id", "lift", "lift_from", "phrase", "stretch", "start",
-                                    "settle", "gain"})
+                                    "settle", "gain", "stress", "context"})
         if extra:
             raise NarrationError("NARRATION['lines'][%d]: unknown keys %s" % (i, extra))
         text = " ".join(str(line.get("text", "")).split())
         if not words_of(text):
             raise NarrationError("NARRATION['lines'][%d]: no words in %r" % (i, line.get("text")))
+        # a CONTEXT line ("context": True): spoken inside its phrase's call like any line of it (its text, speed,
+        # stretch and stress), never laid out: no sentence, no words, no captions, no samples (tools/narrate.py)
+        ctx = line.get("context", False)
+        if not isinstance(ctx, bool):
+            raise NarrationError("NARRATION['lines'][%d]: 'context' is True or False, got %r" % (i, ctx))
+        if ctx:
+            if line.get("phrase") is None:
+                raise NarrationError("NARRATION['lines'][%d]: a context line is spoken inside the call of its "
+                                     "'phrase': give it one" % i)
+            banned = sorted(k for k in ("id", "pause", "start", "settle", "gain", "lift", "lift_from") if k in line)
+            if banned:
+                raise NarrationError("NARRATION['lines'][%d]: a context line is never laid out: %s mean nothing on it"
+                                     % (i, banned))
         pause = line.get("pause", out["pause"])
         speed = line.get("speed", 1.0)
         for key, value in (("pause", pause), ("speed", speed)):
@@ -535,7 +576,7 @@ def normalise(spec):
                 raise NarrationError("NARRATION['lines'][%d]: id %r is used twice or is a number" % (i, ident))
             seen.add(ident)
         entry = {"id": ident, "text": text, "spoken": spoken_text(text, say),
-                 "pause": 0.0 if i == len(lines) - 1 else round(float(pause), 4), "speed": round(float(speed), 4)}
+                 "pause": 0.0 if i == last else round(float(pause), 4), "speed": round(float(speed), 4)}
         try:
             lift = lift_of(line.get("lift", 0.0))
             start = lift_start(text, line.get("lift_from"))          # (checked even while the lift is off)
@@ -547,9 +588,9 @@ def normalise(spec):
                 entry["lift_from"] = letters(words_of(text)[start])
         # a PHRASE: consecutive lines spoken in one call of the voice (tools/narrate.py, PHRASES), all at one speed
         name = line.get("phrase")
-        prev = out["lines"][-1].get("phrase") if out["lines"] else None
         if prev is not None and prev != name:
             phrases_done.add(prev)
+        prev = name
         if name is not None:
             if not isinstance(name, str) or not name.strip():
                 raise NarrationError("NARRATION['lines'][%d]: 'phrase' is a name (a non-empty string), got %r" % (i, name))
@@ -574,13 +615,36 @@ def normalise(spec):
                     raise NarrationError("NARRATION['lines'][%d]: 'stretch' of %r must be %g .. %g, got %r"
                                          % ((i, word) + STRETCH_RANGE + (f,)))
                 entry["stretch"][letters(word)] = round(float(f), 4)
+        # a STRESS: {word of this line: "primary" | "secondary"}, the word's stress mark in the call's phonemes
+        stress = line.get("stress")
+        if stress is not None:
+            if not isinstance(stress, dict) or not stress:
+                raise NarrationError("NARRATION['lines'][%d]: 'stress' is {word: 'primary' | 'secondary'}, got %r"
+                                     % (i, stress))
+            known_words = {letters(w) for w in words_of(text)}
+            entry["stress"] = {}
+            for word, mark in stress.items():
+                if not isinstance(word, str) or letters(word) not in known_words:
+                    raise NarrationError("NARRATION['lines'][%d]: 'stress' word %r is not a word of %r" % (i, word, text))
+                if mark not in STRESS_MARKS:
+                    raise NarrationError("NARRATION['lines'][%d]: 'stress' of %r must be one of %s, got %r"
+                                         % (i, word, sorted(STRESS_MARKS), mark))
+                entry["stress"][letters(word)] = mark
+        if ctx:                                          # (checked like any line above; kept apart from 'lines')
+            centry = {"at": len(out["lines"]), "phrase": name, "text": entry["text"], "spoken": entry["spoken"],
+                      "speed": entry["speed"]}
+            for key in ("stretch", "stress"):
+                if key in entry:
+                    centry[key] = entry[key]
+            context.append(centry)
+            continue
         # a START: this line's first sound at exactly this film time (kept to the float: it places samples)
         if line.get("start") is not None:
             st = line["start"]
             if isinstance(st, bool) or not isinstance(st, (int, float)) or not st > 0:
                 raise NarrationError("NARRATION['lines'][%d]: 'start' is film seconds (> 0), got %r" % (i, st))
-            if i == 0:
-                raise NarrationError("NARRATION['lines'][0]: the first line starts at 'lead', it takes no 'start'")
+            if not out["lines"]:
+                raise NarrationError("NARRATION['lines'][%d]: the first line starts at 'lead', it takes no 'start'" % i)
             entry["start"] = float(st)
         # a SETTLE: this line of a phrase ends where its own sound ends (tools/narrate.py, SETTLE)
         settle = line.get("settle", False)
@@ -598,6 +662,12 @@ def normalise(spec):
         if round(float(gain), 2):
             entry["gain"] = round(float(gain), 2)
         out["lines"].append(entry)
+    if context:
+        laid = {ln.get("phrase") for ln in out["lines"]}
+        lonely = sorted({c["phrase"] for c in context} - laid)
+        if lonely:
+            raise NarrationError("NARRATION: phrase %s has only context lines: its call would give no line" % lonely)
+        out["context"] = context
     return out
 
 
@@ -628,12 +698,15 @@ def _diff(old, new):
             notes.append("%s %r -> %r" % (key, old.get(key, default), new.get(key, default)))
     if old.get("levels") != new.get("levels"):
         notes.append("levels %r -> %r" % (old.get("levels"), new.get("levels")))
+    if old.get("context") != new.get("context"):
+        notes.append("context lines %r -> %r" % ([c["text"] for c in old.get("context") or []],
+                                                 [c["text"] for c in new.get("context") or []]))
     a, b = old.get("lines", []), new.get("lines", [])
     if len(a) != len(b):
         notes.append("%d sentences -> %d" % (len(a), len(b)))
     for i, (x, y) in enumerate(zip(a, b)):
         for key in ("text", "spoken", "pause", "speed", "id", "lift", "lift_from", "phrase", "stretch", "start",
-                    "settle", "gain"):
+                    "settle", "gain", "stress"):
             if x.get(key) != y.get(key):
                 notes.append("sentence %d %s: %r -> %r" % (i, key, x.get(key), y.get(key)))
                 break
@@ -1133,6 +1206,42 @@ def _selftest():
                 dict(lines=[dict(text="a", phrase="o", settle=1), dict(text="b", phrase="o")]),
                 dict(lines=["a", dict(text="b", gain=7)]), dict(lines=["a", dict(text="b", gain=True)]),
                 dict(lines=["a", dict(text="b", gain="3")])):
+        try:
+            normalise(bad)
+        except NarrationError:
+            continue
+        raise AssertionError("normalise accepted %r" % (bad,))
+    # context / stress: off (absent, "context": False) is the spec as it always was; given, part of the hash
+    assert normalise(dict(p, lines=[dict(text="One two.", context=False)] + p["lines"][1:])) == pn
+    cx = dict(p, lines=[dict(text="One two.", phrase="o"),
+                        dict(text="Wheat. A barn.", phrase="o", context=True, stretch={"Wheat": 1.3}),
+                        dict(text="Three.", phrase="o", stress={"three.": "secondary"}), "Four five."])
+    cn = normalise(cx)
+    assert [ln["text"] for ln in cn["lines"]] == ["One two.", "Three.", "Four five."] and cn["lines"][2]["pause"] == 0.0
+    assert cn["context"] == [{"at": 1, "phrase": "o", "text": "Wheat. A barn.", "spoken": "Wheat. A barn.", "speed": 1.0,
+                              "stretch": {"wheat": 1.3}}] and cn["lines"][1]["stress"] == {"three": "secondary"}
+    plain = dict(cx, lines=[cx["lines"][0], dict(cx["lines"][2], stress=None), cx["lines"][3]])
+    assert "context" not in normalise(plain) and "stress" not in normalise(plain)["lines"][1]
+    assert spec_hash(cn) == spec_hash(cx) != spec_hash(plain)
+    assert "context lines [] -> ['Wheat. A barn.']" in _diff(normalise(plain), cn)
+    assert "sentence 1 stress: None -> {'three': 'secondary'}" in _diff(
+        normalise(dict(cx, lines=cx["lines"][:2] + [dict(cx["lines"][2], stress=None)] + cx["lines"][3:])), cn)
+    tail = normalise(dict(lines=["a", dict(text="b", phrase="o"), dict(text="c", phrase="o", context=True)]))
+    assert tail["lines"][1]["pause"] == 0.0 and tail["context"][0]["at"] == 2
+    for bad in (dict(lines=["a", dict(text="b", context=True)]),                                  # context: in a phrase
+                dict(lines=["a", dict(text="b", phrase="o", context=True)]),                      # a phrase of context only
+                dict(lines=[dict(text="b", phrase="o", context=True)]),                           # nothing laid out
+                dict(lines=["a", dict(text="b", phrase="o", context=1), dict(text="c", phrase="o")]),
+                dict(lines=["a", dict(text="b", phrase="o", context=True, id="x"), dict(text="c", phrase="o")]),
+                dict(lines=["a", dict(text="b", phrase="o", context=True, pause=0.4), dict(text="c", phrase="o")]),
+                dict(lines=["a", dict(text="b", phrase="o", context=True, start=2.0), dict(text="c", phrase="o")]),
+                dict(lines=["a", dict(text="b", phrase="o", context=True, settle=True), dict(text="c", phrase="o")]),
+                dict(lines=["a", dict(text="b", phrase="o", context=True, gain=2), dict(text="c", phrase="o")]),
+                dict(lines=["a", dict(text="b", phrase="o", context=True, lift=3), dict(text="c", phrase="o")]),
+                dict(lines=[dict(text="a", phrase="o", context=True), dict(text="b", phrase="o", start=1.0)]),
+                dict(lines=["a", dict(text="b", stress={"c": "primary"})]),
+                dict(lines=["a", dict(text="b", stress={"b": "tertiary"})]),
+                dict(lines=["a", dict(text="b", stress={})]), dict(lines=["a", dict(text="b", stress="primary")])):
         try:
             normalise(bad)
         except NarrationError:

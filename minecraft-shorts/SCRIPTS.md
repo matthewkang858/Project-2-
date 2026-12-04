@@ -2,7 +2,8 @@
 
 Each script is what the narrator says, word for word. The words also appear on screen one at a time, timed to the voice.
 Scripts 1 to 6 are 161 to 165 words, which is about 50 seconds of speech and a film of about one minute. Script 7 is
-178 words, approved by the client as written.
+181 words, approved by the client as written (with the one line the client changed on Dec 4: "Okay, I was born
+under the farm.").
 The shot-by-shot plan for each film is in `SHOTLISTS.md`.
 
 Production order is the order below.
@@ -81,7 +82,8 @@ Production order is the order below.
 
 ## 7. Lava Chicken
 
-*Told by a chick. 178 words.*
+*Told by a chick. 181 words. (Dec 4, the client's one change: "Okay, under the farm." is now "Okay, I was born
+under the farm.")*
 
 **Your idea:** Can you come up with a story that incorporates lava chicken told from the perspective of the chicken? Maybe it starts on the farm or something (and later: the character has to look like steve from minecraft movie with a little beard or somethign)
 
@@ -89,5 +91,5 @@ Production order is the order below.
 
 **Narration:**
 
-> I was born on a farm. Wheat. A barn. A farmer who visits every single morning. Okay, under the farm. Technically. Mom lives upstairs. Her whole job is laying eggs. The eggs roll down a tube, a machine throws them at a wall, and pop. That's how you get a me. Downstairs is where the kids live. Our ceiling is orange. It glows. It's always warm. The farmer throws us seeds every morning. He says they help us grow up faster. And when you grow up, you get to touch the ceiling. Gary went first. Gary was always the tallest. He stood up straight, said "ooh, warm," and went poof. Then he was back. Smaller. Tan. He smelled amazing. The farmer was so happy to see him, he held him right up to his face. I think that's a hug. Then Gary went to live with the farmer. On the inside. He even gave Gary a new name. Lava chicken. I've been eating all my seeds. I'm almost tall enough now. Tomorrow, I get to be lava chicken.
+> I was born on a farm. Wheat. A barn. A farmer who visits every single morning. Okay, I was born under the farm. Technically. Mom lives upstairs. Her whole job is laying eggs. The eggs roll down a tube, a machine throws them at a wall, and pop. That's how you get a me. Downstairs is where the kids live. Our ceiling is orange. It glows. It's always warm. The farmer throws us seeds every morning. He says they help us grow up faster. And when you grow up, you get to touch the ceiling. Gary went first. Gary was always the tallest. He stood up straight, said "ooh, warm," and went poof. Then he was back. Smaller. Tan. He smelled amazing. The farmer was so happy to see him, he held him right up to his face. I think that's a hug. Then Gary went to live with the farmer. On the inside. He even gave Gary a new name. Lava chicken. I've been eating all my seeds. I'm almost tall enough now. Tomorrow, I get to be lava chicken.
 

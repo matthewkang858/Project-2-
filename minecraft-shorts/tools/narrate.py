@@ -141,6 +141,24 @@ What it does, in this order
      lines 15.7-15.8; levelled +3.66 dB the limiter took 3.09 dB off its stressed syllable and its unstressed tail
      stayed soft). The json's sentence has "gain" (db, level_gain_db, held_db) and the loudness report "line_gain";
      max_gain_reduction_db stays the film limiter's own.
+     CONTEXT ("context": True on a line of a phrase; engine/narration.py). A line that is SPOKEN in its phrase's call
+     like any line of it (its text joined in, its own "stretch" and "stress") and NEVER laid out: no sentence, no words,
+     no captions, no samples. normalise() keeps such lines apart from the spec's "lines" (its "context" list, each with
+     "at": the laid-out line it is spoken before); phrase_takes() puts them back where they were written (spoken_lines),
+     speaks and cuts the call exactly as if they were ordinary lines, and drops their pieces. Every other step sees only
+     the laid-out lines. What it is for: a call is not causal (ANY change of its text re-rolls every sample of it from
+     the first: PHRASES below), so (1) a committed call whose LAST lines are re-written keeps its text by keeping the
+     old lines as context: the lines before them keep every sample; (2) new lines spoken after the passage they follow,
+     as context, continue it instead of starting cold. Lava Chicken's opening (take 8) does both: MEASURED below.
+     Without the key nothing of this runs.
+     STRESS ("stress": {word of the line: "primary" | "secondary"}; engine/narration.py). The FIRST stress mark of that
+     word's phoneme word in the phonemes the voice is given becomes ˈ (primary) or ˌ (secondary): one character for
+     one, so the call keeps its tokens, its phoneme words and every stretch position (restress; call_phonemes applies
+     it to a phrase's call, a line alone with a stress is spoken from its own phonemes as a stretched line is). The
+     phonemiser decides a word's stress by its own rules: after "born" it gives "under" only ˌ, and am_adam accents
+     the word with ˈ ("I was BORN under the farm"); neither the text, the punctuation, capitals nor a respelling move
+     it. A word whose phonemes carry no mark is refused (NarrationError); --phonemes prints the call as the voice gets
+     it. Without the key nothing of this runs.
   2. Loudness: one gain for the whole film to -19 LUFS integrated for the MONO wav (ITU-R BS.1770 as measured by
      ffmpeg's ebur128), then a look-ahead limiter keeps its true peak under -2 dBTP. The film carries it as dual
      mono at full level (engine.post.mux_audio), which measures 3.01 LU more: the delivered mp4 is at -16 LUFS,
@@ -328,6 +346,26 @@ stretched 1.3; films/lavachicken.py's voice paragraph has the whole audit; Whisp
     LM-free letter recogniser: TECHNICALLY vs TECHNICAL +0.2 -> +3.7 with the music 6 dB louder, +9.6 -> +11.3 on a
     phone band, its greedy decode TECHNICALLY there (was "INTECHNICALLY"); Whisper as before.
 
+MEASURED, CONTEXT AND STRESS (Lava Chicken's take 8, Dec 4: the client changed b03a "Okay, under the farm." to "Okay,
+I was born under the farm."; films/lavachicken.py's voice paragraph has the audit; voicelab line2: the labs, two
+judges and the lead, all by proxies: nobody here can listen)
+  * opt-in: The Hello re-spoken through this narrator into out/test is narration/hello.wav sample for sample (words,
+    sentences and spec hash identical); Lava Chicken's DELIVERED take-7 spec (no context, no stress) re-spoken gives the
+    delivered wav (sha1 7b9e37ee...) and its json's words and sentences; every film's --check is current.
+  * the approved call kept: with take 7's last two lines as ONE context line ("Okay, under the farm. Technically.",
+    its stretch on "under") the call is take 7's text, and b01 .. b02c are its samples bit for bit (the wav differs
+    from take 7's only from 5.4831 s, after b02c's end at 5.0708). As two context lines the call would be the same
+    text and the same cut; one line is simply the shorter spec.
+  * the new call: the whole approved passage as ONE context line, then b03a and b03b. As four context lines the cut
+    failed: in that call the voice runs "A barn. A farmer" together (no 15 ms under -30 dB: phrase_gap refuses), in
+    one context line no cut is needed there. The voice leaves 40 ms before "Okay" and 100 ms before "Technically" in
+    the call; "Okay" starts at 166.5 Hz (take 7 176.9) and "Technically" 11.8 semitones over the end of "farm" (take 7
+    +10.9); the same pair spoken without the context: 470 ms of silence, "Okay" from 199 Hz, "Technically" +14.5 st.
+  * stress: "bˈɔːɹn ˌʌndɚ" -> "bˌɔːɹn ˈʌndɚ" (and "under" stretched 1.8; at speed 0.85 its tokens are one frame each,
+    1.3 and 1.5 round to the same two frames, an md5-identical take): "under" 259 ms (born 185), 0.8 semitones under
+    "born" (unstressed: 204 ms, 3-4 st under it); Whisper under-vs-on +8.5 median over 52 recogniser / condition
+    pairs (unstressed takes +7.5 / +7.7), sampled decodes heard "on" 3 times in 432 (10 and 4 for the unstressed).
+
 PACE (--voices, speed 1.0; words per second while speaking / with the default 0.35 s pauses / words that fit in 60 s
   with lead 0.3 and tail 1.0, on 12 SHORT sentences of 95 mostly one-syllable words: an upper bound):
     am_michael 3.69 / 3.21 / 188    am_fenrir 4.31 / 3.67 / 215    am_puck  4.32 / 3.68 / 215
@@ -411,6 +449,7 @@ OVER, SHORT = 2.0, 5.0        # over MINUTE + OVER seconds narrate() says how ma
                               #   how many to add (am_adam x1.35 speaks the scripts written for am_michael in 48-49 s)
 MARKS = set(";:,.!?¡¿—…\"«»“”()")       # punctuation in the voice's phoneme alphabet (they carry time, no word)
 STRESS = set("ˈˌ")                       # stress marks differ between a word alone and the word in its sentence
+STRESS_MARK = {"primary": "ˈ", "secondary": "ˌ"}   # a line's "stress" (engine/narration.py STRESS_MARKS): the mark given
 FRAME = 1.0 / 24.0
 TAPE_SR = 48000               # a narration with a tape speed is written at the mp4's own rate: played 1.35 x faster,
                               #   Kokoro's band (to 12 kHz) reaches 16.2 kHz. Measured on the approved sample: 12 to
@@ -1732,6 +1771,73 @@ def stretch_scale(phonemes, blocks, norm):
     return scale
 
 
+def restress(phonemes, blocks, norm):
+    """A call's phoneme string with the lines' "stress" words re-marked: the FIRST stress mark (ˈ or ˌ) of each such
+    word's phoneme word becomes ˈ ("primary") or ˌ ("secondary"), one character for one, so the call keeps its
+    tokens, its phoneme words and every stretch position. blocks as stretch_scale(); a line with a stress needs as
+    many phoneme words as script words, and a stressed word a stress mark (raises NarrationError otherwise)."""
+    words = " ".join(phonemes.split()).split(" ")
+    for i, a, b in blocks:
+        line = norm["lines"][i]
+        if not line.get("stress"):
+            continue
+        script = N.words_of(line["text"])
+        if b - a + 1 != len(script):
+            raise N.NarrationError("line %d (%r): %d phoneme words for %d words, so the stress cannot be placed: "
+                                   "see --phonemes" % (i, line["text"], b - a + 1, len(script)))
+        for j, word in enumerate(script):
+            want = line["stress"].get(N.letters(word))
+            if want is None:
+                continue
+            pw = words[a + j]
+            k = next((n for n, ch in enumerate(pw) if ch in STRESS), None)
+            if k is None:
+                raise N.NarrationError("line %d (%r): the voice's phonemes of %r (%s) carry no stress mark to change"
+                                       % (i, line["text"], word, pw))
+            words[a + j] = pw[:k] + STRESS_MARK[want] + pw[k + 1:]
+    return " ".join(words)
+
+
+def spoken_lines(norm):
+    """(lines, where): every line the voice SPEAKS, in the spec's order: the laid-out lines with the CONTEXT lines
+    (norm["context"], "context": True on each) put back where they were written; where[j] = the index in
+    norm["lines"] of lines[j], None for a context line. Without context lines: (norm["lines"], [0, 1, ...])."""
+    if not norm.get("context"):
+        return norm["lines"], list(range(len(norm["lines"])))
+    lines, where = [], []
+    for k in range(len(norm["lines"]) + 1):
+        for c in norm["context"]:
+            if c["at"] == k:
+                lines.append(dict(c, id=None, context=True))
+                where.append(None)
+        if k < len(norm["lines"]):
+            lines.append(norm["lines"][k])
+            where.append(k)
+    return lines, where
+
+
+def call_phonemes(eng, view, idx, voice):
+    """(phonemes, blocks) of one call: the lines view["lines"][i] for i in idx (a phrase, or one line spoken from
+    its own phonemes) joined, phonemised as one text, with their "stress" applied (restress); blocks = [(line index,
+    first phoneme word, last phoneme word)]. Raises NarrationError when the lines' phoneme words alone do not add up
+    to the call's (the phonemiser joins or splits a word across a line's edge)."""
+    lines = [view["lines"][i] for i in idx]
+    text = " ".join(line["spoken"] for line in lines)
+    ph = " ".join(eng.phonemes(text, voice).split())
+    counts = [len(eng.phonemes(line["spoken"], voice).split()) for line in lines]
+    if sum(counts) != len(ph.split()):
+        raise N.NarrationError("phrase %r: its lines have %s phoneme words alone and %d spoken together (the "
+                               "phonemiser joins or splits words across a line's edge): see --phonemes"
+                               % (lines[0].get("phrase"), counts, len(ph.split())))
+    blocks, w = [], 0
+    for i, n in zip(idx, counts):
+        blocks.append((i, w, w + n - 1))
+        w += n
+    if any(line.get("stress") for line in lines):
+        ph = restress(ph, blocks, view)
+    return ph, blocks
+
+
 def phrase_groups(norm):
     """[(phrase name or None, [line indices])]: the spec's phrases (consecutive lines with one "phrase" name) and,
     as groups of one with no name, the lines that are spoken alone."""
@@ -1747,28 +1853,26 @@ def phrase_groups(norm):
 
 def phrase_takes(eng, norm, log=print):
     """The takes that are not the voice's own take of a line alone: {line index: (take, timings, info)} for every
-    line of a PHRASE (its call spoken once, the line cut out of it: phrase_cut) and every STRETCHED line (spoken
-    from its own phonemes on the durctl model). A line in neither is spoken by speak_sentence() as always."""
+    line of a PHRASE (its call spoken once, the line cut out of it: phrase_cut) and every STRETCHED or STRESSED line
+    (spoken from its own phonemes, on the durctl model for a stretch). A line in neither is spoken by
+    speak_sentence() as always. The CONTEXT lines of a phrase are spoken in its call and cut out like the others;
+    their pieces are dropped (spoken_lines)."""
     out = {}
     voice = norm["voice"]
-    for name, idx in phrase_groups(norm):
-        lines = [norm["lines"][i] for i in idx]
-        if name is None and not lines[0].get("stretch"):
+    full, where = spoken_lines(norm)
+    view = norm if full is norm["lines"] else dict(norm, lines=full)
+
+    def label(j):
+        return "context" if where[j] is None else (full[j]["id"] or where[j])
+
+    for name, idx in phrase_groups(view):
+        lines = [full[i] for i in idx]
+        if name is None and not (lines[0].get("stretch") or lines[0].get("stress")):
             continue
         t = time.time()
         speed = norm["speed"] * lines[0]["speed"]
-        text = " ".join(line["spoken"] for line in lines)
-        ph = " ".join(eng.phonemes(text, voice).split())
-        counts = [len(eng.phonemes(line["spoken"], voice).split()) for line in lines]
-        if sum(counts) != len(ph.split()):
-            raise N.NarrationError("phrase %r: its lines have %s phoneme words alone and %d spoken together (the "
-                                   "phonemiser joins or splits words across a line's edge): see --phonemes"
-                                   % (name, counts, len(ph.split())))
-        blocks, w = [], 0
-        for i, n in zip(idx, counts):
-            blocks.append((i, w, w + n - 1))
-            w += n
-        scale = stretch_scale(ph, blocks, norm)
+        ph, blocks = call_phonemes(eng, view, idx, voice)
+        scale = stretch_scale(ph, blocks, view)
         raw, timings = eng.speak_phonemes(ph, voice, speed, scale)
         if len(phoneme_words(timings)) != len(ph.split()):
             raise N.NarrationError("phrase %r: the take has %d phoneme words, its phonemes %d"
@@ -1778,31 +1882,38 @@ def phrase_takes(eng, norm, log=print):
             if name is None:                                         # a stretched line alone: the whole take
                 take, kept, info = raw, timings, {}
             else:
-                take, kept, info = phrase_cut(raw, timings, a, b, cache, settle=bool(norm["lines"][i].get("settle")))
+                take, kept, info = phrase_cut(raw, timings, a, b, cache, settle=bool(full[i].get("settle")))
             info.update(phrase=name, words=[a, b], speed=speed)
             if scale:
-                info["stretch"] = norm["lines"][i].get("stretch")
+                info["stretch"] = full[i].get("stretch")
+            if full[i].get("stress"):
+                info["stress"] = full[i]["stress"]
             out[i] = (take, kept, info)
         stretched = sorted(scale)
-        log("  %s %s: %d line%s, one call of %d phonemes at speed %s in %.1f s%s%s"
-            % ("phrase" if name is not None else "stretched line", name if name is not None else idx[0], len(idx),
+        stressed = ["%s %s" % (w_, m) for i in idx for w_, m in (full[i].get("stress") or {}).items()]
+        log("  %s %s: %d line%s, one call of %d phonemes at speed %s in %.1f s%s%s%s"
+            % ("phrase" if name is not None else "stretched line" if scale else "stressed line",
+               name if name is not None else label(idx[0]), len(idx),
                "" if len(idx) == 1 else "s", len(ph), speed, time.time() - t,
                "" if not stretched else "; durations scaled on %d tokens (%s)" % (
                    len(stretched), ", ".join("%s x%s" % (w_, f) for i in idx for w_, f in
-                                             (norm["lines"][i].get("stretch") or {}).items())),
+                                             (full[i].get("stretch") or {}).items())),
+               "" if not stressed else "; stress %s" % ", ".join(stressed),
                "" if name is None else "; cut in the voice's silences at %s" % ", ".join(
-                   "%s|%s %.0f ms (%g dB)" % (norm["lines"][i]["id"] or i, norm["lines"][j]["id"] or j,
+                   "%s|%s %.0f ms (%g dB)" % (label(i), label(j),
                                               1000 * (out[j][2]["before"][1] - out[j][2]["before"][0]),
                                               out[j][2]["before"][2]) for i, j in zip(idx, idx[1:]))))
+        if stressed:
+            log("    phonemes given: %s" % ph)
         for i in idx:
             q = out[i][2].get("settle")
             if q:
                 r = q["reset"]
                 log("    settled %s: ends at %.4f s of the call (its silence from %.4f), faded over %.0f ms%s"
-                    % (norm["lines"][i]["id"] or i, q["end"], out[i][2]["after"][0], 1000 * q["fade"],
+                    % (label(i), q["end"], out[i][2]["after"][0], 1000 * q["fade"],
                        "" if r is None else "; its pitch reset at %.4f s (%.0f -> %.0f Hz as spoken) held at %.1f Hz "
                        "from %.4f s" % (r["jump"], r["hold_hz"], r["jump_hz"], r["hold_hz"], r["from"])))
-    return out
+    return {where[j]: take for j, take in out.items() if where[j] is not None}
 
 
 def synthesise(eng, norm, log=print):
@@ -2110,7 +2221,7 @@ def narrate(film, eng, voice=None, speed=None, log=print, second_opinion=True, t
         if c.get("phrase"):                                          # (seconds of the call as spoken)
             q = c["phrase"]
             sentences[-1]["phrase"] = {k: q[k] for k in ("phrase", "words", "speed", "cut", "before", "after", "stretch",
-                                                         "settle") if q.get(k) is not None}
+                                                         "stress", "settle") if q.get(k) is not None}
         if line.get("start") is not None:
             sentences[-1]["start_given"] = line["start"]
         if line.get("gain"):                                         # (dB: the line's own level move, its hold)
@@ -2959,12 +3070,16 @@ def main(argv=None):
     if args.phonemes:
         for i, line in enumerate(norm["lines"]):
             print("%2d  %s\n    %s" % (i, line["spoken"], eng.phonemes(line["spoken"], args.voice or norm["voice"])))
-        for name, idx in phrase_groups(norm):                       # a phrase is spoken from its lines joined
-            if name is not None:
-                text = " ".join(norm["lines"][i]["spoken"] for i in idx)
-                print("phrase %r (lines %d-%d, one call at speed %s):\n    %s"
-                      % (name, idx[0], idx[-1], norm["speed"] * norm["lines"][idx[0]]["speed"],
-                         eng.phonemes(text, args.voice or norm["voice"])))
+        full, where = spoken_lines(norm)
+        view = norm if full is norm["lines"] else dict(norm, lines=full)
+        for name, idx in phrase_groups(view):                       # a phrase is spoken from its lines joined
+            if name is not None or full[idx[0]].get("stress"):
+                print("%s %r (lines %s, one call at speed %s)%s:\n    %s"
+                      % ("phrase" if name is not None else "line", name if name is not None else full[idx[0]]["text"],
+                         " ".join("context" if where[i] is None else str(where[i]) for i in idx),
+                         norm["speed"] * full[idx[0]]["speed"],
+                         " with its stress" if any(full[i].get("stress") for i in idx) else "",
+                         call_phonemes(eng, view, idx, args.voice or norm["voice"])[0]))
         return 0
     current = False
     if os.path.exists(N.json_path(name)):

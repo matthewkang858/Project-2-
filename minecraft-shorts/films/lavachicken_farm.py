@@ -9,7 +9,10 @@ fill, his seeds in the game's item pose and no body turn; Mom's glance at the le
 blocks of this file, gone since the lead's final pass: engine/chickenfarm.py keeps those cells solid); FINAL PASS
 after the second review (Dec 3: fa05's hopper fill "fa_hop", two chicks turn in fa03's end hold, Mom's head at the
 game's turn speed, the farmer's idle arm bob); THE LEAD'S FINAL PASS (Dec 3: the engine's west cut, fa05's lower end
-aim and fill in the section's plane, Mom on the lens to the cut in fa04, a third chick's turn in fa03's tail). Each shot's docstring keeps the
+aim and fill in the section's plane, Mom on the lens to the cut in fa04, a third chick's turn in fa03's tail); TAKE 8
+(Dec 4, the lead: the client's new line in beat 3, "Okay, I was born under the farm.", 0.44 s longer: fa03's cut 133 ->
+131, its sky change 168 -> 175, fa02_farmer's end 132 -> 130; NO code of this file changed, everything moved with its
+keys: fa02_farmer and fa03_under, TAKE 8). Each shot's docstring keeps the
 story's picture, the words and frames, the MUSTs, the shared things and the stub's history, and ends with NOW (what it
 does) and MEASURED
 (geometry from tools/lavachicken_farm_probe, stills at 540x960 / 16 spp with zones, tools/lavachicken_palette, the
@@ -101,10 +104,13 @@ FA03_TUNNEL = dict(pos=(-20.0, -25.0, -2.8), watts=60.0, color=(1.0, 0.95, 0.88)
 #                          point light inside it (C.fill "fa_tunnel", on for the whole shot in both skies: no step at
 #                          the switch) lights them like the room beyond; the section face (normal -Y) is behind it
 FA03_CHICKS = (("gary", 1), ("me", 2))   # animals idle seeds from "Technically" - 10 to the cut: a chick has no
-#                          head and turns on the spot (Gary 164-174, the narrator 176-182): the end hold is never dead still
-FA03_TAIL = ("y1", 185, 0.5, 8)   # the lead's final pass: the quiet tail 182-194 (only the lava and the handheld moved):
-#                          y1 (slab 2) turns 0.5 rad on the spot from 185 over 8 frames (a chick's look-around turn; an
-#                          idle() window that late is too short to key anything)
+#                          head and turns on the spot (take 8: Gary 172-181; the narrator's draw, 18 frames into its
+#                          window = 183, no longer fits before the cut: not keyed; take 7: Gary 164-174, the narrator
+#                          176-182): the end hold is never dead still
+FA03_TAIL = ("y1", 185, 0.5, 8)   # the lead's final pass: the quiet tail (182-194 in take 7; 187-194 after the
+#                          longer "Technically" of take 8, which sounds to 186: the turn shows 186-193; only the lava
+#                          and the handheld moved): y1 (slab 2) turns 0.5 rad on the spot from 185 over 8 frames (a
+#                          chick's look-around turn; an idle() window that late is too short to key anything)
 # beat 4: the set's b04 (over the coop's east fence, 30 degrees down at Mom in profile) with a slow push along its axis
 FA04_CAM = dict(pos=(-20.25, -19.0, 2.15), target=(-21.45, -17.55, 0.05), pos1=(-20.37, -18.86, 1.95),
                 target1=(-21.45, -17.55, 0.05), lens=32.0, fstop=2.4)
@@ -267,10 +273,11 @@ def fa02_barn(st, s, C, nar):
 
 
 def fa02_farmer(st, s, C, nar):
-    """BEAT 2b  "A farmer who visits every single morning."   frames 80-132 (53 f, 2.21 s), sky dawn.
+    """BEAT 2b  "A farmer who visits every single morning."   frames 80-130 (51 f, 2.12 s), sky dawn.
     Words: A 82, farmer 84, who 92, visits 94, every 101, single 106, morning 114 (sounding to about 122; take 7, Dec 4:
     the opening's one phrase; take 6: farmer 83, who 91, visits 93, single 107, the same cut and "morning"). The pause
-    after it is 0.55 s (before the correction: "Okay, under the farm.").
+    after it is 0.43 s (before the correction: "Okay, I was born under the farm."; take 8, Dec 4, the client's new line:
+    the shot ends 2 frames sooner, see TAKE 8 below; until then 80-132, 53 frames, the pause 0.55 s).
 
     STORY: (1.8 s) The same axis, looking east along the strip: Steve, with his short beard, walks toward the lens
     from the village (east), wheat seeds in his right hand; medium shot at chest height (50 mm f/2.8), the sun on the
@@ -339,6 +346,15 @@ def fa02_farmer(st, s, C, nar):
     MEASURED (keys dumped from the built scene): arm_r rot 1 0.050 on 110, 0.099 on 114, 0.141 on 118, 0.101 on
       126, 0.050 on 132 (arm_l mirrors it); arm_r rot 0 stays on the item pose (-0.314) from 112 on; nothing before
       110 changes (56: -0.314 / 0.050, 90: -0.165 / 0.050). Preview frames 110-132 re-rendered (the mp4).
+    TAKE 8 (Dec 4, the lead; the client's one change of line, beat 3 "Okay, under the farm." -> "Okay, I was born under
+      the farm.", 0.44 s longer; films/lavachicken.py's voice paragraph): b01 .. b02c are take 7's samples and words
+      bit for bit, so this shot's words and their frames are as they were; only its END moved: the cut to fa03 is two
+      frames before "Okay", now on 131 (was 133), so this shot is 80-130 (51 frames, 2.12 s). NO code changed. What is
+      keyed to the end moves with it: the push (FA02_FARMER_CAM over the shot: the same 0.45 block in 51 frames
+      instead of 53; render.py found the camera changed on 80-130 and nothing else) and _bob's last key (on the cut,
+      130). The walk (56-104), the stop, the head turn to the door from "morning" - 4 (110-118), the seeds and the
+      face fill are unchanged; "morning"'s caption is on 114-130 (was to 132). Looked at on the 360x640 / 8 spp
+      preview (frames 128-133): the farmer at his stop looking at the door, then the cut to the barn roof.
     """
     f0, f1 = s.frame_start, s.frame_end
     me = C.actor("farmer", "fa")
@@ -363,12 +379,14 @@ def fa02_farmer(st, s, C, nar):
 
 
 def fa03_under(st, s, C, nar):
-    """BEAT 3  "Okay, under the farm. Technically."   frames 133-194 (62 f, 2.58 s), sky dawn, and "under" from
-    "Technically" (168: films/lavachicken.py SKY_CHANGE; 27 frames under). Words: Okay 135, under 145, the 150, farm
-    152 (to about 160), Technically 168 (to about 178). The pause after it is 0.78 s (the joke lands on the slot).
-    (Take 7, Dec 4: the opening's one phrase, "under" slowed 1.3 x in the model, "Technically" continuing the line
-    after 0.30 s instead of restarting high; the cut 133 and "Technically" 168 where take 6 had them; take 6: under
-    144, the 148, farm 150 to about 157, Technically to about 180.)
+    """BEAT 3  "Okay, I was born under the farm. Technically."   frames 131-194 (64 f, 2.67 s), sky dawn, and "under"
+    from "Technically" (175: films/lavachicken.py SKY_CHANGE; 20 frames under). Words: Okay 133, I 141, was 143, born
+    147, under 151, the 157, farm 159 (to about 168), Technically 175 (to about 186). The pause after it is 0.48 s (the
+    joke lands on the slot). (Take 8, Dec 4: the client's new line in a call of its own after the approved passage,
+    "under" stressed and stretched 1.8 in the model; 0.44 s longer than take 7's line, so the cut moved from 133 to 131
+    and "Technically" from 168 to 175: TAKE 8 below. Take 7: the opening's one phrase, "Okay, under the farm.", Okay on
+    135, under 145, the 150, farm 152 to about 160, Technically 168 to about 178, the pause after it 0.78 s; take 6:
+    under 144, the 148, farm 150 to about 157, Technically to about 180.)
 
     STORY: About 2.4 s, one move. The camera stands south of the barn at roof height, looking north over it to the
     sunlit wheat, and on 'Okay,' drops straight down: the grass edge passes, then a clean cross-section of the ground
@@ -386,18 +404,20 @@ def fa03_under(st, s, C, nar):
     (lc_crane), the nursery glowing (C.slot), one lantern in the room, the sky change (the lead's).
 
     MUST BE SEEN, ON WHICH WORD
-      frame 133       over the barn roof to the sunlit wheat (already descending: at speed on frame 1)
-      "Okay" 135 .. "farm" 152   the drop: the grass edge, then the section slides up, the barn leaves at the top
-      BEFORE 168      the grass edge (PLACES "crane_edge", (-20, -26, 0)) and every sunlit surface OUT of the frame: the
-                      sky changes to "under" ON 168 (the lead's; the 'section' fill keeps the section lit from 168)
-      "Technically" 168 .. 172   the last slow frames of the descent (the switch happens while the picture still
+      frame 131       over the barn roof to the sunlit wheat (already descending: at speed on frame 1)
+      "Okay" 133 .. "farm" 159   the drop: the barn wall, the grass edge (the lens passes the grass line on "the
+                      farm"), then the section slides up, the barn leaves at the top
+      BEFORE 175      the grass edge (PLACES "crane_edge", (-20, -26, 0)) and every sunlit surface OUT of the frame: the
+                      sky changes to "under" ON 175 (the lead's; the 'section' fill keeps the section lit from 175)
+      "Technically" 175 .. 179   the last slow frames of the descent (the switch happens while the picture still
                       moves: the lead's decision after the checks, not in a dead-still hold)
-      172 .. 194      settled: the room through the section's window, the slot glowing in the middle of the frame
+      179 .. 194      settled: the room through the section's window, the slot glowing in the middle of the frame
                       (y 40-55 %), the handheld drift alive
+      (take 7, before the client's new line: frame 133, Okay 135 .. farm 152, the switch on 168, landed on 172)
     SHARED: the sky change (films/lavachicken.py SKY_CHANGE, "Technically") and FILLS "section" (the lead's, keyed
-      by build() from 168 to 194, tuned to THIS stub's 28 mm end framing: a different end position or lens must be
-      re-measured as below and reported, the fill is the lead's); C.lights twice: "farm" from the first frame,
-      "under" at C.T[s.name].change.
+      by build() from the sky change, 175 since take 8, to 194, tuned to THIS stub's 28 mm end framing: a different
+      end position or lens must be re-measured as below and reported, the fill is the lead's); C.lights twice:
+      "farm" from the first frame, "under" at C.T[s.name].change.
     NEIGHBOURS: before, fa02_farmer (the strip, dawn); after, fa04_mom (inside the barn, dawn: the film goes back up
       for "Mom lives upstairs").
     RISKS: story 19 (a pop in the section's brightness at the switch: the fill; the fallback is a hard cut), 12 (a
@@ -489,6 +509,30 @@ def fa03_under(st, s, C, nar):
       +5..+12 and brightens the dirt more (+11..+20; mean |diff| 11.9 / 12.9; out/test/lavachicken_fa_fz-5.0_ /
       _fz-4.6_fa03_under_168.png). ACCEPTED as is: the light changes on "Technically", the word that takes us
       under the farm, inside the moving crane; the move, the fills and the switch frame are unchanged.
+    TAKE 8 (Dec 4, the lead; the client's one change of line, "Okay, under the farm." -> "Okay, I was born under the
+      farm.", 0.44 s longer; films/lavachicken.py's voice paragraph). NO CODE OF THIS SHOT CHANGED: everything in it is
+      keyed to its cut and to "Technically", and moved with them. The cut (two frames before "Okay") 133 -> 131; the
+      sky change and the 'section' fill and "under" lights 168 -> 175; the crane's C.window from the cut to
+      "Technically" + FA03_LAND: 131 -> 179, 48 frames (was 133 -> 172, 39): the same ease_out move from the same
+      start to the same end, a fifth slower; the chicks' idle windows from 165. The words now ride the move: the lens
+      passes the barn wall on "Okay, I was born", the grass line on "the farm" and lands on "Technically".
+    MEASURED NOW (tools/lavachicken_farm_probe cam / geo on the built scene; the 360x640 / 8 spp preview): the lens
+      0.71 blocks a frame on 132 (was 0.88), at z 0 (the grass line) between 158 and 159, 0.067 a frame on 175 (the
+      switch: still moving, was 0.10 on 168), landed on 179 at z -3.10 as before (handheld only from there). The grass
+      edge (-20, -26, 0) leaves the top of the frame on 168 (y -0.1 %) and is at y -10.1 % on 175 (take 7: -9 % on
+      168); the slot (-20, -19, -3.2) at x 50 / y 50 % from 179. The switch in bands of 5 % (mean grey 174 -> 175):
+      the dirt rows y 10-30 % +6.7 / +6.6 / +7.6 / +6.3, the strip under the room's floor y 65-70 % +2.9, the top of the
+      stone face y 70-85 % -20.7 / -12.2 / -8.7, the room y 30-60 % within 4, the lower stone within 3; mean |diff|
+      174 -> 175 10.3, the camera's own 9.0 / 8.7 on 172 -> 173 -> 174 and 6.9 on 175 -> 176 (take 7: 11.1 against 9.5 /
+      8.6): the same step as before, inside the moving crane. The chicks (keys dumped from the built scene): Gary
+      turns 17 -> -28 degrees over 172-181 (was 165-174); the narrator's idle draw (seed 2, 18 frames into its window:
+      183) no longer fits before the cut and nothing is keyed for it (it turned 176-182); y1's tail turn (FA03_TAIL,
+      kept on 185) shows 186-193, after "Technically" (sounding to 186). So 182-185 are the only frames with nothing
+      but the lava and the handheld moving: the end hold is still never dead still. Looked at (the preview, frames
+      128-133, 140-165, 172-179, 182-195 and the captions of the new words on the encoded mp4): the cut 130 | 131 from
+      the farmer to the roof, the barn wall on "I was born", the grass line on "under", the room by "farm", 174 | 175
+      no step seen at that size, 194 | 195 the cut to the coop as before. Preview frames 131-194 re-rendered; frames
+      195-1311 unchanged (render.py at final settings: 0 to render).
     """
     f0, f1 = s.frame_start, s.frame_end
     change = C.T[s.name].change
