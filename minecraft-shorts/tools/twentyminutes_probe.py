@@ -4,14 +4,21 @@ One strict build of the one sky, then:
     $BPY -m tools.twentyminutes_probe                 # every section
     $BPY -m tools.twentyminutes_probe looks heroes    # some of them: events looks heroes cams missing
 
-  events   things that change on camera, as built: the golem's visibility and position in every gm shot (the frames
-           where it changes), the dropped items (first / last visible frame), the second bed's first frame, the swap
+  events   things that change on camera, as built: the golem's visibility (its red hurt twins counted) and position
+           in every gm shot (the frames where it changes), the dropped items (first / last visible frame), the second bed's first frame, the swap
            (baby_gr / narrator_gr), the top step, house_c's door
-  looks    every villager in a pod shot (sq04_hat on) whose head must be on the zombie (Mom always; everybody C.pod
-           placed): the worst angle between where its head REALLY points (the evaluated head, tremble and clamp
-           included) and the zombie's eyes, every frame of the shot
+  looks    who must look at the zombie, and when: Mom in every shot from sq04_hat on, and every character a shot
+           checked against the zombie's eyes (C.zombie_looks, filled by C.check_look: C.on_zombie, C.pod, a
+           sequence's own check, with its frames): the worst angle between where its head REALLY points (the evaluated
+           head, tremble and clamp included) and the zombie's eyes over those frames; "<-- off the zombie" past 12
+           degrees. (The lead's final pass: it listed every villager of every shot from sq04_hat on, so a baby looking
+           up at Mom, the row facing Steve or the narrator watching the player read as misses.) Every row says how
+           many sampled frames (every second one and the last) it measured: "exact" when not one of them is off at
+           all (a still head keyed straight at the eyes), "not visible" when the character was hidden on every one;
+           a last line totals them (the lead's check of Dec 11: "worst 0.0 at None" read as "never measured").
   heroes   every hero's head box at the first, middle and last frame, in % of the frame (x 8-82, y 14-60 is the safe
-           area; OUT marks a box outside it; the caption band is y 62-72)
+           area; OUT marks a box outside it, "OUT (designed: ...)" one of DESIGNED_OUT, reviewed and accepted: an
+           entry or an exit the story asks for; the caption band is y 62-72)
   cams     the camera's heading / pitch (degrees) and what it is aimed at, at five frames of every shot that moves
   missing  the zombie's eyes and the pod's places projected into shots that do not use them (CLEAR = nothing in
            front of it: someone should be there)
@@ -27,6 +34,15 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 SECTIONS = ("events", "looks", "heroes", "cams", "missing")
+
+# heroes: the hero boxes outside the safe area BY DESIGN, reviewed and accepted (shot, hero label, which of the three
+# measured frames) -> why. The probe prints "OUT (designed: ...)" for these; any other OUT is a problem.
+DESIGNED_OUT = {
+    ("ce06_bed", "zombie", "first"): "the pan starts on the red bed and Mom; the zombie enters on its word",
+    ("ce06_bed", "zombie", "middle"): "on 'zombie' its head is coming in at the right; inside from 'in'",
+    ("gp15_fit", "baby", "last"): "the baby has run out of the frame at the left, to Mom",
+    ("gp22_step", "steve", "last"): "Steve walks down out of the frame at the right",
+}
 
 
 def main(argv):
@@ -52,7 +68,10 @@ def main(argv):
     def visible(c):
         obs = c.objects() if callable(getattr(c, "objects", None)) else []
         meshes = [o for o in obs if o.type == "MESH"]
-        return any(not o.hide_render for o in meshes) if meshes else None
+        # (with each part's red hurt twin, engine/undead.py "<part>_hurt": a golem in its hurt flash is seen too;
+        # the golem director's request, as tools/twentyminutes_palette already counts them)
+        twins = [bpy.data.objects.get(o.name + "_hurt") for o in meshes]
+        return any(not o.hide_render for o in meshes + [t for t in twins if t is not None]) if meshes else None
 
     def proj(cam, p):
         co = world_to_camera_view(scene, cam, Vector(p))
@@ -109,19 +128,44 @@ def main(argv):
             print("  swap %-12s %s" % (name, " ".join(vs)))
 
     if "looks" in want:
-        print("\n== looks: the head's real direction vs the zombie's eyes (worst over the shot; degrees)")
+        print("\n== looks: the head's real direction vs the zombie's eyes (worst over the frames it must be on it;"
+              " degrees)")
+        # who must look at the zombie, and when: Mom in every shot from sq04_hat on (her whole shot), and every
+        # (character, first, last frame) a shot checked against the zombie's eyes (C.zombie_looks: C.on_zombie,
+        # C.pod, a sequence's own C.check_look). Nobody else: a baby looking up at Mom (gr16), the row facing Steve
+        # (gr21) or the narrator watching the player (gp22) is not a miss (the grow director's request).
         ze = Vector(C.zombie_eye)
+        tally = {"exact": 0, "off": 0, "hidden": 0, "bad": 0, "worst": (0.0, None, None)}
+        spans = {}
+        for n, a, b in getattr(C, "zombie_looks", ()):
+            spans.setdefault(n, []).append((a, b))
         for s in shots:
-            if s.frame_start < by["sq04_hat"].frame_start:
+            in_shot = sorted(st.in_shot.get(s.name, ()))
+            span = {}
+            for n in in_shot:
+                if n.startswith("mom_") and s.frame_start >= by["sq04_hat"].frame_start:
+                    span[n] = (s.frame_start, s.frame_end)
+                for a, b in spans.get(n, ()):
+                    a, b = max(a, s.frame_start), min(b, s.frame_end)
+                    if a <= b:
+                        a0, b0 = span.get(n, (a, b))
+                        span[n] = (min(a, a0), max(b, b0))
+            names = sorted(span)
+            if not names:
                 continue
-            names = [n for n in sorted(st.in_shot.get(s.name, ()))
-                     if n.split("_")[0] in ("mom", "cleric", "librarian", "narrator", "baby")]
             worst = {n: (0.0, None) for n in names}
-            for f in range(s.frame_start, s.frame_end + 1, 2):
+            seen = {n: 0 for n in names}           # sampled frames measured (visible)
+            hidden = {n: 0 for n in names}         # sampled frames skipped: the character hidden
+            for f in range(s.frame_start, s.frame_end + 1):
+                if (f - s.frame_start) % 2 and f != s.frame_end:
+                    continue
                 scene.frame_set(f)
                 for n in names:
+                    if not span[n][0] <= f <= span[n][1]:
+                        continue
                     c = st.cast[n]
                     if not visible(c):
+                        hidden[n] += 1
                         continue
                     m = c.head.matrix_world
                     fwd = (m.to_3x3() @ Vector((0.0, -1.0, 0.0)))
@@ -130,12 +174,32 @@ def main(argv):
                     d.z = 0.0
                     if fwd.length < 1e-6 or d.length < 1e-6:
                         continue
+                    seen[n] += 1
                     a = math.degrees(fwd.angle(d))
                     if a > worst[n][0]:
                         worst[n] = (a, f)
             for n in names:
-                flag = "  <-- off the zombie" if worst[n][0] > 12 and n.startswith("mom_") else ""
-                print("  %-12s %-14s worst %5.1f at %s%s" % (s.name, n, worst[n][0], worst[n][1], flag))
+                # (the lead's check of Dec 11: "worst 0.0 at None" read as "never measured"; it meant that no sampled
+                # frame was off at all, the head exactly on the zombie's eyes, or that the character was hidden)
+                if not seen[n]:
+                    what = "not visible (hidden on all %d sampled frames)" % hidden[n]
+                    tally["hidden"] += 1
+                elif worst[n][1] is None:
+                    what = "worst   0.0 (exact, every sampled frame: %d measured)" % seen[n]
+                    tally["exact"] += 1
+                else:
+                    what = "worst %5.1f at %d (%d measured)" % (worst[n][0], worst[n][1], seen[n])
+                    tally["off"] += 1
+                if seen[n] and worst[n][0] > tally["worst"][0]:
+                    tally["worst"] = (worst[n][0], n, worst[n][1])
+                flag = "  <-- off the zombie" if worst[n][0] > 12 else ""
+                tally["bad"] += 1 if flag else 0
+                print("  %-12s %-14s %4d-%-4d %s%s" % (s.name, n, span[n][0], span[n][1], what, flag))
+        rows = tally["exact"] + tally["off"] + tally["hidden"]
+        print("  %d looks: %d exactly on the zombie's eyes, %d off by a little (the worst %.1f: %s on %s), %d not "
+              "visible; %d off the zombie (past 12 degrees)" % (rows, tally["exact"], tally["off"], tally["worst"][0],
+                                                               tally["worst"][1], tally["worst"][2], tally["hidden"],
+                                                               tally["bad"]))
 
     if "heroes" in want:
         print("\n== heroes: head boxes x / y %% at the first, middle and last frame (safe x 8-82, y 14-60)")
@@ -159,8 +223,11 @@ def main(argv):
                     pr = [proj(cam, p) for p in pts]
                     xs, ys = [p[0] for p in pr], [p[1] for p in pr]
                     out = min(xs) < 8 or max(xs) > 82 or min(ys) < 14 or max(ys) > 60
+                    why = DESIGNED_OUT.get((s.name, label, "first" if f == s.frame_start else
+                                            "last" if f == s.frame_end else "middle"))
                     cells.append("%s x%.0f-%.0f y%.0f-%.0f%s" % (label, min(xs), max(xs), min(ys), max(ys),
-                                                                 " OUT" if out else ""))
+                                                                 (" OUT (designed: %s)" % why if why else " OUT")
+                                                                 if out else ""))
                 rows.append("%d: %s" % (f, "; ".join(cells)))
             print("  %-12s %s" % (s.name, " | ".join(rows)))
 

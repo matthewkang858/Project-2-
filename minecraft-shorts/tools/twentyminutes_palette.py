@@ -1,6 +1,6 @@
 """Twenty Minutes: tools/palette_check on single frames at final quality (540x960, 16 samples), one build.
 
-    $BPY -m tools.twentyminutes_palette 600 1450          # renders out/test/twentyminutes_pal_<shot>_<frame>.png and
+    $BPY -m tools.twentyminutes_palette 420 1092           # renders out/test/twentyminutes_pal_<shot>_<frame>.png and
                                                              # prints palette_check's report (heroes = st.hero's,
                                                              # with their hurt twins: a mob in its red flash counts)
 Every frame given must be filmed under the sky named (render.py's rule). Prefix with `nice -n 15 timeout 290`.

@@ -55,6 +55,11 @@ THE SEQUENCE CONTRACT (what a sequence director may and must do; amended after t
         a camera or place ONCE, as a constant in his own file (PLATFORM = dict(TC.CAMS["platform"], target=...)), used
         unchanged by EVERY shot that shares it (C.cam(s, None, **PLATFORM)), keeping the match where there is one
         (gm09 / gm10 / gm24: the same framing and handheld seed; gr17 / gr19: GROW_SEED), and says so in his result.
+        ANIMATE A SET FIXTURE THAT ONLY HIS SEQUENCE SHOWS through its own calls (C.P_.chest.open / close in gm12: the
+        lid's keys fall in his own shots or in shots that never see it; no hide_render), and use engine calls that
+        key hide_render on their own objects or on a mob's twins as part of the game's effect (undead.hurt's red hurt
+        twin, chickenfarm.burn's fire on the golem in gm11, like undead.vanish / appear and the farm's calls).
+        (Both confirmed by the lead's final pass, Dec 11: the golem director's question.)
   MUST  keep every shot function's name and signature;
         give every shot a camera (C.cam: lens + move + focus + handheld; nothing is ever dead still; something
         already moving on its first frame: C.cam moves with ease "ease_out", at speed on frame 1, or "linear"), its
@@ -161,6 +166,17 @@ numbers of its own shots, MEASURED). THE FRAME NUMBERS HERE (and in the CAMS com
                         films/twentyminutes_set.py stage_bNN: LOOK at them for your shots (b01 / b04 still show the lamp
                         post the film's village no longer has, and b01's lens at 0.75).
 
+THE LEAD'S FINAL PASS (Dec 11, after the five sequence shoots; films/twentyminutes.py has the whole list)
+  - THE CONTRACT: the MAY list above now names the two cases the golem director asked about (a fixture's own calls,
+    gm12's chest lid; engine effects that key hide_render on their own objects or twins, undead.hurt /
+    chickenfarm.burn in gm11). Nothing else changed in it.
+  - C.zombie_looks: every (character, first frame, last frame) a shot checks against the zombie's eyes (check_look:
+    C.on_zombie, C.pod, a sequence's own check). tools/twentyminutes_probe "looks" measures exactly these and Mom.
+  - CAMS "platform" holds the golem file's PLATFORM (the stand-in's camera; gm09 / gm10 / gm24 use the golem file's
+    own constant); CAMS "grow"'s comment corrected (the grow file's GROW has the zombie's arm tips in the frame).
+  - FOUR unchanged (the cell director asked to move the librarian behind the narrator for ce23: from the platform
+    in gm24 that spot is in front of the narrator; see films/twentyminutes.py).
+
 Coordinates: Blender blocks, +X east, +Y north, +Z up; the plaza's ground 0.0 (a dirt path -1/16); the pod's floor top
 z 10. The tower (engine/towers.py LAYOUT; films/twentyminutes_set.py WHERE EVERY BEAT IS FILMED): the pod inside
 x -23..-19, y 18..22, z 10..11 (glass ring x -24..-18, y 17..23, glass roof z 12); the zombie's cell (-18, 19) in the
@@ -241,7 +257,13 @@ CAMS = {
     "plaza": _cam("b01", pos=(TS.PLAZA[0], TS.PLAZA[1], 0.55)),
     # beat 9 / 10 / 24: over the slot's south end at the platform's level, 16 mm f/4: the golem big against the low sun
     # and its gold halo, the pod's west glass with the villagers small behind it (twentyminutes_set_b09_golem.png)
-    "platform": _cam("b09"),
+    # (the lead's final pass, the golem director's request: the golem file's PLATFORM, the framing gm09 / gm10 / gm24
+    # share: the set's b09 lens 0.15 higher, (-29.3, 17.3, 10.5), aimed 5.96 blocks out at heading 27 degrees north
+    # of east (b09: 33), z 11.4. Only the stand-in of a failed golem shot uses CAMS "platform" now; the golem file
+    # keeps its own constant, and its push)
+    "platform": dict(pos=(-29.3, 17.3, 10.5), target=(-29.3 + 5.96 * math.cos(math.radians(27.0)),
+                                                     17.3 + 5.96 * math.sin(math.radians(27.0)), 11.4),
+                     lens=16.0, fstop=4.0),
     # beats 8 and 23: in the pod's east column just north of the cell's window, 18 mm f/2.8, 0.13 from the zombie's
     # right arm (a dark green blur down the left edge), looking west-south-west across the pod at the far glass
     # (twentyminutes_set_b23w_window.png; b08w was the same position aimed 0.35 further north)
@@ -250,16 +272,13 @@ CAMS = {
     # ce23_afraid:1440: Mom 11-49 %, the narrator 52-74 %, the librarian 40-55 %, the cleric 78-92 % (the right edge:
     # not a hero), the zombie's arm still over the left edge)
     "window": _cam("b23w", target=(TS.X + 0.4, TS.Y + 0.6, TS.F + 1.3)),
-    # beats 17 and 19: the locked side view against the front glass, 20 mm f/4 (twentyminutes_set_b17_twenty.png,
-    # _b19_ended.png): Mom in profile at the front glass, the baby / the grown narrator 0.9 west of her
-    # KEPT (the set's b17). Both reviews: "Nothing moves but the zombie's arms at the frame edge" is not in this frame
-    # (from here the arm tips are 56 degrees off the lens' axis against a half-width of 27). TRIED by the lead: outside
-    # the back glass at (-20.6, 24.2, 11.4) -> (-20.3, 18.6, 10.9), 20 mm, north wall hidden (geo: the arm tips at x 3-9 %):
-    # rendered (out/test/twentyminutes_scout_gr17_twenty_1060_zones.png) a white bed fills the lower half, the glass
-    # roof's frames the upper, Mom and the baby are small in the middle and the arms do not read: REJECTED. The story's
-    # arms at the edge are dropped here (the motion on frame 1 is the handheld drift; the zombie is in the window in
-    # gr16 and in every shot of the cell sequence); the grow director owns this camera (the contract) and may find
-    # better, as ONE definition for gr17 and gr19.
+    # beats 17 and 19: the set's b17, the locked side view against the front glass, 20 mm f/4
+    # (twentyminutes_set_b17_twenty.png, _b19_ended.png). THE FILM DOES NOT USE THESE VALUES: the grow director
+    # redefined CAMS "grow" once, as films/twentyminutes_grow.py GROW (the pod's north-west corner over the white bed's
+    # pillow, 21 mm f/4, looking south-east: Mom in profile, the baby / the grown narrator 0.9 west of her, the zombie's
+    # arm tips at the LEFT edge, x 1-8 %, so the story's "arms at the frame edge" are in the frame after all). Here
+    # only for the stand-in of a failed grow shot. (The lead's final pass, the grow director's request: this comment
+    # said the arms were dropped, as they were with b17.)
     "grow": _cam("b17"),
     # beat 4's second shot: 200 mm f/2.8 from the plaza at the straw hat behind the front glass (C.panes hides the
     # panes on the lines to her head and face) (twentyminutes_set_b04_long_hat.png)
@@ -405,6 +424,11 @@ class TwentyMinutes:
         self._fills = {}
         self._fill_spans = {}
         self.bed2_frame = None    # the frame the second bed appears on (C.bed2_at, in gr21)
+        # every (character name, first frame, last frame) whose head a shot keeps on the zombie (check_look with the
+        # zombie's eyes: C.on_zombie, C.pod, a sequence's own check): tools/twentyminutes_probe "looks" measures
+        # exactly these, and Mom in every pod shot (the lead's final pass: it listed every villager of every shot from
+        # sq04_hat on, so a baby looking at Mom or a villager in Steve's count read as a miss)
+        self.zombie_looks = []
         # the second bed is shown by the film from gr21 on (films/twentyminutes.py BED2_FROM): registered here, so it
         # is hidden in every shot that does not use it (fixtures.bed without frame= would be in every shot)
         st.cast[self.P_.bed2.name] = self.P_.bed2
@@ -588,6 +612,9 @@ class TwentyMinutes:
         clamp) on `frame` or on any 4th frame up to `until`. Returns the worst miss in degrees."""
         f0 = int(frame)
         f1 = f0 if until is None else int(until)
+        if not hasattr(target, "eye_point") and len(target) == 3 and \
+                all(abs(float(a) - float(b)) < 1e-6 for a, b in zip(target, self.zombie_eye)):
+            self.zombie_looks.append((c.name, f0, f1))
         worst, at = 0.0, f0
         for f in list(range(f0, f1 + 1, 4)) + [f1]:
             m = head_short(c, f, target)

@@ -1,19 +1,21 @@
 """Twenty Minutes: measure a frame without rendering it: where every head lands in the picture, how big the face is,
 which way it faces the lens, and what (if anything) stands between the lens and it. One build of one sky.
 
-    $BPY -m tools.twentyminutes_geo ce23_afraid:1450 gm09_golem:600
-    $BPY -m tools.twentyminutes_geo "gm24_counts:1500:-29.3,17.3,10.35>-24.3,20.55,11.45>16"   # another camera
+    $BPY -m tools.twentyminutes_geo ce23_afraid:1092 gm09_golem:420
+    $BPY -m tools.twentyminutes_geo "gm24_counts:1150:-29.3,17.3,10.35>-24.3,20.55,11.45>16"   # another camera
                                                        # (pos>target>lens)
-    $BPY -m tools.twentyminutes_geo gm24_counts:1500 --spots "-20.55,19.7,10;-21.8,18.75,10"   # candidate places:
+    $BPY -m tools.twentyminutes_geo gm24_counts:1150 --spots="-20.55,19.7,10;-21.8,18.75,10"   # candidate places:
                                                        # visibility of knees / chest / eyes of a figure standing there
                                                        # ("x,y" stands on the ground, "x,y,z" exactly there: the pod floor is z 10)
-    $BPY -m tools.twentyminutes_geo gm11_lava:700 --pts "-29,20.5,9.5"     # any 3D points (the slot)
+    $BPY -m tools.twentyminutes_geo gm11_lava:518 --pts="-29,20.5,9.5"     # any 3D points (the slot)
 Columns: x / y in % of the frame (y from the top, as the Reels zones), the head's box (top..bottom), the face width
 in pixels at 540x960 (an adult's face is half a block wide; a BABY villager's head is half an adult's: it is measured
 at its own width), `off` = degrees between the body's nose direction and the lens (0 = facing it, 90 = profile,
 180 = from behind), `blocked` = the first rendered object on the line from the lens to the eyes ("clear" = none;
 the character's own meshes are looked through: the eye point lies inside its own head).
-The golem and the zombie are listed too (the golem's face is measured as an adult's: a rough size); the glass of the
+The golem and the zombie are listed too (the golem's face is measured as an adult's: a rough size, and a box LARGER
+than its real head, so it can only call a golem OUT that is not, never miss one; kept so by the lead's final pass,
+after the golem director's request to measure its own head mesh); the glass of the
 pod is looked through (objects named "*glass*" or "*_pod_*": the pod's panes), so `blocked` names what is BEHIND the glass.
 Nothing is written. Prefix with `nice -n 15 timeout 290`.
 """

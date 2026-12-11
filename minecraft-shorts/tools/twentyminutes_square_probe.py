@@ -9,7 +9,9 @@ top), the head's box, `off3` = the angle between where the head's nose REALLY po
 clamp and all) and the lens (0 = facing it; past about 80 a villager's face is a blank box), `off` = the same flat
 (yaw only), and for a player his LEGS' box (sq02: the legs that cross the foreground). Then the camera's heading /
 pitch and focus distance, and the gaps that matter for the shot (sq03: the baby's feet to Steve's feet).
-Nothing is written. Prefix with `nice -n 12 timeout 290`.
+Nothing is written. Prefix with `nice -n 12 timeout 290`. SQ_LOOSE=1 in the environment builds without
+TWENTYMINUTES_STRICT (another director's file that is mid-edit then gets its stand-in instead of stopping the build:
+for scouting only; the hand-in numbers come from a strict build).
 """
 import math
 import os
@@ -26,7 +28,8 @@ def main(argv):
     ap.add_argument("queries", nargs="+", help="SHOT[:STEP] or SHOT@F1,F2,...")
     ap.add_argument("--who", help="cast names (default: everybody in the shot)")
     args = ap.parse_args(argv)
-    os.environ["TWENTYMINUTES_STRICT"] = "1"
+    if os.environ.get("SQ_LOOSE") != "1":           # SQ_LOOSE=1: another sequence file that is mid-edit gets its
+        os.environ["TWENTYMINUTES_STRICT"] = "1"    # stand-in instead of stopping the build (scouting only)
 
     import bpy
     from bpy_extras.object_utils import world_to_camera_view

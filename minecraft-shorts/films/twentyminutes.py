@@ -30,11 +30,11 @@ itself: films/twentyminutes_set.py, built on engine/towers.py):
     $BPY -m tools.twentyminutes_timeline [--check|--json]    # the shot plan with frames and words; caption proof
     $BPY -m tools.twentyminutes_revoice [--map F ...]    # every shot's frames and words: planned film (1542) -> now
     $BPY -m tools.music_mix film twentyminutes           # the voice with its MUSIC, measured (no frames needed)
-    $BPY -m tools.twentyminutes_shots render --shots gm09_golem --frame 600 --zones    # stills of single shots
+    $BPY -m tools.twentyminutes_shots render --shots gm09_golem --frame 420 --zones    # stills of single shots
                                                          #   (540x960, 16 samples by default)
     $BPY -m tools.twentyminutes_shots tiles; ... sheet   # one tile per shot -> out/test/twentyminutes_shots_sheet.png
-    $BPY -m tools.twentyminutes_geo ce23_afraid:1450     # heads, face pixels, angle to the lens, what blocks them
-    $BPY -m tools.twentyminutes_palette 1450             # tools/palette_check on one frame at final quality
+    $BPY -m tools.twentyminutes_geo ce23_afraid:1092     # heads, face pixels, angle to the lens, what blocks them
+    $BPY -m tools.twentyminutes_palette 1092             # tools/palette_check on one frame at final quality
     $BPY -m tools.twentyminutes_probe [events looks heroes cams missing]   # the BUILT film measured, no render: every
                                                          #   event's frame, every look vs the zombie, hero boxes
     $BPY -m render twentyminutes --still 12.0 --zones    # one frame through render.py
@@ -107,6 +107,57 @@ THE EDIT (the story's devices, designed into the plan below; frames of the re-vo
   * THE TOP STEP: never registered with the Stage: it stands in gp13-gp20 and gp22 breaks it.
   * NO DIP TO BLACK inside the film: one day, one light (SKIES); the twenty minutes pass in the words and the swap.
   * THE END: "counts" is held 2.0 s, then the last 6 frames are black (1175-1180, END_BLACK); the Reel loops to frame 1.
+
+THE LEAD'S FINAL PASS (Dec 11, after the five sequence shoots, their fix passes and their reviews; nothing of the
+narration, the music, the cuts, the sky or the length changed)
+  APPLIED (each re-shot at 540x960 / 16 spp, looked at, its preview frames re-rendered at its sequence's sample count,
+  its docstring's NOW / MEASURED brought up to date):
+    gm11 / gm24  the golem WALKS ON THE SPOT while the water carries it (films/twentyminutes_golem.py _carried_gait:
+                 the game's walk animation from the water's push; engine/fixtures.py slide() keys no legs)
+    gm12         the two lying poppies nearest the lens out of the caption band under "poppies" (GM12_POPPIES)
+    gr16         the push LINEAR (it was ease_out: the last 1.5 s and gr17's locked frame after it were still)
+    the contract (films/twentyminutes_common.py MAY): a sequence animates a set fixture only it shows (gm12's chest
+                 lid) and uses engine calls that key hide_render on their own objects or a mob's twins (undead.hurt,
+                 chickenfarm.burn); CAMS "platform" = the golem file's PLATFORM; CAMS "grow"'s stale comment
+    tools        twentyminutes_probe "looks" measures only who must look at the zombie (Mom, and C.zombie_looks: every
+                 check_look against the zombie's eyes, with its frames), "events" counts the golem's red hurt twins,
+                 "heroes" marks the reviewed entries / exits as "OUT (designed: ...)"; the examples past the film's
+                 1180 frames in this docstring and in tools/twentyminutes_geo / _palette corrected
+  REFUTED OR LEFT (the reasons are in the files named):
+    FOUR (the cell director: the librarian onto the window lens's line behind the narrator in ce23): every spot hidden
+                 behind him from the window lens stands IN FRONT of him from the platform in gm24 ((-21.8, 19.47):
+                 x 64.5 % against his 65.7 on 1150, geo), and beat 23's cast is the four; FOUR stays
+    gr18         back_1 / back_2 empty in the north-east camera: beat 18's cast is Mom and the baby; kept
+    engine       the golem through the lava at free-fall speed (gm11 hides it), towers' bounce docstrings, the 35-degree
+                 head pitch (the game's Entity clamps at 90; Mob.getMaxHeadXRot 40 is a per-tick step): requests for
+                 the engine's owner, the engine is frozen; geo's golem head box (larger than its head: it can only
+                 over-report OUT)
+    three one-frame captions ('the' 44, 'a' 297, 'the' 755): the narrator's rules' minimum (timeline --check)
+  THE CUTS BETWEEN SEQUENCES (9: 262|263, 390|391, 587|588, 721|722, 916|917, 954|955, 1013|1014, 1057|1058,
+  1114|1115), the frames on both sides from the sequences' current previews, side by side
+  (out/test/twentyminutes_lead_cuts.png): nothing jumps that should not. 721|722 put a villager from behind at
+  about the same place on both sides (the cleric at the plug, Mom at the bed): fixed by THE LEAD'S CHECK below.
+  gp20 (917) opens on gp15's frame again, on purpose (the match).
+  THE STORY STRIP (one preview frame per shot, in order): out/test/twentyminutes_lead_story_strip.png.
+
+THE LEAD'S CHECK (Dec 11, the independent check of the final pass: no blocker, no major, two minors; both confirmed
+and fixed; nothing of the narration, the music, the cuts, the sky or the length changed)
+  721|722      CONFIRMED on the previews (714 / 717 / 721 | 722 / 723 / 726): the cleric's back at x 15-45 % to the cut,
+               Mom's back in the same box under the same glass roof on 722. gp15 now has the cleric WATCH THE BABY GO
+               (films/twentyminutes_gap.py _watch: the game's LookControl, 10 degrees a tick, and BodyRotationControl,
+               the body dragged round at the head's reach) from "do" + 2 (707) to the cut: to his RIGHT, the way the
+               baby passes him (its bearing from him sweeps 130 -> -22 degrees clockwise on 707-721; turning toward its
+               exit at the left, as the check proposed, he would have turned the long way and his head would whip
+               across his back), his head bowed to it: off the lens 150 on 707, 73 on 716, 39 on 721 (gap probe), his
+               eye and nose to the lens at the cut against Mom's upright back and straw hat on 722
+               (out/test/twentyminutes_lead2_cut721.png; stills twentyminutes_lead2_gp15_fit_712 / _717 / _719 / _721).
+  the evidence THE SQ03 BABY (the re-voice plan's "baby off the left edge") is inside the safe area: geo, baby_sq's head
+               box x 23-35 / y 49-54 % on 100, 20-32 / 49-54 on 108, 28-40 / 49-55 on 117, 24-37 / 49-55 on 126,
+               16-30 / 49-55 on 142 (the final pass's report cited the probe's box of MOM there, the wrong character).
+               THE LOOKS: 36 rows, not 37 (that count took in the section's heading); the 17 that printed "worst 0.0
+               at None" were measured, every sampled frame exactly on the zombie's eyes. tools/twentyminutes_probe now
+               prints the frames measured per row, "exact" / "not visible", and a total: 36 looks, 17 exact, 19 off by
+               a little (the worst 3.0, narrator_gm on 1161), none hidden, none off the zombie.
 """
 import importlib
 import os
