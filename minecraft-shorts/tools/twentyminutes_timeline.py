@@ -1,6 +1,7 @@
 """Twenty Minutes: print the shot plan with its frames and words, and prove the captions (no scene is built).
 
-    $BPY -m tools.twentyminutes_timeline            # the table
+    $BPY -m tools.twentyminutes_timeline            # the table (each word's spoken frame; "(cap N)": its caption
+                                                    #   starts on N, the frame before it, caption_plan's rules)
     $BPY -m tools.twentyminutes_timeline --json     # the same as JSON (for the orchestrator)
     $BPY -m tools.twentyminutes_timeline --check    # captions: every word once, none across a cut, none too short; exit 1 if not
 (run with the Blender python: films/twentyminutes.py imports the engine)

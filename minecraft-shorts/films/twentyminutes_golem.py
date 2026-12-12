@@ -183,6 +183,12 @@ def gm09_golem(st, s, C, nar):
       palette_check 420: hero golem x 33-47 / y 30-39 %, 100 % inside; "stone not magenta" FAILS at G/R 0.91 (the
       platform's warm sunlit lip, the known b09 case). Stills out/test/twentyminutes_gm_gm09_golem_391 / _417 / _419 /
       _434 / _449 (+ _zones); motion 391-449 in out/test/twentyminutes_golem_motion.mp4.
+    THE LAST PASS (Dec 12; the truth review's minor): the green band of grass between the lava and the platform's
+      stone in the lower-left corner (x 0-20 / y 85-95 %, 391-449: through the 0.11-block slit between the lava
+      blade's surface and the platform, the slot open to the ground under the platform's west edge) is gone: the set's
+      SLOT_WALL closes the slot's inner side, the lava meets the platform's stone face (ray probe: stone at every pixel
+      that hit grass on 400; still out/test/twentyminutes_review_fix_gm09_golem_400 (+ _zones); the preview re-rendered,
+      the rest of the frame unchanged).
     """
     g = C.golem()
     C.pod(s, "gm", TC.THREE, panic=True)
@@ -241,6 +247,9 @@ def gm10_again(st, s, C, nar):
       the safe area's edge); THREE within 2.6 degrees of the zombie. Camera 449 (-29.3035, 17.2932, 10.5019) -> 450
       (-29.2964, 17.2977, 10.5017). palette_check 470: hero x 34-48 / y 29-38 %, 100 % inside; stone G/R 0.91 (known).
       Stills out/test/twentyminutes_gm_gm10_again_450 / _461 / _466 / _472 / _488 (+ _zones).
+    THE LAST PASS (Dec 12): the same grass slit as gm09's in the lower-left corner (450-465, before the handheld
+      takes the corner out) is closed by the set's SLOT_WALL (the preview re-rendered and compared with the Dec 11
+      mp4: only that corner changed).
     """
     g = C.golem()
     C.pod(s, "gm", TC.THREE, panic=True)
@@ -663,6 +672,12 @@ def gm24_counts(st, s, C, nar):
       the body rocking). Stills out/test/twentyminutes_lead_gm24_counts_1165 / _1174 (+ _zones): its legs apart and
       arms swinging from behind; the 7-spp previews re-rendered (1154-1180). Head box x 14-32 / y 26-40 % on 1180 (no
       OUT).
+    THE LAST PASS (Dec 12; the truth review's minor): the green slit of grass between the lava and the platform's
+      stone in the lower-left corner (x 0-20 / y 85-93 %, 1115-1174, 2.4 s of the punchline shot) is closed by the
+      set's SLOT_WALL: the lava meets the platform's stone face. Still
+      out/test/twentyminutes_review_fix_gm24_counts_1125 (+ _zones); tools/twentyminutes_palette 1125: hero golem
+      x 34-47 / y 31-39 %, 100 % inside; stone G/R 0.90 (the known warm sunlit stone). The preview re-rendered;
+      against the Dec 11 mp4 only that corner changed.
     """
     f0 = s.frame_start
     g = C.golem()

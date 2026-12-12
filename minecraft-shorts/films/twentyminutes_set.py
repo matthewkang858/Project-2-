@@ -48,9 +48,10 @@ WHERE EVERY BEAT IS FILMED (Blender blocks: +X east, +Y north, +Z up; ground z 0
     THE STAIRCASE (13, 14, 21, 22): ten dirt blocks up the back from (-17, 23, 0) to the top step (-19, 24, 9).
 
 THE HOOK (twentyminutes_set(b)): towers.iron_farm(b) with its defaults (at (-23, 18), floor 10, glass rims, the water
-    sheet), the slot's inner wall (SLOT_WALL, _close_slot: towers leaves the slot open under the platform), the film's anchors 'tm_*' and paths 'tm_*' (ANCHORS, PATHS, DOOR_PATHS below), and the plants cleared off the
-    ground lines of the film's low cameras and paths. Village.sets['twentyminutes'] = dict(farm (towers' dict),
-    cameras, anchors, paths). The village with the tower is 77,337 faces.
+    sheet), the slot's inner wall (SLOT_WALL, _close_slot: towers leaves the slot open under the platform), the
+    film's anchors 'tm_*' and paths 'tm_*' (ANCHORS, PATHS, DOOR_PATHS below), and the plants cleared off the ground
+    lines of the film's low cameras and paths. Village.sets['twentyminutes'] = dict(farm (towers' dict), cameras,
+    anchors, paths). The village with the tower is 77,341 faces (77,337 before the slot's wall; the self-test, Dec 12).
 
 THE PARTS (make_parts(v); towers' own objects: register what a shot shows with the Stage, st.cast[p.name] = p; st.use)
     P.farm      towers.Farm: zombie_in_cell, golem_spawn / golem_step / golem_slide / golem_death, deliver, strew,
@@ -407,9 +408,9 @@ def twentyminutes_set(b):
 
 
 LAMP_OUT = (-7, 9)                     # the plaza lamp post this film's village does not have (the hook takes it out)
-# THE SLOT'S INNER WALL (the last pass, Dec 11, the truth review): towers.layout() builds the kill slot (x -30..-29)
-# with a floor (z 5), an outer wall (x -31) and end walls (y 16 / 24), but NOTHING on its inner (east) side under the
-# platform: the column x -28 (the platform's west edge), z 5..8, was air down to the grass, so the lava blade (a top
+# THE SLOT'S INNER WALL (the last pass, Dec 12, the truth review's minor): towers.layout() builds the kill slot (x
+# -30..-29) with a floor (z 5), an outer wall (x -31) and end walls (y 16 / 24), but NOTHING on its inner (east) side
+# under the platform: the column x -28 (the platform's west edge), z 5..8, was air down to the grass, so the lava blade (a top
 # plane at z 8.89) was seen from BELOW (sq05 213-232, gp13's right edge) and, through the 0.11-block slit between its
 # surface and the platform's stone (z 9), the grass 20 blocks down showed as a green band between the lava and the
 # platform's face in the golem framing (gm09, and the punchline shot gm24). In the game a lava source with air at its

@@ -84,7 +84,8 @@ THE EDIT (the story's devices, designed into the plan below; frames of the re-vo
   * BEAT 4 IS TWO SHOTS, cut inside the line before "glass" (180): sq04_tilt (CAMS "tilt": a real, even tilt of 11.7
     degrees from the ground by the well's wall past the baby's shoulder up to the tower, from CAMS "plaza"'s lens,
     ending 2.5 degrees above its aim with the pod in the safe area: "My mom lives at the top of his") and sq04_hat (the
-    200 mm straw hat at the glass: "glass tower now"): the story's own fallback, Mom is a few pixels from the square.
+    300 mm straw hat at the glass: "glass tower now"; the set's 200 mm until the square's shoot): the story's own
+    fallback, Mom is a few pixels from the square.
     RE-VOICED: with the cut 2 frames before "My" the tilt was 28 frames (1.17 s) for its 11.7 degrees AND a focus
     pull; so the pause after "He only takes grownups." is 1.2 s (was 0.8) and the tilt STARTS IN THAT SILENCE, 12
     frames before "My" (SHOTS: ("before", "b04", 12)): sq03 keeps 1.79 s (43 frames), sq04_tilt has 1.54 s (37 frames,
@@ -158,6 +159,48 @@ and fixed; nothing of the narration, the music, the cuts, the sky or the length 
                at None" were measured, every sampled frame exactly on the zombie's eyes. tools/twentyminutes_probe now
                prints the frames measured per row, "exact" / "not visible", and a total: 36 looks, 17 exact, 19 off by
                a little (the worst 3.0, narrator_gm on 1161), none hidden, none off the zombie.
+
+THE LAST PASS (Dec 11-12, after four independent reviews of the whole-film preview (viewer, truth, motion, sync: no
+blocker, no major, five minors) and the render's first look (two flags); begun by one lead, cut off by a container
+restart at 00:44 on Dec 12 (its edits kept as the work-in-progress commit 6172348), audited and finished by a second;
+nothing of the narration, the music, the cuts, the sky or the length changed)
+  FIXED (each looked at in stills at 540x960 / 16 spp (+ _zones), out/test/twentyminutes_review_fix_<shot>_<frame>,
+  and in the re-encoded preview; NOW / MEASURED in the files named)
+    the slot     (truth) engine/towers.py leaves the kill slot open on its inner side under the platform's west edge:
+                 the lava blade was seen from BELOW (sq05 213-232 top left, gp13's right edge, and a small orange patch
+                 under the platform, seen from the plaza all through sq01 and sq04_tilt) and the grass 20 blocks down
+                 showed through the 0.11-block slit between the lava and the platform's stone in the golem framing
+                 (gm09, gm10 450-465, the punchline shot gm24). films/twentyminutes_set.py SLOT_WALL / _close_slot:
+                 stone at x -28, y 16..24, z 5..8 (the engine is frozen: the film closes it; the golem's fall stays
+                 west of it; the set's self-test ok, 77,341 faces). Every preview frame re-rendered; against the Dec 11
+                 mp4 only those corners and that patch changed (scratchpad takeover/diffold.py, shot by shot).
+    sq03         (motion) Steve ended the second shove inside Mom (centres 0.27-0.32 apart on 137-142, his head in her
+                 brim: one lump with two heads into the tilt): towers.push with release 0.5 (PUSH_RELEASE; the
+                 review's 0.55 fits only 1.2 of the 1.3 blocks before the cut): 0.87-0.89 apart from 134 to the cut.
+    sq04_hat     (the first look's flag (a), viewer, motion) the flat cream wall behind Mom was the underside of ONE
+                 cloud slab on the 300 mm: the lens 1.75 blocks to the left (HAT pos (8.36, -2.07, 0.9)) puts the gap
+                 between two cloud cells, blue sky, behind the glass roof and beside her hat. Still the brightest
+                 shot (luma 160 against 130 / 100 either side: the game's cloud), with colour behind her now.
+    the sync tool (flag (b), sync) tools/narration_sync compared the mp4 with engine.narration's DEFAULT captions: it
+                 now reads the captions the film handed the encoder (the meta.json beside the encode record that
+                 names the mp4; else the default, as before) and checks, independently of any plan, that every
+                 caption starts on its word's frame or one before. caption_plan() is unchanged (the ten short-word
+                 pairs are its design: the default would leave eight one-frame captions, not three). Proved: the tool
+                 as of 2b3f656 and as now give byte-identical json and identical output on out/hello.mp4,
+                 out/legday.mp4 and out/lavachicken.mp4 (all PASSED). tools/twentyminutes_timeline's table marks
+                 "(cap N)" where a word's caption starts before its spoken frame (its --json and --check unchanged).
+  LEFT
+    179|180      (the viewer's option: re-aim sq04_tilt's end to the hat's sky) the 40 mm and the 300 mm are two crops
+                 of one sky, the pod against the white cloud, then her hat against cloud and blue: the cut reads.
+    sq03 109     the first contact (centres 0.36 apart, one tick of the shove) is his approach, the same at any release.
+    SKIES        unchanged (a cloud offset would move the clouds of every shot).
+  PROVED (Dec 12): every preview frame current (render --frames all: 0 to render) and both mp4s re-encoded;
+  tools/narration_sync PASSED on both (the film's own plan; no caption late, the earliest -1.87 frames against the
+  narration and -1.6 against the clearly audible voice; audio lag 0 ms; -16.0 LUFS, -2.0 dBTP with the music; voice
+  over music 15.4 LU median); the strict build (no '!!!', no stand-in); tools/twentyminutes_timeline --check (all
+  checks passed; 'the' 44, 'a' 297, 'the' 755 the minimum); tools/narrate.py --check (current);
+  tools/twentyminutes_probe (36 looks, none off the zombie; every OUT designed); tools/twentyminutes_palette 136 / 194
+  / 215 / 600 every check ok, 420 / 1125 the known warm sunlit stone (G/R 0.90) and the hero golem inside.
 """
 import importlib
 import os
@@ -288,9 +331,9 @@ SKIES = {
 # word (nar.cut_before: never inside the word before it), or ("before", sentence id, frames): a cut in the silence
 # before the sentence, `frames` before its first word (the tilt of beat 4 starts so: 12 frames, half a second, of the
 # tilt before "My"; asserted to fall after the word before it has ended). One shot per beat, except beat 4 (two: the tilt, then the
-# straw hat on the 200 mm lens, the story's own fallback) and beats 23 + 24 (the window shot of 23 is HELD through
-# "Apparently that", and the cut on "counts" goes to the platform framing of beat 9: the story's own fallback for the
-# last line).
+# straw hat on a long lens (300 mm: films/twentyminutes_square.py HAT), the story's own fallback) and beats 23 + 24
+# (the window shot of 23 is HELD through "Apparently that", and the cut on "counts" goes to the platform framing of
+# beat 9: the story's own fallback for the last line).
 SHOTS = [
     ("sq01_afraid", 1, "square", "gold", "b01"),
     ("sq02_imnot", 2, "square", "gold", "b02"),

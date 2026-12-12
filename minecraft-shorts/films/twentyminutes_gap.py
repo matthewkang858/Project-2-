@@ -279,6 +279,10 @@ def gp13_stairs(st, s, C, nar):
       reaches into the top icons, scenery only); the baby small but readable in front of the bottom step (588), rising
       in front of its face (607), over it (612) and on the second step (622). palette_check 612: every rule passes
       (stone G/R 0.94, planks s 0.50, plants 0.86), hero baby x 44-47 / y 52-54 %, 100 % inside.
+    THE LAST PASS (Dec 12; the truth review's minor): at the right edge (x 92-100 / y 31-36 %, 588-634) the lava's top
+      face was seen from BELOW (an orange top over a dark box) through the kill slot's open inner side; the set's
+      SLOT_WALL closes it: stone there now (still out/test/twentyminutes_review_fix_gp13_stairs_600 (+ _zones); the
+      preview re-rendered).
     """
     f0, f1 = s.frame_start, s.frame_end
     steps = C.fm.set["stairs"]
