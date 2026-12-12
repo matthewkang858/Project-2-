@@ -125,6 +125,10 @@ def main(argv):
                                frames=r.frames, seconds=round(r.seconds, 3), words=r.words) for r in plan], indent=1))
         return 0
     print("Twenty Minutes: %d frames = %.2f s, %d shots, %d words" % (nar.frames, nar.duration, len(plan), len(nar.words)))
+    problems, frames, shorts = check(nar, plan)
+    # the spoken frame of each word; "(cap N)" where its caption (the film's plan: caption_plan) starts on another
+    # frame, one before it (the narrator's rules; tools/narration_sync compares the mp4 against the same plan)
+    caps = iter(frames)
     for r in plan:
         note = ""
         if r.change is not None:
@@ -136,8 +140,11 @@ def main(argv):
         flag = "" if 1.2 <= r.seconds <= 5.0 else "   [LENGTH: %.2f s is outside 1.2-5 s]" % r.seconds
         print("%-15s beat %-6s %-7s %-5s %4d-%4d  %3d f  %.2f s%s%s" % (
             r.name, beats, r.sequence, r.sky, r.frame_start, r.frame_end, r.frames, r.seconds, note, flag))
-        print("      " + "  ".join("%s %d" % (w, f) for w, f in r.words))
-    problems, frames, shorts = check(nar, plan)
+        line = []
+        for w, f in r.words:
+            c = next(caps, None)
+            line.append("%s %d" % (w, f) + ("" if c is None or c[0] != w or c[1] == f else " (cap %d)" % c[1]))
+        print("      " + "  ".join(line))
     short = min(b - a + 1 for _c, a, b in frames)
     print("captions: %d words, shortest on screen %d frames; %s" % (len(frames), short,
                                                                    "all checks passed" if not problems else "PROBLEMS:"))

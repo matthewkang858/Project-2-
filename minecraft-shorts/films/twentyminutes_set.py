@@ -43,11 +43,12 @@ WHERE EVERY BEAT IS FILMED (Blender blocks: +X east, +Y north, +Z up; ground z 0
       gap (-19, 23, 10) under the cobblestone plug (-19, 23, 11) in the back (north) wall; beds along the north row (white
       (-23, 21..22), white (-22, 21..22), Mom's red (-21, 21..22), the second red bed (-20, 21..22) from beat 21).
     THE PLATFORM (9-11, 24p): west of the pod, x -28..-25, y 17..23 at z 9 with the water sheet on it; the kill slot x
-      -30..-29 (lava 1.1 under the rim); glass rims on y 16 / 24.
+      -30..-29 (lava 1.1 under the rim); glass rims on y 16 / 24; the slot's inner wall x -28, y 16..24, z 5..8 (the
+      film's: SLOT_WALL, the lava blade contained and never seen from below).
     THE STAIRCASE (13, 14, 21, 22): ten dirt blocks up the back from (-17, 23, 0) to the top step (-19, 24, 9).
 
 THE HOOK (twentyminutes_set(b)): towers.iron_farm(b) with its defaults (at (-23, 18), floor 10, glass rims, the water
-    sheet), the film's anchors 'tm_*' and paths 'tm_*' (ANCHORS, PATHS, DOOR_PATHS below), and the plants cleared off the
+    sheet), the slot's inner wall (SLOT_WALL, _close_slot: towers leaves the slot open under the platform), the film's anchors 'tm_*' and paths 'tm_*' (ANCHORS, PATHS, DOOR_PATHS below), and the plants cleared off the
     ground lines of the film's low cameras and paths. Village.sets['twentyminutes'] = dict(farm (towers' dict),
     cameras, anchors, paths). The village with the tower is 77,337 faces.
 
@@ -378,6 +379,7 @@ def twentyminutes_set(b):
     stored as Village.sets['twentyminutes'] (farm = towers' dict, cameras, anchors, paths)."""
     sets._new_name(b, "twentyminutes")
     farm = towers.iron_farm(b, name=FARM)
+    _close_slot(b)
     for name, (p, deg) in ANCHORS.items():
         b.anchor("tm_" + name, p, None if deg is None else _yaw_deg(deg))
     for name, pts in PATHS.items():
@@ -405,6 +407,29 @@ def twentyminutes_set(b):
 
 
 LAMP_OUT = (-7, 9)                     # the plaza lamp post this film's village does not have (the hook takes it out)
+# THE SLOT'S INNER WALL (the last pass, Dec 11, the truth review): towers.layout() builds the kill slot (x -30..-29)
+# with a floor (z 5), an outer wall (x -31) and end walls (y 16 / 24), but NOTHING on its inner (east) side under the
+# platform: the column x -28 (the platform's west edge), z 5..8, was air down to the grass, so the lava blade (a top
+# plane at z 8.89) was seen from BELOW (sq05 213-232, gp13's right edge) and, through the 0.11-block slit between its
+# surface and the platform's stone (z 9), the grass 20 blocks down showed as a green band between the lava and the
+# platform's face in the golem framing (gm09, and the punchline shot gm24). In the game a lava source with air at its
+# side flows out; real farms close the slot. Stone there contains the blade (engine/towers.py is frozen: the film
+# closes it). The golem's fall stays west of it (its lowest vertices in the slot rows reach x -28.29 at most, frames
+# 517-520); the hopper, chute and collection column are below z 5; no camera is in these cells.
+SLOT_WALL = (-28, 16, 24, 5, 8)        # x, y from .. to, z from .. to
+
+
+def _close_slot(b):
+    """Stone in the kill slot's open inner side under the platform's west edge (SLOT_WALL). Returns the cells set."""
+    x, y0, y1, z0, z1 = SLOT_WALL
+    b.allow((x, y0, x, y1))
+    done = []
+    for y in range(y0, y1 + 1):
+        for z in range(z0, z1 + 1):
+            if b.w.block_id(x, y, z) is None:
+                b.w.set(x, y, z, "stone", {})
+                done.append((x, y, z))
+    return done
 
 
 def _take_out(b, column, height=6):

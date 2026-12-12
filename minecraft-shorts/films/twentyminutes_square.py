@@ -111,7 +111,14 @@ WAVE_SIDE = 70.0           # sq05: until "do" its head is turned this far from t
 # drifting 0.12 down over the shot (a long lens floats: the sway on the aim is 0.05 at 37 blocks): her head and hat
 # fill about half the width; with 200 mm the glass frames of the near wall and the roof and the pillar's stone top
 # filled the frame around a small hat (the lead's tile)
-HAT = dict(TC.CAMS["hat"], lens=300.0, target=(-20.5, 18.45, 11.47), target1=(-20.5, 18.45, 11.35), ease="linear")
+HAT = dict(TC.CAMS["hat"], lens=300.0, target=(-20.5, 18.45, 11.47), target1=(-20.5, 18.45, 11.35), ease="linear",
+           pos=(8.36, -2.07, 0.9))
+# (pos, THE LAST PASS, Dec 11; the first look's flag (a) and two reviews: from the set's spot (9.3, -0.6) every ray
+# behind her met the underside of ONE cloud slab 284-327 blocks away (17.5-19.6 degrees up, cloud height 96): a flat
+# cream wall, the palest shot of the film (luma 162 against 118 / 96 either side). 1.75 blocks to the left of the
+# aim (perpendicular to it, at her 36.7 blocks: her angle to the lens changes by 2.7 degrees) the gap between two cloud
+# cells crosses behind her hat: blue sky at y 15-45 %, cloud above and below (scratchpad hat_sky.py ray maps of 180 /
+# 196 / 212). 2.5 blocks over, the house's oak planks are 0.45 from the lens and fill it.)
 HAT_SWAY = 0.05
 # sq05: towers' "foot" axis (front three-quarter, south-east of the baby), 32 mm from 4.8 blocks, slowly pushing in
 # (linear) to 2.3 blocks and down to the folded arms: on "wave" the frame has room above it for the game's jump (its
@@ -126,6 +133,13 @@ FOOT_CAM = dict(pos=(-16.63, 13.61, 0.6), target=(-20.5, 16.45, 0.72), pos1=(-18
 # sliding on: centres 0.50 apart on 132, it ran into his heels); now it stops 0.7 clear of his legs while he rests
 # between his two shoves, and his second shove carries Mom and him on away from it: "he only takes grownups"
 PUSH_BABY = ("push_baby", 1.15, "takes", 3.0)
+# sq03: where Steve lets go of the key (towers.push / push_route "release", the centre distance; towers' default 0.45).
+# THE LAST PASS (Dec 11, the motion review's minor): at 0.45 he walked one tick deeper into her on each shove, and
+# her 1.3-block route ends DEAD while he still coasts (push_route clamps her at the route's end): their centres were
+# 0.32 / 0.27 / 0.27 apart on 137-142 (the game's boxes are 0.6 wide), his head inside her straw hat's brim, one
+# lump with two heads on the frames into the tilt. At 0.5 he lets go as the boxes touch (both shoves), the same 1.3
+# blocks fit (the route's last key 137.2), and he coasts to a stop 0.89 behind her: two figures on the cut.
+PUSH_RELEASE = 0.5
 # sq03: at baby height from the plaza's north side, 20 mm, panning with them (they move to the frame's right); the
 # sun behind the lens lights their faces. (The set's b03 stood west of them, 18 mm: three small figures, and its pan
 # ran on so Mom left the frame by the cut.) RE-FRAMED (Dec 11; the first check's MAJOR: with the 1.3-block push of
@@ -386,11 +400,11 @@ def sq03_grownups(st, s, C, nar):
     along by the player (slow continuous shuffle), baby run and stop.
 
     MUST BE SEEN, ON WHICH WORD
-      frame 1           already moving: Steve shoving her (towers.push, his first shove 100-114), the pan
+      frame 1           already moving: Steve shoving her (towers.push, his first shove 100-117), the pan
       "takes" 109       the baby runs after them: three short steps, 109-118
       "grownups" 115    Mom's straw hat, brim and nose (front three-quarter), x 54-80 %; the baby stopping
-      to the end        his second shove (128-140) carries Mom and him on; the baby stays, 0.7 clear of his legs where
-                        it stopped and 1.8 clear on the cut: left behind
+      to the end        his second shove (124-136) carries Mom and him on; the baby stays, 0.7 clear of his legs where
+                        it stopped and 1.8 behind him (centres) on the cut: left behind
     SHARED: none (towers' push_baby, tower_push_square). Own camera PUSH_CAM.
     NEIGHBOURS: before, sq02_imnot; after, sq04_tilt (Mom at the top of the tower).
     KNOWN (the set builder, and the lead's geo probe): towers.push keys the WHOLE route at about 0.9 blocks/s and keys
@@ -400,16 +414,26 @@ def sq03_grownups(st, s, C, nar):
       The story says "side-on": from the north side at the lens' 20 mm the three span 2.6 blocks at the end (Mom 5.2,
       the baby 7.8), wider than the safe area (the first check's MAJOR); the lens is now west of them and sees the
       path a little from the front (see PUSH_CAM): still side-on to the push, Mom's face three-quarter.
-    NOW (Dec 11): PUSH_CAM (4.3, 11.2, 0.5) 20 mm f/2.8, a linear pan from (7.3, 6.0) to (6.1, 6.0), focus on Mom.
-      towers.push of 1.3 blocks from f0 (Mom 6.50 -> 5.20, Steve 8.00 -> 5.50, two shoves: 100-114 and 128-140). Mom's
-      head on the pod (WNW, 18 degrees up: the place the push takes her). Steve's eyes level along the path, never on
+    NOW (Dec 12, the last pass): PUSH_CAM (4.3, 11.2, 0.5) 20 mm f/2.8, a linear pan from (7.3, 6.0) to (6.1, 6.0),
+      focus on Mom. towers.push of 1.3 blocks from f0 with release=PUSH_RELEASE 0.5 (he lets go as the boxes touch;
+      towers' 0.45 drove him one tick deeper into her and, her route ending dead under his coast, left their centres
+      0.27-0.32 apart on 137-142: his head inside her hat's brim on the frames into the tilt, the motion review's
+      minor): Mom 6.50 -> 5.20, Steve 8.00 -> 6.09, two shoves (Steve walks 100-117 and 124-136; Mom slides 107-119
+      and 125-134), the route's last key 137. Mom's head on the pod (WNW, 18 degrees up: the place the push takes her). Steve's eyes level along the path, never on
       the baby. The baby on push_baby (8.9, 6.0), 0.9 behind Steve, head on Mom; on "takes" it runs (PUSH_BABY: 3.0
       blocks/s, run gait) to 1.15 behind Steve's centre where he rests between shoves (0.7 clear of his legs), stops
       on 118 at x 7.83 and stays (C.memo sq_push). Hero: Mom.
-    MEASURED (Dec 11; tools/twentyminutes_square_probe, tools/twentyminutes_probe heroes / cams): Mom's head box x
-      49-74 / y 37-48 % (100), 54-81 (115-118, the widest, her hat brim), 52-79 (142); the baby's head x 23-35 % (100),
-      28-41 (118), 16-30 (142), y 49-55 %; Steve x 35-66 %; the centre gap baby-Steve 0.90 (100), 1.15 (118, the stop),
-      2.33 (142); heading -60.1 -> -70.6. Stills (540x960 / 16 spp, looked at): out/test/twentyminutes_sqf_sq03_
+    MEASURED (Dec 12, the last pass; scratchpad lastpass/push_gap.py on the built film, tools/twentyminutes_geo,
+      tools/twentyminutes_probe heroes / cams): the centre gap Steve-Mom (the game's boxes 0.6 wide) 0.38 / 0.36 on
+      108-109 (the first contact, his eyes behind her head on 109: one tick of the shove), 0.83 resting 117-124, 0.51 /
+      0.50 / 0.49 on 128-130 (the second shove), 0.87-0.89 from 134 to the cut (was 0.32 / 0.27 / 0.27 on 137-142);
+      Mom's head box x 49-74 / y 37-48 % (100), 51-76 (118), 52-79 (142); Steve's head x 45-56 / y 40-46 % on 118 and
+      142, clear of her; the baby's head x 19-31 (109), 27-40 (118), 15-29 (142), y 49-55 %; the centre gap
+      baby-Steve 0.90 (100), 1.15 (118, the stop), 1.83 (142: left behind; 2.33 when Steve stood inside Mom);
+      heading -60.1 -> -70.6. Stills of the last pass (540x960 / 16 spp, + _zones, looked at):
+      out/test/twentyminutes_review_fix_sq03_grownups_130 / _136 / _142: two figures on the cut, his face behind her
+      brim's back corner, 0.89 behind her. tools/twentyminutes_palette 136: every check ok (hero Mom x 58-77 / y 38-46
+      %). Earlier stills (540x960 / 16 spp, looked at): out/test/twentyminutes_sqf_sq03_
       grownups_100 / _109 / _115 / _124 / _139 (+ _zones): the porch post a soft column at the left edge for the first
       frames (pans out), the trio in the middle at y 38-57 %, Mom's hat and nose and green eye on 115, the baby left
       behind at x 18-30 % on 139. tools/twentyminutes_palette 115: every check ok (hero Mom x 58-76 / y 39-46 %).
@@ -421,7 +445,7 @@ def sq03_grownups(st, s, C, nar):
     baby = C.actor("baby", "sq")
     r0 = v.paths["tower_push_square"][0]
     route = [tuple(r0), (r0[0] - _push_length(f1 - 2 - f0), r0[1], r0[2])]
-    towers.push(steve, mom, f0, route)                   # place()s both ON f0
+    towers.push(steve, mom, f0, route, release=PUSH_RELEASE)     # place()s both ON f0
     C.put(baby, f0, PUSH_BABY[0], toward=r0)
     end = mom.pos_at(f1)
     # Mom: her head up and to the side, toward the tower she is pushed to (WNW, 18 degrees up): the straw hat's
@@ -458,7 +482,7 @@ def _push_length(frames):
     second of shot from f0, Mom was still being pushed on the plaza in sq04_tilt, 8 blocks from the lens)."""
     total = 3.0
     while total > 0.3:
-        track = towers.push_route(total)
+        track = towers.push_route(total, release=PUSH_RELEASE)
         if track[-1][0] * towers.TICK <= frames:
             return total
         total -= 0.1
@@ -554,19 +578,31 @@ def sq04_hat(st, s, C, nar):
       "glass" .. "now"  her face and nose in profile, clear of pane lines, the glass roof's frames above her (it reads
                         as glass); her head on the ZOMBIE (sideways, not down): from here on, every frame of Mom in the
                         pod has her head on C.zombie_eye
-    OWNED (this sequence's): CAMS "hat" (HAT: 300 mm instead of the set's 200 mm, same spot on the plaza).
+    OWNED (this sequence's): CAMS "hat" (HAT: 300 mm instead of the set's 200 mm, 1.75 blocks left of the set's spot
+      on the plaza: see HAT's pos).
     NEIGHBOURS: before, sq04_tilt (the same line, the cut before "glass"); after, sq05_wave (the foot of the tower).
     KNOWN (the set builder): every pane between the lens and her head, face and shoulders is hidden (C.panes, n=3);
       the frames of the roof and the far walls stay, so it reads as glass. POD_PAIR is NOT here: at 300 mm the
       cleric's robe and the librarian's hat stuck out beside her, cut by her and the pod's floor (clutter, not
       people: out/test/twentyminutes_sqpod_sq04_hat_196.png).
-    NOW (re-timed Dec 11; the Nov 26 staging kept: one held image fits the 33 frames): HAT 300 mm f/2.8 aimed at her
-      head, a linear 0.12 drift down (0.004 a frame), handheld HAT_SWAY 0.05; focus on Mom; Mom on mom_glass on the
+    NOW (Dec 12, the last pass; the Nov 26 staging kept: one held image fits the 33 frames): HAT 300 mm f/2.8 from
+      (8.36, -2.07, 0.9), 1.75 blocks left of the set's spot (9.3, -0.6), aimed at her head (the first look's flag (a)
+      and two reviews: from the set's spot every ray behind her met ONE cloud slab's underside, a flat cream wall, the
+      film's palest shot; from here the gap between two cloud cells, blue sky, crosses behind the glass roof and the
+      right of her hat), a linear 0.12 drift down (0.004 a frame), handheld HAT_SWAY 0.05; focus on Mom; Mom on mom_glass on the
       zombie (C.on_zombie); the zombie in its cell (out of the frame: its cobblestone cell's edge at the right); the
       panes on the lines to her hidden. Hero: Mom.
-    MEASURED (Dec 11; tools/twentyminutes_probe heroes / looks): Mom's head box x 24-77 / y 33-57 % (180), 21-75 /
-      31-55 (196), 24-77 / 30-54 (212) (the box holds the hat's brim; her face x 45-60 %); her look misses the zombie's
-      eyes by 0.0 degrees (looks). Still (540x960 / 16 spp, looked at): out/test/twentyminutes_sqf_sq04_hat_180 / _194
+    MEASURED (Dec 12, the last pass; tools/twentyminutes_probe heroes / looks, scratchpad lastpass/hat_sky.py ray
+      maps): Mom's head box x 24-77 / y 33-57 % (180), 22-75 / 32-55 (196), 24-77 / 30-54 (212) (the box holds the
+      hat's brim; her face x 45-60 %); her look misses the zombie's eyes by 0.0 degrees (looks); the rays that meet no
+      cloud (blue sky) form a diagonal band from x 70-100 % at y 15 % to x 0-95 % at y 30-35 %, and beside her head at
+      the right down to y 45 %, on 180, 194 and 212 alike (from the set's spot only x 60-85 / y 30-35 and a sliver at
+      x 25-35 / y 45). Whole-frame luma 160 / saturation 0.13 on 194 (162 / 0.11 from the set's spot): still the brightest shot,
+      the game's cloud, but the roof's cyan frames now cross blue sky (it reads as glass) and the yellow brim meets
+      blue. Stills of the last pass (540x960 / 16 spp, + _zones, looked at): out/test/twentyminutes_review_fix_sq04_hat_
+      180 / _194 / _212; tools/twentyminutes_palette 194: every check ok (hero Mom x 26-70 / y 35-50 %). Tried: the
+      lens also 0.75 lower (the band behind her face instead of the roof; the roof's frames back on cream) and 2.0-2.5
+      over (a house's oak planks 0.45-0.6 from the lens). Earlier still (540x960 / 16 spp, looked at): out/test/twentyminutes_sqf_sq04_hat_180 / _194
       (+ _zones): the straw hat, nose and green eye in profile toward the zombie, the glass roof's grid above her, the
       pod floor's stone edge across her chest at y 62-90 % (her body in the caption band, not her face).
       tools/twentyminutes_palette 194: every check ok (hero Mom x 27-70 / y 35-50 %).
@@ -638,7 +674,9 @@ def sq05_wave(st, s, C, nar):
       apex, its head tilted up and away to the left (222); landed, arms folded, the nose and one eye up and to the left
       in three-quarter profile (238); turning to the lens (250); out/test/twentyminutes_sqf_sq05_wave_259: tight on
       the face and folded arms, looking at the lens. Sheet: out/test/check_twentyminutes_square_fix/sq05_all.png. The
-      platform's orange rim shows in the top-left corner under the icons (213-232). tools/twentyminutes_palette 238:
+      "platform's orange rim" in the top-left corner under the icons (213-232) was the lava blade seen from BELOW
+      through the slot's open inner side (the truth review); since the set's SLOT_WALL (Dec 12) that corner shows the
+      slot's stone wall from below (still out/test/twentyminutes_review_fix_sq05_wave_215). tools/twentyminutes_palette 238:
       every check ok (hero baby x 34-69 / y 38-55 %, 100 % inside).
     """
     f0, f1 = s.frame_start, s.frame_end

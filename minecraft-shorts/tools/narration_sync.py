@@ -39,7 +39,12 @@ What is measured, all of it from the mp4 file itself:
               word (engine.captions.draw_caption: white glyphs AND dark outline must both be there). The first
               frame on which each word of the script is visible is the caption's measured start. (A word spoken in
               under two frames is ASKED to appear one frame sooner, see engine.narration: such a word shows an
-              offset between -1 and -2.)
+              offset between -1 and -2.) "Asked" is the film's own caption plan as handed to the encoder: the
+              meta.json beside the encode record (encode.json) that names the mp4 (encoded_captions; a film may plan
+              its captions itself under the narrator's rules, films/twentyminutes.py caption_plan()), else
+              engine.narration's default captions; a line says so where the two differ. Independently of the plan,
+              every caption must start on its word's own frame or one frame before it (the narrator's rules: never
+              late, at most one frame early).
   onsets      three references for when a word is SPOKEN:
                 narration   the json's start (voice model + energy; what the film was built from)
                 sound       for every word that starts after a silence (the first word of a sentence, a word after
@@ -51,11 +56,13 @@ What is measured, all of it from the mp4 file itself:
                 heard       the recogniser run on the mp4's audio (tools/narrate.py --hear), nothing else known
   For every word: caption frame minus spoken frame, in frames (negative = the caption is up before the word).
 Writes out/test/narration_sync_<name of the mp4>.json and prints the table. Exit code 1 when a caption is late against the
-narration, more than one frame late or more than EARLY_LIMIT frames early against the clearly audible voice, a
-word after a silence has no clearly audible onset near it, the audio is offset, the loudness is off (the stereo
+narration, more than one frame late or more than EARLY_LIMIT frames early against the clearly audible voice, not on
+the frame the film asked for, not on its word's frame or the one before it, a word after a silence has no clearly
+audible onset near it, the audio is offset, the loudness is off (the stereo
 programme within 1 LU of -16 LUFS, true peak under -1.5 dBTP) or the container is not as specified.
 """
 import json
+import math
 import os
 import struct
 import subprocess
@@ -201,6 +208,40 @@ def _phrases(words, gap):
         else:
             out.append([w.start, w.end])
     return out
+
+
+def encoded_captions(film, mp4):
+    """The captions the film handed the encoder for this mp4, [(caption, first frame, last frame)] in the frames of
+    engine.narration caption_frames(), and the directory they were read from: the meta.json beside the encode record
+    (engine.post RECORD, searched where engine.post.output_entry searches) whose outputs name this file. (None, None)
+    when no record names it. A film may plan its own captions under the narrator's rules (films/twentyminutes.py
+    caption_plan(): a short word's early start carried one caption further back); render.py writes that plan to
+    meta.json and the encoder draws it, so it, not engine.narration's default, is what the film asked for."""
+    from engine import post
+
+    rel = os.path.relpath(os.path.abspath(mp4), ROOT).replace(os.sep, "/")
+    dirs = [post.frames_dir(film)]
+    pre = os.path.join(ROOT, "out", "preview", film)
+    if os.path.isdir(pre):
+        dirs += sorted(os.path.join(pre, v) for v in os.listdir(pre))
+    for d in dirs:
+        try:
+            with open(os.path.join(d, post.RECORD), encoding="utf-8") as f:
+                entry = (json.load(f).get("outputs") or {}).get(rel)
+        except (OSError, ValueError, AttributeError):
+            continue
+        if not entry:
+            continue
+        try:
+            with open(os.path.join(d, "meta.json"), encoding="utf-8") as f:
+                meta = json.load(f)
+            fps = float(meta["fps"])
+            caps = [(c, int(math.ceil(t0 * fps - narration.EPS)) + 1, int(math.ceil(t1 * fps - narration.EPS)))
+                    for c, t0, t1 in meta["captions"]]
+        except (OSError, ValueError, KeyError, TypeError):
+            return None, None
+        return caps, os.path.relpath(d, ROOT)
+    return None, None
 
 
 def music_spec_of(film, mp4):
@@ -574,7 +615,22 @@ def main(argv=None):
         music["recogniser"] = heard_on_both(film, nar, mp4, voice_mp4, problems)
 
     rows = []
-    asked = nar.caption_frames()                       # (caption, first frame, last frame) the film asked for
+    # (caption, first frame, last frame) the film asked for: its own caption plan as handed to the encoder (the
+    # meta.json beside the encode record naming this mp4), else engine.narration's default captions. Printed only
+    # where the two differ (a film that uses the default prints and writes what it always did).
+    asked = nar.caption_frames()
+    plan, plan_from = encoded_captions(film, mp4)
+    if plan is not None:
+        if [c for c, _a, _b in plan] == [c for c, _a, _b in asked]:
+            moved = [(c, a, d) for (c, a, _b), (_c, d, _e) in zip(plan, asked) if a != d]
+            if moved:
+                print("[sync]   captions asked: the film's own plan (%s/meta.json, as encoded); %d start on another "
+                      "frame than engine.narration's default: %s"
+                      % (plan_from, len(moved), ", ".join("%s %d (default %d)" % m for m in moved)))
+            asked = plan
+        else:
+            print("[sync]   (%s/meta.json holds %d captions, not the narration's %d words in order: the default "
+                  "captions are compared)" % (plan_from, len(plan), len(asked)))
     print("[sync]   word         caption frames   spoken (narration)   offset   clearly audible offset   heard (recogniser)  offset")
     for i, w in enumerate(words):
         f = first[i]
@@ -592,6 +648,9 @@ def main(argv=None):
         if f + 1 != asked[i][1]:
             problems.append("caption %r is on frame %d, the film asked for %d" % (w.caption, f + 1, asked[i][1]))
         row["frames_before_the_frame_of_its_word"] = nar.words[w.index].frame - (f + 1)
+        if not 0 <= row["frames_before_the_frame_of_its_word"] <= 1:
+            problems.append("caption %r is on frame %d, its word's frame is %d: the narrator's rules put it there or "
+                            "one frame before" % (w.caption, f + 1, nar.words[w.index].frame))
         if w.index in clear:
             if clear[w.index] is None:
                 problems.append("word %r starts after a silence at %.3f s but the voice is not clearly audible near it"
