@@ -534,6 +534,17 @@ def gm12_iron(st, s, C, nar):
       Steve's shirt hue 176, plants 1.11), hero baby x 49-76 / y 44-57 %, 100 % inside. Stills (540x960 / 16 spp, +
       _zones) out/test/twentyminutes_gm_gm12_iron_543 / _555 / _559 / _565 / _571 / _587; palette
       out/test/twentyminutes_pal_gm12_iron_559.png.
+    FINAL QC (Dec 12, the final render's QC, finding 1, major): in the delivered final frames the chest came out BLACK
+      while its lid stood open and dropped (543-569: a black niche beside Steve's ingot, then on "leaves" / "the" an
+      empty black hole where the chest stands, luma 3-4 with 91-93 % of it under 15 on 565-569, and the chest popping
+      in half shut on 570). The scene was right (the skeptic's build: the base and the lid never hidden, rays from the
+      lens hit both, the lid keyed as above, every fingerprint equal to its stamp; the 8-spp preview and the Dec 11
+      still show the open chest): a fault of that one render process (495-569, begun with the lid shut; 570 was the
+      first frame of the next one). NO CODE CHANGE: the 27 frames were rendered again at final quality in fresh
+      processes, 559-569 (the lid moving from its first frame) and then 543-558. MEASURED (the new mp4 at 360x640): the
+      niche box x 22-44 / y 40-53 % luma 28.1 / 28.7 / 33.2 on 565 / 567 / 569 (the open chest: its dark inside, the
+      orange base, the lid up), 47.5 on 570, 61.4 on 571: the lid drops shut with no pop; against the 360x640 / 8-spp
+      preview the largest 40x40 block difference is 2.9-4.3 on 543-572 (was 10-45 on 562-569), at most 7.4 on 480-600.
     """
     f0, f1 = s.frame_start, s.frame_end
     ingots = C.item("iron_ingot", "gm", count=3, seed=1)

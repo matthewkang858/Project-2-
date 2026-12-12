@@ -201,6 +201,35 @@ nothing of the narration, the music, the cuts, the sky or the length changed)
   checks passed; 'the' 44, 'a' 297, 'the' 755 the minimum); tools/narrate.py --check (current);
   tools/twentyminutes_probe (36 looks, none off the zombie; every OUT designed); tools/twentyminutes_palette 136 / 194
   / 215 / 600 every check ok, 420 / 1125 the known warm sunlit stone (G/R 0.90) and the hero golem inside.
+
+FINAL QC (Dec 12, after the independent QC of the FINAL render (540x960 / 16 spp, out/twentyminutes.mp4 and
+out/music/twentyminutes_music.mp4) and a skeptic's re-check of every finding: one major, one minor, both confirmed on the
+delivered frames and fixed; integrity: ship. Nothing of the narration, the music, the cuts, the sky, the captions or
+the length changed)
+  gm12 543-569  (major) the chest under the hopper rendered BLACK while its lid stood open and dropped: a black niche
+                beside Steve, then an empty black hole on "leaves" / "the" (luma 3-4 on 565-569) and the chest popping in
+                on 570. The scene was right (never hidden, hit by rays, keyed as documented, fingerprints equal to the
+                stamps; the preview shows it): a fault of that one render process (495-569). NO CODE CHANGE: the 27
+                frames rendered again in fresh processes (559-569, then 543-558). On the new mp4 at 360x640 the niche
+                is 28-33 on 565-569 (the open chest), 47.5 on 570, 61 on 571, within 4.3 of the preview per 40x40 block
+                (was 10-45). Details: films/twentyminutes_golem.py gm12_iron, FINAL QC.
+  the cell roof (minor) black bars at every joint, a black lower band and pairs of black squares on the cell's
+                stone-slab roof (ce06 279-312 right above the zombie, luma 26-32 against 105; ce07; the edges of gr16 /
+                gr17 / gr19): the roof panes' faces in the plane of the slab's sides (towers' bottom slabs at z 12, the
+                roof's layer; fixtures.glass_box drops a glass face only toward glass or a full cube) blocked the
+                slab's light, a black mirror of the glass texture; not sun shadows. engine/chickenfarm.py's "bug 1"
+                fix, done in the film (the engine is frozen): films/twentyminutes_set.py roof_twins, five nudged twins
+                (the coplanar face 0.002 into the glass block, no shadow or diffuse rays, the panes' own camera keys)
+                swapped in only on ROOF_TWIN_SHOTS (ce06, ce07, gr16, gr17, gr19), so render.py found exactly those
+                239 frames stale (263-348, 722-821, 864-916) and no other. Re-rendered: the joints are now the glass's
+                light frame lines (ce06 300: 26 -> 200; pixels under luma 35 1.7 -> 0.55 %), no 10-px block darker by
+                more than 20 in any of them; the process boundaries (321, 760, 818) are seamless on the mp4.
+  PROVED (Dec 12): render --frames all: 0 to render; both mp4s re-encoded; tools/narration_sync PASSED on both with
+  the recogniser (no caption late, the earliest -1.87 frames; audio lag 0 ms; -16.0 LUFS; voice over music 15.4 LU
+  median); the strict build (no '!!!', no stand-in); tools/twentyminutes_timeline --check (all checks passed);
+  tools/twentyminutes_probe (36 looks, none off the zombie; every OUT designed); tools/narrate.py --check (current).
+  The new frames at phone size and their cuts (262|263, 348|349, 542|543, 721|722, 779|780, 821|822, 863|864,
+  916|917) looked at.
 """
 import importlib
 import os
@@ -368,6 +397,9 @@ BED2_FROM = "gr21_count"                       # P.bed2 is shown in this shot an
 #                                                gr21 makes it appear on Steve's swing: C.bed2_at(frame)
 END_BLACK = 6      # the story's "then cut to black": the last 6 frames (0.25 s) are black (an encoder dip with no
 #                    way back), after the hold on the golem; the Reel then loops to frame 1
+ROOF_TWIN_SHOTS = ("ce06_bed", "ce07_reach", "gr16_mom", "gr17_twenty", "gr19_ended")   # the shots that show the
+#                    cell's slab sides: the five roof panes coplanar with them are swapped for their nudged twins
+#                    there (films/twentyminutes_set.py roof_twins; FINAL QC below), every other frame keeps its objects
 
 
 def timeline(nar):
@@ -550,6 +582,9 @@ def build(scene, sky=None):
         st.dip(C.T[name].frame_start, **kw)
     st.dip(nar.frames - END_BLACK + 1, out=0, hold=END_BLACK, back=0)
     st.finish()
+    # 5b. the cell roof (FINAL QC): in the shots that show the slab's sides, its five coplanar roof panes are their
+    #     nudged twins (no black mirror of the glass texture on the slab); every other frame is untouched
+    C.roof_twins = TC.TS.roof_twins(v, C.P_.pod, [(C.T[n].frame_start, C.T[n].frame_end) for n in ROOF_TWIN_SHOTS])
 
     # 6. this film's final quality (a measured study): 540x960 at 16 samples, upscaled to 1080x1920 at encode
     scene.render.resolution_x, scene.render.resolution_y = TC.FINAL_RES

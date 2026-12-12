@@ -292,6 +292,15 @@ def ce06_bed(st, s, C, nar):
       fix): the bed and Mom, the pan with light motion blur on 281-288 (every frame readable: Mom, the cell's corner,
       the zombie coming in), the zombie in on its word, the window held with the slab, the sill and the torch to the
       cut.
+    FINAL QC (Dec 12, the final render's QC, finding 2): the cell's stone-slab roof over the zombie showed black bars
+      at every joint, a black band along its lower edge and pairs of black squares (luma 26-32 against 100-105 for the
+      stone, 279-312, right above the zombie's face from 287): the roof panes' faces that lie in the plane of the slab's
+      sides blocked its light, a black mirror of the glass texture (films/twentyminutes_set.py roof_twins). In this shot
+      the five panes are their nudged twins (films/twentyminutes.py ROOF_TWIN_SHOTS); 263-312 re-rendered at final
+      quality. MEASURED (final frames, old -> new): the joint at x 77 / y 20 % on 300 luma 26 -> 200 (the glass's light
+      frame line over the slab, as the game draws the glass face there), 32 -> 172 on 285; pixels under luma 35 1.7 ->
+      0.55 % of the frame on 300 / 312; no 10-px block darker by more than 20 anywhere; the rest of the frame the
+      render's noise only (mean difference 0.8 on 263).
     """
     f0, f1 = s.frame_start, s.frame_end
     mom = C.actor("mom", "ce")
@@ -354,6 +363,10 @@ def ce07_reach(st, s, C, nar):
       caption band: background, nothing essential there).
       KNOWN: the arms are small (0.35 block of them is in the pod, and from any lens north of the cell its north wall
       hides the rest); the story's own picture, kept from the set builder's b07.
+    FINAL QC (Dec 12, finding 2): the roof is cut away from this lens but its panes still blocked the slab's light: dark
+      joint lines and a dark lower band on the slab at the top left (x 1 / y 33 %: luma 40 against 95-100 on 330). The
+      five roof panes are their nudged twins here too (ROOF_TWIN_SHOTS; their camera cutaway keys copied); 313-348
+      re-rendered at final quality: 40 -> 120 on 330, no block darker by more than 20.
     """
     f0, f1 = s.frame_start, s.frame_end
     mom = C.actor("mom", "ce")

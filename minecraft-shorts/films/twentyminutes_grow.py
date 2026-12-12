@@ -164,6 +164,11 @@ def gr16_mom(st, s, C, nar):
       shoulder. The 10-spp previews re-rendered (all 58 frames, render.py): frame-to-frame mean difference 1.5-1.9 with
       2.8-4.7 % of the pixels changing on 722-779 (the review measured 0.5 on 776-778 before). Stills
       out/test/twentyminutes_lead_gr16_mom_745 / _760 / _779 (+ _zones; 540x960 / 16 spp) looked at.
+    FINAL QC (Dec 12, the final render's QC, finding 2): the cell's slab roof above Mom's shoulder showed a black joint
+      and a black lower band (the roof panes coplanar with its sides: films/twentyminutes_set.py roof_twins). The five
+      panes are their nudged twins in this shot (films/twentyminutes.py ROOF_TWIN_SHOTS); 722-779 re-rendered at final
+      quality. MEASURED (final frames, old -> new): x 59-64 / y 23-25 % luma 50 -> 183 on 740, 27 -> 181 on 779 (the
+      glass's light frame lines); no 10-px block darker by more than 20.
     """
     f0, f1 = s.frame_start, s.frame_end
     mom = C.actor("mom", "gr")
@@ -263,6 +268,9 @@ def gr17_twenty(st, s, C, nar):
       degrees off the zombie; the zombie's eyes x -4 % (its head cut by the left edge), the arm tips x 1-8 % (geo).
       Palette (805): every rule passes (Mom and the baby 100 % inside the safe area). Stills 780 / 805 (zones) looked
       at; the motion preview 780-821 (GROW at 21 mm) looked at: the arms' sway at the left edge is slow and small.
+    FINAL QC (Dec 12, finding 2): the slab roof at the left edge showed a dark joint (luma 30 against 105, the roof
+      panes coplanar with its sides); the five panes are their nudged twins here (ROOF_TWIN_SHOTS, films/twentyminutes.py),
+      780-821 re-rendered at final quality: x 20 / y 37 % 137 -> 209 on 800, no block darker by more than 20.
     """
     mom, baby = _grow_pair(st, s, C)
     st.use(s, mom, baby)
@@ -401,6 +409,9 @@ def gr19_ended(st, s, C, nar):
       Mom's head box x 40-63 / y 37-47 %, the narrator's x 61-76 / y 37-46 % (890, 916): his head level with hers; all
       three heads 0.0 degrees off the zombie. Palette (900): every rule passes. Stills 887 / 888 / 905 (zones) and the
       motion preview 864-916 looked at (887 -> 888: the same spot, the same facing, a head taller).
+    FINAL QC (Dec 12, finding 2): as gr17 (the same locked framing): the slab's dark joint at the left edge gone, the
+      five roof panes their nudged twins (ROOF_TWIN_SHOTS); 864-916 re-rendered at final quality: x 7 / y 37 % 73 -> 146
+      on 900, no block darker by more than 20; 887 -> 888 unchanged (the same render process).
     """
     mom, baby = _grow_pair(st, s, C)
     him = C.actor("narrator", "gr")

@@ -53,6 +53,14 @@ THE HOOK (twentyminutes_set(b)): towers.iron_farm(b) with its defaults (at (-23,
     lines of the film's low cameras and paths. Village.sets['twentyminutes'] = dict(farm (towers' dict), cameras,
     anchors, paths). The village with the tower is 77,341 faces (77,337 before the slot's wall; the self-test, Dec 12).
 
+THE CELL ROOF (the final QC, Dec 12): roof_twins(v, pod, spans) builds the five roof panes that share a plane with the
+    cell's slab sides (ROOF_TWIN_CELLS) again with that face moved GLASS_NUDGE into the glass block and no shadow or
+    diffuse rays (engine/chickenfarm.py's "bug 1" fix, which fixtures.glass_box never got: the coplanar face drew a
+    black mirror of the glass texture on the slab), and swaps each twin in for its pane only on the frames of `spans`
+    (films/twentyminutes.py build() calls it after Stage.finish with ROOF_TWIN_SHOTS; the twins carry the panes' own
+    camera cutaway keys). Outside those frames the twins are hidden and the panes are as before, so no other frame's
+    fingerprint moves (16 faces more in the built film, none in the village).
+
 THE PARTS (make_parts(v); towers' own objects: register what a shot shows with the Stage, st.cast[p.name] = p; st.use)
     P.farm      towers.Farm: zombie_in_cell, golem_spawn / golem_step / golem_slide / golem_death, deliver, strew,
                 break_top_step, climb, bounce, see_through (its docstring is the manual; tools/towers_proof.py and the
@@ -450,6 +458,77 @@ def _take_out(b, column, height=6):
                     gone.append((x, y, z, b.w.block_id(x, y, z)))
                     b.w.set(x, y, z, None)
     return gone
+
+
+# THE CELL ROOF'S COPLANAR PANES (the final QC, Dec 12, finding 2): towers puts the cell's bottom stone slabs at z 12,
+# the layer of the pod's glass roof, and fixtures._glass_quads drops a glass face only toward the same glass or a full
+# cube: so the roof panes west of the slabs keep their EAST faces on the plane x -18 where the slabs' west faces are,
+# and the two beside them keep a face on y 18 / y 21 where the slabs' south / north faces are. Coplanar with the slab
+# the glass texture's opaque texels block the slab's own light and render as its black mirror (the border columns =
+# a black bar at every joint, the border row = a black band along the slab's lower edge, the streak texels = the pairs
+# of black squares): the delivered film showed it above the zombie in ce06 (luma 31 against 105), through ce07 (the
+# roof cut away from the camera but still blocking light) and at the edge of gr16 / gr17 / gr19. engine/chickenfarm.py
+# met the same thing (its _glass_objects, "bug 1") and moves such a face GLASS_NUDGE into its glass block, the block
+# invisible to shadow and diffuse rays; fixtures.glass_box (the pod) never got that fix and the engine is frozen, so the
+# film does it: roof_twins() builds each of these panes again with that one face moved and those two ray flags off,
+# and swaps the twin in for the original only in the shots that show the slab's sides (ROOF_TWIN_SHOTS in
+# films/twentyminutes.py): every other frame keeps exactly the objects it was rendered with (its fingerprint).
+ROOF_TWIN_CELLS = ((-19, 18, 12), (-19, 19, 12), (-19, 20, 12), (-18, 17, 12), (-18, 21, 12))
+GLASS_NUDGE = 0.002                    # blocks (engine/chickenfarm.py GLASS_NUDGE, bug 1)
+
+
+def roof_twins(v, pod, spans, cells=ROOF_TWIN_CELLS):
+    """The roof panes at `cells` (P.pod.panes) swapped for nudged twins on the frames of `spans` [(f0, f1), ...]:
+    each twin is the pane's own faces (fixtures._glass_quads, fixtures' glass material) with the faces that lie on a
+    partial neighbour's boundary (the cell's slabs) moved GLASS_NUDGE into the glass block, invisible to shadow and
+    diffuse rays (engine/chickenfarm.py _glass_objects, bug 1), and the pane's own camera keys (the shots' cutaways).
+    The twin is hidden outside `spans`, the original inside them. Returns {cell: (original, twin, faces moved)}."""
+    import bpy                                          # noqa: F401 - (in Blender: fixtures keys objects)
+    from engine import fixtures
+    from engine import mcassets as mc
+    from engine.shots import fcurves_of
+
+    world = v.world
+    own = {c for cs in pod.walls.values() for c in cs}
+    mat_for = fixtures._material_for("glass")
+    spans = sorted((int(a), int(b)) for a, b in spans)
+    hide_f, hide_v = [1], [0.0]                         # the original: shown, hidden on the spans
+    for a, b in spans:
+        hide_f += [a, b + 1]
+        hide_v += [1.0, 0.0]
+    out = {}
+    for c in cells:
+        orig = pod.panes[c]
+        quads, moved = [], 0
+        for q in fixtures._glass_quads(world, c, "glass", own):
+            if q.cull is not None:
+                o = mc.DIR_BLENDER[q.cull]
+                nid = world.block_id(c[0] + o[0], c[1] + o[1], c[2] + o[2])
+                if nid is not None and nid != "glass" and not world.is_full_cube(c[0] + o[0], c[1] + o[1], c[2] + o[2]):
+                    d = mc.DIR_VEC[q.cull]
+                    s = GLASS_NUDGE * 16.0
+                    pts = [(p[0] - d[0] * s, p[1] - d[1] * s, p[2] - d[2] * s) for p in q.pts]
+                    q = mc.Quad(pts, q.uvs, q.texture, q.tintindex, q.overlay, q.cull, q.facing, q.thin, q.shade)
+                    q.mask = 0
+                    moved += 1
+            quads.append(q)
+        coll = orig.users_collection[0]
+        twin = mc.quads_object(orig.name + "_nudged", quads, mat_for, coll, origin=(0.0, 0.0, 16.0))
+        twin.location = orig.location.copy()
+        twin["mc_block"] = "glass"
+        twin.visible_shadow = False
+        twin.visible_diffuse = False
+        for fc in fcurves_of(orig):                     # the shots' cutaways (Stage.see_through: visible_camera)
+            kps = list(fc.keyframe_points)
+            fixtures._keys(twin, fc.data_path, [k.co[0] for k in kps], [k.co[1] for k in kps],
+                           [k.interpolation for k in kps] or "CONSTANT", index=fc.array_index)
+            setattr(twin, fc.data_path, bool(kps[0].co[1]) if kps else getattr(orig, fc.data_path))
+        for path in ("hide_render", "hide_viewport"):
+            fixtures._keys(orig, path, hide_f, hide_v, "CONSTANT")
+            fixtures._keys(twin, path, hide_f, [1.0 - x for x in hide_v], "CONSTANT")
+            setattr(twin, path, True)
+        out[c] = (orig, twin, moved)
+    return out
 
 
 def build_set(scene):
